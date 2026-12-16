@@ -1,0 +1,206 @@
+# Project Roadmap — Arogdisha (আরোগদিশা)
+
+This roadmap defines the 13-phase, frontend-first, documentation-first software development lifecycle (SDLC) for **Arogdisha**.
+
+> **Note:** Deadlines and completion percentages are intentionally omitted until Phase 01 discovery and Phase 02 scoping provide evidence-based estimates.
+
+---
+
+## Phase 00 — Project Initialization
+
+- **Objective:** Establish a clean, secure, documentation-first repository foundation, governance rules, and contributor workflows before product discovery or coding begins.
+- **Dependencies:** Repository creation (`arogdisha`) and MIT License selection.
+- **Major Tasks:**
+  - Inspect repository state and preserve existing license.
+  - Create phase-aligned documentation structure (`docs/`) and ADR template.
+  - Author root `README.md`, `PROJECT_CONTEXT.md`, `PROJECT_ROADMAP.md`, `DEVELOPMENT_PROGRESS.md`, `AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md`, `.gitignore`, and `.github/` templates.
+- **Deliverables:** All Phase 00 root and `docs/` foundation files.
+- **Acceptance Criteria:** All required documents are consistent, free of fabricated data/claims, follow frontend-first sequencing, and pass local validation checks.
+- **Exit Conditions:** Project owner reviews and approves Phase 00 deliverables.
+- **Current Status:** `IN_PROGRESS`
+
+---
+
+## Phase 01 — Product Discovery and Research
+
+- **Objective:** Validate problem hypotheses, map the Thakurgaon healthcare ecosystem, identify reliable data sources, and assess operational/legal feasibility.
+- **Dependencies:** Phase 00 completed.
+- **Major Tasks:**
+  - Design ethical, privacy-safe field research plan (no patient medical records or NID collection).
+  - Conduct user discovery with target segments in Thakurgaon.
+  - Map Thakurgaon 250-bed General Hospital departments, nearby diagnostic centers, and pharmacies.
+  - Analyze existing healthcare/civic solutions and data verification constraints.
+- **Deliverables:** Research plan, anonymized discovery synthesis, ecosystem map, competitor analysis, and feasibility report in `docs/01-discovery/`.
+- **Acceptance Criteria:** Problem hypotheses are explicitly confirmed, refined, or rejected with traceable, non-PII evidence.
+- **Exit Conditions:** Discovery findings reviewed and approved to inform MVP scoping.
+- **Current Status:** `NOT_STARTED`
+
+---
+
+## Phase 02 — Requirements Engineering
+
+- **Objective:** Translate validated discovery insights into an approved MVP scope, functional/non-functional requirements, and a database-agnostic preliminary domain model.
+- **Dependencies:** Phase 01 completed.
+- **Major Tasks:**
+  - Author PRD and SRS.
+  - Define MVP feature matrix, out-of-scope boundaries, and business/moderation rules.
+  - Write user stories with testable acceptance criteria.
+  - Define preliminary domain model and NFRs (Bengali-first accessibility, offline support, security/privacy).
+- **Deliverables:** PRD, SRS, MVP scope, business rules, user stories, preliminary domain model, and NFRs in `docs/02-requirements/`.
+- **Acceptance Criteria:** Every MVP capability has clear acceptance criteria, verification rules, and privacy boundaries.
+- **Exit Conditions:** MVP scope and requirements signed off by project owner.
+- **Current Status:** `NOT_STARTED`
+
+---
+
+## Phase 03 — Product Design and UI/UX
+
+- **Objective:** Design an accessible, Bengali-first user experience across Web, Android, and Admin interfaces and validate usability before engineering.
+- **Dependencies:** Phase 02 completed.
+- **Major Tasks:**
+  - Define information architecture, website sitemap, and Android screen map.
+  - Create user flows, low-fidelity wireframes, and Bengali/English design system.
+  - Build high-fidelity designs/prototypes (e.g., Figma) and run usability validation with representative users.
+- **Deliverables:** IA, screen maps, user flows, design system, prototypes, and usability test findings in `docs/03-design/`.
+- **Acceptance Criteria:** Core citizen and moderation journeys are validated for low-literacy and mobile usability.
+- **Exit Conditions:** Design specifications approved for frontend engineering.
+- **Current Status:** `NOT_STARTED`
+
+---
+
+## Phase 04 — Frontend Engineering Foundation
+
+- **Objective:** Validate proposed frontend/monorepo technologies via PoCs, establish the monorepo, define shared API contracts, and build mock API and testing foundations.
+- **Dependencies:** Phase 03 completed.
+- **Major Tasks:**
+  - Run compatibility PoCs (ViNext vs. Next.js+OpenNext, Expo/NativeWind, MapLibre) and record ADRs in `docs/adr/`.
+  - Initialize monorepo (npm Workspaces, Turborepo, TypeScript, linting, formatting).
+  - Configure AI agent rules/skills/hooks for engineering phases.
+  - Implement shared domain types, Zod schemas, API contracts, design tokens, mock API layer, and test harness.
+- **Deliverables:** Working monorepo foundation, PoC ADRs, shared contracts package, mock API infrastructure, and engineering docs in `docs/04-engineering/`.
+- **Acceptance Criteria:** Shared contracts compile cleanly, mock API serves contract-valid data, and baseline tests/linters pass.
+- **Exit Conditions:** Frontend foundation verified and ready for parallel app development.
+- **Current Status:** `NOT_STARTED`
+
+---
+
+## Phase 05 — Web Frontend Development
+
+- **Objective:** Build the public Arogdisha website using shared contracts and mock API implementations.
+- **Dependencies:** Phase 04 completed.
+- **Major Tasks:**
+  - Implement Bengali-first public pages (directories, price comparisons, hospital navigation, maps, emergency contacts, APK download page).
+  - Integrate TanStack Query, React Hook Form, Zod validation, and mock API client.
+  - Ensure responsive, accessible UI independent of backend database details.
+- **Deliverables:** Public website frontend application and component/integration tests.
+- **Acceptance Criteria:** All MVP web user stories work end-to-end against mock APIs with passing unit/component tests.
+- **Exit Conditions:** Web frontend passes internal review.
+- **Current Status:** `NOT_STARTED`
+
+---
+
+## Phase 06 — Android Frontend Development
+
+- **Objective:** Build the Android mobile application with mock data integration, accessibility, and preliminary offline support.
+- **Dependencies:** Phase 04 completed.
+- **Major Tasks:**
+  - Implement Expo Router navigation and NativeWind screens.
+  - Integrate shared contracts, mock API client, and preliminary Expo SQLite offline caching.
+  - Optimize for low-end Android devices, Bengali typography, and screen-reader accessibility.
+- **Deliverables:** Android frontend application and mobile component tests.
+- **Acceptance Criteria:** Core citizen flows work smoothly online and in offline-cached mode against mock data.
+- **Exit Conditions:** Android frontend passes internal review.
+- **Current Status:** `NOT_STARTED`
+
+---
+
+## Phase 07 — Admin Frontend and Product Validation
+
+- **Objective:** Build the administration and moderation portal frontend and validate the complete frontend product experience with users and moderators.
+- **Dependencies:** Phases 05 and 06 completed (or sufficiently mature for integrated validation).
+- **Major Tasks:**
+  - Implement moderation queues, facility/price verification workflows, and safe incident/correction review UIs.
+  - Conduct frontend usability validation and requirements refinement.
+  - Update domain models and contracts based on validation feedback.
+- **Deliverables:** Admin frontend application, validation report, and refined requirements/contracts.
+- **Acceptance Criteria:** Moderators can complete verification workflows against mock APIs; frontend requirements are stabilized.
+- **Exit Conditions:** Frontend product experience validated and approved to drive backend architecture.
+- **Current Status:** `NOT_STARTED`
+
+---
+
+## Phase 08 — Backend System Architecture
+
+- **Objective:** Design the production backend architecture, database schema, security controls, and OpenAPI specification informed by validated frontend requirements.
+- **Dependencies:** Phase 07 completed.
+- **Major Tasks:**
+  - Author System Context, C4 diagrams, HLD, and LLD.
+  - Design detailed ERD, Neon PostgreSQL / Drizzle schema, and data dictionary (with ADR confirming database choice).
+  - Author sequence/state diagrams, threat model, security architecture, and OpenAPI specification.
+- **Deliverables:** Complete architecture package in `docs/05-architecture/` and backend ADRs in `docs/adr/`.
+- **Acceptance Criteria:** All frontend contracts map cleanly to OpenAPI endpoints, database schema, and authorization rules.
+- **Exit Conditions:** Backend architecture and security design reviewed and approved.
+- **Current Status:** `NOT_STARTED`
+
+---
+
+## Phase 09 — Backend Development
+
+- **Objective:** Implement the Hono modular monolith API, Neon PostgreSQL database, Better Auth authentication, moderation workflows, and automated backend tests.
+- **Dependencies:** Phase 08 completed.
+- **Major Tasks:**
+  - Implement Hono REST API modules matching OpenAPI contracts.
+  - Configure Drizzle ORM migrations, Neon PostgreSQL, and Cloudflare Hyperdrive.
+  - Implement Better Auth, RBAC/authorization, verification workflows, rate limiting, and Turnstile integration.
+  - Write unit and integration tests for all business rules and security boundaries.
+- **Deliverables:** Backend API codebase, database migrations, and passing backend test suite.
+- **Acceptance Criteria:** API passes contract, authorization, and integration tests without exposing sensitive data.
+- **Exit Conditions:** Backend feature-complete and ready for frontend integration.
+- **Current Status:** `NOT_STARTED`
+
+---
+
+## Phase 10 — Integration and Quality Assurance
+
+- **Objective:** Replace mock APIs with the real backend, execute comprehensive E2E, accessibility, performance, and security testing, and complete UAT.
+- **Dependencies:** Phases 07 and 09 completed.
+- **Major Tasks:**
+  - Integrate Web, Android, and Admin frontends with live backend APIs.
+  - Run Playwright (web) and Maestro (Android) E2E suites.
+  - Conduct security/privacy/legal compliance review, accessibility audit, and performance/offline testing.
+  - Execute User Acceptance Testing (UAT) for the Thakurgaon pilot scope.
+- **Deliverables:** Integrated applications and QA/security/UAT sign-off reports in `docs/06-testing/`.
+- **Acceptance Criteria:** All critical/high defects resolved, security & legal compliance review passed, and UAT approved.
+- **Exit Conditions:** Pilot release readiness approved.
+- **Current Status:** `NOT_STARTED`
+
+---
+
+## Phase 11 — Deployment and Pilot Release
+
+- **Objective:** Deploy production infrastructure on Cloudflare, publish the website and signed Android APK, seed initial verified Thakurgaon data, and launch the pilot.
+- **Dependencies:** Phase 10 completed.
+- **Major Tasks:**
+  - Provision Cloudflare Workers, R2, DNS, CDN, WAF, and Hyperdrive/Neon production environments.
+  - Build signed release Android APK, generate checksums, and publish via the official website with installation instructions.
+  - Seed initial human-verified Thakurgaon healthcare records.
+  - Enable monitoring, alerting, and launch the Thakurgaon pilot.
+- **Deliverables:** Production deployment, signed APK distribution, verified pilot dataset, and release docs in `docs/07-deployment/`.
+- **Acceptance Criteria:** Public website, Admin portal, API, and signed APK download operate reliably under monitoring.
+- **Exit Conditions:** Pilot live and stable.
+- **Current Status:** `NOT_STARTED`
+
+---
+
+## Phase 12 — Operations and Continuous Improvement
+
+- **Objective:** Maintain platform reliability, keep healthcare information accurate through periodic re-verification, and iterate based on pilot feedback.
+- **Dependencies:** Phase 11 completed.
+- **Major Tasks:**
+  - Monitor uptime, errors, and security alerts; manage backups and incidents.
+  - Execute scheduled re-verification of hospital, doctor, diagnostic, and pharmacy records.
+  - Triage user feedback, fix bugs, and plan post-pilot expansion across Bangladesh.
+- **Deliverables:** Operational runbooks, verification logs, and iteration plans in `docs/08-operations/`.
+- **Acceptance Criteria:** SLAs/verification cadences met and post-pilot roadmap updated.
+- **Exit Conditions:** Ongoing lifecycle phase.
+- **Current Status:** `NOT_STARTED`

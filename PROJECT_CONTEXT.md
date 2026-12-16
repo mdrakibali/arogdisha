@@ -1,0 +1,189 @@
+# Project Context — Arogdisha (আরোগদিশা)
+
+This document is the central context reference for developers, product contributors, and AI coding agents working on **Arogdisha**.
+
+---
+
+## 1. Product Identity
+
+- **Product Name:** Arogdisha
+- **Bengali Name:** আরোগদিশা
+- **Repository Name:** `arogdisha` (Monorepo architecture)
+- **Category:** HealthTech and CivicTech
+- **Bengali Tagline:** সঠিক তথ্য, সুস্থতার পথে।
+- **English Tagline:** Your direction to better healthcare.
+- **License:** MIT (`Copyright (c) 2026 Md Rakib Ali`)
+- **Initial Target Area:** Thakurgaon, Bangladesh (specifically **Thakurgaon 250-bed General Hospital** and its surrounding healthcare ecosystem)
+- **Future Target Area:** Bangladesh
+- **Platforms:** Public Website, Android Mobile Application, and Administration & Data Moderation Portal
+
+---
+
+## 2. Project Background & Vision
+
+### Background
+
+Navigating public and private healthcare in regional Bangladesh can be confusing for ordinary citizens, especially those traveling from rural areas or managing urgent care for family members. Missing schedules, unclear hospital layouts, opaque diagnostic pricing, and informal intermediaries create friction and financial strain.
+
+### Product Vision
+
+Arogdisha aims to serve as a trustworthy, Bengali-first civic healthcare navigation and transparency companion—making verified facility, service, pricing, and location information accessible to everyone, online and offline.
+
+---
+
+## 3. Decision & Evidence Classification
+
+To prevent premature assumptions or fabricated claims, all project statements are classified below:
+
+### Confirmed Decisions
+
+- **Product identity & mission:** Independent citizen-centric healthcare navigation and transparency platform starting in Thakurgaon, Bangladesh.
+- **License:** MIT License (verified in `LICENSE`).
+- **Repository structure:** Monorepo (`arogdisha`).
+- **Development strategy:** Documentation-first, frontend-first, API-contract-first, security-conscious iterative SDLC.
+- **Platforms:** Public Website (usable independently), Android Mobile Application, and Administration & Data Moderation Portal.
+- **Android initial distribution:** Direct signed APK download via the official Arogdisha website rather than Google Play Store.
+- **Medical & institutional boundary:** Not an official government app; not a medical diagnosis or prescription tool.
+
+### Proposed Decisions *(Pending Phase 04 / Phase 08 Validation & ADRs)*
+
+- **Monorepo tooling:** npm Workspaces, Turborepo, TypeScript.
+- **Web & Admin:** ViNext (preferred) with Next.js + OpenNext as fallback, React, Tailwind CSS v4, shadcn/ui.
+- **Android:** React Native, Expo, Expo Router, NativeWind, Expo SQLite, Expo SecureStore.
+- **Shared frontend:** TanStack Query, Zod, React Hook Form, Zustand (when justified), shared API contracts & mock API layer.
+- **Backend:** Hono, TypeScript, REST API, OpenAPI, Modular Monolith Architecture.
+- **Database:** Neon PostgreSQL (preferred over Cloudflare D1), Drizzle ORM, Cloudflare Hyperdrive.
+- **Authentication:** Better Auth.
+- **Infrastructure:** Cloudflare Workers, R2, DNS, CDN, Turnstile, rate limiting, WAF. (KV, Queues, Cron Triggers, Workflows, Durable Objects, Workers AI, Vectorize only if justified.)
+- **Maps:** MapLibre + OpenStreetMap data + production-appropriate tile provider.
+- **Engineering tools:** GitHub Actions, ESLint, Prettier, Vitest, Playwright, React Native Testing Library, Maestro, Figma.
+
+### Research Hypotheses *(Unvalidated — To Be Tested in Phase 01)*
+
+- Citizens in Thakurgaon face significant friction finding accurate hospital department locations, doctor schedules, and diagnostic prices.
+- Clear navigation and transparent pricing can reduce dependency on informal brokers (*dalals*).
+- Rural, elderly, and low-income users benefit from a Bengali-first, low-literacy-friendly UI and offline-capable Android app.
+- Community-submitted corrections and updates can scale data freshness if gated by human moderation.
+
+### Pending Validation
+
+- Actual availability, format, and update frequency of hospital, doctor, diagnostic, and pharmacy data in Thakurgaon.
+- User willingness to download and install an Android APK outside Google Play Store.
+- Technical compatibility of ViNext, Expo/NativeWind, MapLibre, Better Auth, Neon, and Hyperdrive.
+- Legal, privacy, and compliance requirements for publishing facility prices, user feedback, and harassment/incident reports in Bangladesh.
+
+### Out-of-Scope Items
+
+- Automated medical diagnosis, symptom checking, or clinical decision support.
+- Prescriptions, telemedicine consultations, or electronic health records (EHR).
+- Official government hospital management or booking integration (unless formally partnered in the future).
+- Scraping or unauthorized access to restricted hospital internal systems.
+- Publishing unverified allegations against identifiable individuals.
+
+---
+
+## 4. Target Audience
+
+Preliminary segments to validate in Phase 01:
+
+- Patients and patient family members / caregivers
+- Rural, elderly, and low-income citizens
+- People with limited digital literacy
+- Nurses, healthcare workers, and community volunteers
+- Diagnostic service providers and pharmacy operators
+- Data moderators and administrators
+
+---
+
+## 5. Product Objectives & Proposed Capabilities
+
+### Objectives
+
+- Make healthcare information accessible to ordinary citizens.
+- Reduce dependency on brokers and unnecessary intermediaries.
+- Help patients navigate hospitals and healthcare facilities.
+- Improve transparency around diagnostic test and medicine pricing.
+- Improve access to doctor schedules and healthcare service information.
+- Help citizens discover pharmacies and diagnostic centers with reliable location/navigation data.
+- Enable safe reporting and correction of inaccurate information.
+- Support community-driven information collection with human verification.
+- Improve accessibility for rural, elderly, and low-income populations.
+
+### Proposed Capabilities *(Candidates, Not Approved MVP)*
+
+- Hospital directory and hospital navigation guide
+- Department and service information
+- Doctor directory and schedules
+- Diagnostic center directory and test price comparison
+- Pharmacy directory, medicine information, and price comparison
+- Map and location-based discovery
+- Emergency contact information
+- Search and filtering
+- Information correction requests and community data contribution
+- Data verification and moderation
+- Patient experience feedback and safe harassment/incident reporting
+- Bengali-first accessible UI and offline information access
+- Android APK distribution via the official website
+
+---
+
+## 6. Frontend-First Development Strategy
+
+1. Define preliminary domain models and shared API contracts before frontend implementation.
+2. Build Web, Android, and Admin frontends using mock data and mock API implementations.
+3. Never embed business data directly inside UI components.
+4. Keep frontend code strictly decoupled from database and server implementation details.
+5. Validate UX, workflows, and moderation needs through frontend review before finalizing backend architecture (Phase 08).
+6. Recognize that frontend completion does not replace backend feasibility, security, and privacy engineering.
+
+---
+
+## 7. Data Collection, Verification & Security Principles
+
+### Data & Verification
+
+- **Human-in-the-loop:** Community contributions and correction requests must pass human moderation before public visibility.
+- **Provenance & freshness:** Healthcare service and pricing records should track source and last-verified timestamps.
+- **No fabricated data:** Never invent hospital statistics, interviews, prices, or verified records.
+
+### Security & Privacy
+
+- **Data minimization:** Do not collect patient medical records, NID numbers, or unnecessary PII.
+- **Reporter safety:** Protect complainants and contributors from retaliation; never publish unverified allegations against identifiable individuals.
+- **Clean boundaries:** Never expose server-only logic or credentials to client apps; never commit private research data.
+- **Compliance gate:** Complete a legal and privacy compliance review before public pilot deployment.
+
+---
+
+## 8. Android Distribution Strategy
+
+- Initial distribution will occur directly via HTTPS on the official Arogdisha website (not Google Play Store).
+- Future release engineering (Phases 04, 07, 11) must address: signed release APKs, secure signing key management, SHA-256 checksum verification, release versioning and notes, clear Bengali installation instructions, update notifications, Android developer verification requirements, and secure update procedures.
+- The public website must remain fully usable independently of the Android app.
+
+---
+
+## 9. Current Project Status & Open Questions
+
+- **Current Status:** Phase 00 (`IN_PROGRESS`) — establishing documentation, governance, and repository hygiene. No field research or technical PoCs have been conducted yet.
+- **Open Questions:**
+  1. What is the sustainable verification cadence for diagnostic prices and doctor schedules in Thakurgaon?
+  2. Which MVP subset delivers the highest citizen value with manageable moderation overhead?
+  3. Does ViNext satisfy all Cloudflare deployment and React ecosystem requirements, or is the Next.js + OpenNext fallback needed?
+  4. What legal safeguards are required for patient experience feedback and harassment/incident reporting?
+- **Pending Decisions:**
+  - Formal MVP scope (Phase 02)
+  - Technology PoC sign-offs and ADRs (Phase 04)
+  - Backend database and auth finalization (Phase 08)
+
+---
+
+## 10. Authoritative References
+
+- [README.md](./README.md)
+- [PROJECT_ROADMAP.md](./PROJECT_ROADMAP.md)
+- [DEVELOPMENT_PROGRESS.md](./DEVELOPMENT_PROGRESS.md)
+- [AGENTS.md](./AGENTS.md)
+- [CONTRIBUTING.md](./CONTRIBUTING.md)
+- [SECURITY.md](./SECURITY.md)
+- [docs/README.md](./docs/README.md)
