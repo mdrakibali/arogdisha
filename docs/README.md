@@ -2,7 +2,7 @@
 
 Welcome to the central documentation index for **Arogdisha (আরোগদিশা)** — an independent, citizen-centric healthcare navigation and transparency platform starting in Thakurgaon, Bangladesh.
 
-> **Current Phase:** Phase 00 — Project Initialization & Documentation Foundation (`IN_PROGRESS` / pending review)
+> **Current Phase:** Phase 01 — Completed with deferred field validation (`COMPLETED` Discovery Foundation; Field Validation deferred to Phase 07) | **Phase 02:** `READY`
 
 ## Root Project Documents
 
@@ -21,7 +21,7 @@ Welcome to the central documentation index for **Arogdisha (আরোগদি�
 
 | Directory | Purpose | Responsible Phase(s) | Status |
 | --- | --- | --- | --- |
-| [01-discovery](./01-discovery/README.md) | Field research plans, user research, competitor analysis, data source mapping | Phase 01 | `NOT_STARTED` |
+| [01-discovery](./01-discovery/README.md) | Field research plans, user research, competitor analysis, data source mapping | Phase 01 | `COMPLETED` *(deferred field validation)* |
 | [02-requirements](./02-requirements/README.md) | PRD, SRS, MVP scope, business rules, user stories, preliminary domain model | Phase 02 | `NOT_STARTED` |
 | [03-design](./03-design/README.md) | Information architecture, user flows, wireframes, design system, usability validation | Phase 03 | `NOT_STARTED` |
 | [04-engineering](./04-engineering/README.md) | Tech PoCs, monorepo setup, shared contracts, mock API guidelines, coding standards | Phase 04–07 | `NOT_STARTED` |
