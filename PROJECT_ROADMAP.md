@@ -17,7 +17,7 @@ This roadmap defines the 13-phase, frontend-first, documentation-first software 
 - **Deliverables:** All Phase 00 root and `docs/` foundation files.
 - **Acceptance Criteria:** All required documents are consistent, free of fabricated data/claims, follow frontend-first sequencing, and pass local validation checks.
 - **Exit Conditions:** Project owner reviews and approves Phase 00 deliverables.
-- **Current Status:** `IN_PROGRESS`
+- **Current Status:** `COMPLETED` *(Verified on `develop` via PR `#1`)*
 
 ---
 
@@ -25,22 +25,23 @@ This roadmap defines the 13-phase, frontend-first, documentation-first software 
 
 - **Objective:** Validate problem hypotheses, map the Thakurgaon healthcare ecosystem, identify reliable data sources, and assess operational/legal feasibility.
 - **Dependencies:** Phase 00 completed.
+- **Owner Deferral Exception (`2026-12-16`):** Discovery Foundation (Milestone A) is approved and complete. Actual field validation (Milestone B: patient/caregiver/health-worker interviews and on-site observations) is **explicitly deferred** to **Phase 07 — Admin Frontend and Product Validation**. Phase 02 proceeds using desk research, public data, competitor analysis, and documented assumptions.
 - **Major Tasks:**
   - Design ethical, privacy-safe field research plan (no patient medical records or NID collection).
-  - Conduct user discovery with target segments in Thakurgaon.
-  - Map Thakurgaon 250-bed General Hospital departments, nearby diagnostic centers, and pharmacies.
+  - Conduct user discovery with target segments in Thakurgaon *(deferred to Phase 07)*.
+  - Map Thakurgaon 250-bed General Hospital departments, nearby diagnostic centers, and pharmacies *(desk registry complete; on-site mapping deferred to Phase 07)*.
   - Analyze existing healthcare/civic solutions and data verification constraints.
-- **Deliverables:** Research plan, anonymized discovery synthesis, ecosystem map, competitor analysis, and feasibility report in `docs/01-discovery/`.
-- **Acceptance Criteria:** Problem hypotheses are explicitly confirmed, refined, or rejected with traceable, non-PII evidence.
-- **Exit Conditions:** Discovery findings reviewed and approved to inform MVP scoping.
-- **Current Status:** `NOT_STARTED`
+- **Deliverables:** Research plan, desk research, competitor analysis, field instruments, data catalog, feasibility report, risk register, and discovery report in `docs/01-discovery/`.
+- **Acceptance Criteria:** Problem hypotheses are framed with desk evidence; field validation instruments are ready; deferral risks and mandatory Phase 07 validation checkpoint are documented.
+- **Exit Conditions:** Discovery Foundation approved by project owner with explicit deferral exception.
+- **Current Status:** `COMPLETED` *(Completed with deferred field validation — Milestone B deferred to Phase 07)*
 
 ---
 
 ## Phase 02 — Requirements Engineering
 
 - **Objective:** Translate validated discovery insights into an approved MVP scope, functional/non-functional requirements, and a database-agnostic preliminary domain model.
-- **Dependencies:** Phase 01 completed.
+- **Dependencies:** Phase 01 Discovery Foundation completed (proceeding under owner-approved field validation deferral; requirements will be assumption-driven until Phase 07 validation).
 - **Major Tasks:**
   - Author PRD and SRS.
   - Define MVP feature matrix, out-of-scope boundaries, and business/moderation rules.
@@ -49,7 +50,7 @@ This roadmap defines the 13-phase, frontend-first, documentation-first software 
 - **Deliverables:** PRD, SRS, MVP scope, business rules, user stories, preliminary domain model, and NFRs in `docs/02-requirements/`.
 - **Acceptance Criteria:** Every MVP capability has clear acceptance criteria, verification rules, and privacy boundaries.
 - **Exit Conditions:** MVP scope and requirements signed off by project owner.
-- **Current Status:** `NOT_STARTED`
+- **Current Status:** `NOT_STARTED` *(READY to proceed)*
 
 ---
 
@@ -120,11 +121,12 @@ This roadmap defines the 13-phase, frontend-first, documentation-first software 
 - **Dependencies:** Phases 05 and 06 completed (or sufficiently mature for integrated validation).
 - **Major Tasks:**
   - Implement moderation queues, facility/price verification workflows, and safe incident/correction review UIs.
-  - Conduct frontend usability validation and requirements refinement.
-  - Update domain models and contracts based on validation feedback.
-- **Deliverables:** Admin frontend application, validation report, and refined requirements/contracts.
-- **Acceptance Criteria:** Moderators can complete verification workflows against mock APIs; frontend requirements are stabilized.
-- **Exit Conditions:** Frontend product experience validated and approved to drive backend architecture.
+  - **Execute deferred Phase 01 Milestone B field research** (patient, caregiver, health worker, and service provider interviews + non-intrusive Thakurgaon observations) using functional frontend prototypes.
+  - Conduct frontend usability validation and requirements refinement against real user feedback.
+  - Update domain models and contracts based on field and usability validation.
+- **Deliverables:** Admin frontend application, sanitized field validation findings (`docs/01-discovery/field-research/FINDINGS_TEMPLATE.md`), usability validation report, and refined requirements/contracts.
+- **Acceptance Criteria:** Moderators can complete verification workflows against mock APIs; deferred field research and usability validation are completed and documented; frontend requirements are stabilized.
+- **Exit Conditions:** **Mandatory Validation Checkpoint:** Field research and usability validation must be completed and reviewed before detailed backend architecture (Phase 08) and production release (Phase 11).
 - **Current Status:** `NOT_STARTED`
 
 ---

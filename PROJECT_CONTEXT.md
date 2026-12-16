@@ -38,7 +38,7 @@ To prevent premature assumptions or fabricated claims, all project statements ar
 ### Confirmed Decisions
 
 - **Product identity & mission:** Independent citizen-centric healthcare navigation and transparency platform starting in Thakurgaon, Bangladesh.
-- **License:** MIT License (verified in `LICENSE`).
+- **Approved Research Deferral (2026-12-16):** The project owner has approved **Discovery Foundation (Phase 01 Milestone A)** and explicitly **deferred actual field research / Milestone B** until **Phase 07 — Admin Frontend and Product Validation**. Initial Phase 02 requirements and Phases 03–07 frontend prototypes will proceed as **assumption-driven**, subject to a **mandatory field & usability validation checkpoint before Phase 08 (Backend System Architecture) and Phase 11 (Production Release)**.
 - **Repository structure:** Monorepo (`arogdisha`).
 - **Development strategy:** Documentation-first, frontend-first, API-contract-first, security-conscious iterative SDLC.
 - **Platforms:** Public Website (usable independently), Android Mobile Application, and Administration & Data Moderation Portal.
@@ -165,7 +165,7 @@ Preliminary segments to validate in Phase 01:
 
 ## 9. Current Project Status & Open Questions
 
-- **Current Status:** Phase 00 (`IN_PROGRESS`) — establishing documentation, governance, and repository hygiene. No field research or technical PoCs have been conducted yet.
+- **Current Status:** Phase 01 is **Completed with deferred field validation** (`COMPLETED` — Discovery Foundation / Milestone A complete; Field Validation / Milestone B **deferred** by project owner decision on `2026-12-16` to **Phase 07**). **Phase 02 — Requirements Engineering** is **READY** to proceed on an assumption-driven basis. No technical PoCs have been executed yet.
 - **Open Questions:**
   1. What is the sustainable verification cadence for diagnostic prices and doctor schedules in Thakurgaon?
   2. Which MVP subset delivers the highest citizen value with manageable moderation overhead?
