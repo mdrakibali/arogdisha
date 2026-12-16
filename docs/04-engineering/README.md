@@ -1,0 +1,26 @@
+# 04 — Frontend & Monorepo Engineering
+
+## Purpose
+
+Documents technology compatibility proofs of concept, monorepo setup, shared API contracts, design tokens, mock API infrastructure, and frontend engineering standards across Web, Android, and Admin interfaces.
+
+## Expected Documents
+
+- Technology compatibility PoC reports (e.g., ViNext, Expo/NativeWind, MapLibre)
+- Monorepo structure and workspace conventions
+- Shared API contract and Zod schema guidelines
+- Mock API infrastructure and mock dataset rules
+- Frontend testing and linting standards
+- Agent engineering rules and skill configurations (Phase 04)
+
+## Responsible Development Phase
+
+- **Phase 04 — Frontend Engineering Foundation** (with updates during Phases 05–07)
+
+## Current Completion Status
+
+- `NOT_STARTED`
+
+## Dependencies
+
+- Phase 03 — Product Design and UI/UX
