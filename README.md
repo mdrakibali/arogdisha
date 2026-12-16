@@ -3,7 +3,7 @@
 **সঠিক তথ্য, সুস্থতার পথে।**  
 *Your direction to better healthcare.*
 
-> **Project Status:** Phase 01 — Completed with deferred field validation (`COMPLETED` Discovery Foundation; Milestone B field validation deferred to Phase 07) | **Phase 02 — Requirements Engineering:** `READY`.  
+> **Project Status:** Phase 02 — Requirements Engineering (`IN_REVIEW`: assumption-driven PRD, SRS, MVP scope, domain model, and API contract overview awaiting owner review; Phase 01 Milestone B field validation deferred to Phase 07).  
 > No application code, dependencies, or live deployments exist yet.
 
 ---

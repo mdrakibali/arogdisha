@@ -12,8 +12,8 @@
 
 ## Current Phase
 
-- **Active Phase:** Phase 01 — Completed with deferred field validation (`COMPLETED` exception) | **Phase 02 — Requirements Engineering:** `NOT_STARTED` (READY)
-- **Milestone Status:** Discovery Foundation (Milestone A): `COMPLETED` | Field Validation (Milestone B): `NOT_STARTED` (**DEFERRED** to Phase 07 by owner decision on `2026-12-16`)
+- **Active Phase:** Phase 02 — Requirements Engineering (`IN_REVIEW`)
+- **Milestone Status:** Phase 01 Discovery Foundation: `COMPLETED` | Phase 01 Field Validation (Milestone B): `NOT_STARTED` (**DEFERRED** to Phase 07) | Phase 02 Requirements Baseline: `IN_REVIEW`
 
 ---
 
@@ -23,7 +23,7 @@
 | --- | --- | --- |
 | Phase 00 | Project Initialization & Documentation Foundation | `COMPLETED` |
 | Phase 01 | Product Discovery and Research | `COMPLETED` *(with deferred field validation)* |
-| Phase 02 | Requirements Engineering | `NOT_STARTED` *(READY)* |
+| Phase 02 | Requirements Engineering | `IN_REVIEW` |
 | Phase 03 | Product Design and UI/UX | `NOT_STARTED` |
 | Phase 04 | Frontend Engineering Foundation | `NOT_STARTED` |
 | Phase 05 | Web Frontend Development | `NOT_STARTED` |
@@ -48,9 +48,13 @@
 
 ---
 
+- **Phase 02 — Requirements Engineering (`IN_REVIEW`):** Created 16 requirements documents in `docs/02-requirements/` (`PRD.md`, `MVP_SCOPE.md`, `FEATURE_MATRIX.md`, `FUNCTIONAL_REQUIREMENTS.md`, `NON_FUNCTIONAL_REQUIREMENTS.md`, `SRS.md`, `BUSINESS_RULES.md`, `USER_ROLES.md`, `USER_STORIES.md`, `ACCEPTANCE_CRITERIA.md`, `DOMAIN_MODEL.md`, `API_CONTRACT_OVERVIEW.md`, `SUCCESS_METRICS.md`, `RISK_REGISTER.md`, `REQUIREMENTS_TRACEABILITY.md`, `REQUIREMENTS_REPORT.md`).
+
+---
+
 ## Work in Progress
 
-- **Phase 01 — Owner Decision (`2026-12-16`):** Discovery Foundation (Milestone A) approved. Field Validation (Milestone B) is **DEFERRED** to **Phase 07 — Admin Frontend and Product Validation**. Phase 02 is **READY** to proceed on an assumption-driven basis using desk research, competitor analysis, and provisional personas/journeys, subject to a **mandatory validation checkpoint before Phase 08 (Backend System Architecture) and Phase 11 (Production Release)**.
+- **Phase 02 Owner Review:** Awaiting project owner review and sign-off on the proposed Release 1.0 MVP scope and requirements baseline before starting Phase 03.
 
 ---
 
@@ -87,6 +91,6 @@
 
 ## Next Recommended Action
 
-1. Finalize Git commit/PR for `docs/phase-01-product-discovery` into `develop`.
-2. Authorize **Phase 02 — Requirements Engineering** (assumption-driven MVP scoping and preliminary domain model).
-3. Execute deferred Milestone B field validation during **Phase 07** before Phase 08 backend architecture.
+1. Review Phase 02 requirements & proposed Release 1.0 MVP scope (`docs/02-requirements/REQUIREMENTS_REPORT.md`).
+2. Authorize **Phase 03 — Product Design and UI/UX** upon approval.
+3. Maintain the mandatory Phase 07 field & usability validation checkpoint before Phase 08 and Phase 11.

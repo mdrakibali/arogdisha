@@ -165,7 +165,7 @@ Preliminary segments to validate in Phase 01:
 
 ## 9. Current Project Status & Open Questions
 
-- **Current Status:** Phase 01 is **Completed with deferred field validation** (`COMPLETED` — Discovery Foundation / Milestone A complete; Field Validation / Milestone B **deferred** by project owner decision on `2026-12-16` to **Phase 07**). **Phase 02 — Requirements Engineering** is **READY** to proceed on an assumption-driven basis. No technical PoCs have been executed yet.
+- **Current Status:** Phase 02 — Requirements Engineering (`IN_REVIEW`) — Complete assumption-driven requirements foundation (PRD, SRS, proposed Release 1.0 MVP scope, 31 features, 25 FRs, 24 NFRs, 29 BRs, conceptual domain model, and API contract overview) documented in `docs/02-requirements/`, awaiting owner sign-off. Phase 01 Milestone B field validation remains deferred to **Phase 07**, and no technical PoCs or application code have been executed yet.
 - **Open Questions:**
   1. What is the sustainable verification cadence for diagnostic prices and doctor schedules in Thakurgaon?
   2. Which MVP subset delivers the highest citizen value with manageable moderation overhead?
