@@ -50,7 +50,7 @@ This roadmap defines the 13-phase, frontend-first, documentation-first software 
 - **Deliverables:** PRD, SRS, MVP scope, business rules, user stories, preliminary domain model, and NFRs in `docs/02-requirements/`.
 - **Acceptance Criteria:** Every MVP capability has clear acceptance criteria, verification rules, and privacy boundaries.
 - **Exit Conditions:** MVP scope and requirements signed off by project owner.
-- **Current Status:** `NOT_STARTED` *(READY to proceed)*
+- **Current Status:** `IN_REVIEW` *(Assumption-driven requirements baseline complete; awaiting owner sign-off)*
 
 ---
 
