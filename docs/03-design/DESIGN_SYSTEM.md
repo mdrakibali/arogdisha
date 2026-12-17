@@ -29,7 +29,7 @@ Verified via Figma `get_variable_defs` on `4:103` (`01 — Homepage / Desktop`) 
 
 | Language / Role | Font Family | Usage Notes |
 | --- | --- | --- |
-| **Bengali UI & Content** | `Hind Siliguri` | Primary interface language across public pages, headings, cards, buttons, and Bengali forms |
+| **Bengali UI & Content** | `Baloo Da 2` | Primary interface language across public pages, headings, cards, buttons, and Bengali forms |
 | **English UI & Metadata** | `Manrope` | Brand wordmark context, Admin workspace (`D01`–`D19`), test codes, numbers, and bilingual labels |
 
 - **Scale & Hierarchy (Observed across `4:103`, `52:158`, `51:158`, `52:587`):**

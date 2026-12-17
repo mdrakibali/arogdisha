@@ -6,7 +6,7 @@
     "./globals.css": "./src/globals.css"
   },
   "dependencies": {
-    "@fontsource/hind-siliguri": "^5.2.6",
+    "@fontsource/baloo-da-2": "5.3.0",
     "@fontsource/manrope": "^5.2.6",
     "shadcn": "^4.24.1",
     "tailwindcss": "^4.1.0",

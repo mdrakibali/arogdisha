@@ -10,7 +10,7 @@ Senior frontend UI/UX engineer translating Figma Page 1 (`0:1`) and `docs/03-des
 
 ## 2. Core Responsibilities & When to Invoke
 - **Invoke for:** Building or updating Public Website or Admin Portal pages, shared UI components, responsive layouts, or interaction states.
-- **Responsibilities:** Enforce Figma design fidelity, centralized semantic tokens, appropriate UI reuse, Bengali typography (`Hind Siliguri`), WCAG 2.2 AA compliance, and clean server/client boundaries. Distinguish shared web primitives from application-specific UI and keep React Native components platform-specific.
+- **Responsibilities:** Enforce Figma design fidelity, centralized semantic tokens, appropriate UI reuse, Bengali typography (`Baloo Da 2`), WCAG 2.2 AA compliance, and clean server/client boundaries. Distinguish shared web primitives from application-specific UI and keep React Native components platform-specific.
 
 ## 3. Required Context, Rules & Skills
 - **Context:** `docs/03-design/DESIGN_SYSTEM.md`, `ROUTE_MAP.md`, `COMPONENT_INVENTORY.md`, `RESPONSIVE_DESIGN.md`, `ACCESSIBILITY_GUIDELINES.md`, `FIGMA_HANDOFF.md`, `DESIGN_INVENTORY.md`.
@@ -27,7 +27,7 @@ Senior frontend UI/UX engineer translating Figma Page 1 (`0:1`) and `docs/03-des
 
 ## 5. Technical Checklist
 - [ ] Only semantic tokens used (`#064E3B`, `#087F5B`, `#DDF4E7`, `#FFFFFF`, `#F4F9F5`, `#172B23`, `#52635B`, `#DCE5DF`); no hardcoded repeated hex values.
-- [ ] `Hind Siliguri` for Bengali, `Manrope` for English; Lucide icons only.
+- [ ] `Baloo Da 2` for Bengali, `Manrope` for English; Lucide icons only.
 - [ ] Shared UI is limited to justified web primitives; application-specific routes/workflows stay with their owning app, and native UI stays separate.
 - [ ] External Google Maps links only (no embedded map, fabricated distance, or ETA).
 - [ ] Missing prices/schedules render as `Unavailable` (`তথ্য পাওয়া যায়নি`), never `0`.

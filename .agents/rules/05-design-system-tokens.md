@@ -17,7 +17,7 @@ Preserve visual consistency with Figma Page 1 (`0:1`) and `docs/03-design/DESIGN
   - `--foreground`: `#172B23` · `--muted-foreground`: `#52635B`
   - `--border`: `#DCE5DF`
 - Use light-first semantic tokens (`bg-background`, `text-foreground`, `bg-primary`, `border-border`); dark mode is not part of Release `1.0`.
-- Configure `Hind Siliguri` for Bengali UI/content and `Manrope` for English UI/Admin metadata.
+- Configure `Baloo Da 2` for Bengali UI/content and `Manrope` for English UI/Admin metadata.
 - Render the `arogdisha` logo (`62:239`) with complete pin+arrow icon and lowercase wordmark together (`#064E3B` on light, `#FFFFFF` on dark).
 - Use `lucide-react` for all icons and `shadcn/ui` for primitives.
 

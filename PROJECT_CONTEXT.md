@@ -49,7 +49,7 @@ To prevent premature assumptions or fabricated claims, all project statements ar
 ### Confirmed Phase 04B Decisions
 
 - **Monorepo tooling:** npm Workspaces, Turborepo, and strict TypeScript.
-- **Web & Admin foundation:** ViNext with React, Tailwind CSS v4, shadcn/ui, Lucide icons, `Hind Siliguri` (BN), and `Manrope` (EN). Local production builds and SSR previews passed; production Cloudflare deployment is not validated.
+- **Web & Admin foundation:** ViNext with React, Tailwind CSS v4, shadcn/ui, Lucide icons, `Baloo Da 2` (BN), and `Manrope` (EN). Local production builds and SSR previews passed; production Cloudflare deployment is not validated.
 - **Shared frontend foundation:** `packages/ui`, `packages/design-tokens`, `packages/contracts`, and `packages/mock-api`; no backend or database implementation.
 
 ### Proposed Decisions *(Pending Later-Phase Validation & ADRs)*

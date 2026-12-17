@@ -57,7 +57,7 @@ When the user **explicitly requests `Fast Implementation Mode`** for a task, the
 | Agent | Role & Write Scope | When to Invoke |
 | --- | --- | --- |
 | `architect` | Read-only | Workspace ownership, dependency direction, contracts, runtime compatibility, route ownership, ADRs |
-| `ui-ux` | Scoped UI writes | App-owned UI vs. shared web primitives, Figma, tokens, Bengali `Hind Siliguri`, WCAG 2.2 AA |
+| `ui-ux` | Scoped UI writes | App-owned UI vs. shared web primitives, Figma, tokens, Bengali `Baloo Da 2`, WCAG 2.2 AA |
 | `debugger` | Diagnostic / minimal fix | Workspace-scoped build, runtime, TypeScript, lint, or test failures + regression tests |
 | `reviewer` | Read-only (evidence-based) | Cross-workspace imports, server-only leakage, duplicate contracts, strict types, duplication, and tests |
 | `verifier` | Read-only (command checks) | Affected-workspace and repository-wide format, lint, typecheck, tests, builds, a11y, and links |
@@ -77,7 +77,7 @@ When the user **explicitly requests `Fast Implementation Mode`** for a task, the
 | Define or validate shared TypeScript/Zod API contracts | [api-contracts](./.agents/skills/api-contracts/SKILL.md) |
 | Verify healthcare data provenance & multi-chamber/blood-bank rules | [healthcare-data-verification](./.agents/skills/healthcare-data-verification/SKILL.md) |
 | Implement/review contributions, staged edits, reviews & complaints | [content-moderation](./.agents/skills/content-moderation/SKILL.md) |
-| Audit WCAG 2.2 AA & Bengali `Hind Siliguri` accessibility | [accessibility-audit](./.agents/skills/accessibility-audit/SKILL.md) |
+| Audit WCAG 2.2 AA & Bengali `Baloo Da 2` accessibility | [accessibility-audit](./.agents/skills/accessibility-audit/SKILL.md) |
 | Audit Google Auth, RBAC, ownership & secret hygiene | [security-audit](./.agents/skills/security-audit/SKILL.md) |
 | Draft Conventional Commits (respecting Section 8) | [git-commit](./.agents/skills/git-commit/SKILL.md) |
 | Terse prose or terse review comments on explicit request | [caveman](./.agents/skills/caveman/SKILL.md), [caveman-review](./.agents/skills/caveman-review/SKILL.md) |
