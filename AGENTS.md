@@ -64,7 +64,7 @@ Execute every engineering and documentation task in this order (see [.agents/ORC
 
 | Task | Skill |
 | --- | --- |
-| Translate Figma Page 1 frames to Arogdisha UI | [figma-to-arogdisha](./.agents/skills/figma-to-arogdisha/SKILL.md) |
+| Translate Figma Page 1 frames to Arogdisha UI *(auto-activate whenever a Figma URL is shared)* | [figma-to-arogdisha](./.agents/skills/figma-to-arogdisha/SKILL.md) |
 | Design or refine UI hierarchy and layout | [frontend-design](./.agents/skills/frontend-design/SKILL.md) |
 | Add or customize `shadcn/ui` primitives | [shadcn](./.agents/skills/shadcn/SKILL.md) |
 | Optimize React/Next/ViNext rendering & client boundaries | [vercel-react-best-practices](./.agents/skills/vercel-react-best-practices/SKILL.md) |

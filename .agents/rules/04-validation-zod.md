@@ -14,7 +14,7 @@ Enforce consistent, boundary-safe input and contract validation in both client f
 - Enforce server-side Zod validation on **every** mutation (contributions, corrections, reviews, complaints, admin edits), even when validated on the client.
 - Enforce nullable pricing (`z.number().nonnegative().nullable()`)—never coerce missing prices to `0`.
 - Enforce controlled enum/taxonomy schemas for doctor specialties, Thakurgaon upazilas, and the 6 contribution categories (`doctor`, `clinic_diagnostic`, `blood_bank`, `pharmacy`, `ambulance`, `corrections`).
-- Associate validation errors programmatically with form fields (`aria-describedby` + `aria-live="polite"`) in plain Bengali for public forms and English for Admin.
+- Associate validation errors programmatically with form fields (`aria-describedby` + `aria-live="polite"`) in plain Bengali for public forms and English for Admin, using `useActionForm` (`useActionState` + `useTransition`), `FormActionState`, and `createValidationErrorState` from `@arogdisha/ui`.
 
 ## Prohibited Practices
 - Trusting client-only validation on mutations or skipping `safeParse` on URL search params.

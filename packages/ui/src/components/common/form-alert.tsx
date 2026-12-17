@@ -4,14 +4,17 @@ import { AlertCircle, CheckCircle2 } from "lucide-react"
 import type { FormAlertProps } from "../../types/form.type"
 
 export function FormAlert({
-  variant = "error",
+  variant,
   message,
+  state,
   actionLabel,
   actionHref,
 }: FormAlertProps) {
-  if (!message) return null
+  const resolvedMessage = message ?? state?.message
+  if (!resolvedMessage) return null
 
-  const isSuccess = variant === "success"
+  const isSuccess =
+    variant !== undefined ? variant === "success" : Boolean(state?.success)
 
   return (
     <div
@@ -29,7 +32,7 @@ export function FormAlert({
         <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
       )}
       <div className="flex flex-col gap-1">
-        <p className="font-medium">{message}</p>
+        <p className="font-medium">{resolvedMessage}</p>
         {actionLabel && actionHref ? (
           <a
             href={actionHref}
