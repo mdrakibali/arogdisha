@@ -58,7 +58,7 @@ export const HOSPITAL_GUIDE_DATA: HospitalGuideData = {
       id: "complaint-guide",
       title: "অভিযোগের নির্দেশনা",
       description: "সরকারি অভিযোগের মাধ্যম",
-      href: "/experiences",
+      href: "/complaints",
       ctaLabel: "তথ্য দেখুন",
     },
   ],

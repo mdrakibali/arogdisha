@@ -1,5 +1,6 @@
 "use client"
 
+import { ImageUploadDropzone } from "@/components/shared/image-upload-dropzone"
 import { CONTRIBUTE_UPAZILA_OPTIONS } from "@/mocks/contribute.mock"
 import type { SelectOption } from "@/types/contribute.type"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
@@ -116,13 +117,11 @@ export function FacilityBaseFields({
         error={errors?.mapsUrl}
       />
 
-      <FormInput
+      <ImageUploadDropzone
         id="facility-photo"
-        name="photoSource"
-        label="প্রতিষ্ঠানের ছবি"
-        defaultValue={inputs?.photoSource ?? ""}
-        placeholder="প্রকাশের অনুমতিসহ ছবি"
-        error={errors?.photoSource}
+        name="photoFile"
+        label="প্রতিষ্ঠানের ছবি (ঐচ্ছিক)"
+        hint="প্রকাশের অনুমতিসহ ছবি (PNG, JPG বা WebP, সর্বোচ্চ ৫ MB)"
       />
     </div>
   )

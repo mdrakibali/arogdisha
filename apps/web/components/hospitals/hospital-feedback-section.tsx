@@ -41,7 +41,7 @@ export function HospitalFeedbackSection({
               </p>
             </div>
             <div>
-              <LinkButton href="/experiences" variant="action" size="lg">
+              <LinkButton href="/complaints" variant="action" size="lg">
                 মতামত দিন
               </LinkButton>
             </div>

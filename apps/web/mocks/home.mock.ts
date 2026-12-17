@@ -123,19 +123,19 @@ export const HOME_EXPERIENCE_TOPICS: readonly ExperienceTopicItem[] = [
     id: "topic-broker",
     title: "দালাল ও হয়রানি",
     description: "সেবা নিতে গিয়ে হয়রানির অভিজ্ঞতা",
-    href: "/experiences",
+    href: "/complaints",
   },
   {
     id: "topic-fee",
     title: "ফি ও অপেক্ষা",
     description: "সেবার খরচ ও অপেক্ষার অভিজ্ঞতা",
-    href: "/experiences",
+    href: "/complaints",
   },
   {
     id: "topic-service",
     title: "সেবা ও আচরণ",
     description: "সেবার মান ও ব্যবহারের অভিজ্ঞতা",
-    href: "/experiences",
+    href: "/complaints",
   },
 ] as const
 

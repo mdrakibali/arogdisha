@@ -15,7 +15,7 @@ export const UTILITY_BAR_CONFIG = {
 export const PRIMARY_NAV_LINKS: readonly NavLinkItem[] = [
   { label: "হোম", href: "/" },
   { label: "হাসপাতাল", href: "/hospitals" },
-  { label: "অভিজ্ঞতা ও অভিযোগ", href: "/experiences" },
+  { label: "অভিযোগ", href: "/complaints" },
   { label: "ক্লিনিক ও ডায়াগনস্টিক", href: "/clinics" },
   { label: "ব্লাড ব্যাংক", href: "/blood-banks" },
 ] as const

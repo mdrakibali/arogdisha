@@ -22,7 +22,7 @@ export function CommunityExperiencesSection() {
             </p>
           </div>
 
-          <LinkButton href="/experiences" variant="action" size="lg">
+          <LinkButton href="/complaints" variant="action" size="lg">
             অভিজ্ঞতা লিখুন
           </LinkButton>
         </div>
@@ -53,7 +53,7 @@ export function CommunityExperiencesSection() {
         </div>
 
         <div>
-          <LinkButton href="/experiences" variant="outline" size="lg">
+          <LinkButton href="/complaints" variant="outline" size="lg">
             সব অভিযোগ ও অভিজ্ঞতা দেখুন
           </LinkButton>
         </div>

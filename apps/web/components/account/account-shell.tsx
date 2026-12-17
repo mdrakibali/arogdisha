@@ -1,0 +1,120 @@
+"use client"
+
+import type { ReactNode } from "react"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { cn } from "cn"
+
+import { signOutDemoUser } from "@/lib/demo-auth"
+import { ACCOUNT_NAV_ITEMS } from "@/mocks/account.mock"
+import type { AccountNavId } from "@/types/account.type"
+import { Button } from "@arogdisha/ui/components/ui/button"
+
+type AccountShellProps = {
+  readonly activeId: AccountNavId
+  readonly breadcrumbLabel: string
+  readonly title: string
+  readonly description: string
+  readonly children: ReactNode
+}
+
+export function AccountShell({
+  activeId,
+  breadcrumbLabel,
+  title,
+  description,
+  children,
+}: AccountShellProps) {
+  const router = useRouter()
+
+  function handleLogout() {
+    signOutDemoUser()
+    router.push("/login")
+  }
+
+  return (
+    <div className="bg-background">
+      <section aria-labelledby="account-page-heading" className="bg-muted py-9">
+        <div className="container space-y-3.5">
+          <nav
+            aria-label="ব্রেডক্রাম্ব"
+            className="flex flex-wrap items-center gap-2 text-sm font-medium text-muted-foreground sm:text-base"
+          >
+            <Link href="/" className="rounded-sm hover:text-primary">
+              হোম
+            </Link>
+            <span aria-hidden="true">/</span>
+            <Link href="/account" className="rounded-sm hover:text-primary">
+              আমার অ্যাকাউন্ট
+            </Link>
+            <span aria-hidden="true">/</span>
+            <span className="text-foreground">{breadcrumbLabel}</span>
+          </nav>
+
+          <h1
+            id="account-page-heading"
+            className="text-3xl font-bold leading-tight text-primary sm:text-[42px]"
+          >
+            {title}
+          </h1>
+          <p className="text-base text-muted-foreground sm:text-xl">
+            {description}
+          </p>
+        </div>
+      </section>
+
+      <section className="py-10">
+        <div className="container grid items-start gap-6 lg:grid-cols-12">
+          <aside
+            aria-label="অ্যাকাউন্ট মেনু"
+            className="space-y-3 rounded-xl border border-border bg-card p-5 lg:col-span-3"
+          >
+            <h2 className="text-xl font-bold text-primary">আমার অ্যাকাউন্ট</h2>
+
+            <nav className="flex flex-col gap-1.5">
+              <Link
+                href="/contribute"
+                className="rounded-lg bg-muted/60 px-3 py-2 text-base font-medium text-primary hover:bg-muted"
+              >
+                + নতুন তথ্য যোগ করুন
+              </Link>
+
+              {ACCOUNT_NAV_ITEMS.map((item) => {
+                const isActive = item.id === activeId
+                return (
+                  <Link
+                    key={item.id}
+                    href={item.href}
+                    aria-current={isActive ? "page" : undefined}
+                    className={cn(
+                      "rounded-lg px-3 py-2 text-base font-medium transition-colors",
+                      isActive
+                        ? "bg-accent font-semibold text-primary"
+                        : "text-foreground hover:bg-muted",
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                )
+              })}
+            </nav>
+
+            <div className="pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="default"
+                className="w-full text-primary"
+                onClick={handleLogout}
+              >
+                লগ আউট
+              </Button>
+            </div>
+          </aside>
+
+          <div className="space-y-5 lg:col-span-9">{children}</div>
+        </div>
+      </section>
+    </div>
+  )
+}

@@ -4,6 +4,7 @@ import { useState } from "react"
 
 import { ContributeSourceConsent } from "@/components/contribute/contribute-source-consent"
 import { ContributeSuccessCard } from "@/components/contribute/contribute-success-card"
+import { ImageUploadDropzone } from "@/components/shared/image-upload-dropzone"
 import { createContributeAction } from "@/lib/contribute-action"
 import { toggleFilterValue } from "@/lib/filter-utils"
 import {
@@ -132,13 +133,11 @@ export function DoctorContributeForm() {
         error={state.errors?.designation}
       />
 
-      <FormInput
+      <ImageUploadDropzone
         id="doctor-photo"
-        name="photoSource"
-        label="ডাক্তারের ছবি"
-        defaultValue={state.inputs?.photoSource ?? ""}
-        placeholder="প্রকাশের অনুমতিসহ ছবি (ঐচ্ছিক)"
-        error={state.errors?.photoSource}
+        name="photoFile"
+        label="ডাক্তারের ছবি (ঐচ্ছিক)"
+        hint="প্রকাশের অনুমতিসহ ছবি (PNG, JPG বা WebP, সর্বোচ্চ ৫ MB)"
       />
 
       <div className="space-y-4 rounded-xl border border-border bg-muted/60 p-4 sm:p-5">

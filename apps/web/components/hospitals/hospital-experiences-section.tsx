@@ -30,7 +30,7 @@ export function HospitalExperiencesSection({
             </p>
           </div>
           <LinkButton
-            href="/experiences"
+            href="/complaints"
             variant="action"
             size="lg"
             className="shrink-0 self-start md:self-auto"
@@ -66,7 +66,7 @@ export function HospitalExperiencesSection({
 
         <div>
           <LinkButton
-            href="/experiences"
+            href="/complaints"
             variant="outline"
             size="lg"
             className="bg-background"
