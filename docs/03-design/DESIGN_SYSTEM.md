@@ -52,11 +52,33 @@ Verified via Figma `get_variable_defs` on `4:103` (`01 — Homepage / Desktop`) 
 
 ---
 
-## 4. Brand Identity & Iconography
+## 4. Global CSS Architecture & Base Behavior (`packages/design-tokens/src/globals.css`)
 
-- **Logo (`62:239`):** Location-care pin+arrow symbol paired with custom lowercase English wordmark `arogdisha`.
-  - Use the complete icon and wordmark together; preserve original proportions.
-  - `#064E3B` emerald on light surfaces; `#FFFFFF` white on dark (`#064E3B`) surfaces (e.g., Admin sidebar).
-- **Icons:** **Lucide** icon set across category tiles, navigation, verification badges, and admin sidebar items.
-- **UI Primitives:** **shadcn/ui** component patterns (buttons, inputs, selects, dialogs/overlays, badges, tables, tabs, cards).
+- **Three Conceptual Layers:**
+  1. **Brand Palette (`:root`):** Approved Arogdisha hex palette (`#064E3B`, `#087F5B`, `#DDF4E7`, `#FFFFFF`, `#F4F9F5`, `#172B23`, `#52635B`, `#DCE5DF`) plus supporting status/scrollbar/shadow tokens.
+  2. **Semantic Light Theme (`:root, .light`):** Maps semantic tokens (`background`, `foreground`, `card`, `popover`, `primary`, `secondary`, `muted`, `accent`, `accent-foreground`, `action`, `destructive`, `border`, `input`, `ring`, `heading`, `link`, `success`, `warning`, `info`, `status-verified`/`pending`/`stale`/`rejected`, `chart-1`–`5`, `sidebar-*`, `scrollbar-*`) with `color-scheme: light`.
+  3. **Reserved Dark Hook (`.dark`):** Reserved as a future extension point only; no dark palette is invented for Release `1.0`.
+- **Per-App CSS Entry:** `apps/web/app/globals.css` and `apps/admin/app/globals.css` each import `@arogdisha/design-tokens/globals.css` and declare `@source "../../../packages/ui/src";` + `@source "../";` so shared tokens remain decoupled from applications.
+- **Base & Scrollbar Rules (`@layer base`):**
+  - `overflow-x: clip`, `scroll-padding-top: 4.5rem`, `scrollbar-gutter: stable`, `antialiased` body text, accessible `:focus-visible` ring, `::selection` highlight, responsive media defaults, and `prefers-reduced-motion: reduce` support.
+  - Thin styled scrollbars on `html` and `[data-sidebar="content"]` (`scrollbar-width: thin` for Firefox + `::-webkit-scrollbar` for WebKit).
+  - Reusable `.container` utility (`max-width: 1240px`, centered, `1rem` → `1.5rem` → `2rem` horizontal padding).
+
+---
+
+## 5. Brand Identity, Primitives & Common Form Components
+
+- **Logo (`62:239`):** Location-care pin+arrow symbol paired with custom lowercase English wordmark `arogdisha` (`#064E3B` on light, `#FFFFFF` on dark).
+- **Primitives (`packages/ui/src/components/ui/` — `base-nova` / `@base-ui/react` + Lucide):**
+  - `Button` (`default`, `action`, `secondary`, `outline`, `ghost`, `destructive`, `link`; sizes `sm`, `default`, `lg`, `icon`; `loading` spinner + `render` link composition) and `LinkButton`.
+  - 28 reusable primitives: `Accordion`, `AlertDialog`, `Avatar`, `Badge`, `Breadcrumb`, `Button`, `Card`, `Checkbox`, `Command`, `Dialog`, `DropdownMenu`, `Field`, `Input`, `InputGroup`, `Label`, `NavigationMenu`, `Popover`, `RadioGroup`, `Select`, `Separator`, `Sheet`, `Sidebar`, `Skeleton`, `Switch`, `Table`, `Tabs`, `Textarea`, `Tooltip`.
+- **Common Form Components (`packages/ui/src/components/common/`):**
+  - `FormInput`, `FormTextarea`, `FormSelect`, `FormCheckbox`, `FormAlert`, and `SubmitButton` sharing types in `packages/ui/src/types/form.type.ts` and error/ARIA helpers (`resolveFieldError`, `buildFieldDescribedBy`, `extractFormStrings`) in `packages/ui/src/lib/form-data.ts`.
+  - Import from apps via `@arogdisha/ui/components/ui/button` and `@arogdisha/ui/components/common/form-input`.
+
+```tsx
+import { Button } from "@arogdisha/ui/components/ui/button"
+import { FormInput } from "@arogdisha/ui/components/common/form-input"
+import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
+```
 

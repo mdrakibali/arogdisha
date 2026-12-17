@@ -5,6 +5,15 @@ export const FacilityTypeSchema = z.enum([
   "clinic_diagnostic",
   "blood_bank",
   "pharmacy",
+  "ambulance",
+])
+
+export const ThakurgaonUpazilaSchema = z.enum([
+  "Thakurgaon Sadar",
+  "Pirganj",
+  "Ranisankail",
+  "Baliadangi",
+  "Haripur",
 ])
 
 export const FacilitySummarySchema = z
@@ -13,7 +22,7 @@ export const FacilitySummarySchema = z
     facilityType: FacilityTypeSchema,
     nameBn: z.string().min(1),
     nameEn: z.string().min(1),
-    upazila: z.string().min(1),
+    upazila: ThakurgaonUpazilaSchema,
     googleMapsUrl: z
       .url()
       .refine((value) => /^https?:\/\//i.test(value))
