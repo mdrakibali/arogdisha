@@ -13,10 +13,7 @@ type ClinicContactSectionProps = {
 
 export function ClinicContactSection({ contact }: ClinicContactSectionProps) {
   return (
-    <section
-      aria-label="ঠিকানা ও যোগাযোগ"
-      className="bg-muted py-9 md:py-12"
-    >
+    <section aria-label="ঠিকানা ও যোগাযোগ" className="bg-muted py-9 md:py-12">
       <div className="container flex flex-col gap-4">
         <p className="text-sm text-muted-foreground" role="note">
           উপজেলা ও ইমেইল সরকারি রেজিস্ট্রি থেকে; ফোন ও সময়সূচি ডেমো।

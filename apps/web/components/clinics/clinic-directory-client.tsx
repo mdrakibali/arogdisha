@@ -69,9 +69,14 @@ export function ClinicDirectoryClient({ clinics }: ClinicDirectoryClientProps) {
       if (selectedArea !== "all" && clinic.areaKey !== selectedArea) {
         return false
       }
-      if (appliedAreas.length > 0 && !appliedAreas.some((area) =>
-          area === "other-upazila" ? clinic.areaKey !== "sadar" : clinic.areaKey === area,
-        )) {
+      if (
+        appliedAreas.length > 0 &&
+        !appliedAreas.some((area) =>
+          area === "other-upazila"
+            ? clinic.areaKey !== "sadar"
+            : clinic.areaKey === area,
+        )
+      ) {
         return false
       }
       if (

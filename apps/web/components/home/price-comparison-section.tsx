@@ -18,8 +18,8 @@ export function PriceComparisonSection() {
             আগে থেকেই জানুন
           </h2>
           <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
-            একই পরীক্ষার মূল্য তুলনার ডেমো দেখুন, যাতে যাওয়ার আগে
-            সম্ভাব্য খরচ সম্পর্কে ধারণা পান।
+            একই পরীক্ষার মূল্য তুলনার ডেমো দেখুন, যাতে যাওয়ার আগে সম্ভাব্য খরচ সম্পর্কে
+            ধারণা পান।
           </p>
           <div className="pt-1">
             <LinkButton href="/test-prices" variant="action" size="lg">

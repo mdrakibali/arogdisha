@@ -19,7 +19,10 @@ export type DirectorySearchProps = {
   readonly searchLabel: string
   readonly searchQuery: string
   readonly selectedArea: string
-  readonly areaOptions: readonly { readonly value: string; readonly label: string }[]
+  readonly areaOptions: readonly {
+    readonly value: string
+    readonly label: string
+  }[]
   readonly onSearchQueryChange: (value: string) => void
   readonly onAreaChange: (value: string) => void
   readonly onSearchSubmit: () => void

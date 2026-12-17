@@ -18,8 +18,7 @@ export function createClinicDemoDetails(
       address: area,
       phoneDisplay: "01XXX-XXXXXX (ডেমো)",
       email: registryEmail,
-      openingHours:
-        index === 1 ? "সকাল ৯টা – রাত ৮টা" : "সকাল ৮টা – রাত ৯টা",
+      openingHours: index === 1 ? "সকাল ৯টা – রাত ৮টা" : "সকাল ৮টা – রাত ৯টা",
     },
     demoReviews: [
       {

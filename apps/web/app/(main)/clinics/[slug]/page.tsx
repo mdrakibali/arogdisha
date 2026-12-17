@@ -21,9 +21,7 @@ export async function generateMetadata({ params }: ClinicDetailPageProps) {
   const clinic = CLINIC_DIRECTORY_ITEMS.find((item) => item.id === slug)
 
   return {
-    title: clinic
-      ? `${clinic.name} | আরোগদিশা`
-      : "ক্লিনিকের তথ্য | আরোগদিশা",
+    title: clinic ? `${clinic.name} | আরোগদিশা` : "ক্লিনিকের তথ্য | আরোগদিশা",
   }
 }
 
