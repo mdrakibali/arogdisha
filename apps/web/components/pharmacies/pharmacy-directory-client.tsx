@@ -118,6 +118,7 @@ export function PharmacyDirectoryClient({
         }}
         onAreaChange={setSelectedArea}
         onSearchSubmit={() => setAppliedSearch(searchQuery)}
+        contributeHref="/contribute/pharmacy"
       />
 
       <section aria-labelledby="pharmacy-list-heading" className="py-10">

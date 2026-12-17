@@ -33,6 +33,7 @@ export function ClinicDirectoryIntro({
       onSearchQueryChange={onSearchQueryChange}
       onAreaChange={onAreaChange}
       onSearchSubmit={onSearchSubmit}
+      contributeHref="/contribute/clinic"
     />
   )
 }

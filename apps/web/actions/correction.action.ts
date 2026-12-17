@@ -8,8 +8,15 @@ export type CorrectionActionState = {
     targetType: string
     targetName: string
     fieldName: string
+    previousValue: string
     suggestedValue: string
     sourceNote: string
+  }
+  submittedDiff?: {
+    targetName: string
+    fieldName: string
+    previousValue: string
+    suggestedValue: string
   }
 }
 
@@ -21,6 +28,7 @@ export async function submitCorrectionAction(
     targetType: String(formData.get("targetType") ?? "").trim(),
     targetName: String(formData.get("targetName") ?? "").trim(),
     fieldName: String(formData.get("fieldName") ?? "").trim(),
+    previousValue: String(formData.get("previousValue") ?? "").trim(),
     suggestedValue: String(formData.get("suggestedValue") ?? "").trim(),
     sourceNote: String(formData.get("sourceNote") ?? "").trim(),
   }
@@ -48,10 +56,17 @@ export async function submitCorrectionAction(
     status: "success",
     message:
       "আপনার তথ্য সংশোধনের অনুরোধ জমা হয়েছে। যাচাই ও অনুমোদনের পর তা হালনাগাদ করা হবে।",
+    submittedDiff: {
+      targetName: parsed.data.targetName,
+      fieldName: parsed.data.fieldName,
+      previousValue: parsed.data.previousValue || "উল্লেখ ছিল না",
+      suggestedValue: parsed.data.suggestedValue,
+    },
     inputs: {
       targetType: parsed.data.targetType,
-      targetName: "",
+      targetName: parsed.data.targetName,
       fieldName: "",
+      previousValue: "",
       suggestedValue: "",
       sourceNote: "",
     },

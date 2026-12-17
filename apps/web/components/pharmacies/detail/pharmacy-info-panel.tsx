@@ -91,7 +91,7 @@ export function PharmacyInfoPanel({ profile }: PharmacyInfoPanelProps) {
                 className="w-full text-sm font-semibold text-primary sm:w-[220px] sm:text-base"
                 render={
                   <Link
-                    href={`/corrections?type=pharmacy&name=${encodeURIComponent(profile.name)}`}
+                    href={`/corrections?type=pharmacy&slug=${encodeURIComponent(profile.slug)}&name=${encodeURIComponent(profile.name)}`}
                   />
                 }
               >

@@ -107,7 +107,7 @@ export function AmbulanceInfoPanel({ profile }: AmbulanceInfoPanelProps) {
                 className="w-full text-sm font-semibold text-primary sm:w-[220px] sm:text-base"
                 render={
                   <Link
-                    href={`/corrections?type=ambulance&name=${encodeURIComponent(profile.name)}`}
+                    href={`/corrections?type=ambulance&slug=${encodeURIComponent(profile.slug)}&name=${encodeURIComponent(profile.name)}`}
                   />
                 }
               >

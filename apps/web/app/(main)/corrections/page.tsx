@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 
 import { CorrectionForm } from "@/components/corrections/correction-form"
+import { lookupCorrectionTarget } from "@/lib/correction-lookup"
 
 export const metadata: Metadata = {
   title: "তথ্য সংশোধন | আরোগদিশা",
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
 type CorrectionsPageProps = {
   readonly searchParams: Promise<{
     type?: string
+    slug?: string
     name?: string
     field?: string
   }>
@@ -21,6 +23,7 @@ export default async function CorrectionsPage({
   searchParams,
 }: CorrectionsPageProps) {
   const params = await searchParams
+  const snapshot = lookupCorrectionTarget(params.type, params.slug)
 
   return (
     <>
@@ -44,8 +47,8 @@ export default async function CorrectionsPage({
             তথ্য সংশোধনের অনুরোধ
           </h1>
           <p className="text-base text-muted-foreground sm:text-lg">
-            ভুল বা পুরোনো তথ্য, পরীক্ষার মূল্য, ডাক্তারের চেম্বার বা যোগাযোগের সংশোধন
-            উৎসসহ পাঠান।
+            ভুল বা পুরোনো তথ্য, পরীক্ষার মূল্য, ডাক্তারের চেম্বার বা যোগাযোগের
+            সংশোধন উৎসসহ পাঠান।
           </p>
         </div>
       </section>
@@ -57,6 +60,7 @@ export default async function CorrectionsPage({
               defaultTargetType={params.type ?? "test-price"}
               defaultTargetName={params.name ?? ""}
               defaultFieldName={params.field ?? ""}
+              snapshot={snapshot}
             />
           </div>
 

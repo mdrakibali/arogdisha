@@ -33,6 +33,7 @@ export function AmbulanceDirectoryIntro({
       onSearchQueryChange={onSearchQueryChange}
       onAreaChange={onAreaChange}
       onSearchSubmit={onSearchSubmit}
+      contributeHref="/contribute/ambulance"
     />
   )
 }

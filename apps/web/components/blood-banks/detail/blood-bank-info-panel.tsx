@@ -73,7 +73,7 @@ export function BloodBankInfoPanel({ profile }: BloodBankInfoPanelProps) {
               className="w-full text-sm font-semibold text-primary sm:w-[220px] sm:text-base"
               render={
                 <Link
-                  href={`/corrections?type=blood-bank&name=${encodeURIComponent(profile.name)}`}
+                  href={`/corrections?type=blood-bank&slug=${encodeURIComponent(profile.slug)}&name=${encodeURIComponent(profile.name)}`}
                 />
               }
             >

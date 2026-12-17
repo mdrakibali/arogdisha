@@ -102,6 +102,32 @@ export function AccountContributionsClient({
                 </Badge>
               </div>
 
+              {item.previousValue && item.proposedValue ? (
+                <div className="space-y-1.5 rounded-lg border border-border bg-muted/50 p-3.5 text-sm">
+                  {item.fieldLabel ? (
+                    <p className="text-xs font-semibold text-action">
+                      সংশোধনের অংশ: {item.fieldLabel}
+                    </p>
+                  ) : null}
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <div>
+                      <p className="text-xs text-muted-foreground">আগের তথ্য</p>
+                      <p className="font-medium text-muted-foreground line-through">
+                        {item.previousValue}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">
+                        আপনার প্রস্তাবিত তথ্য
+                      </p>
+                      <p className="font-semibold text-primary">
+                        {item.proposedValue}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ) : null}
+
               {item.note ? (
                 <p className="text-sm text-muted-foreground">{item.note}</p>
               ) : null}

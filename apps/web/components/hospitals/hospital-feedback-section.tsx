@@ -1,7 +1,7 @@
 import Link from "next/link"
 
 import type { HospitalProfileData } from "@/types/hospital.type"
-import { LinkButton } from "@arogdisha/ui/components/ui/button"
+import { Button } from "@arogdisha/ui/components/ui/button"
 
 interface HospitalFeedbackSectionProps {
   readonly hospital: HospitalProfileData
@@ -41,9 +41,13 @@ export function HospitalFeedbackSection({
               </p>
             </div>
             <div>
-              <LinkButton href="/complaints" variant="action" size="lg">
+              <Button
+                variant="action"
+                size="lg"
+                render={<Link href="/complaints" />}
+              >
                 মতামত দিন
-              </LinkButton>
+              </Button>
             </div>
           </div>
 
@@ -57,9 +61,18 @@ export function HospitalFeedbackSection({
               </p>
             </div>
             <div>
-              <LinkButton href="/corrections" variant="outline" size="lg">
+              <Button
+                variant="outline"
+                size="lg"
+                className="text-primary"
+                render={
+                  <Link
+                    href={`/corrections?type=hospital&name=${encodeURIComponent(hospital.name)}`}
+                  />
+                }
+              >
                 সংশোধনের অনুরোধ
-              </LinkButton>
+              </Button>
             </div>
           </div>
         </div>

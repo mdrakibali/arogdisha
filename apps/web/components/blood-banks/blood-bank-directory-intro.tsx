@@ -33,6 +33,7 @@ export function BloodBankDirectoryIntro({
       onSearchQueryChange={onSearchQueryChange}
       onAreaChange={onAreaChange}
       onSearchSubmit={onSearchSubmit}
+      contributeHref="/contribute/blood-bank"
       extraAction={{
         label: "Google Maps-এ ব্লাড ব্যাংক খুঁজুন",
         href: "https://www.google.com/maps/search/?api=1&query=Blood%20bank%20Thakurgaon%20Bangladesh",

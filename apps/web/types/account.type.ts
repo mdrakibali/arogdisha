@@ -6,10 +6,14 @@ export type ContributionStatus = "needs-revision" | "pending" | "approved"
 export interface AccountContributionItem {
   readonly id: string
   readonly code: string
+  readonly kind?: "new" | "correction"
   readonly title: string
   readonly status: ContributionStatus
   readonly statusLabel: string
   readonly subtitle: string
+  readonly fieldLabel?: string
+  readonly previousValue?: string
+  readonly proposedValue?: string
   readonly note?: string
   readonly editHref?: string
 }
