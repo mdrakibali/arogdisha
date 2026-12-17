@@ -31,3 +31,4 @@
 - Minimum `44×44px` interactive touch targets across mobile and tablet (`NFR-007`).
 - Diagnostic test price tables (`21:1015` → `51:537`) stack into comparison cards on `390px` mobile to prevent horizontal scroll clipping.
 - Support up to 200% browser text zoom without overlapping buttons or truncated Bengali labels (`AC-033`).
+

@@ -27,3 +27,4 @@
 - [ ] Blood banks display transfusion services/fees only with explicit **no blood sales** notice.
 - [ ] Public ratings/reviews reflect `APPROVED` reviews only; complaints route strictly to the restricted queue.
 - [ ] Placeholder AI photography (`18:138`) is never published as real facility/doctor photography.
+

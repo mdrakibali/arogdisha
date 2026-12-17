@@ -52,3 +52,4 @@
   - **Newly Create in Phase 04:** `figma-to-arogdisha` (mapping Arogdisha Figma tokens, `Hind Siliguri`, Bengali/English copy, and `BR-030`–`BR-037` safeguards).
 - **`.agents/mcp_config.json`:**
   - **Reuse:** `chrome-devtools` (`chrome-devtools-mcp@latest`), `shadcn` (`shadcn@latest mcp`), and `figma` (using Antigravity's built-in/plugin Figma MCP rather than unverified npm packages unless needed).
+

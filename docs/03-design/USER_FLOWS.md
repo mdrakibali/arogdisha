@@ -35,3 +35,4 @@
 1. **Triage:** Admin/Moderator opens `D01` (`52:587`) → Selects queue: New Submissions (`D11` → `D17`), Ratings & Reviews (`D04` → `D05`), Public Complaints (`D15`), or Record Verification (`D03`).
 2. **Verify & Publish:** Inspect evidence, redact accidental PII, record decision + reason (`AuditEvent` in `D06`), and publish or update via entity editors (`D08`, `D12`, `D13`, `D14`, `D16`, `D18`).
 3. **Delegation (`D19` `62:1699`):** Admin invites or revokes `Trusted Verifier` / `Trusted Contributor` scoped by category and Thakurgaon upazila.
+

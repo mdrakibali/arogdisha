@@ -35,3 +35,4 @@ Per Figma frame `18:138` (*Data & photography notes*):
 
 - **Icons:** `lucide-react` (Lucide icon set).
 - **Fonts:** `Hind Siliguri` (Bengali) and `Manrope` (English), loaded via self-hosted or optimized font delivery in Phase 04–05 (`NFR-005`, `NFR-022`).
+

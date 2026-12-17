@@ -38,3 +38,4 @@
 - **Contribution & Editor Forms:** 6-category contribution forms (`56:188`–`77:2067`), Review forms (`55:158`–`55:421`), Complaint form (`21:2519`).
 - **Confirmation & Destructive Overlays:** Submission accepted (`49:173`, `59:206`, `59:214`), Report accepted (`49:192`), Withdraw confirmation (`53:269`).
 - **System State Cards (`22:1548`):** Loading (`লোড হচ্ছে`), Empty (`কোনো ফলাফল পাওয়া যায়নি`), Network Error (`সংযোগে সমস্যা`), Stale Data (`তথ্য হালনাগাদ প্রয়োজন`), 404 (`৪০৪ — পেজ পাওয়া যায়নি`), Auth Required (`প্রবেশ করা প্রয়োজন`), Auth Failed (`প্রবেশ সফল হয়নি`), Under Review (`পর্যালোচনাধীন`), Needs Revision (`সংশোধন প্রয়োজন`). *(Note: `22:1548` includes a legacy "No location permission" card that is excluded per `BR-037`.)*
+

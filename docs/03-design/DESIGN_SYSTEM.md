@@ -59,3 +59,4 @@ Verified via Figma `get_variable_defs` on `4:103` (`01 — Homepage / Desktop`) 
   - `#064E3B` emerald on light surfaces; `#FFFFFF` white on dark (`#064E3B`) surfaces (e.g., Admin sidebar).
 - **Icons:** **Lucide** icon set across category tiles, navigation, verification badges, and admin sidebar items.
 - **UI Primitives:** **shadcn/ui** component patterns (buttons, inputs, selects, dialogs/overlays, badges, tables, tabs, cards).
+

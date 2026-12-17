@@ -68,3 +68,4 @@
 
 - `/download` (`22:1087`) and `/apk-install` (`22:1186`) — **Deferred** with Android native application (`FEAT-PLATFORM-003`).
 - Android Native Screens `A01`–`A07` (`52:257`–`52:549`) — **Deferred** (`FEAT-PLATFORM-002`).
+

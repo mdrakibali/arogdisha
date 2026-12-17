@@ -30,3 +30,4 @@
 - Use semantic HTML landmarks (`<header>`, `<nav>`, `<main>`, `<footer>`, `<aside>` for Admin sidebar), single `<h1>` per page, and `lang="bn"` / `lang="en"` attributes where mixed.
 - Pair every icon-only button (e.g., mobile menu toggle, modal close, star rating buttons `60:275`, admin table actions) with descriptive `aria-label` text in Bengali (public) or English (admin).
 - Associate every form input with a visible `<label>`, clear `aria-describedby` helper/privacy hints (e.g., *"ব্যক্তিগত চিকিৎসা তথ্য লিখবেন না"* in `22:1548`), and inline error messages (`aria-live="polite"`).
+

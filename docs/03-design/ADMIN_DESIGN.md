@@ -31,3 +31,4 @@
 | **Public Complaints (`D15`)** | `57:2426` | Separate restricted complaint queue; never auto-published; PII redaction & audit logging |
 | **Verification & Audit Log (`D03`, `D06`)** | `52:671`, `52:792` | Freshness/source checks and immutable audit trail |
 | **Contributors & Permissions (`D19`)** | `62:1699` | View access levels (*Public contributor*, *Trusted verifier*, *Institution representative*, *Admin*), review pending requests, and invite/scope delegated verifiers by category & Thakurgaon upazila |
+

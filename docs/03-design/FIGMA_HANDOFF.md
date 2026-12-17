@@ -38,3 +38,4 @@ Figma Page 1 is the **visual and structural source of truth**, not a literal dat
 1. **Trusted Contributor Onboarding:** `68:2384` shows a self-service *Trusted contributor request* form, while `D19` (`62:1699`) shows both *Pending access requests* and *Invite a trusted verifier*. Confirm whether `Trusted Contributor` / `Verifier` onboarding supports self-request + admin approval, invite-only, or both.
 2. **Institution Representative Role:** `D19` (`62:1699`) lists *Institution representative*; confirm whether this maps to `Trusted Contributor` scoped to a single claimed facility in Release `1.0`.
 3. **Missing Responsive Frames:** Confirm that Phase 05 Web implementation may derive missing `768px` tablet and secondary `390px` mobile layouts from [RESPONSIVE_DESIGN.md](./RESPONSIVE_DESIGN.md) without waiting for new Figma frames.
+

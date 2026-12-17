@@ -37,3 +37,4 @@ Grouped into 4 sidebar sections:
 - **DIRECTORY:** Doctors (`D07`, `D08`), Clinics & diagnostics (`D02`, `D12`, `D16`), Blood banks (`D09`, `D13`), Pharmacies & ambulance (`D10`), Test prices (`D14`, `D18`)
 - **COMMUNITY:** New submissions (`D11`, `D17`), Ratings & reviews (`D04`, `D05`), Public complaints (`D15`)
 - **GOVERNANCE:** Verification (`D03`), Audit log (`D06`), Contributors & roles (`D19`)
+

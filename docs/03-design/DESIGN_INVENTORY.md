@@ -44,3 +44,4 @@
    - `22:1548` contains a *"No location permission / লোকেশন অনুমতি নেই"* card, and `18:138` mentions *"Map geometry is schematic"*; per reconciled requirements (`BR-037`), embedded maps and GPS prompts are excluded in favor of external Google Maps links.
    - `22:1087` (`36 — Android download`) and `22:1186` (`37 — APK installation guide`) + Section `14` (`52:256`) represent the **deferred** Android track.
    - `68:2384` (`Contribution — Trusted contributor request`) exists in Figma, while `D19` (`62:1699`) shows "Pending access requests" and "Invite a trusted verifier". The exact self-service vs. invite-only workflow for `Trusted Contributor` / `Verifier` onboarding should be confirmed before Phase 04 implementation.
+
