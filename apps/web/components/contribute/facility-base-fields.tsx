@@ -121,7 +121,9 @@ export function FacilityBaseFields({
         id="facility-photo"
         name="photoFile"
         label="প্রতিষ্ঠানের ছবি (ঐচ্ছিক)"
-        hint="প্রকাশের অনুমতিসহ ছবি (PNG, JPG বা WebP, সর্বোচ্চ ৫ MB)"
+        hint="প্রকাশের অনুমতিসহ একাধিক ছবি (PNG, JPG বা WebP, সর্বোচ্চ ৫টি)"
+        multiple
+        maxFiles={5}
       />
     </div>
   )

@@ -1,11 +1,12 @@
-import Image from "next/image"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 
+import { EntityImageGallery } from "@/components/shared/entity-image-gallery"
 import {
   findComplaintById,
   PUBLIC_COMPLAINT_ITEMS,
 } from "@/mocks/complaint.mock"
+import { getEntityGalleryImages } from "@/mocks/gallery.mock"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
@@ -104,15 +105,15 @@ export default async function ComplaintDetailPage({
       <section className="py-10">
         <div className="container max-w-4xl space-y-6">
           <article className="space-y-5 rounded-xl border border-border bg-card p-6">
-            <div className="relative aspect-[16/7] w-full overflow-hidden rounded-xl border border-border bg-muted">
-              <Image
-                src={complaint.imageSrc}
-                alt={complaint.imageAlt}
-                fill
-                sizes="(max-width: 896px) 100vw, 896px"
-                className="object-cover"
-              />
-            </div>
+            <EntityImageGallery
+              headingId="complaint-gallery-heading"
+              title="সংযুক্ত প্রমাণচিত্র ও প্রাসঙ্গিক ছবি"
+              subtitle="অভিযোগের সাথে সংযুক্ত একাধিক প্রতীকী প্রমাণচিত্র"
+              images={getEntityGalleryImages("complaint", {
+                src: complaint.imageSrc,
+                alt: complaint.imageAlt,
+              })}
+            />
 
             <div className="space-y-3">
               <h2 className="text-xl font-bold text-primary sm:text-2xl">
