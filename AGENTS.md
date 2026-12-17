@@ -1,8 +1,8 @@
 # AI Agent Governance — Arogdisha (আরোগদিশা)
 
-This file is the central instruction entry point for all AI coding agents operating in the **Arogdisha** repository.
+This file is the authoritative central instruction entry point for all AI coding agents operating in the **Arogdisha** repository.
 
-> **Phase 00 Scope Note:** Comprehensive multi-agent orchestration, custom skills, hooks, and tool-specific configurations belong to **Phase 04**. This document establishes the foundational governance rules effective immediately.
+> **Authority & Precedence:** `.agents/rules/` (`00` through `17`) are the single source of truth for engineering, monorepo boundaries, TypeScript, component, security, testing, accessibility, and healthcare data rules. If a skill conflicts with `.agents/rules/`, **`.agents/rules/` win**. See [.agents/README.md](./.agents/README.md) for Antigravity, Codex, and Claude Code discovery compatibility (root [CLAUDE.md](./CLAUDE.md) points here without duplicating rules).
 
 ---
 
@@ -17,10 +17,77 @@ Before starting any task, agents **must** read the relevant sections of:
 5. [CONTRIBUTING.md](./CONTRIBUTING.md)
 6. [SECURITY.md](./SECURITY.md)
 7. Relevant phase-specific documentation under [docs/](./docs/README.md)
+8. Applicable rules under `.agents/rules/` (`00-overview.md` through `17-monorepo-boundaries.md`)
 
 ---
 
-## 2. Development Discipline
+## 2. Mandatory Execution Sequence
+
+Execute every engineering and documentation task in this order (see [.agents/ORCHESTRATION.md](./.agents/ORCHESTRATION.md) for per-task-category routing and sequential fallbacks):
+
+1. **Context loading:** Read root docs, active phase status, and `.agents/rules/`.
+2. **Architecture review:** Confirm module boundaries, shared contracts, and phase scope (invoke `architect` for structural changes).
+3. **Implementation plan:** Define scoped files, validation checks, and rollback/safety boundaries before editing.
+4. **Scoped implementation:** Implement only the authorized task; use parallel subagents **only** where responsibilities and write scopes do not conflict.
+5. **Code review:** Run `reviewer` (read-only) to verify correctness, strict TypeScript, ≤250-line guideline, and accessibility.
+6. **Security & healthcare data review:** Run `security-reviewer` and `healthcare-data-verifier` (read-only) for auth, RBAC, PII, or healthcare-domain changes.
+7. **Verification:** Run `verifier` (or exact checks) after final edits; **never approve untested work** or claim unexecuted checks passed.
+8. **Documentation update:** Update affected `docs/` and `DEVELOPMENT_PROGRESS.md`.
+9. **Git workflow:** Follow Section 8 (`chore/`, `feature/`, `fix/`, `docs/` branch from `develop`, Conventional Commit, push, PR to `develop`).
+
+---
+
+## 3. Rules, Agents & Skill Routing
+
+### Rules Index (`.agents/rules/` — Single Source of Truth)
+
+- **Foundation & Structure:** [00-overview.md](./.agents/rules/00-overview.md), [01-folder-structure.md](./.agents/rules/01-folder-structure.md), [02-naming-conventions.md](./.agents/rules/02-naming-conventions.md), [17-monorepo-boundaries.md](./.agents/rules/17-monorepo-boundaries.md)
+- **Types, Validation & Design:** [03-typescript-types.md](./.agents/rules/03-typescript-types.md), [04-validation-zod.md](./.agents/rules/04-validation-zod.md), [05-design-system-tokens.md](./.agents/rules/05-design-system-tokens.md)
+- **Contracts, Security & State:** [06-api-contracts.md](./.agents/rules/06-api-contracts.md), [07-security-privacy.md](./.agents/rules/07-security-privacy.md), [08-state-management.md](./.agents/rules/08-state-management.md)
+- **Components, Imports & Quality:** [09-components.md](./.agents/rules/09-components.md), [10-imports-exports.md](./.agents/rules/10-imports-exports.md), [11-error-formatting-env.md](./.agents/rules/11-error-formatting-env.md)
+- **Git, Domain & Assurance:** [12-git-workflow.md](./.agents/rules/12-git-workflow.md), [13-healthcare-data-moderation.md](./.agents/rules/13-healthcare-data-moderation.md), [14-testing-qa.md](./.agents/rules/14-testing-qa.md)
+- **Orchestration & Accessibility:** [15-agent-orchestration.md](./.agents/rules/15-agent-orchestration.md), [16-accessibility-responsive.md](./.agents/rules/16-accessibility-responsive.md)
+
+### Agent Selection (`.agents/agents/`)
+
+| Agent | Role & Write Scope | When to Invoke |
+| --- | --- | --- |
+| `architect` | Read-only | Workspace ownership, dependency direction, contracts, runtime compatibility, route ownership, ADRs |
+| `ui-ux` | Scoped UI writes | App-owned UI vs. shared web primitives, Figma, tokens, Bengali `Hind Siliguri`, WCAG 2.2 AA |
+| `debugger` | Diagnostic / minimal fix | Workspace-scoped build, runtime, TypeScript, lint, or test failures + regression tests |
+| `reviewer` | Read-only (evidence-based) | Cross-workspace imports, server-only leakage, duplicate contracts, strict types, duplication, and tests |
+| `verifier` | Read-only (command checks) | Affected-workspace and repository-wide format, lint, typecheck, tests, builds, a11y, and links |
+| `security-reviewer` | Read-only (evidence-based) | Google Auth, RBAC, IDOR, ownership, XSS/CSRF/injection, PII/NID/medical exclusion, secret isolation |
+| `healthcare-data-verifier` | Read-only (evidence-based) | `BR-030`–`BR-037` (no blood sales, multi-chamber independence, approved-only ratings, no maps/ETA, no fabrication) |
+
+### Skill Routing (`.agents/skills/`)
+
+| Task | Skill |
+| --- | --- |
+| Translate Figma Page 1 frames to Arogdisha UI | [figma-to-arogdisha](./.agents/skills/figma-to-arogdisha/SKILL.md) |
+| Design or refine UI hierarchy and layout | [frontend-design](./.agents/skills/frontend-design/SKILL.md) |
+| Add or customize `shadcn/ui` primitives | [shadcn](./.agents/skills/shadcn/SKILL.md) |
+| Optimize React/Next/ViNext rendering & client boundaries | [vercel-react-best-practices](./.agents/skills/vercel-react-best-practices/SKILL.md) |
+| Design or refactor module interfaces | [codebase-design](./.agents/skills/codebase-design/SKILL.md) |
+| Audit Core Web Vitals & asset performance | [web-perf](./.agents/skills/web-perf/SKILL.md) |
+| Define or validate shared TypeScript/Zod API contracts | [api-contracts](./.agents/skills/api-contracts/SKILL.md) |
+| Verify healthcare data provenance & multi-chamber/blood-bank rules | [healthcare-data-verification](./.agents/skills/healthcare-data-verification/SKILL.md) |
+| Implement/review contributions, staged edits, reviews & complaints | [content-moderation](./.agents/skills/content-moderation/SKILL.md) |
+| Audit WCAG 2.2 AA & Bengali `Hind Siliguri` accessibility | [accessibility-audit](./.agents/skills/accessibility-audit/SKILL.md) |
+| Audit Google Auth, RBAC, ownership & secret hygiene | [security-audit](./.agents/skills/security-audit/SKILL.md) |
+| Draft Conventional Commits (respecting Section 8) | [git-commit](./.agents/skills/git-commit/SKILL.md) |
+| Terse prose or terse review comments on explicit request | [caveman](./.agents/skills/caveman/SKILL.md), [caveman-review](./.agents/skills/caveman-review/SKILL.md) |
+
+---
+
+## 4. Permission Boundaries & Escalation Criteria
+
+- **Autonomous within task scope:** Reading files, creating/editing files within the authorized phase, running read-only subagents in parallel, running local checks, creating a task branch from `develop`, committing task files, pushing the branch, and opening a PR targeting `develop`.
+- **Must escalate and stop:** Unmerged prerequisite gates, ambiguous product/legal requirements, requests touching `main` or production deployment, unapproved dependencies or future-phase scaffolding, destructive Git commands, missing credentials/authentication, or failing checks that cannot be resolved within task scope.
+
+---
+
+## 5. Development Discipline
 
 - **Follow the approved phase:** Work strictly within the active approved phase in `DEVELOPMENT_PROGRESS.md` and `PROJECT_ROADMAP.md`.
 - **No premature implementation:** Do not implement future phases (e.g., do not scaffold apps, install dependencies, or build backend schemas before their designated phase).
@@ -33,21 +100,21 @@ Before starting any task, agents **must** read the relevant sections of:
 
 ---
 
-## 3. Engineering Standards
+## 6. Engineering Standards
 
-*(Applies when application engineering begins in Phase 04+)*
+*(Applies when application engineering begins in Phase 04+; detailed in `.agents/rules/`)*
 
 - Write clean, maintainable, modular code.
 - Target a maximum of approximately **250 lines per authored source file** when practical; document justified exceptions.
 - Separate UI components, domain types, constants, validation schemas, and business logic cleanly.
 - Centralize design tokens; avoid hard-coded styles and embedded business/healthcare data inside UI components.
-- Optimize rendering and avoid unnecessary re-renders on both Web and Android.
+- Optimize rendering and avoid unnecessary re-renders.
 - Maintain strict boundaries between frontend and backend; keep frontend apps decoupled from database implementation details.
 - Never expose server-only code, internal admin logic, or database/API credentials to client applications.
 
 ---
 
-## 4. Agent Safety & Integrity
+## 7. Agent Safety & Integrity
 
 - **Secrets & credentials:** Never expose, log, or commit API keys, tokens, signing keys, or database credentials.
 - **Healthcare & personal data:** Never commit sensitive healthcare information, patient medical records, NID numbers, or identifiable interview/research data.
@@ -59,15 +126,15 @@ Before starting any task, agents **must** read the relevant sections of:
 
 ---
 
-## 5. Mandatory Git & Task Execution Workflow
+## 8. Mandatory Git & Task Execution Workflow
 
-All AI coding agents must follow this workflow for every task (and keep `.agents/rules/12-git-workflow.md` aligned once Phase 04 agentic configurations are introduced):
+All AI coding agents must follow this workflow for every task (kept aligned with [.agents/rules/12-git-workflow.md](./.agents/rules/12-git-workflow.md)):
 
 - **Repository:** `https://github.com/mdrakibali/arogdisha`
 - **Integration branch:** `develop`
 - **Production branch:** `main`
 
-### 5.1 Before Starting Every Task
+### 8.1 Before Starting Every Task
 
 1. Read `AGENTS.md`, `PROJECT_CONTEXT.md`, `PROJECT_ROADMAP.md`, and `DEVELOPMENT_PROGRESS.md`.
 2. Inspect the current Git branch, working tree, and remote configuration.
@@ -83,7 +150,7 @@ All AI coding agents must follow this workflow for every task (and keep `.agents
    - `test/<test-name>`
 7. Never implement tasks directly on `main` or `develop`.
 
-### 5.2 Task Execution
+### 8.2 Task Execution
 
 - Analyze the requirements and inspect the existing implementation and relevant documentation.
 - Prepare an implementation plan and load applicable rules, skills, and agent configurations.
@@ -91,7 +158,7 @@ All AI coding agents must follow this workflow for every task (and keep `.agents
 - Implement only the authorized task; avoid unrelated changes and unnecessary dependencies.
 - Update relevant documentation and `DEVELOPMENT_PROGRESS.md`.
 
-### 5.3 Review and Verification
+### 8.3 Review and Verification
 
 Before committing:
 
@@ -102,7 +169,7 @@ Before committing:
 - Validate Markdown links and references for documentation-only tasks.
 - Fix issues introduced by the task before proceeding.
 
-### 5.4 Commit
+### 8.4 Commit
 
 After successful verification:
 
@@ -110,12 +177,12 @@ After successful verification:
 - Stage only files related to the current task; never include unrelated user changes.
 - Create a meaningful [Conventional Commit](https://www.conventionalcommits.org/) (e.g., `docs: complete phase 03 design handoff`, `chore: configure agentic engineering foundation`, `feat: implement doctor directory`, `fix: resolve responsive navigation overflow`).
 
-### 5.5 Push and Pull Request
+### 8.5 Push and Pull Request
 
 - Push the task branch to GitHub with upstream tracking (`git push -u origin <branch>`).
 - Automatically create a pull request targeting `develop` with a clear summary, changes, verification results, known limitations, and relevant screenshots when available.
 
-### 5.6 Merge Policy
+### 8.6 Merge Policy
 
 - Check pull request status and required CI checks.
 - Merge into `develop` only when all required checks and approvals have passed and the task permits merging; if the task contains an explicit owner review gate, stop after creating the pull request.
@@ -125,7 +192,7 @@ After successful verification:
 
 ---
 
-## 6. Task Completion & Final Report Requirements
+## 9. Task Completion & Final Report Requirements
 
 Every completed agent task must report:
 

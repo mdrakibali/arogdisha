@@ -3,7 +3,7 @@
 **সঠিক তথ্য, সুস্থতার পথে।**  
 *Your direction to better healthcare.*
 
-> **Project Status:** Phase 02 — Requirements Engineering (`IN_REVIEW`: assumption-driven PRD, SRS, MVP scope, domain model, and API contract overview awaiting owner review; Phase 01 Milestone B field validation deferred to Phase 07).  
+> **Project Status:** Phase 04A — Agentic Engineering Foundation (`IN_REVIEW`); Phase 04B monorepo initialization has not started. Phase 01 Milestone B field validation remains deferred to Phase 07.
 > No application code, dependencies, or live deployments exist yet.
 
 ---
@@ -117,11 +117,11 @@ Arogdisha proposes a multi-platform, human-verified healthcare information platf
 
 Arogdisha follows a **documentation-first, frontend-first, API-contract-first, security-conscious, iterative SDLC**:
 
-1. Establish documentation, governance, and safety boundaries (**Phase 00** — current).
+1. Establish documentation, governance, and safety boundaries (**Phase 00**, completed).
 2. Validate problems and data sources through field discovery (**Phase 01**).
 3. Define requirements, MVP scope, and preliminary domain models (**Phase 02**).
 4. Design Bengali-first, accessible UI/UX flows (**Phase 03**).
-5. Build shared contracts, mock APIs, and frontend applications across Web, Android, and Admin (**Phases 04–07**).
+5. Validate and initialize the monorepo foundation, shared contracts, mock APIs, and authorized frontend applications (**Phases 04–07**; mobile deferred).
 6. Finalize backend architecture, implement APIs/database, integrate, test, and launch the Thakurgaon pilot (**Phases 08–12**).
 
 ---

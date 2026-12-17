@@ -8,18 +8,17 @@ Documents technology compatibility proofs of concept, monorepo setup, shared API
 
 - Technology compatibility PoC reports (e.g., ViNext, Expo/NativeWind, MapLibre)
 - Monorepo structure and workspace conventions
+- [Monorepo architecture baseline](./MONOREPO_ARCHITECTURE.md) (proposed; Phase 04B validation required)
 - Shared API contract and Zod schema guidelines
 - Mock API infrastructure and mock dataset rules
 - Frontend testing and linting standards
-- Agent engineering rules and skill configurations (Phase 04) — see [AGENT_MIGRATION_INVENTORY.md](./AGENT_MIGRATION_INVENTORY.md) (`IN_REVIEW` audit)
+- Agent engineering rules and skill configurations (Phase 04) — see [AGENT_MIGRATION_INVENTORY.md](./AGENT_MIGRATION_INVENTORY.md) and [AGENTIC_FOUNDATION_QUALITY_REPORT.md](./AGENTIC_FOUNDATION_QUALITY_REPORT.md) (`IN_REVIEW`)
 
 ## Responsible Development Phase
 
 - **Phase 04 — Frontend Engineering Foundation** (with updates during Phases 05–07)
 
-## Current Completion Status
-
-- `NOT_STARTED`
+- **Current Completion Status:** `IN_PROGRESS` *(Phase 04A Agentic Engineering Foundation `IN_REVIEW`; monorepo-aware agent governance correction in review)*
 
 ## Dependencies
 
