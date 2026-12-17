@@ -79,9 +79,13 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
   {
     title: "আরোগদিশা",
     links: [
-      { label: "স্বাস্থ্যসেবা অনুসন্ধান", href: "/search" },
+      { label: "আমাদের সম্পর্কে", href: "/about" },
+      { label: "কীভাবে কাজ করে", href: "/how-it-works" },
+      { label: "তথ্যের স্বচ্ছতা", href: "/transparency" },
+      { label: "সাধারণ জিজ্ঞাসা", href: "/faq" },
       { label: "গোপনীয়তা", href: "/privacy" },
       { label: "ব্যবহারের শর্ত", href: "/terms" },
+      { label: "চিকিৎসা সংক্রান্ত ঘোষণা", href: "/medical-disclaimer" },
     ],
   },
 ] as const
