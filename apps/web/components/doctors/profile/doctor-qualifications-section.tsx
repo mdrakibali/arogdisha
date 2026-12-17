@@ -1,0 +1,72 @@
+import type { DoctorProfileDetail } from "@/types/doctor.type"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@arogdisha/ui/components/ui/table"
+
+interface DoctorQualificationsSectionProps {
+  readonly doctor: DoctorProfileDetail
+}
+
+export function DoctorQualificationsSection({
+  doctor,
+}: DoctorQualificationsSectionProps) {
+  const rows = [
+    { id: "degrees", label: "শিক্ষাগত যোগ্যতা", value: doctor.degrees },
+    { id: "reg", label: "নিবন্ধন নম্বর", value: doctor.registrationNumber },
+    { id: "workplace", label: "কর্মস্থল", value: doctor.workplace },
+  ] as const
+
+  return (
+    <section
+      aria-labelledby="doctor-qualifications-heading"
+      className="bg-background py-10"
+    >
+      <div className="container space-y-5">
+        <div className="space-y-1">
+          <h2
+            id="doctor-qualifications-heading"
+            className="text-2xl font-bold text-primary sm:text-3xl"
+          >
+            পরিচিতি ও যোগ্যতা
+          </h2>
+          <p className="text-base text-muted-foreground sm:text-lg">
+            প্রকাশিত যোগ্যতা ও পেশাগত নিবন্ধনের তথ্য এখানে থাকবে।
+          </p>
+        </div>
+
+        <div className="overflow-hidden rounded-xl border border-border bg-background">
+          <Table>
+            <TableHeader className="bg-muted">
+              <TableRow className="hover:bg-muted">
+                <TableHead className="w-1/3 px-4 py-3.5 text-base font-semibold text-primary">
+                  তথ্য
+                </TableHead>
+                <TableHead className="px-4 py-3.5 text-base font-semibold text-primary">
+                  বিবরণ
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((row) => (
+                <TableRow key={row.id}>
+                  <TableCell className="px-4 py-4 text-base text-foreground sm:text-lg">
+                    {row.label}
+                  </TableCell>
+                  <TableCell className="px-4 py-4 text-base text-foreground sm:text-lg">
+                    {row.value}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      </div>
+    </section>
+  )
+}
+

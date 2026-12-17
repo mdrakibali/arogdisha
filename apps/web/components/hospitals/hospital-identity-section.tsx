@@ -4,7 +4,7 @@ import { ExternalLink } from "lucide-react"
 
 import type { HospitalProfileData } from "@/types/hospital.type"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
-import { LinkButton } from "@arogdisha/ui/components/ui/button"
+import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
 
 interface HospitalIdentitySectionProps {
   readonly hospital: HospitalProfileData
@@ -69,27 +69,29 @@ export function HospitalIdentitySection({
               ))}
             </dl>
 
-            <div className="flex flex-wrap gap-3 pt-2">
+            <div className="flex flex-wrap items-center gap-3 pt-2">
               <LinkButton href="#contacts" variant="action" size="lg">
                 যোগাযোগ দেখুন
               </LinkButton>
-              <a
+              <LinkButton
                 href={hospital.mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-border bg-background px-5 text-base font-semibold text-primary transition-colors hover:bg-background/80 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                variant="outline"
+                size="lg"
+                className="text-primary"
               >
                 <span>যাওয়ার পথ</span>
                 <ExternalLink className="size-4" aria-hidden="true" />
-              </a>
-              <LinkButton
-                href={hospital.guideHref}
+              </LinkButton>
+              <Button
                 variant="outline"
                 size="lg"
-                className="bg-background"
+                className="text-primary"
+                render={<Link href={hospital.guideHref} />}
               >
                 হাসপাতাল গাইড
-              </LinkButton>
+              </Button>
             </div>
           </div>
 
