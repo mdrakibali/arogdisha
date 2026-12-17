@@ -9,13 +9,13 @@ import type {
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from "@arogdisha/ui/components/ui/sheet"
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@arogdisha/ui/components/ui/dialog"
 
 type UserDetailDrawerProps = {
   readonly user: ManagedUserRecord | null
@@ -40,45 +40,45 @@ export function UserDetailDrawer({
   if (!user) return null
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full sm:max-w-md">
-        <SheetHeader className="border-b border-border pb-4">
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader className="border-b border-border pb-3">
           <div className="flex flex-wrap items-center gap-2">
             <Badge className={statusClassName}>{statusLabel}</Badge>
             <Badge variant="secondary">
               {user.accountType === "admin" ? "অ্যাডমিন" : "ব্যবহারকারী"}
             </Badge>
           </div>
-          <SheetTitle className="text-xl font-bold text-primary">
+          <DialogTitle className="text-xl font-bold text-primary">
             {user.name}
-          </SheetTitle>
-          <SheetDescription>{user.email}</SheetDescription>
-        </SheetHeader>
+          </DialogTitle>
+          <DialogDescription>{user.email}</DialogDescription>
+        </DialogHeader>
 
-        <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+        <dl className="grid gap-3 py-2 sm:grid-cols-2">
           <div className="rounded-lg border border-border bg-muted/40 p-3">
-            <p className="text-xs text-muted-foreground">এলাকা / উপজেলা</p>
-            <p className="mt-0.5 text-sm font-semibold text-foreground">
+            <dt className="text-xs text-muted-foreground">এলাকা / উপজেলা</dt>
+            <dd className="mt-0.5 text-sm font-semibold text-foreground">
               {user.area}
-            </p>
+            </dd>
           </div>
           <div className="rounded-lg border border-border bg-muted/40 p-3">
-            <p className="text-xs text-muted-foreground">মোট অবদান</p>
-            <p className="mt-0.5 text-sm font-semibold text-foreground">
+            <dt className="text-xs text-muted-foreground">মোট অবদান</dt>
+            <dd className="mt-0.5 text-sm font-semibold text-foreground">
               {user.contributionsCount}টি তথ্য / সংশোধন প্রস্তাব
-            </p>
+            </dd>
           </div>
-          <div className="rounded-lg border border-border bg-muted/40 p-3">
-            <p className="text-xs text-muted-foreground">অ্যাকাউন্টের ধরন</p>
-            <p className="mt-0.5 text-sm font-semibold text-foreground">
+          <div className="rounded-lg border border-border bg-muted/40 p-3 sm:col-span-2">
+            <dt className="text-xs text-muted-foreground">অ্যাকাউন্টের ধরন</dt>
+            <dd className="mt-0.5 text-sm font-semibold text-foreground">
               {user.accountType === "admin"
                 ? "অ্যাডমিন (Admin)"
                 : "ব্যবহারকারী (User)"}
-            </p>
+            </dd>
           </div>
-        </div>
+        </dl>
 
-        <SheetFooter className="border-t border-border pt-4 sm:flex-row sm:flex-wrap">
+        <DialogFooter className="border-t border-border pt-3 sm:flex-wrap sm:justify-end">
           {user.accountStatus !== "active" ? (
             <Button
               type="button"
@@ -124,8 +124,8 @@ export function UserDetailDrawer({
               <span>ব্লক করুন</span>
             </Button>
           ) : null}
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }

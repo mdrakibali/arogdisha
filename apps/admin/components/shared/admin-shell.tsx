@@ -216,6 +216,12 @@ export function AdminShell({ children }: { readonly children: ReactNode }) {
 
   return (
     <SidebarProvider defaultOpen>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
+      >
+        মূল বিষয়বস্তুতে যান
+      </a>
       <AdminNavigation pathname={pathname} />
       <SidebarInset className="min-w-0 bg-muted/40">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border bg-background px-4 sm:px-7">
@@ -252,7 +258,10 @@ export function AdminShell({ children }: { readonly children: ReactNode }) {
           </Button>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-8 sm:py-8">
+        <main
+          id="main-content"
+          className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-8 sm:py-8"
+        >
           {children}
         </main>
       </SidebarInset>

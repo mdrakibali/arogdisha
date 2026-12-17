@@ -33,7 +33,31 @@ export function HospitalFeesSection({ hospital }: HospitalFeesSectionProps) {
           </p>
         </div>
 
-        <div className="overflow-hidden rounded-xl border border-border bg-background">
+        <div className="space-y-3 md:hidden">
+          {hospital.feeRows.map((row) => (
+            <article
+              key={row.id}
+              className="space-y-2 rounded-xl border border-border bg-background p-4"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <h3 className="text-base font-semibold text-primary">
+                  {row.service}
+                </h3>
+                <span className="shrink-0 text-sm font-bold text-action">
+                  {row.publishedFee}
+                </span>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                কাউন্টার: {row.counterLocation}
+              </p>
+              <p className="text-xs font-medium text-foreground">
+                অবস্থা: {row.status}
+              </p>
+            </article>
+          ))}
+        </div>
+
+        <div className="hidden overflow-hidden rounded-xl border border-border bg-background md:block">
           <Table>
             <TableHeader className="bg-muted">
               <TableRow className="hover:bg-muted">

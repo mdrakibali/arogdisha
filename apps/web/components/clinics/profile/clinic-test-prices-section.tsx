@@ -34,7 +34,36 @@ export function ClinicTestPricesSection({
           </p>
         </div>
 
-        <div className="overflow-x-auto rounded-xl border border-border">
+        <div className="space-y-3 md:hidden">
+          {tests.map((test) => (
+            <article
+              key={test.testName}
+              className="space-y-1.5 rounded-xl border border-border bg-card p-4"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <h3 className="text-base font-semibold text-primary">
+                  {test.testName}
+                  {test.method ? ` (${test.method})` : ""}
+                </h3>
+                <span className="shrink-0 text-sm font-bold text-action">
+                  {test.priceBdt === null || test.unit === null
+                    ? "তথ্য পাওয়া যায়নি"
+                    : `৳${test.priceBdt} / ${test.unit}`}
+                </span>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                উৎস ও যাচাই:{" "}
+                {isDemo
+                  ? "ডেমো তথ্য"
+                  : test.source && test.lastVerifiedAt
+                    ? `${test.source} · ${test.lastVerifiedAt}`
+                    : "তথ্য পাওয়া যায়নি"}
+              </p>
+            </article>
+          ))}
+        </div>
+
+        <div className="hidden overflow-x-auto rounded-xl border border-border md:block">
           <table className="w-full table-fixed border-collapse text-left">
             <caption className="sr-only">
               পরীক্ষার নাম, প্রকাশিত মূল্য এবং যাচাইয়ের তথ্য
