@@ -10,7 +10,7 @@ const TEST_PRICE_ROWS: readonly AdminDirectoryRow[] = [
     codeOrMeta: "৪৫০ টাকা",
     status: "verified",
     statusLabel: "যাচাইকৃত",
-    editHref: "/verification",
+    editHref: "/test-prices/tp-cbc",
   },
   {
     id: "tp-rbs",
@@ -20,7 +20,7 @@ const TEST_PRICE_ROWS: readonly AdminDirectoryRow[] = [
     codeOrMeta: "১৫০ টাকা",
     status: "needs-verification",
     statusLabel: "যাচাই প্রয়োজন",
-    editHref: "/verification",
+    editHref: "/test-prices/tp-rbs",
   },
 ] as const
 

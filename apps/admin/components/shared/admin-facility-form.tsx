@@ -9,6 +9,10 @@ import {
   submitFacilityEditorAction,
 } from "@/actions/admin.action"
 import { ADMIN_AREA_FILTER_OPTIONS } from "@/constants/navigation.constant"
+import {
+  AdminFacilityHistoryTab,
+  AdminFacilityServicesTab,
+} from "@/components/shared/admin-facility-tabs"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
 import { FormSelect } from "@arogdisha/ui/components/common/form-select"
@@ -17,6 +21,12 @@ import { ImageUploadDropzone } from "@arogdisha/ui/components/common/image-uploa
 import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
 import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
 import { Button } from "@arogdisha/ui/components/ui/button"
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@arogdisha/ui/components/ui/tabs"
 
 export interface AdminFacilityInitialData {
   readonly name: string
@@ -93,116 +103,139 @@ export function AdminFacilityForm({
         </Button>
       </div>
 
-      <form
-        action={formAction}
-        className="space-y-5 rounded-xl border border-border bg-card p-6"
-        noValidate
-      >
-        {state.status !== "idle" && state.message ? (
-          <FormAlert
-            variant={state.status === "success" ? "success" : "error"}
-            message={state.message}
-          />
+      <Tabs defaultValue="info" className="space-y-4">
+        {initialData ? (
+          <TabsList className="flex flex-wrap">
+            <TabsTrigger value="info">তথ্য ও ছবি</TabsTrigger>
+            <TabsTrigger value="services">সেবা ও মূল্য</TabsTrigger>
+            <TabsTrigger value="history">যাচাই ইতিহাস</TabsTrigger>
+          </TabsList>
         ) : null}
 
-        <div className="grid gap-5 sm:grid-cols-2">
-          <FormInput
-            id="facility-name"
-            name="name"
-            label={nameLabel}
-            required
-            defaultValue={initialData?.name ?? ""}
-            placeholder={namePlaceholder}
-            error={state.errors?.name}
-          />
+        <TabsContent value="info">
+          <form
+            action={formAction}
+            className="space-y-5 rounded-xl border border-border bg-card p-6"
+            noValidate
+          >
+            {state.status !== "idle" && state.message ? (
+              <FormAlert
+                variant={state.status === "success" ? "success" : "error"}
+                message={state.message}
+              />
+            ) : null}
 
-          <FormSelect
-            id="facility-area"
-            name="area"
-            label="এলাকা / উপজেলা"
-            required
-            value={area}
-            onValueChange={setArea}
-            options={AREA_OPTIONS}
-            error={state.errors?.area}
-          />
-        </div>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <FormInput
+                id="facility-name"
+                name="name"
+                label={nameLabel}
+                required
+                defaultValue={initialData?.name ?? ""}
+                placeholder={namePlaceholder}
+                error={state.errors?.name}
+              />
 
-        <FormInput
-          id="facility-address"
-          name="address"
-          label="পূর্ণ ঠিকানা"
-          required
-          defaultValue={initialData?.address ?? ""}
-          placeholder="রাস্তার নাম, এলাকা ও ঠাকুরগাঁও"
-          error={state.errors?.address}
-        />
+              <FormSelect
+                id="facility-area"
+                name="area"
+                label="এলাকা / উপজেলা"
+                required
+                value={area}
+                onValueChange={setArea}
+                options={AREA_OPTIONS}
+                error={state.errors?.area}
+              />
+            </div>
 
-        <div className="grid gap-5 sm:grid-cols-2">
-          <FormInput
-            id="facility-code"
-            name="registryCode"
-            label={codeLabel}
-            defaultValue={initialData?.registryCode ?? ""}
-            placeholder="যেমন: 10026956"
-            error={state.errors?.registryCode}
-          />
+            <FormInput
+              id="facility-address"
+              name="address"
+              label="পূর্ণ ঠিকানা"
+              required
+              defaultValue={initialData?.address ?? ""}
+              placeholder="রাস্তার নাম, এলাকা ও ঠাকুরগাঁও"
+              error={state.errors?.address}
+            />
 
-          <FormInput
-            id="facility-phone"
-            name="phone"
-            label="প্রকাশিত ফোন নম্বর (ঐচ্ছিক)"
-            defaultValue={initialData?.phone ?? ""}
-            placeholder="যেমন: ০১৭১২-০০০০০০"
-            error={state.errors?.phone}
-          />
-        </div>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <FormInput
+                id="facility-code"
+                name="registryCode"
+                label={codeLabel}
+                defaultValue={initialData?.registryCode ?? ""}
+                placeholder="যেমন: 10026956"
+                error={state.errors?.registryCode}
+              />
 
-        <FormInput
-          id="facility-maps-url"
-          name="mapsUrl"
-          label="Google Maps লিঙ্ক (ঐচ্ছিক)"
-          defaultValue={initialData?.mapsUrl ?? ""}
-          placeholder="https://www.google.com/maps/..."
-          error={state.errors?.mapsUrl}
-        />
+              <FormInput
+                id="facility-phone"
+                name="phone"
+                label="প্রকাশিত ফোন নম্বর (ঐচ্ছিক)"
+                defaultValue={initialData?.phone ?? ""}
+                placeholder="যেমন: ০১৭১২-০০০০০০"
+                error={state.errors?.phone}
+              />
+            </div>
 
-        <FormTextarea
-          id="facility-source-note"
-          name="sourceNote"
-          label="তথ্যের উৎস ও যাচাই নোট"
-          required
-          rows={3}
-          defaultValue={initialData?.sourceNote ?? ""}
-          placeholder="DGHS রেজিস্ট্রি বা প্রতিষ্ঠানের প্রকাশিত উৎসের বিবরণ লিখুন"
-          error={state.errors?.sourceNote}
-        />
+            <FormInput
+              id="facility-maps-url"
+              name="mapsUrl"
+              label="Google Maps লিঙ্ক (ঐচ্ছিক)"
+              defaultValue={initialData?.mapsUrl ?? ""}
+              placeholder="https://www.google.com/maps/..."
+              error={state.errors?.mapsUrl}
+            />
 
-        <div className="grid gap-5 sm:grid-cols-2">
-          <ImageUploadDropzone
-            id="facility-logo-upload"
-            name="facilityLogo"
-            label="প্রতিষ্ঠানের লোগো (ঐচ্ছিক)"
-            hint="প্রতিষ্ঠানের লোগো বা মনোগ্রাম (PNG, JPG বা WebP, সর্বোচ্চ ৫ MB)"
-          />
+            <FormTextarea
+              id="facility-source-note"
+              name="sourceNote"
+              label="তথ্যের উৎস ও যাচাই নোট"
+              required
+              rows={3}
+              defaultValue={initialData?.sourceNote ?? ""}
+              placeholder="DGHS রেজিস্ট্রি বা প্রতিষ্ঠানের প্রকাশিত উৎসের বিবরণ লিখুন"
+              error={state.errors?.sourceNote}
+            />
 
-          <ImageUploadDropzone
-            id="facility-image-upload"
-            name="facilityImage"
-            label="প্রতিষ্ঠানের ছবি ও সাইনবোর্ড (ঐচ্ছিক, একাধিক)"
-            hint="ভবন, সাইনবোর্ড বা ল্যাবের একাধিক ছবি দিন (সর্বোচ্চ ৬টি)"
-            multiple
-            maxFiles={6}
-          />
-        </div>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <ImageUploadDropzone
+                id="facility-logo-upload"
+                name="facilityLogo"
+                label="প্রতিষ্ঠানের লোগো (ঐচ্ছিক)"
+                hint="প্রতিষ্ঠানের লোগো বা মনোগ্রাম (PNG, JPG বা WebP, সর্বোচ্চ ৫ MB)"
+              />
 
-        <div className="pt-1">
-          <SubmitButton
-            label="সংরক্ষণ ও যাচাই কিউতে পাঠান"
-            pendingLabel="সংরক্ষণ হচ্ছে..."
-          />
-        </div>
-      </form>
+              <ImageUploadDropzone
+                id="facility-image-upload"
+                name="facilityImage"
+                label="প্রতিষ্ঠানের ছবি ও সাইনবোর্ড (ঐচ্ছিক, একাধিক)"
+                hint="ভবন, সাইনবোর্ড বা ল্যাবের একাধিক ছবি দিন (সর্বোচ্চ ৬টি)"
+                multiple
+                maxFiles={6}
+              />
+            </div>
+
+            <div className="pt-1">
+              <SubmitButton
+                label="সংরক্ষণ ও যাচাই কিউতে পাঠান"
+                pendingLabel="সংরক্ষণ হচ্ছে..."
+              />
+            </div>
+          </form>
+        </TabsContent>
+
+        {initialData ? (
+          <>
+            <TabsContent value="services">
+              <AdminFacilityServicesTab />
+            </TabsContent>
+            <TabsContent value="history">
+              <AdminFacilityHistoryTab />
+            </TabsContent>
+          </>
+        ) : null}
+      </Tabs>
     </div>
   )
 }
