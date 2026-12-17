@@ -5,12 +5,10 @@ import Link from "next/link"
 import { Eye, Pencil, Trash2 } from "lucide-react"
 
 import { AdminArchiveDialog } from "@/components/shared/admin-archive-dialog"
-import {
-  AdminRecordDrawer,
-  type AdminDrawerDetail,
-} from "@/components/shared/admin-record-drawer"
+import { AdminRecordDrawer } from "@/components/shared/admin-record-drawer"
 import { AdminStatusBadge } from "@/components/shared/admin-status-badge"
 import { AdminToolbar } from "@/components/shared/admin-toolbar"
+import { buildDoctorDrawerDetail } from "@/lib/admin-drawer"
 import { ADMIN_DOCTORS } from "@/mocks/admin.mock"
 import type { AdminDoctorRow } from "@/types/admin.type"
 import { Button } from "@arogdisha/ui/components/ui/button"
@@ -50,23 +48,6 @@ export default function AdminDoctorsPage() {
       return true
     })
   }, [doctors, search, status, area])
-
-  function toDrawerDetail(doc: AdminDoctorRow): AdminDrawerDetail {
-    return {
-      id: doc.id,
-      title: doc.name,
-      subtitle: doc.specialty,
-      status: doc.status,
-      statusLabel: doc.statusLabel,
-      editHref: `/doctors/${doc.slug}`,
-      fields: [
-        { label: "ডাক্তারের নাম", value: doc.name },
-        { label: "বিশেষজ্ঞ বিভাগ", value: doc.specialty },
-        { label: "চেম্বারসমূহ", value: doc.chambersLabel },
-        { label: "যাচাই অবস্থা", value: doc.statusLabel },
-      ],
-    }
-  }
 
   return (
     <div className="space-y-6">
@@ -209,7 +190,7 @@ export default function AdminDoctorsPage() {
       </div>
 
       <AdminRecordDrawer
-        record={activeDoc ? toDrawerDetail(activeDoc) : null}
+        record={activeDoc ? buildDoctorDrawerDetail(activeDoc) : null}
         open={activeDoc !== null}
         onOpenChange={(open) => {
           if (!open) setActiveDoc(null)

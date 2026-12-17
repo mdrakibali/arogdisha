@@ -2,10 +2,7 @@
 
 import { Ban, CheckCircle2, PauseCircle } from "lucide-react"
 
-import type {
-  ManagedUserAccountStatus,
-  ManagedUserRecord,
-} from "@/mocks/admin.mock"
+import type { UserDetailDrawerProps } from "@/types/admin.type"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import {
@@ -16,18 +13,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@arogdisha/ui/components/ui/dialog"
-
-type UserDetailDrawerProps = {
-  readonly user: ManagedUserRecord | null
-  readonly statusLabel: string
-  readonly statusClassName: string
-  readonly open: boolean
-  readonly onOpenChange: (open: boolean) => void
-  readonly onStatusAction: (
-    user: ManagedUserRecord,
-    nextStatus: ManagedUserAccountStatus,
-  ) => void
-}
 
 export function UserDetailDrawer({
   user,

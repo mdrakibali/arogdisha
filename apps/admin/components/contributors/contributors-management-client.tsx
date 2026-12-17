@@ -4,10 +4,15 @@ import { useMemo, useState } from "react"
 import { Ban, CheckCircle2, Eye, PauseCircle, Search } from "lucide-react"
 
 import { UserDetailDrawer } from "@/components/contributors/user-detail-drawer"
+import {
+  ACCOUNT_STATUS_OPTIONS,
+  ACCOUNT_TYPE_OPTIONS,
+  USER_STATUS_META,
+} from "@/constants/contributors.constant"
 import type {
   ManagedUserAccountStatus,
   ManagedUserRecord,
-} from "@/mocks/admin.mock"
+} from "@/types/admin.type"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -30,44 +35,11 @@ import {
 } from "@arogdisha/ui/components/ui/select"
 import { Textarea } from "@arogdisha/ui/components/ui/textarea"
 
-type ContributorsManagementClientProps = {
-  readonly initialUsers: readonly ManagedUserRecord[]
-}
-
-const ACCOUNT_STATUS_OPTIONS = [
-  { value: "all", label: "সব অবস্থা" },
-  { value: "active", label: "সক্রিয়" },
-  { value: "suspended", label: "সাময়িক স্থগিত" },
-  { value: "blocked", label: "ব্লক করা" },
-] as const
-
-const ACCOUNT_TYPE_OPTIONS = [
-  { value: "all", label: "সব ধরন" },
-  { value: "admin", label: "অ্যাডমিন" },
-  { value: "user", label: "ব্যবহারকারী" },
-] as const
-
-const STATUS_META: Record<
-  ManagedUserAccountStatus,
-  { label: string; className: string }
-> = {
-  active: {
-    label: "সক্রিয়",
-    className: "bg-status-verified-bg text-status-verified",
-  },
-  suspended: {
-    label: "সাময়িক স্থগিত",
-    className: "bg-status-pending-bg text-status-pending",
-  },
-  blocked: {
-    label: "ব্লক করা",
-    className: "bg-destructive/10 text-destructive",
-  },
-}
-
 export function ContributorsManagementClient({
   initialUsers,
-}: ContributorsManagementClientProps) {
+}: {
+  readonly initialUsers: readonly ManagedUserRecord[]
+}) {
   const [users, setUsers] = useState<readonly ManagedUserRecord[]>(initialUsers)
   const [search, setSearch] = useState("")
   const [statusFilter, setStatusFilter] = useState("all")
@@ -109,7 +81,7 @@ export function ContributorsManagementClient({
           : u,
       ),
     )
-    const statusLabel = STATUS_META[pendingAction.nextStatus].label
+    const statusLabel = USER_STATUS_META[pendingAction.nextStatus].label
     setFeedback(
       `${pendingAction.user.name}-এর অ্যাকাউন্ট অবস্থা "${statusLabel}" করা হয়েছে (ডেমো)।`,
     )
@@ -209,7 +181,7 @@ export function ContributorsManagementClient({
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {filtered.map((user) => {
-            const meta = STATUS_META[user.accountStatus]
+            const meta = USER_STATUS_META[user.accountStatus]
             return (
               <article
                 key={user.id}
@@ -304,10 +276,10 @@ export function ContributorsManagementClient({
       <UserDetailDrawer
         user={activeUser}
         statusLabel={
-          activeUser ? STATUS_META[activeUser.accountStatus].label : ""
+          activeUser ? USER_STATUS_META[activeUser.accountStatus].label : ""
         }
         statusClassName={
-          activeUser ? STATUS_META[activeUser.accountStatus].className : ""
+          activeUser ? USER_STATUS_META[activeUser.accountStatus].className : ""
         }
         open={activeUser !== null}
         onOpenChange={(open) => {
@@ -328,7 +300,7 @@ export function ContributorsManagementClient({
           <AlertDialogHeader>
             <AlertDialogTitle className="text-lg font-bold text-primary">
               {pendingAction
-                ? `${pendingAction.user.name}-কে "${STATUS_META[pendingAction.nextStatus].label}" করতে চান?`
+                ? `${pendingAction.user.name}-কে "${USER_STATUS_META[pendingAction.nextStatus].label}" করতে চান?`
                 : ""}
             </AlertDialogTitle>
             <AlertDialogDescription className="text-sm text-muted-foreground">

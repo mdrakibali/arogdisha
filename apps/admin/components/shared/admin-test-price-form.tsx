@@ -9,6 +9,7 @@ import {
   submitFacilityEditorAction,
 } from "@/actions/admin.action"
 import { ADMIN_AREA_FILTER_OPTIONS } from "@/constants/navigation.constant"
+import type { AdminTestPriceFormProps } from "@/types/admin.type"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
 import { FormSelect } from "@arogdisha/ui/components/common/form-select"
@@ -16,21 +17,6 @@ import { FormTextarea } from "@arogdisha/ui/components/common/form-textarea"
 import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
 import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
 import { Button } from "@arogdisha/ui/components/ui/button"
-
-export interface AdminTestPriceInitialData {
-  readonly testName: string
-  readonly facilityName: string
-  readonly areaKey: string
-  readonly priceBdt: string
-  readonly effectiveDate: string
-  readonly sourceNote: string
-}
-
-type AdminTestPriceFormProps = {
-  readonly title: string
-  readonly description: string
-  readonly initialData?: AdminTestPriceInitialData
-}
 
 const AREA_OPTIONS = ADMIN_AREA_FILTER_OPTIONS.filter(
   (opt) => opt.value !== "all",

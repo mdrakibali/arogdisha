@@ -5,12 +5,10 @@ import Link from "next/link"
 import { Eye, Pencil, Trash2 } from "lucide-react"
 
 import { AdminArchiveDialog } from "@/components/shared/admin-archive-dialog"
-import {
-  AdminRecordDrawer,
-  type AdminDrawerDetail,
-} from "@/components/shared/admin-record-drawer"
+import { AdminRecordDrawer } from "@/components/shared/admin-record-drawer"
 import { AdminStatusBadge } from "@/components/shared/admin-status-badge"
 import { AdminToolbar } from "@/components/shared/admin-toolbar"
+import { buildFacilityDrawerDetail } from "@/lib/admin-drawer"
 import type { AdminDirectoryRow } from "@/types/admin.type"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import {
@@ -74,23 +72,6 @@ export function AdminDirectoryTableClient({
       return true
     })
   }, [rows, search, status, area])
-
-  function toDrawerDetail(row: AdminDirectoryRow): AdminDrawerDetail {
-    return {
-      id: row.id,
-      title: row.name,
-      subtitle: `${row.area} · ${codeColumnLabel}`,
-      status: row.status,
-      statusLabel: row.statusLabel,
-      editHref: row.editHref,
-      fields: [
-        { label: nameColumnLabel, value: row.name },
-        { label: areaColumnLabel, value: row.area },
-        { label: codeColumnLabel, value: row.codeOrMeta },
-        { label: "যাচাই অবস্থা", value: row.statusLabel },
-      ],
-    }
-  }
 
   function resetFilters() {
     setSearch("")
@@ -230,7 +211,15 @@ export function AdminDirectoryTableClient({
       </p>
 
       <AdminRecordDrawer
-        record={activeRow ? toDrawerDetail(activeRow) : null}
+        record={
+          activeRow
+            ? buildFacilityDrawerDetail(activeRow, {
+                nameColumnLabel,
+                areaColumnLabel,
+                codeColumnLabel,
+              })
+            : null
+        }
         open={activeRow !== null}
         onOpenChange={(open) => {
           if (!open) setActiveRow(null)
