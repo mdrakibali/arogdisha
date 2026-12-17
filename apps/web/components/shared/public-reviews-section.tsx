@@ -1,5 +1,9 @@
+"use client"
+
+import { useState } from "react"
 import { Star } from "lucide-react"
 
+import { ReviewSubmissionForm } from "@/components/shared/review-submission-form"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
@@ -20,6 +24,7 @@ export function PublicReviewsSection({
   headingId,
   showReviewActions = false,
 }: PublicReviewsSectionProps) {
+  const [isFormOpen, setIsFormOpen] = useState(false)
   const isDemo = demoReviews !== undefined
   const visibleReviews = demoReviews ?? approvedReviews
   const counts: Record<1 | 2 | 3 | 4 | 5, number> = {
@@ -61,11 +66,21 @@ export function PublicReviewsSection({
             </p>
           </div>
           {showReviewActions && (
-            <Button variant="action" size="lg" disabled>
+            <Button
+              type="button"
+              variant="action"
+              size="lg"
+              aria-expanded={isFormOpen}
+              onClick={() => setIsFormOpen((prev) => !prev)}
+            >
               রিভিউ লিখুন
             </Button>
           )}
         </div>
+
+        {showReviewActions && isFormOpen ? (
+          <ReviewSubmissionForm onClose={() => setIsFormOpen(false)} />
+        ) : null}
 
         <div className="grid items-start gap-6 lg:grid-cols-12">
           <div className="flex flex-col gap-3 rounded-xl border border-border bg-background p-6 lg:col-span-4">
@@ -136,7 +151,17 @@ export function PublicReviewsSection({
                   চালু হলে জানানো হবে।
                 </p>
                 {showReviewActions && (
-                  <Button variant="outline" size="lg" disabled>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="lg"
+                    onClick={() => {
+                      setIsFormOpen(true)
+                      document
+                        .getElementById("reviews")
+                        ?.scrollIntoView({ behavior: "smooth" })
+                    }}
+                  >
                     প্রথম রিভিউ লিখুন
                   </Button>
                 )}
