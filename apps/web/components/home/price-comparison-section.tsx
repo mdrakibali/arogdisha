@@ -18,7 +18,7 @@ export function PriceComparisonSection() {
             আগে থেকেই জানুন
           </h2>
           <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
-            একই পরীক্ষার প্রকাশিত ফি বিভিন্ন প্রতিষ্ঠানে তুলনা করুন, যাতে যাওয়ার আগে
+            একই পরীক্ষার মূল্য তুলনার ডেমো দেখুন, যাতে যাওয়ার আগে
             সম্ভাব্য খরচ সম্পর্কে ধারণা পান।
           </p>
           <div className="pt-1">
@@ -35,7 +35,7 @@ export function PriceComparisonSection() {
                 <tr className="bg-muted text-sm font-semibold text-primary sm:text-base">
                   <th className="rounded-l-lg px-3 py-2.5">পরীক্ষার নাম</th>
                   <th className="rounded-r-lg px-3 py-2.5 text-right">
-                    প্রকাশিত মূল্য
+                    ডেমো মূল্য
                   </th>
                 </tr>
               </thead>
@@ -57,7 +57,7 @@ export function PriceComparisonSection() {
             </table>
           </div>
           <p className="mt-3 text-xs text-muted-foreground sm:text-sm">
-            প্রকাশিত মূল্য পরিবর্তিত হতে পারে। যাওয়ার আগে প্রতিষ্ঠানে নিশ্চিত করুন।
+            মূল্যগুলো UI ডেমো; প্রকৃত ফি প্রতিষ্ঠানে নিশ্চিত করুন।
           </p>
         </div>
       </div>

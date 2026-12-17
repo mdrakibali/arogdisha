@@ -34,7 +34,7 @@ export function ClinicProfileHeader({ clinic }: ClinicProfileHeaderProps) {
         </nav>
         <div className="flex flex-col gap-2">
           <Badge variant="secondary" className="w-fit">
-            {clinic.isSample ? "নমুনা তথ্য" : "যাচাইাধীন"}
+            {clinic.isSample ? "ডেমো প্রোফাইল" : "যাচাইাধীন"}
           </Badge>
           <h1 className="text-3xl font-bold leading-tight text-primary sm:text-4xl">
             {clinic.name}
@@ -62,7 +62,7 @@ export function ClinicProfileHeader({ clinic }: ClinicProfileHeaderProps) {
                 className="size-5 shrink-0 text-action"
                 aria-hidden="true"
               />
-              {clinic.isSample ? `${clinic.area} — নমুনা এলাকা` : clinic.area}
+              {clinic.area}
             </p>
             <p className="text-base text-foreground">
               DGHS নিবন্ধন কোড: {clinic.dghsCode ?? "যাচাইাধীন"}
@@ -75,7 +75,7 @@ export function ClinicProfileHeader({ clinic }: ClinicProfileHeaderProps) {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Google Maps-এ যাওয়ার পথ
+                Google Maps-এ খুঁজুন
               </LinkButton>
             ) : (
               <p className="text-sm text-muted-foreground">
@@ -85,8 +85,7 @@ export function ClinicProfileHeader({ clinic }: ClinicProfileHeaderProps) {
           </div>
         </div>
         <p className="rounded-lg border border-border bg-background px-4 py-3 text-sm text-muted-foreground sm:text-base">
-          ছবিটি প্রতীকী। এই নমুনা রেকর্ড বাস্তব প্রতিষ্ঠানের বিবরণ, নিবন্ধন বা সেবার
-          নিশ্চয়তা দেয় না।
+          ছবিটি প্রতীকী। নাম ও কোড সরকারি রেজিস্ট্রি থেকে; সেবা, মূল্য ও রিভিউ ডেমো।
         </p>
       </div>
     </section>

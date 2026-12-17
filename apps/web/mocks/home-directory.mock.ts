@@ -19,7 +19,7 @@ export const HOME_DIAGNOSTIC_PREVIEWS: readonly DiagnosticPreviewItem[] =
   CLINIC_DIRECTORY_ITEMS.slice(0, 3).map((clinic) => ({
     id: clinic.id,
     name: clinic.name,
-    location: `${clinic.area} — নমুনা এলাকা`,
+    location: clinic.area,
     dghsCode: clinic.dghsCode,
     testStatusLabel: "পরীক্ষা ও ডেমো মূল্য দেখুন",
     verificationLabel: "ডেমো তথ্য",

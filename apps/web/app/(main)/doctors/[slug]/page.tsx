@@ -38,7 +38,10 @@ export default async function DoctorProfilePage({
       <DoctorProfileHeader doctor={doctor} />
       <DoctorQualificationsSection doctor={doctor} />
       <DoctorChambersSection chambers={doctor.chambers} />
-      <DoctorReviewsSection defaultReviews={doctor.defaultReviews} />
+      <DoctorReviewsSection
+        defaultReviews={doctor.defaultReviews}
+        demoReviews={doctor.demoReviews}
+      />
       <DoctorSourceSection />
     </>
   )

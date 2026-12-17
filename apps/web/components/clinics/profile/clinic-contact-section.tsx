@@ -19,7 +19,7 @@ export function ClinicContactSection({ contact }: ClinicContactSectionProps) {
     >
       <div className="container flex flex-col gap-4">
         <p className="text-sm text-muted-foreground" role="note">
-          ডেমো যোগাযোগের তথ্য — বাস্তব ঠিকানা, ফোন বা সময়সূচি নয়।
+          উপজেলা ও ইমেইল সরকারি রেজিস্ট্রি থেকে; ফোন ও সময়সূচি ডেমো।
         </p>
         <div className="grid gap-4 md:grid-cols-2">
           <Card>
@@ -37,7 +37,7 @@ export function ClinicContactSection({ contact }: ClinicContactSectionProps) {
                   <dd className="break-words">{contact.phoneDisplay}</dd>
                 </div>
                 <div>
-                  <dt className="font-semibold text-primary">ইমেইল</dt>
+                  <dt className="font-semibold text-primary">রেজিস্ট্রি ইমেইল</dt>
                   <dd className="break-all">{contact.email}</dd>
                 </div>
               </dl>

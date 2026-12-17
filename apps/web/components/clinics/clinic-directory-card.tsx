@@ -25,7 +25,7 @@ export function ClinicDirectoryCard({ clinic }: ClinicDirectoryCardProps) {
 
       <div className="min-w-0 flex-1 space-y-1.5">
         <Badge variant="secondary" className="rounded-md px-3 py-1 text-sm">
-          {clinic.isSample ? "নমুনা তথ্য" : "যাচাইাধীন"}
+          {clinic.isSample ? "ডেমো প্রোফাইল" : "যাচাইাধীন"}
         </Badge>
         <h3 className="text-xl font-semibold text-primary sm:text-2xl">
           {clinic.name}
@@ -40,7 +40,7 @@ export function ClinicDirectoryCard({ clinic }: ClinicDirectoryCardProps) {
             : "DGHS রেজিস্ট্রি কোড: যাচাইাধীন"}
         </p>
         <p className="text-sm text-muted-foreground">
-          অবস্থান ও সেবার তথ্য যাচাই করা হয়নি।
+          রেজিস্ট্রি পরিচয় · সেবা ও মূল্য ডেমো
         </p>
       </div>
 
@@ -62,7 +62,7 @@ export function ClinicDirectoryCard({ clinic }: ClinicDirectoryCardProps) {
             target="_blank"
             rel="noreferrer"
           >
-            মানচিত্রে পথ
+            মানচিত্রে খুঁজুন
           </LinkButton>
         ) : (
           <p className="px-2 text-center text-sm text-muted-foreground">

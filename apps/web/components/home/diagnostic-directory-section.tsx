@@ -81,8 +81,7 @@ export function DiagnosticDirectorySection() {
         </div>
 
         <p className="text-sm text-muted-foreground">
-          এখানে দেখানো নাম, এলাকা ও ছবি নকশার উদাহরণ; কোনো যাচাইকৃত
-          প্রতিষ্ঠান-রেকর্ড নয়।
+          নাম ও উপজেলা সরকারি রেজিস্ট্রি থেকে। ছবি ও মূল্য নকশার উদাহরণ।
         </p>
       </div>
     </section>

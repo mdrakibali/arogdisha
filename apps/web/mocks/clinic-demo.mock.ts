@@ -11,12 +11,13 @@ export function createClinicDemoDetails(
   id: string,
   area: string,
   index: number,
+  registryEmail: string,
 ): ClinicDemoDetails {
   return {
     contact: {
-      address: `${area}, উদাহরণ সড়ক ${index + 1} (কাল্পনিক ঠিকানা)`,
-      phoneDisplay: "01XXX-XXXXXX",
-      email: `clinic-${index + 1}@example.com`,
+      address: area,
+      phoneDisplay: "01XXX-XXXXXX (ডেমো)",
+      email: registryEmail,
       openingHours:
         index === 1 ? "সকাল ৯টা – রাত ৮টা" : "সকাল ৮টা – রাত ৯টা",
     },
@@ -27,7 +28,7 @@ export function createClinicDemoDetails(
         authorName: "ডেমো ব্যবহারকারী ১",
         rating: 5,
         visitContext: "পরীক্ষার সেবা",
-        comment: "রিসেপশনে পরীক্ষার ধাপগুলো পরিষ্কারভাবে বুঝিয়ে দেওয়া হয়েছিল।",
+        comment: "উদাহরণ: রিসেপশনে পরীক্ষার ধাপগুলো বুঝিয়ে দেওয়া।",
         createdAtLabel: "ডেমো রিভিউ",
       },
       {
@@ -36,7 +37,7 @@ export function createClinicDemoDetails(
         authorName: "ডেমো ব্যবহারকারী ২",
         rating: 4,
         visitContext: "রিপোর্ট সংগ্রহ",
-        comment: "রিপোর্ট সংগ্রহের প্রক্রিয়াটি সহজ ছিল।",
+        comment: "উদাহরণ: সহজে রিপোর্ট সংগ্রহের অভিজ্ঞতা।",
         createdAtLabel: "ডেমো রিভিউ",
       },
       {
@@ -45,7 +46,7 @@ export function createClinicDemoDetails(
         authorName: "ডেমো ব্যবহারকারী ৩",
         rating: index === 1 ? 3 : 4,
         visitContext: "যোগাযোগ",
-        comment: "অপেক্ষার সময় সম্পর্কে আগে জানালে আরও সুবিধা হতো।",
+        comment: "উদাহরণ: অপেক্ষার সময় সম্পর্কে তথ্য দেওয়া।",
         createdAtLabel: "ডেমো রিভিউ",
       },
       {
@@ -54,7 +55,7 @@ export function createClinicDemoDetails(
         authorName: "ডেমো ব্যবহারকারী ৪",
         rating: 5,
         visitContext: "পরীক্ষার তথ্য",
-        comment: "পরীক্ষার প্রস্তুতি সম্পর্কে প্রয়োজনীয় তথ্য পেয়েছিলাম।",
+        comment: "উদাহরণ: পরীক্ষার প্রস্তুতির তথ্য পাওয়া।",
         createdAtLabel: "ডেমো রিভিউ",
       },
     ],

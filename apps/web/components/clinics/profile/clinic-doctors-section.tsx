@@ -15,11 +15,10 @@ export function ClinicDoctorsSection() {
         </h2>
         <div className="flex flex-col items-start gap-3 rounded-xl border border-border bg-muted p-5 sm:p-6">
           <p className="text-lg font-semibold text-primary">
-            যাচাইকৃত ডাক্তারদের তথ্য পাওয়া যায়নি।
+            চেম্বারের উদাহরণ
           </p>
           <p className="text-base text-muted-foreground">
-            যাচাই না হওয়া পর্যন্ত কোনো ডাক্তারের নাম বা চেম্বার-সময় প্রকাশ করা হবে
-            না।
+            মেডিসিন · শিশু · গাইনি ও প্রসূতি — ডেমো বিশেষজ্ঞ বিভাগ। প্রকৃত চেম্বার তালিকা প্রতিষ্ঠানে নিশ্চিত করুন।
           </p>
           <Link
             href="/doctors"

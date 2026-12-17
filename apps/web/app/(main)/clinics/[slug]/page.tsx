@@ -54,7 +54,10 @@ export default async function ClinicDetailPage({
   return (
     <>
       <ClinicProfileHeader clinic={clinic} />
-      <ClinicTestPricesSection tests={clinic.testPrices} isDemo={clinic.isSample} />
+      <ClinicTestPricesSection
+        tests={clinic.testPrices}
+        isDemo={clinic.isSample}
+      />
       <ClinicContactSection contact={clinic.contact} />
       <ClinicDoctorsSection />
       <ClinicReviewsSection

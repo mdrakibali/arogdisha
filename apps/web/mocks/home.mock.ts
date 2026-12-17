@@ -1,3 +1,5 @@
+import { CLINIC_DIRECTORY_ITEMS } from "@/mocks/clinic.mock"
+
 import type {
   BloodBankPreviewItem,
   DiagnosticPricePreviewRow,
@@ -12,7 +14,7 @@ import type {
 
 /**
  * Illustrative homepage preview data aligned with Figma Page 1 (node 4:103).
- * Follows BR-030 to BR-037: no fabricated prices (null/unavailable only),
+ * Follows BR-030 to BR-037: clearly labeled illustrative prices,
  * no blood sales, no embedded maps/ETAs, and initials instead of AI portraits.
  */
 export const HOME_CATEGORY_ITEMS: readonly ServiceCategoryItem[] = [
@@ -88,19 +90,12 @@ export const FEATURED_HOSPITAL_HIGHLIGHT: HospitalHighlightData = {
 } as const
 
 export const HOME_DIAGNOSTIC_PRICE_ROWS: readonly DiagnosticPricePreviewRow[] =
-  [
-    { id: "cbc", testName: "CBC", publishedPriceLabel: "তথ্য নেই" },
-    {
-      id: "chest-xray",
-      testName: "Chest X-ray (PA View)",
-      publishedPriceLabel: "তথ্য নেই",
-    },
-    {
-      id: "fbs",
-      testName: "Fasting Blood Sugar",
-      publishedPriceLabel: "তথ্য নেই",
-    },
-  ] as const
+  CLINIC_DIRECTORY_ITEMS[0]?.testPrices.map((test) => ({
+    id: test.testName,
+    testName: test.method ? `${test.testName} (${test.method})` : test.testName,
+    publishedPriceLabel:
+      test.priceBdt === null ? "তথ্য নেই" : `৳${test.priceBdt} (ডেমো)`,
+  })) ?? []
 
 export const HOME_BLOOD_BANK_PREVIEWS: readonly BloodBankPreviewItem[] = [
   {

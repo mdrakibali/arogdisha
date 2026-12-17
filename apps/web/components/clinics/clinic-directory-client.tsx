@@ -69,7 +69,9 @@ export function ClinicDirectoryClient({ clinics }: ClinicDirectoryClientProps) {
       if (selectedArea !== "all" && clinic.areaKey !== selectedArea) {
         return false
       }
-      if (appliedAreas.length > 0 && !appliedAreas.includes(clinic.areaKey)) {
+      if (appliedAreas.length > 0 && !appliedAreas.some((area) =>
+          area === "other-upazila" ? clinic.areaKey !== "sadar" : clinic.areaKey === area,
+        )) {
         return false
       }
       if (
@@ -148,8 +150,7 @@ export function ClinicDirectoryClient({ clinics }: ClinicDirectoryClientProps) {
               role="note"
               className="rounded-lg border border-border bg-muted px-4 py-3 text-sm text-muted-foreground sm:text-base"
             >
-              তালিকার নাম, ছবি, এলাকা ও সেবার তথ্য কেবল নকশার উদাহরণ; এগুলো বাস্তব
-              প্রতিষ্ঠান বা যাচাইকৃত সেবার তথ্য নয়।
+              নাম, কোড ও উপজেলা সরকারি রেজিস্ট্রি থেকে; ছবি, সেবা ও মূল্য ডেমো।
             </p>
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
               <h2
