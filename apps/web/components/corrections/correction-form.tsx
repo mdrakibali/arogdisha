@@ -7,6 +7,10 @@ import {
   submitCorrectionAction,
   type CorrectionActionState,
 } from "@/actions/correction.action"
+import {
+  CORRECTION_FIELD_OPTIONS,
+  CORRECTION_TARGET_TYPE_OPTIONS,
+} from "@/constants/correction.constant"
 import { ImageUploadDropzone } from "@/components/shared/image-upload-dropzone"
 import type { CorrectionTargetSnapshot } from "@/lib/correction-lookup"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
@@ -20,25 +24,6 @@ type CorrectionFormProps = {
   readonly defaultFieldName?: string
   readonly snapshot?: CorrectionTargetSnapshot
 }
-
-const TARGET_TYPE_OPTIONS = [
-  { value: "test-price", label: "পরীক্ষার মূল্য (Test Price)" },
-  { value: "doctor", label: "ডাক্তার ও চেম্বার" },
-  { value: "clinic", label: "ক্লিনিক ও ডায়াগনস্টিক" },
-  { value: "hospital", label: "হাসপাতাল" },
-  { value: "blood-bank", label: "ব্লাড ব্যাংক" },
-  { value: "pharmacy", label: "ফার্মেসি" },
-  { value: "ambulance", label: "অ্যাম্বুলেন্স" },
-] as const
-
-const FIELD_OPTIONS = [
-  { value: "fee", label: "পরীক্ষার ফি / ভিজিট / ভাড়া" },
-  { value: "phone", label: "ফোন নম্বর / যোগাযোগ" },
-  { value: "schedule", label: "চেম্বার বা খোলার সময়সূচি" },
-  { value: "address", label: "ঠিকানা / অবস্থান" },
-  { value: "services", label: "সেবা বা বিভাগের তথ্য" },
-  { value: "other", label: "অন্যান্য তথ্য" },
-] as const
 
 export function CorrectionForm({
   defaultTargetType = "test-price",
@@ -152,7 +137,7 @@ export function CorrectionForm({
             required
             value={targetType}
             onValueChange={setTargetType}
-            options={TARGET_TYPE_OPTIONS}
+            options={CORRECTION_TARGET_TYPE_OPTIONS}
             placeholder="ধরন নির্বাচন করুন"
             error={state.errors?.targetType}
           />
@@ -164,7 +149,7 @@ export function CorrectionForm({
             required
             value={fieldName}
             onValueChange={setFieldName}
-            options={FIELD_OPTIONS}
+            options={CORRECTION_FIELD_OPTIONS}
             placeholder="তথ্যের অংশ নির্বাচন করুন"
             error={state.errors?.fieldName}
           />

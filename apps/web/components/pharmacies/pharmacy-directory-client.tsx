@@ -4,28 +4,22 @@ import { useMemo, useState } from "react"
 import Link from "next/link"
 import { SearchX } from "lucide-react"
 
+import {
+  PHARMACY_AREA_FILTERS,
+  PHARMACY_AREA_OPTIONS,
+  PHARMACY_INFO_FILTERS,
+} from "@/mocks/pharmacy.mock"
 import type { FilterGroupConfig } from "@/types/filter.type"
 import type { PharmacyProfile } from "@/types/pharmacy.type"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import { DirectorySearch } from "@/components/shared/directory-search"
 import { FilterSidebar } from "@/components/shared/filter-sidebar"
 import { PharmacyDirectoryCard } from "@/components/pharmacies/pharmacy-directory-card"
+import { SourceAttributionSection } from "@/components/shared/source-attribution-section"
 
 type PharmacyDirectoryClientProps = {
   readonly items: readonly PharmacyProfile[]
 }
-
-const AREA_OPTIONS = [
-  { id: "sadar", label: "ঠাকুরগাঁও সদর" },
-  { id: "pirganj", label: "পীরগঞ্জ" },
-  { id: "ranisankail", label: "রাণীশংকৈল" },
-  { id: "baliadangi", label: "বালিয়াডাঙ্গী" },
-] as const
-
-const PUBLISHED_INFO_OPTIONS = [
-  { id: "hours", label: "খোলার সময় প্রকাশিত" },
-  { id: "phone", label: "ফোন নম্বর প্রকাশিত" },
-] as const
 
 export function PharmacyDirectoryClient({
   items,
@@ -79,7 +73,7 @@ export function PharmacyDirectoryClient({
     {
       id: "area",
       title: "এলাকা",
-      options: AREA_OPTIONS,
+      options: PHARMACY_AREA_FILTERS,
       selectedIds: selectedAreas,
       onToggle: (id: string) =>
         setSelectedAreas((prev) =>
@@ -89,7 +83,7 @@ export function PharmacyDirectoryClient({
     {
       id: "published",
       title: "প্রকাশিত তথ্য",
-      options: PUBLISHED_INFO_OPTIONS,
+      options: PHARMACY_INFO_FILTERS,
       selectedIds: selectedPublished,
       onToggle: (id: string) =>
         setSelectedPublished((prev) =>
@@ -108,10 +102,7 @@ export function PharmacyDirectoryClient({
         searchLabel="প্রতিষ্ঠানের নাম বা এলাকা লিখুন"
         searchQuery={searchQuery}
         selectedArea={selectedArea}
-        areaOptions={[
-          { value: "all", label: "সব এলাকা" },
-          ...AREA_OPTIONS.map((opt) => ({ value: opt.id, label: opt.label })),
-        ]}
+        areaOptions={PHARMACY_AREA_OPTIONS}
         onSearchQueryChange={(value) => {
           setSearchQuery(value)
           if (!value.trim()) setAppliedSearch("")
@@ -200,30 +191,12 @@ export function PharmacyDirectoryClient({
         </div>
       </section>
 
-      <section aria-labelledby="pharmacy-source-heading" className="py-8">
-        <div className="container space-y-1.5">
-          <h2
-            id="pharmacy-source-heading"
-            className="text-xl font-semibold text-primary sm:text-2xl"
-          >
-            তথ্যের উৎস
-          </h2>
-          <p className="text-base font-medium">
-            <Link
-              href="https://dgda.gov.bd/"
-              target="_blank"
-              rel="noreferrer"
-              className="text-action underline-offset-4 hover:underline"
-            >
-              Social Bangla — DGDA তালিকা থেকে সংগৃহীত তৃতীয় পক্ষের তথ্য
-            </Link>
-          </p>
-          <p className="text-sm text-muted-foreground sm:text-base">
-            তথ্য সংগ্রহ: ১৬ ডিসেম্বর ২০২৬ · সরাসরি ফোনে বা মাঠপর্যায়ে যাচাই করা
-            হয়নি।
-          </p>
-        </div>
-      </section>
+      <SourceAttributionSection
+        headingId="pharmacy-source-heading"
+        sourceLabel="Social Bangla — DGDA তালিকা থেকে সংগৃহীত তৃতীয় পক্ষের তথ্য"
+        sourceUrl="https://dgda.gov.bd/"
+        muted={false}
+      />
     </>
   )
 }

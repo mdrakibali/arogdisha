@@ -3,6 +3,7 @@ import Link from "next/link"
 import { ExternalLink } from "lucide-react"
 
 import type { HospitalProfileData } from "@/types/hospital.type"
+import { buildGoogleMapsDirectionsUrl } from "@/lib/maps"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
 
@@ -13,6 +14,8 @@ interface HospitalIdentitySectionProps {
 export function HospitalIdentitySection({
   hospital,
 }: HospitalIdentitySectionProps) {
+  const directionsUrl = buildGoogleMapsDirectionsUrl(hospital.mapsUrl)
+
   return (
     <section
       aria-labelledby="hospital-profile-heading"
@@ -73,17 +76,19 @@ export function HospitalIdentitySection({
               <LinkButton href="#contacts" variant="action" size="lg">
                 যোগাযোগ দেখুন
               </LinkButton>
-              <LinkButton
-                href={hospital.mapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                variant="outline"
-                size="lg"
-                className="text-primary"
-              >
-                <span>যাওয়ার পথ</span>
-                <ExternalLink className="size-4" aria-hidden="true" />
-              </LinkButton>
+              {directionsUrl ? (
+                <LinkButton
+                  href={directionsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="outline"
+                  size="lg"
+                  className="text-primary"
+                >
+                  <span>যাওয়ার পথ</span>
+                  <ExternalLink className="size-4" aria-hidden="true" />
+                </LinkButton>
+              ) : null}
               <Button
                 variant="outline"
                 size="lg"

@@ -1,13 +1,17 @@
 "use client"
 
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { Menu, X } from "lucide-react"
+
+import { cn } from "cn"
 
 import {
   MOBILE_DRAWER_CATEGORIES,
   UTILITY_BAR_CONFIG,
 } from "@/constants/navigation.constant"
 import type { DemoAuthUser } from "@/lib/demo-auth"
+import { isRouteActive } from "@/lib/navigation"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import {
   Sheet,
@@ -31,6 +35,8 @@ export function NavbarMobileDrawer({
   user,
   onLogout,
 }: NavbarMobileDrawerProps) {
+  const pathname = usePathname()
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetTrigger
@@ -62,23 +68,38 @@ export function NavbarMobileDrawer({
 
         <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-5 py-4">
           <div className="flex flex-col gap-1">
-            {MOBILE_DRAWER_CATEGORIES.map((item) => (
-              <Link
-                key={item.href + item.label}
-                href={item.href}
-                onClick={() => onOpenChange(false)}
-                className="rounded-lg px-3 py-2.5 text-base font-medium text-foreground transition-colors hover:bg-muted hover:text-primary"
-              >
-                {item.label}
-              </Link>
-            ))}
+            {MOBILE_DRAWER_CATEGORIES.map((item) => {
+              const active = isRouteActive(pathname, item.href)
+              return (
+                <Link
+                  key={item.href + item.label}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => onOpenChange(false)}
+                  className={cn(
+                    "rounded-lg px-3 py-2.5 text-base font-medium transition-colors",
+                    active
+                      ? "bg-accent font-semibold text-primary"
+                      : "text-foreground hover:bg-muted hover:text-primary",
+                  )}
+                >
+                  {item.label}
+                </Link>
+              )
+            })}
           </div>
 
           <div className="border-t border-border pt-4">
             <Link
               href="/complaints"
+              aria-current={isRouteActive(pathname, "/complaints") ? "page" : undefined}
               onClick={() => onOpenChange(false)}
-              className="block rounded-lg px-3 py-2.5 text-base font-medium text-foreground transition-colors hover:bg-muted hover:text-primary"
+              className={cn(
+                "block rounded-lg px-3 py-2.5 text-base font-medium transition-colors",
+                isRouteActive(pathname, "/complaints")
+                  ? "bg-accent font-semibold text-primary"
+                  : "text-foreground hover:bg-muted hover:text-primary",
+              )}
             >
               অভিযোগ
             </Link>

@@ -2,6 +2,7 @@ import Link from "next/link"
 import { Pill } from "lucide-react"
 
 import type { PharmacyProfile } from "@/types/pharmacy.type"
+import { buildGoogleMapsDirectionsUrl } from "@/lib/maps"
 import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
 
 type PharmacyDirectoryCardProps = {
@@ -9,6 +10,8 @@ type PharmacyDirectoryCardProps = {
 }
 
 export function PharmacyDirectoryCard({ item }: PharmacyDirectoryCardProps) {
+  const directionsUrl = buildGoogleMapsDirectionsUrl(item.mapsUrl)
+
   return (
     <article className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 sm:flex-row sm:items-center">
       <div className="flex size-[68px] shrink-0 items-center justify-center rounded-[10px] bg-accent sm:w-[72px]">
@@ -36,9 +39,9 @@ export function PharmacyDirectoryCard({ item }: PharmacyDirectoryCardProps) {
         >
           তথ্য দেখুন
         </Button>
-        {item.mapsUrl ? (
+        {directionsUrl ? (
           <LinkButton
-            href={item.mapsUrl}
+            href={directionsUrl}
             variant="outline"
             size="lg"
             target="_blank"

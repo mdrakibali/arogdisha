@@ -3,6 +3,7 @@ import Link from "next/link"
 import { MapPin } from "lucide-react"
 
 import type { ClinicDirectoryItem } from "@/types/clinic.type"
+import { buildGoogleMapsDirectionsUrl } from "@/lib/maps"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { LinkButton } from "@arogdisha/ui/components/ui/button"
 
@@ -11,6 +12,8 @@ interface ClinicProfileHeaderProps {
 }
 
 export function ClinicProfileHeader({ clinic }: ClinicProfileHeaderProps) {
+  const directionsUrl = buildGoogleMapsDirectionsUrl(clinic.mapsUrl)
+
   return (
     <section className="bg-muted py-8 md:py-10">
       <div className="container flex flex-col gap-5">
@@ -67,9 +70,9 @@ export function ClinicProfileHeader({ clinic }: ClinicProfileHeaderProps) {
             <p className="text-base text-foreground">
               DGHS নিবন্ধন কোড: {clinic.dghsCode ?? "যাচাইাধীন"}
             </p>
-            {clinic.mapsUrl ? (
+            {directionsUrl ? (
               <LinkButton
-                href={clinic.mapsUrl}
+                href={directionsUrl}
                 variant="action"
                 size="lg"
                 target="_blank"
@@ -77,11 +80,7 @@ export function ClinicProfileHeader({ clinic }: ClinicProfileHeaderProps) {
               >
                 Google Maps-এ খুঁজুন
               </LinkButton>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                ডেমো প্রতিষ্ঠানের জন্য বাস্তব মানচিত্র লিংক নেই।
-              </p>
-            )}
+            ) : null}
           </div>
         </div>
         <p className="rounded-lg border border-border bg-background px-4 py-3 text-sm text-muted-foreground sm:text-base">

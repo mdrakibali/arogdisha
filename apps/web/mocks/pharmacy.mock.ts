@@ -1,5 +1,25 @@
 import type { PharmacyProfile } from "@/types/pharmacy.type"
 
+export const PHARMACY_AREA_OPTIONS = [
+  { value: "all", label: "সব এলাকা" },
+  { value: "sadar", label: "ঠাকুরগাঁও সদর" },
+  { value: "pirganj", label: "পীরগঞ্জ" },
+  { value: "ranisankail", label: "রাণীশংকৈল" },
+  { value: "baliadangi", label: "বালিয়াডাঙ্গী" },
+] as const
+
+export const PHARMACY_AREA_FILTERS = [
+  { id: "sadar", label: "ঠাকুরগাঁও সদর" },
+  { id: "pirganj", label: "পীরগঞ্জ" },
+  { id: "ranisankail", label: "রাণীশংকৈল" },
+  { id: "baliadangi", label: "বালিয়াডাঙ্গী" },
+] as const
+
+export const PHARMACY_INFO_FILTERS = [
+  { id: "hours", label: "খোলার সময় প্রকাশিত" },
+  { id: "phone", label: "ফোন নম্বর প্রকাশিত" },
+] as const
+
 export const PHARMACY_PROFILES: readonly PharmacyProfile[] = [
   {
     id: "ph-sushri",

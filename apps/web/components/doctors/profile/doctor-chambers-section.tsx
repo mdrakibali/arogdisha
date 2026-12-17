@@ -2,6 +2,7 @@ import Link from "next/link"
 import { ExternalLink } from "lucide-react"
 
 import type { DoctorChamberSchedule } from "@/types/doctor.type"
+import { buildGoogleMapsDirectionsUrl } from "@/lib/maps"
 import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
 
 interface DoctorChambersSectionProps {
@@ -47,17 +48,24 @@ export function DoctorChambersSection({
                   </p>
                 </div>
 
-                <LinkButton
-                  href={chamber.mapsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  variant="outline"
-                  size="lg"
-                  className="text-primary sm:w-52"
-                >
-                  <span>যাওয়ার পথ</span>
-                  <ExternalLink className="size-4" aria-hidden="true" />
-                </LinkButton>
+                {(() => {
+                  const directionsUrl = buildGoogleMapsDirectionsUrl(
+                    chamber.mapsUrl,
+                  )
+                  return directionsUrl ? (
+                    <LinkButton
+                      href={directionsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      variant="outline"
+                      size="lg"
+                      className="text-primary sm:w-52"
+                    >
+                      <span>যাওয়ার পথ</span>
+                      <ExternalLink className="size-4" aria-hidden="true" />
+                    </LinkButton>
+                  ) : null
+                })()}
               </div>
 
               <dl className="grid gap-4 border-t border-border pt-4 sm:grid-cols-2 lg:grid-cols-4">

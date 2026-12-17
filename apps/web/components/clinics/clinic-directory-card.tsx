@@ -3,6 +3,7 @@ import Link from "next/link"
 import { MapPin } from "lucide-react"
 
 import type { ClinicDirectoryItem } from "@/types/clinic.type"
+import { buildGoogleMapsDirectionsUrl } from "@/lib/maps"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
 
@@ -11,6 +12,8 @@ interface ClinicDirectoryCardProps {
 }
 
 export function ClinicDirectoryCard({ clinic }: ClinicDirectoryCardProps) {
+  const directionsUrl = buildGoogleMapsDirectionsUrl(clinic.mapsUrl)
+
   return (
     <article className="flex flex-col gap-5 rounded-xl border border-border bg-background p-5 sm:flex-row sm:items-center">
       <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-xl border border-border bg-muted sm:h-[150px] sm:w-[200px]">
@@ -53,9 +56,9 @@ export function ClinicDirectoryCard({ clinic }: ClinicDirectoryCardProps) {
         >
           বিস্তারিত দেখুন
         </Button>
-        {clinic.mapsUrl ? (
+        {directionsUrl ? (
           <LinkButton
-            href={clinic.mapsUrl}
+            href={directionsUrl}
             variant="outline"
             size="lg"
             className="w-full"
@@ -64,11 +67,7 @@ export function ClinicDirectoryCard({ clinic }: ClinicDirectoryCardProps) {
           >
             মানচিত্রে খুঁজুন
           </LinkButton>
-        ) : (
-          <p className="px-2 text-center text-sm text-muted-foreground">
-            ডেমো প্রতিষ্ঠানের মানচিত্র নেই
-          </p>
-        )}
+        ) : null}
       </div>
     </article>
   )

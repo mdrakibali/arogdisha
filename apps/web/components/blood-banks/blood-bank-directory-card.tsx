@@ -2,6 +2,7 @@ import Link from "next/link"
 import { Droplets, Star } from "lucide-react"
 
 import type { BloodBankDirectoryItem } from "@/types/blood-bank.type"
+import { buildGoogleMapsDirectionsUrl } from "@/lib/maps"
 import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
 
 type BloodBankDirectoryCardProps = {
@@ -9,6 +10,8 @@ type BloodBankDirectoryCardProps = {
 }
 
 export function BloodBankDirectoryCard({ item }: BloodBankDirectoryCardProps) {
+  const directionsUrl = buildGoogleMapsDirectionsUrl(item.mapsUrl)
+
   return (
     <article className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 sm:flex-row sm:items-center">
       <div className="flex size-[68px] shrink-0 items-center justify-center rounded-[10px] bg-accent sm:w-[72px]">
@@ -40,9 +43,9 @@ export function BloodBankDirectoryCard({ item }: BloodBankDirectoryCardProps) {
         >
           তথ্য দেখুন
         </Button>
-        {item.mapsUrl ? (
+        {directionsUrl ? (
           <LinkButton
-            href={item.mapsUrl}
+            href={directionsUrl}
             variant="outline"
             size="lg"
             target="_blank"

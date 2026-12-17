@@ -2,8 +2,10 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { ChevronDown, MapPin } from "lucide-react"
+
+import { cn } from "cn"
 
 import { BrandLogo } from "@/components/shared/brand-logo"
 import { NavbarMobileDrawer } from "@/components/shared/navbar-mobile-drawer"
@@ -15,6 +17,7 @@ import {
 } from "@/constants/navigation.constant"
 import { useDemoAuth } from "@/hooks/use-demo-auth"
 import { signOutDemoUser } from "@/lib/demo-auth"
+import { isRouteActive } from "@/lib/navigation"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -36,6 +39,7 @@ import {
 export function PublicNavbar() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false)
+  const pathname = usePathname()
   const router = useRouter()
   const demoUser = useDemoAuth()
 
@@ -79,42 +83,74 @@ export function PublicNavbar() {
           aria-label="মূল নেভিগেশন"
           className="hidden items-center gap-1 lg:flex"
         >
-          {PRIMARY_NAV_LINKS.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="rounded-md px-2.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted hover:text-primary"
-            >
-              {item.label}
-            </Link>
-          ))}
-
-          {NAV_DROPDOWN_GROUPS.map((group) => (
-            <DropdownMenu key={group.id}>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="gap-1 px-2.5 text-sm font-medium text-foreground hover:bg-muted hover:text-primary"
-                  />
-                }
+          {PRIMARY_NAV_LINKS.map((item) => {
+            const active = isRouteActive(pathname, item.href)
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "rounded-md px-2.5 py-2 text-sm font-medium transition-colors",
+                  active
+                    ? "bg-accent font-semibold text-primary"
+                    : "text-foreground hover:bg-muted hover:text-primary",
+                )}
               >
-                <span>{group.label}</span>
-                <ChevronDown className="size-4" aria-hidden="true" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-60">
-                {group.items.map((subItem) => (
-                  <DropdownMenuItem
-                    key={subItem.href + subItem.label}
-                    render={<Link href={subItem.href} />}
-                  >
-                    {subItem.label}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ))}
+                {item.label}
+              </Link>
+            )
+          })}
+
+          {NAV_DROPDOWN_GROUPS.map((group) => {
+            const groupActive = group.items.some((subItem) =>
+              isRouteActive(pathname, subItem.href),
+            )
+            return (
+              <DropdownMenu key={group.id}>
+                <DropdownMenuTrigger
+                  render={
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className={cn(
+                        "gap-1 px-2.5 text-sm font-medium",
+                        groupActive
+                          ? "bg-accent font-semibold text-primary"
+                          : "text-foreground hover:bg-muted hover:text-primary",
+                      )}
+                    />
+                  }
+                >
+                  <span>{group.label}</span>
+                  <ChevronDown className="size-4" aria-hidden="true" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="w-60">
+                  {group.items.map((subItem) => {
+                    const subActive = isRouteActive(pathname, subItem.href)
+                    return (
+                      <DropdownMenuItem
+                        key={subItem.href + subItem.label}
+                        className={
+                          subActive
+                            ? "bg-accent font-semibold text-primary"
+                            : undefined
+                        }
+                        render={
+                          <Link
+                            href={subItem.href}
+                            aria-current={subActive ? "page" : undefined}
+                          />
+                        }
+                      >
+                        {subItem.label}
+                      </DropdownMenuItem>
+                    )
+                  })}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )
+          })}
         </nav>
 
         <div className="flex items-center gap-2">

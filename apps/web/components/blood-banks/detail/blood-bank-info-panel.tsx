@@ -1,6 +1,7 @@
 import Link from "next/link"
 
 import type { BloodBankDetailProfile } from "@/types/blood-bank.type"
+import { buildGoogleMapsDirectionsUrl } from "@/lib/maps"
 import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
 
 type BloodBankInfoPanelProps = {
@@ -8,6 +9,7 @@ type BloodBankInfoPanelProps = {
 }
 
 export function BloodBankInfoPanel({ profile }: BloodBankInfoPanelProps) {
+  const directionsUrl = buildGoogleMapsDirectionsUrl(profile.mapsUrl)
   const infoRows = [
     { label: "প্রতিষ্ঠানের নাম", value: profile.name },
     { label: "ঠিকানা", value: profile.address },
@@ -55,9 +57,9 @@ export function BloodBankInfoPanel({ profile }: BloodBankInfoPanelProps) {
             সেবা গ্রহণের আগে সরাসরি যোগাযোগ করে নিশ্চিত করুন।
           </p>
           <div className="flex flex-col gap-2.5 pt-1">
-            {profile.mapsUrl ? (
+            {directionsUrl ? (
               <LinkButton
-                href={profile.mapsUrl}
+                href={directionsUrl}
                 variant="outline"
                 size="lg"
                 target="_blank"

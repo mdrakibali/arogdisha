@@ -1,6 +1,8 @@
 import Link from "next/link"
 
 import type { PharmacyProfile } from "@/types/pharmacy.type"
+import { buildGoogleMapsDirectionsUrl } from "@/lib/maps"
+import { SourceAttributionSection } from "@/components/shared/source-attribution-section"
 import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
 
 type PharmacyInfoPanelProps = {
@@ -8,6 +10,7 @@ type PharmacyInfoPanelProps = {
 }
 
 export function PharmacyInfoPanel({ profile }: PharmacyInfoPanelProps) {
+  const directionsUrl = buildGoogleMapsDirectionsUrl(profile.mapsUrl)
   const infoRows = [
     { label: "প্রতিষ্ঠানের নাম", value: profile.name },
     { label: "ঠিকানা", value: profile.address },
@@ -73,9 +76,9 @@ export function PharmacyInfoPanel({ profile }: PharmacyInfoPanelProps) {
               সেবা গ্রহণের আগে সরাসরি যোগাযোগ করে নিশ্চিত করুন।
             </p>
             <div className="flex flex-col gap-2.5 pt-1">
-              {profile.mapsUrl ? (
+              {directionsUrl ? (
                 <LinkButton
-                  href={profile.mapsUrl}
+                  href={directionsUrl}
                   variant="outline"
                   size="lg"
                   target="_blank"
@@ -122,32 +125,13 @@ export function PharmacyInfoPanel({ profile }: PharmacyInfoPanelProps) {
         </div>
       </section>
 
-      <section
-        aria-labelledby="pharmacy-detail-source-heading"
-        className="py-8"
-      >
-        <div className="container space-y-1.5">
-          <h2
-            id="pharmacy-detail-source-heading"
-            className="text-xl font-semibold text-primary sm:text-2xl"
-          >
-            তথ্যের উৎস
-          </h2>
-          <p className="text-base font-medium">
-            <Link
-              href={profile.sourceUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="text-action underline-offset-4 hover:underline"
-            >
-              {profile.sourceLabel}
-            </Link>
-          </p>
-          <p className="text-sm text-muted-foreground sm:text-base">
-            {profile.freshnessNote}
-          </p>
-        </div>
-      </section>
+      <SourceAttributionSection
+        headingId="pharmacy-detail-source-heading"
+        sourceLabel={profile.sourceLabel}
+        sourceUrl={profile.sourceUrl}
+        freshnessNote={profile.freshnessNote}
+        muted={false}
+      />
     </>
   )
 }
