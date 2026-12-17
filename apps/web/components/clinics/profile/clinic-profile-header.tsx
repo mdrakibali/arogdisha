@@ -1,4 +1,5 @@
 import Image from "next/image"
+import Link from "next/link"
 import { MapPin } from "lucide-react"
 
 import type { ClinicDirectoryItem } from "@/types/clinic.type"
@@ -13,6 +14,24 @@ export function ClinicProfileHeader({ clinic }: ClinicProfileHeaderProps) {
   return (
     <section className="bg-muted py-8 md:py-10">
       <div className="container flex flex-col gap-5">
+        <nav
+          aria-label="ব্রেডক্রাম্ব"
+          className="flex items-center gap-2 text-sm text-muted-foreground"
+        >
+          <Link
+            href="/"
+            className="inline-flex min-h-11 items-center rounded-sm hover:text-primary"
+          >
+            হোম
+          </Link>
+          <span aria-hidden="true">/</span>
+          <Link
+            href="/clinics"
+            className="inline-flex min-h-11 items-center rounded-sm hover:text-primary"
+          >
+            ক্লিনিক ও ডায়াগনস্টিক
+          </Link>
+        </nav>
         <div className="flex flex-col gap-2">
           <Badge variant="secondary" className="w-fit">
             {clinic.isSample ? "নমুনা তথ্য" : "যাচাইাধীন"}

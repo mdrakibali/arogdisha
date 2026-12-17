@@ -3,6 +3,7 @@
 import type { FilterGroupConfig } from "@/types/filter.type"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import { Checkbox } from "@arogdisha/ui/components/ui/checkbox"
+import { FieldLegend, FieldSet } from "@arogdisha/ui/components/ui/field"
 import { Label } from "@arogdisha/ui/components/ui/label"
 
 interface FilterSidebarProps {
@@ -25,10 +26,8 @@ export function FilterSidebar({
     >
       <h2 className="text-2xl font-bold text-primary">ফিল্টার</h2>
       {groups.map((group) => (
-        <fieldset key={group.id} className="border-t border-border pt-3">
-          <legend className="mb-2.5 text-lg font-semibold text-primary">
-            {group.title}
-          </legend>
+        <FieldSet key={group.id} className="gap-1 border-t border-border pt-3">
+          <FieldLegend className="mb-1">{group.title}</FieldLegend>
           <div className="flex flex-col gap-1">
             {group.options.map((option) => {
               const inputId = `${group.id}-${option.id}`
@@ -53,7 +52,7 @@ export function FilterSidebar({
               )
             })}
           </div>
-        </fieldset>
+        </FieldSet>
       ))}
       <Button
         type="button"
