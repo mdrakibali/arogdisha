@@ -55,12 +55,13 @@
 ## Work in Progress
 
 - **Phase 02 Owner Review:** Awaiting project owner review and sign-off on the proposed Release 1.0 MVP scope and requirements baseline before starting Phase 03.
+- **Repository Governance (`chore/git-workflow-governance`):** Updated `AGENTS.md` with the permanent Mandatory Git & Task Execution Workflow (`develop` integration branch, `main` production branch, PR-to-`develop` flow, merge policy, and final reporting requirements).
 
 ---
 
 ## Pending Work
 
-- **External GitHub Setup (Unverified):** Creation and linkage of GitHub Projects, branch protection rules, and remote `develop` branch remain unverified and unconfigured.
+- **External GitHub Setup (Unverified):** Creation and linkage of GitHub Projects and branch protection rules remain unverified and unconfigured (remote `origin/develop` is active).
 - **Phase 01 — Product Discovery and Research:** Ethical research plan, Thakurgaon field discovery, ecosystem mapping, and feasibility analysis.
 
 ---
