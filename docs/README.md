@@ -2,7 +2,7 @@
 
 Welcome to the central documentation index for **Arogdisha (আরোগদিশা)** — an independent, citizen-centric healthcare navigation and transparency platform starting in Thakurgaon, Bangladesh.
 
-> **Current Phase:** Phase 04A — Agentic Engineering Foundation (`IN_REVIEW`); Phase 04B workspace initialization is not authorized yet.
+> **Current Phase:** Phase 04B — Frontend Engineering Foundation (`IN_REVIEW`); Web/Admin workspaces and shared foundations are implemented. Figma page implementation remains out of scope.
 
 ## Root Project Documents
 
@@ -24,7 +24,7 @@ Welcome to the central documentation index for **Arogdisha (আরোগদি�
 | [01-discovery](./01-discovery/README.md) | Field research plans, user research, competitor analysis, data source mapping | Phase 01 | `COMPLETED` *(deferred field validation)* |
 | [02-requirements](./02-requirements/README.md) | PRD, SRS, MVP scope, business rules, user stories, preliminary domain model | Phase 02 | `IN_REVIEW` |
 | [03-design](./03-design/README.md) | Information architecture, route map, user flows, design system, Figma handoff, admin design | Phase 03 | `IN_REVIEW` |
-| [04-engineering](./04-engineering/README.md) | Monorepo architecture baseline, tech PoCs, workspace setup, agent configuration, shared contracts, mock API guidelines | Phase 04–07 | `IN_PROGRESS` *(Phase 04A in review; Phase 04B not started)* |
+| [04-engineering](./04-engineering/README.md) | Monorepo architecture, workspace setup, agent configuration, shared contracts, mock API, and test foundations | Phase 04–07 | `IN_PROGRESS` *(Phase 04A completed; Phase 04B in review)* |
 | [05-architecture](./05-architecture/README.md) | C4 diagrams, HLD/LLD, ERD, data dictionary, security architecture, OpenAPI spec | Phase 08–09 | `NOT_STARTED` |
 | [06-testing](./06-testing/README.md) | Test strategy, QA plans, accessibility, performance, security, and UAT reports | Phase 10 | `NOT_STARTED` |
 | [07-deployment](./07-deployment/README.md) | Cloudflare setup, production website, signed Android APK distribution, pilot launch | Phase 11 | `NOT_STARTED` |

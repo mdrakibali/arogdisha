@@ -1,0 +1,78 @@
+@import "@fontsource/hind-siliguri/400.css";
+@import "@fontsource/hind-siliguri/500.css";
+@import "@fontsource/hind-siliguri/600.css";
+@import "@fontsource/hind-siliguri/700.css";
+@import "@fontsource/manrope/400.css";
+@import "@fontsource/manrope/500.css";
+@import "@fontsource/manrope/600.css";
+@import "@fontsource/manrope/700.css";
+@import "tailwindcss";
+
+@source "../../ui/src";
+@source "../../../apps/web/app";
+@source "../../../apps/admin/app";
+
+:root {
+  --primary: #064e3b;
+  --primary-foreground: #ffffff;
+  --action: #087f5b;
+  --accent: #ddf4e7;
+  --background: #ffffff;
+  --muted: #f4f9f5;
+  --secondary: #f4f9f5;
+  --secondary-foreground: #172b23;
+  --foreground: #172b23;
+  --muted-foreground: #52635b;
+  --border: #dce5df;
+  --input: #dce5df;
+  --destructive: #b42318;
+  --card: #ffffff;
+  --card-foreground: #172b23;
+  --ring: #087f5b;
+  --radius: 0.5rem;
+}
+
+@theme inline {
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-action: var(--action);
+  --color-accent: var(--accent);
+  --color-background: var(--background);
+  --color-muted: var(--muted);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-destructive: var(--destructive);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-ring: var(--ring);
+  --font-sans: "Hind Siliguri", "Manrope", sans-serif;
+  --radius-lg: var(--radius);
+}
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  font-family: "Hind Siliguri", "Manrope", sans-serif;
+}
+
+:lang(en) {
+  font-family: "Manrope", "Hind Siliguri", sans-serif;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}

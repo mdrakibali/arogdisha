@@ -13,13 +13,14 @@ Records significant architectural and technical decisions made throughout the li
 | `REJECTED` | Evaluated and declined |
 | `SUPERSEDED` | Replaced by a newer ADR |
 
-> **Phase 00 Note:** Proposed technologies (such as ViNext, Neon PostgreSQL, Cloudflare Hyperdrive, Better Auth, etc.) are **not** marked as `ACCEPTED` until compatibility validation and formal ADRs are completed in Phase 04 and Phase 08.
+> Proposed technologies are not marked as `ACCEPTED` until their relevant compatibility validation and formal ADR are completed. ViNext is accepted only for the local Web/Admin build and SSR runtime validated in Phase 04B; Cloudflare deployment remains unverified.
 
 ## Index
 
 | ID | Title | Status | Date |
 | --- | --- | --- | --- |
 | [ADR-0000](./ADR-0000-template.md) | ADR Template | `PROPOSED` (Template) | 2026-12-16 |
+| [ADR-0001](./ADR-0001-vinext-web-admin-foundation.md) | Use ViNext for the Web/Admin Foundation | `ACCEPTED` | 2026-12-17 |
 
 ## Responsible Development Phase
 
@@ -27,7 +28,7 @@ Records significant architectural and technical decisions made throughout the li
 
 ## Current Completion Status
 
-- `IN_PROGRESS` (ADR template created in Phase 00)
+- `IN_PROGRESS` (technical decisions are recorded as their validation gates complete)
 
 ## Dependencies
 
