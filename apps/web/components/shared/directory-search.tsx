@@ -27,6 +27,7 @@ export function DirectorySearch({
   onSearchQueryChange,
   onAreaChange,
   onSearchSubmit,
+  showContributeButton = true,
 }: DirectorySearchProps) {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -112,9 +113,11 @@ export function DirectorySearch({
           </Button>
         </form>
 
-        <LinkButton href="/contribute" variant="outline" size="lg">
-          নতুন তথ্য যোগ করুন
-        </LinkButton>
+        {showContributeButton ? (
+          <LinkButton href="/contribute" variant="outline" size="lg">
+            নতুন তথ্য যোগ করুন
+          </LinkButton>
+        ) : null}
       </div>
     </section>
   )
