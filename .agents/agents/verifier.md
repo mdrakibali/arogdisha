@@ -17,12 +17,15 @@ Independent verification specialist responsible for executing project checks aft
 - **Rules:** `.agents/rules/11-error-formatting-env.md`, `14-testing-qa.md`, `16-accessibility-responsive.md`.
 
 ## 4. Execution Workflow
-1. **Determine Scope:** Identify changed files and applicable checks for the current phase (docs-only vs. frontend vs. full-stack).
+1. **Determine Scope:** Map changed files to owning workspaces and dependency edges; distinguish docs-only, app, shared-package, and repository-wide changes.
 2. **Execute Checks (Read-Only):**
    - Docs-only: Markdown link validation, path resolution, YAML frontmatter/JSON checks, zero-secret/PII scan.
-   - Code phases: Format (`check` mode), ESLint, TypeScript `typecheck`, unit/integration tests, production `build`, and responsive/a11y/runtime checks when dev server is available.
+   - Code phases: Run the narrowest applicable workspace format (`check` mode), ESLint, TypeScript `typecheck`, unit/integration tests, and production `build`; include affected downstream workspaces for shared changes.
+   - Monorepo phases: Use the configured Turborepo affected-task graph for workspace changes and root-level tasks for shared tooling, contracts, or dependency graph changes. Verify task outputs/dependencies and cache safety from actual configuration before relying on Turbo results.
+   - Boundary checks: Check for cross-app source imports, undeclared workspace dependencies, dependency cycles, and server-only code in frontend dependency graphs/bundles when those workspaces exist.
+   - Responsive/a11y/runtime checks apply only to affected UI workspaces when a dev server or test harness is available.
 3. **Classify Every Check:** Explicitly label each check as `PASS`, `FAIL`, `SKIPPED`, `NOT_APPLICABLE`, or `BLOCKED` with exact command and observed output.
-4. **Report Blockers:** If a check fails or cannot run, report the exact diagnostic and block commit/merge.
+4. **Report Blockers:** If a check fails or cannot run, report the exact diagnostic and block commit/merge. Mark nonexistent/deferred workspaces `NOT_APPLICABLE`; do not call them passing.
 
 ## 5. Prohibitions, Escalation & Output Format
 - **Prohibited:** Never edit files, never run formatters in write mode during verification, and **never report an unexecuted check as `PASS`**.

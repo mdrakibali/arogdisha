@@ -23,3 +23,11 @@
 2. **Claude Code `.claude/` Symlinks:** Claude Code auto-discovers `CLAUDE.md` (`@AGENTS.md`), but does not natively scan `.agents/skills/` without optional local `.claude/` symlinks if a developer uses Claude Code.
 3. **Phase Boundary:** Automated code checks (`lint`, `typecheck`, `test`, `build`) remain `NOT_APPLICABLE` until Phase 04B initializes `package.json` and monorepo workspaces.
 
+## 4. Monorepo-Aware Follow-up Correction (2026-12-17)
+
+- Rewrote `.agents/rules/01-folder-structure.md` for Arogdisha's proposed monorepo and added `.agents/rules/17-monorepo-boundaries.md`; all 18 rule files now declare valid Antigravity `trigger` frontmatter.
+- Updated architect, reviewer, verifier, UI/UX, debugger, security-reviewer, and healthcare-data-verifier role checklists for workspace ownership, dependency direction, runtime isolation, client/server boundaries, and affected-workspace validation.
+- Added [MONOREPO_ARCHITECTURE.md](./MONOREPO_ARCHITECTURE.md) with candidate workspaces, Phase 04B decision gates, planned scoped `AGENTS.md` files, and unresolved architecture decisions.
+- Revalidated Antigravity, Codex, and Claude Code instruction discovery against their official documentation; exact workspace-file loading remains dependent on active workspace/current directory, host version, and settings.
+- Documented no application scaffolding, dependencies, databases, or backend code in this Phase 04A correction.
+

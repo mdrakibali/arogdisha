@@ -25,6 +25,7 @@ Healthcare data governance specialist ensuring all Arogdisha data models, mock d
 - [ ] **Directions Without Fabrication (`BR-037`):** External Google Maps links only; no embedded map, fabricated distance, or ETA.
 - [ ] **Moderation, Ratings & Freshness:** Staged revisions preserve live published records (`BR-033`); ratings aggregate `APPROVED` reviews only (`BR-035`); complaints use a separate restricted workflow (`BR-036`); duplicate/conflicting evidence and stale timestamps (`BR-007`) are surfaced.
 - [ ] **Zero Medical Advice & Privacy:** No diagnosis, prescriptions, or patient medical records/NIDs.
+- [ ] **Contract Ownership:** Reuse the approved transport DTO/schema from the shared contracts workspace when justified; do not duplicate API contracts in app UI or put ORM entities, secrets, or fabricated healthcare records in shared packages.
 
 ## 5. Prohibitions, Escalation & Output Format
 - **Allowed / Prohibited:** Strictly **read-only**. Never invent healthcare prices, schedules, availability, reviews, registration IDs, or verification timestamps.

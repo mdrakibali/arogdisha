@@ -1,3 +1,8 @@
+---
+trigger: model_decision
+description: Application-specific React components, justified shared web primitives, and client/server boundaries.
+---
+
 # 09 — React Component Architecture
 
 ## Purpose
@@ -6,8 +11,9 @@ Keep React/Next/ViNext components modular, server-first, fast, and maintainable.
 ## Mandatory Requirements
 - Target a maximum of **approximately 250 physical lines per handwritten source file**; split larger pages/forms into cohesive child components (document justified exceptions).
 - Define **one primary component per handwritten file**; never nest independent component declarations inside another component.
-- Keep route entries (`page.tsx`) server-compatible; place `"use client"` only on interactive leaf components.
-- Reuse `shadcn/ui` primitives (`src/components/ui/`) and `lucide-react` icons; use `next/link` and `next/image` (or framework equivalents) rather than raw `<a>` / `<img>` for internal navigation and optimized media.
+- Keep framework route entries server-compatible where supported; place client directives only on interactive leaf components when required by the selected framework.
+- Reuse the selected application's UI primitives and its framework's navigation/media APIs; do not assume one source directory or framework-specific import across all apps.
+- Keep shared UI web-specific and limited to genuinely reused primitives. Public and admin workflows stay app-owned; React Native components remain separate.
 - Implement explicit loading, empty, stale-data, and error states (`22:1548`) for every async view.
 
 ## Prohibited Practices

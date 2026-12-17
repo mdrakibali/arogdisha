@@ -24,8 +24,8 @@ Apply checks relevant to the active phase:
 3. **Input Validation & Injection:** Confirm Zod validation at all trust boundaries; check for XSS (`dangerouslySetInnerHTML`), SQL/command injection, and CSRF protections.
 4. **Rate Limiting & Abuse:** Check rate-limiting hooks/boundaries on write endpoints.
 5. **Privacy & Reporter Safety:** Verify zero patient medical records, prescriptions, NID numbers, or unredacted complainant PII in public APIs, UI, or logs; verify complaints remain strictly non-public.
-6. **Secrets, Uploads & Dependencies:** Confirm zero `.env` files, keys, or tokens in source/client bundles/MCP config; audit upload validation and dependency risks when applicable.
-7. **Audit Logging & Cloudflare:** Verify immutable `AuditEvent` coverage for moderation/role actions and Cloudflare Workers/WAF security boundaries.
+6. **Secrets, Uploads & Dependencies:** Confirm zero `.env` files, keys, or tokens in source/client bundles/MCP config; ensure database and server-only auth packages are unreachable from frontend dependency graphs and built bundles; audit upload validation and dependency risks when applicable.
+7. **Audit Logging & Cloudflare:** Verify immutable `AuditEvent` coverage for moderation/role actions, Cloudflare Worker runtime compatibility, and correct API environment/binding ownership.
 
 ## 5. Prohibitions, Escalation & Output Format
 - **Allowed / Prohibited:** Strictly **read-only**. Never bypass auth/security gates or commit test credentials.

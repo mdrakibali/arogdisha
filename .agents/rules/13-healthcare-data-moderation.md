@@ -1,3 +1,8 @@
+---
+trigger: model_decision
+description: Healthcare data provenance, publication moderation, pricing, complaints, and privacy boundaries.
+---
+
 # 13 — Healthcare Data Integrity & Moderation
 
 ## Purpose

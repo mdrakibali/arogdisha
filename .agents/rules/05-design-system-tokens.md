@@ -1,3 +1,8 @@
+---
+trigger: model_decision
+description: Arogdisha design tokens and platform-specific presentation boundaries.
+---
+
 # 05 — Design System & Semantic Tokens
 
 ## Purpose

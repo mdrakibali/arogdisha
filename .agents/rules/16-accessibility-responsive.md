@@ -1,3 +1,8 @@
+---
+trigger: model_decision
+description: Bengali-first accessibility, responsive behavior, and application-specific UI verification.
+---
+
 # 16 — Accessibility & Responsive Behavior
 
 ## Purpose

@@ -12,9 +12,23 @@ Do **not** assume all AI coding clients discover `.agents/` identically:
 
 | Host | Native Discovery | Repository Adapter / Guidance | Limitations |
 | --- | --- | --- | --- |
-| **Antigravity** | Auto-discovers `AGENTS.md`, `.agents/rules/`, `.agents/skills/`, and plugin MCPs (`figma_figma`, etc.) | Primary host; uses `.agents/` directly | Custom `.agents/agents/*.md` personas are invoked via `invoke_subagent` when registered in the host |
-| **OpenAI Codex** | Auto-discovers root `AGENTS.md` and `.agents/skills/*/SKILL.md` (progressive disclosure) | Reads `AGENTS.md` routing tables to locate `.agents/rules/` and `.agents/ORCHESTRATION.md` | Does not auto-spawn `.agents/agents/*.md` personas or auto-load `.agents/mcp_config.json`; use sequential fallback in `.agents/rules/15-agent-orchestration.md` |
-| **Claude Code** | Auto-discovers `CLAUDE.md`, `.claude/rules/`, `.claude/skills/`, `.claude/agents/`, and `.mcp.json` | Root [CLAUDE.md](../CLAUDE.md) contains a single `@AGENTS.md` pointer (zero duplication) | Does not auto-scan `.agents/skills/` or `.agents/agents/` natively without local `.claude/` symlinks or explicit reads via `AGENTS.md` |
+| **Antigravity** | Discovers `AGENTS.md`, `GEMINI.md`, and `.agents/` from each workspace folder and its parents up to repository root. `.agents/rules/*.md`, `skills/`, `agents/`, and `mcp_config.json` are supported locations. | Root `AGENTS.md` is global; apps/packages may add small scoped `AGENTS.md` files when a workspace is opened directly. | Does not scan below the active workspace folder. Root-level `.agents/rules/*.md` files require valid YAML `trigger` frontmatter; customization folders are scanned one level deep. Opening repo root alone will not load `apps/web/AGENTS.md`. |
+| **OpenAI Codex** | Builds an instruction chain from global config, repository root, and each directory down to the current working directory; checks `AGENTS.override.md` before `AGENTS.md` per directory. | Keep root governance in `AGENTS.md`; add concise workspace-specific `AGENTS.md` only where needed and run Codex from that workspace to load it. The root file routes to `.agents/rules/` and `.agents/ORCHESTRATION.md`. | Does not discover descendant instructions when started at the repo root. `.agents/agents/*.md` personas and `.agents/mcp_config.json` are not Codex instruction mechanisms; use available Codex features or the sequential role checklist. |
+| **Claude Code** | Supports `CLAUDE.md` hierarchy and, in supported versions/configuration, `AGENTS.md`; also supports project `.claude/rules/` with optional path scoping. | Root [CLAUDE.md](../CLAUDE.md) imports root `AGENTS.md` without duplicating it. Add scoped workspace instructions only as concise `AGENTS.md` files or path-scoped `.claude/rules/`; inspect `/memory` and `/context all` for actual loaded sources. | When a `CLAUDE.md` exists in the project path, the default instruction mode reads CLAUDE files rather than root AGENTS directly; the import preserves root governance. Nested instructions load as work enters a subdirectory. AGENTS support depends on version and project-instruction settings. `.agents/skills/` and `.agents/agents/` are not Claude-native paths. |
+
+### Workspace Instructions (Planned for Phase 04B)
+
+- Keep root `AGENTS.md` the global governance source. Do not copy its general rules into every workspace.
+- Add `apps/web/AGENTS.md`, `apps/admin/AGENTS.md`, and `apps/api/AGENTS.md` only when the corresponding workspace is created and has rules beyond the global baseline.
+- `apps/mobile/AGENTS.md` is deferred until the mobile track is explicitly resumed.
+- Add `packages/<name>/AGENTS.md` only for justified shared packages with package-specific runtime, export, or test requirements. Do not create instruction files for absent or empty packages.
+- Confirm discovery from the actual host session after adding scoped files; an instruction file existing in Git does not prove that the active host loaded it.
+
+The host-specific behavior above was checked against official documentation on 2026-12-17. Revalidate it during Phase 04B because client versions and settings can change.
+
+- [Antigravity customization discovery](https://antigravity.google/docs/customization-discovery) and [rules](https://antigravity.google/docs/rules)
+- [Codex AGENTS.md instructions](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
+- [Claude Code memory and instruction discovery](https://code.claude.com/docs/en/memory)
 
 ---
 

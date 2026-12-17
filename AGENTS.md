@@ -2,7 +2,7 @@
 
 This file is the authoritative central instruction entry point for all AI coding agents operating in the **Arogdisha** repository.
 
-> **Authority & Precedence:** `.agents/rules/` (`00` through `16`) are the single source of truth for engineering, TypeScript, component, security, testing, accessibility, and healthcare data rules. If a skill conflicts with `.agents/rules/`, **`.agents/rules/` win**. See [.agents/README.md](./.agents/README.md) for Antigravity, Codex, and Claude Code discovery compatibility (root [CLAUDE.md](./CLAUDE.md) points here without duplicating rules).
+> **Authority & Precedence:** `.agents/rules/` (`00` through `17`) are the single source of truth for engineering, monorepo boundaries, TypeScript, component, security, testing, accessibility, and healthcare data rules. If a skill conflicts with `.agents/rules/`, **`.agents/rules/` win**. See [.agents/README.md](./.agents/README.md) for Antigravity, Codex, and Claude Code discovery compatibility (root [CLAUDE.md](./CLAUDE.md) points here without duplicating rules).
 
 ---
 
@@ -17,7 +17,7 @@ Before starting any task, agents **must** read the relevant sections of:
 5. [CONTRIBUTING.md](./CONTRIBUTING.md)
 6. [SECURITY.md](./SECURITY.md)
 7. Relevant phase-specific documentation under [docs/](./docs/README.md)
-8. Applicable rules under `.agents/rules/` (`00-overview.md` through `16-accessibility-responsive.md`)
+8. Applicable rules under `.agents/rules/` (`00-overview.md` through `17-monorepo-boundaries.md`)
 
 ---
 
@@ -41,7 +41,7 @@ Execute every engineering and documentation task in this order (see [.agents/ORC
 
 ### Rules Index (`.agents/rules/` — Single Source of Truth)
 
-- **Foundation & Structure:** [00-overview.md](./.agents/rules/00-overview.md), [01-folder-structure.md](./.agents/rules/01-folder-structure.md), [02-naming-conventions.md](./.agents/rules/02-naming-conventions.md)
+- **Foundation & Structure:** [00-overview.md](./.agents/rules/00-overview.md), [01-folder-structure.md](./.agents/rules/01-folder-structure.md), [02-naming-conventions.md](./.agents/rules/02-naming-conventions.md), [17-monorepo-boundaries.md](./.agents/rules/17-monorepo-boundaries.md)
 - **Types, Validation & Design:** [03-typescript-types.md](./.agents/rules/03-typescript-types.md), [04-validation-zod.md](./.agents/rules/04-validation-zod.md), [05-design-system-tokens.md](./.agents/rules/05-design-system-tokens.md)
 - **Contracts, Security & State:** [06-api-contracts.md](./.agents/rules/06-api-contracts.md), [07-security-privacy.md](./.agents/rules/07-security-privacy.md), [08-state-management.md](./.agents/rules/08-state-management.md)
 - **Components, Imports & Quality:** [09-components.md](./.agents/rules/09-components.md), [10-imports-exports.md](./.agents/rules/10-imports-exports.md), [11-error-formatting-env.md](./.agents/rules/11-error-formatting-env.md)
@@ -52,12 +52,12 @@ Execute every engineering and documentation task in this order (see [.agents/ORC
 
 | Agent | Role & Write Scope | When to Invoke |
 | --- | --- | --- |
-| `architect` | Read-only | System/module boundaries, route ownership, contracts, Cloudflare portability, ADRs |
-| `ui-ux` | Scoped UI writes | Figma Page 1 UI with `shadcn/ui`, Lucide, semantic tokens, Bengali `Hind Siliguri`, WCAG 2.2 AA |
-| `debugger` | Diagnostic / minimal fix | Build, runtime, TypeScript, lint, or test failures + regression tests |
-| `reviewer` | Read-only (evidence-based) | Code/doc review for defects, strict types, ≤250-line limit, duplication, and test coverage |
-| `verifier` | Read-only (command checks) | Format check, lint, typecheck, tests, build, a11y/responsive, and link validation (`PASS`/`FAIL`/`BLOCKED`) |
-| `security-reviewer` | Read-only (evidence-based) | Google Auth, RBAC, IDOR, ownership, XSS/CSRF/injection, PII/NID/medical exclusion, secrets |
+| `architect` | Read-only | Workspace ownership, dependency direction, contracts, runtime compatibility, route ownership, ADRs |
+| `ui-ux` | Scoped UI writes | App-owned UI vs. shared web primitives, Figma, tokens, Bengali `Hind Siliguri`, WCAG 2.2 AA |
+| `debugger` | Diagnostic / minimal fix | Workspace-scoped build, runtime, TypeScript, lint, or test failures + regression tests |
+| `reviewer` | Read-only (evidence-based) | Cross-workspace imports, server-only leakage, duplicate contracts, strict types, duplication, and tests |
+| `verifier` | Read-only (command checks) | Affected-workspace and repository-wide format, lint, typecheck, tests, builds, a11y, and links |
+| `security-reviewer` | Read-only (evidence-based) | Google Auth, RBAC, IDOR, ownership, XSS/CSRF/injection, PII/NID/medical exclusion, secret isolation |
 | `healthcare-data-verifier` | Read-only (evidence-based) | `BR-030`–`BR-037` (no blood sales, multi-chamber independence, approved-only ratings, no maps/ETA, no fabrication) |
 
 ### Skill Routing (`.agents/skills/`)

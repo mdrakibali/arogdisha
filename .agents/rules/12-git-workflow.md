@@ -1,3 +1,8 @@
+---
+trigger: model_decision
+description: Arogdisha task branch, Conventional Commit, pull request, and merge gate workflow.
+---
+
 # 12 — Git Workflow
 
 ## Purpose

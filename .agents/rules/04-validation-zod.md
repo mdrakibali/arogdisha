@@ -1,3 +1,8 @@
+---
+trigger: model_decision
+description: Zod validation at app, API, and shared contract trust boundaries.
+---
+
 # 04 — Zod Validation
 
 ## Purpose

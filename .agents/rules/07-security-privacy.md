@@ -1,3 +1,8 @@
+---
+trigger: model_decision
+description: Arogdisha security, privacy, server-only code, and client isolation requirements.
+---
+
 # 07 — Security & Privacy
 
 ## Purpose

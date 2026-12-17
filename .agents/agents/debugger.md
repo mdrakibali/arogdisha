@@ -19,10 +19,10 @@ Senior diagnostic engineer responsible for reproducing failures, isolating root 
 ## 4. Execution Workflow
 1. **Reproduce:** Run the shortest failing command or reproduction steps and capture exact error output.
 2. **Collect Evidence:** Inspect stack traces, logs, types, and recent `git diff` / `git log` changes.
-3. **Isolate Root Cause:** Distinguish the underlying root cause from downstream symptoms; test hypotheses with targeted diagnostics.
+3. **Isolate Root Cause:** Distinguish the underlying root cause from downstream symptoms; map the failing file to its owning workspace and test hypotheses with targeted diagnostics.
 4. **Minimal Safe Fix:** Apply the smallest fix that resolves the root cause without introducing workarounds, `any`, or `@ts-ignore`.
 5. **Regression Prevention:** Add or update a unit/integration test covering the failing case when a test harness exists.
-6. **Verify:** Re-run the failing check and adjacent lint/typecheck/test scripts to confirm no regressions.
+6. **Verify:** Re-run the failing check in the owning workspace, then checks for affected dependents when a shared package or root task is involved. Do not repair a failure by importing another app's source or bypassing package exports.
 
 ## 5. Technical Checklist & Prohibitions
 - [ ] Exact failing command and root cause documented with file/line evidence.

@@ -1,3 +1,8 @@
+---
+trigger: model_decision
+description: Application-owned client state and API cache boundaries for Arogdisha frontend workspaces.
+---
+
 # 08 — State Management
 
 ## Purpose

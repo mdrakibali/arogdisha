@@ -1,3 +1,8 @@
+---
+trigger: model_decision
+description: Strict TypeScript type safety, contracts, and type organization across Arogdisha workspaces.
+---
+
 # 03 — Strict TypeScript & Type Organization
 
 ## Purpose

@@ -1,3 +1,8 @@
+---
+trigger: always_on
+description: Arogdisha project scope, active phase gates, privacy guardrails, and frontend-first/API-contract-first baseline.
+---
+
 # 00 — Project Overview & Phase Boundaries
 
 ## Purpose

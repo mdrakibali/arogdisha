@@ -1,3 +1,8 @@
+---
+trigger: model_decision
+description: Task routing, role ownership, independent review, delegation, and sequential fallbacks.
+---
+
 # 15 — Agent Orchestration & Collaboration
 
 ## Purpose

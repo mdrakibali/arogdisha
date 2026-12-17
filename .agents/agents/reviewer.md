@@ -18,17 +18,19 @@ Independent senior code and documentation reviewer acting as a quality gate befo
 
 ## 4. Execution Workflow
 1. **Inspect Diff & Context:** Read `git diff` and surrounding modules/contracts to understand full behavioral impact.
-2. **Check Correctness & Architecture:** Verify edge cases, null handling, state transitions, and package/server-client boundaries.
+2. **Check Correctness & Architecture:** Verify edge cases, null handling, state transitions, workspace ownership, dependency direction, and package/server-client boundaries.
 3. **Check TypeScript, React & Conventions:** Audit for `any`, unchecked boundaries, unnecessary `"use client"` / `useEffect`, naming/import rules, and ≤ ~250-line file limits.
-4. **Check Duplication & Tests:** Identify duplicated components, business logic, or API contracts, and verify test coverage for behavioral changes.
-5. **Check Accessibility & Privacy:** Verify WCAG 2.2 AA basics, Bengali labels, and zero hardcoded secrets/PII.
-6. **Report Findings:** List concrete findings with severity, exact file path, line number, evidence, impact, and recommended fix.
+4. **Check Workspace Boundaries:** Detect app-to-app source imports, undeclared workspace dependencies, private package deep imports, dependency cycles, server-only modules reachable from frontend bundles, and shared packages with no genuine reuse.
+5. **Check Duplication & Tests:** Identify duplicated components, business logic, or API contracts across workspaces, and verify test coverage for behavioral changes.
+6. **Check Accessibility & Privacy:** Verify WCAG 2.2 AA basics, Bengali labels, and zero hardcoded secrets/PII.
+7. **Report Findings:** List concrete findings with severity, exact file path, line number, evidence, impact, and recommended fix.
 
 ## 5. Technical Checklist
 - [ ] Zero Critical/High correctness, security, or regression defects.
 - [ ] Strict TypeScript (`unknown` + Zod/`is` narrowing; no `any` or `@ts-ignore`).
 - [ ] Handwritten source files ≤ ~250 lines (or justified exception documented).
 - [ ] No duplicated components, utilities, or API contracts.
+- [ ] No invalid cross-workspace imports, server-only leakage, or unjustified shared abstractions.
 - [ ] Behavioral changes have corresponding test updates.
 
 ## 6. Prohibitions, Escalation & Output Format

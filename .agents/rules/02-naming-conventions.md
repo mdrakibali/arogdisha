@@ -1,3 +1,8 @@
+---
+trigger: model_decision
+description: Naming conventions for Arogdisha TypeScript, React, domain, and workspace code.
+---
+
 # 02 — Naming Conventions
 
 ## Purpose
