@@ -147,8 +147,9 @@ export function PublicReviewsSection({
             {visibleReviews.length === 0 ? (
               <div className="flex flex-col items-start gap-3">
                 <p className="text-base text-muted-foreground">
-                  এখনো কোনো অনুমোদিত রিভিউ প্রকাশিত হয়নি। রিভিউ জমা দেওয়ার সুবিধা
-                  চালু হলে জানানো হবে।
+                  {showReviewActions
+                    ? "এখনো কোনো অনুমোদিত রিভিউ প্রকাশিত হয়নি। আপনার অভিজ্ঞতা থাকলে প্রথম রিভিউ লিখুন।"
+                    : "এখনো কোনো অনুমোদিত রিভিউ প্রকাশিত হয়নি। রিভিউ জমা দেওয়ার সুবিধা চালু হলে জানানো হবে।"}
                 </p>
                 {showReviewActions && (
                   <Button

@@ -178,12 +178,23 @@ export function AdminFacilityForm({
           error={state.errors?.sourceNote}
         />
 
-        <ImageUploadDropzone
-          id="facility-image-upload"
-          name="facilityImage"
-          label="প্রতিষ্ঠানের ছবি বা সাইনবোর্ড (ঐচ্ছিক, একাধিক)"
-          multiple
-        />
+        <div className="grid gap-5 sm:grid-cols-2">
+          <ImageUploadDropzone
+            id="facility-logo-upload"
+            name="facilityLogo"
+            label="প্রতিষ্ঠানের লোগো (ঐচ্ছিক)"
+            hint="প্রতিষ্ঠানের লোগো বা মনোগ্রাম (PNG, JPG বা WebP, সর্বোচ্চ ৫ MB)"
+          />
+
+          <ImageUploadDropzone
+            id="facility-image-upload"
+            name="facilityImage"
+            label="প্রতিষ্ঠানের ছবি ও সাইনবোর্ড (ঐচ্ছিক, একাধিক)"
+            hint="ভবন, সাইনবোর্ড বা ল্যাবের একাধিক ছবি দিন (সর্বোচ্চ ৬টি)"
+            multiple
+            maxFiles={6}
+          />
+        </div>
 
         <div className="pt-1">
           <SubmitButton

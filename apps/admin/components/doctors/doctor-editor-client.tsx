@@ -168,11 +168,23 @@ export function DoctorEditorClient({ initialData }: DoctorEditorClientProps) {
           />
         </div>
 
-        <ImageUploadDropzone
-          id="doc-portrait-upload"
-          name="portrait"
-          label="ডাক্তারের ছবি (সম্মতি সাপেক্ষে ঐচ্ছিক)"
-        />
+        <div className="grid gap-5 sm:grid-cols-2">
+          <ImageUploadDropzone
+            id="doc-portrait-upload"
+            name="portrait"
+            label="ডাক্তারের ছবি বা প্রোফাইল লোগো (সম্মতি সাপেক্ষে ঐচ্ছিক)"
+            hint="PNG, JPG বা WebP (সর্বোচ্চ ৫ MB)"
+          />
+
+          <ImageUploadDropzone
+            id="doc-gallery-upload"
+            name="doctorGallery"
+            label="চেম্বার ও সাইনবোর্ডের ছবি (ঐচ্ছিক, একাধিক)"
+            hint="সাইনবোর্ড বা পরামর্শ পরিবেশের একাধিক ছবি (সর্বোচ্চ ৬টি)"
+            multiple
+            maxFiles={6}
+          />
+        </div>
       </section>
 
       <section aria-labelledby="chambers-heading" className="space-y-4">
@@ -285,6 +297,15 @@ export function DoctorEditorClient({ initialData }: DoctorEditorClientProps) {
                 placeholder="সময়সূচির উৎস ও তারিখ"
               />
             </div>
+
+            <ImageUploadDropzone
+              id={`${chamber.id}-photos`}
+              name={`chamber_${index}_photos`}
+              label="এই চেম্বারের ছবি (ঐচ্ছিক, একাধিক)"
+              hint="চেম্বার বা সাইনবোর্ডের একাধিক ছবি (সর্বোচ্চ ৪টি)"
+              multiple
+              maxFiles={4}
+            />
           </div>
         ))}
       </section>
