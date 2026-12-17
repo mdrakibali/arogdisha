@@ -20,12 +20,12 @@ import { createInitialFormState } from "@arogdisha/ui/lib/form-data"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
 type ComplaintSubmissionFormProps = {
-  readonly onClose: () => void
+  readonly onClose?: () => void
 }
 
 export function ComplaintSubmissionForm({
   onClose,
-}: ComplaintSubmissionFormProps) {
+}: ComplaintSubmissionFormProps = {}) {
   const [facilityType, setFacilityType] = useState<ComplaintFacilityType | "">(
     "",
   )
@@ -51,17 +51,21 @@ export function ComplaintSubmissionForm({
             পরিচয় জনসম্মুখে দেখানো হয় না।
           </p>
         </div>
-        <Button type="button" variant="ghost" size="sm" onClick={onClose}>
-          বন্ধ করুন
-        </Button>
+        {onClose ? (
+          <Button type="button" variant="ghost" size="sm" onClick={onClose}>
+            বন্ধ করুন
+          </Button>
+        ) : null}
       </div>
 
       {state.success ? (
         <div className="space-y-4">
           <FormAlert state={state} />
-          <Button type="button" variant="outline" onClick={onClose}>
-            ঠিক আছে
-          </Button>
+          {onClose ? (
+            <Button type="button" variant="outline" onClick={onClose}>
+              ঠিক আছে
+            </Button>
+          ) : null}
         </div>
       ) : (
         <form noValidate action={formAction} className="space-y-4">
@@ -169,9 +173,16 @@ export function ComplaintSubmissionForm({
               pendingLabel="জমা হচ্ছে..."
               size="lg"
             />
-            <Button type="button" variant="outline" size="lg" onClick={onClose}>
-              বাতিল
-            </Button>
+            {onClose ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                onClick={onClose}
+              >
+                বাতিল
+              </Button>
+            ) : null}
           </div>
         </form>
       )}

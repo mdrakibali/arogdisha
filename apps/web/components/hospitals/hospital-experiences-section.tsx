@@ -35,7 +35,7 @@ export function HospitalExperiencesSection({
             size="lg"
             className="shrink-0 self-start md:self-auto"
           >
-            অভিজ্ঞতা লিখুন
+            গোপনীয় অভিযোগ জানান
           </LinkButton>
         </div>
 
@@ -66,12 +66,12 @@ export function HospitalExperiencesSection({
 
         <div>
           <LinkButton
-            href="/complaints"
+            href="/complaint-guidance"
             variant="outline"
             size="lg"
             className="bg-background"
           >
-            সব অভিযোগ ও অভিজ্ঞতা দেখুন
+            অভিযোগ নির্দেশিকা দেখুন
           </LinkButton>
         </div>
       </div>
