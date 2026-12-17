@@ -6,10 +6,7 @@ import { ClinicProfileHeader } from "@/components/clinics/profile/clinic-profile
 import { ClinicReviewsSection } from "@/components/clinics/profile/clinic-reviews-section"
 import { ClinicSourceSection } from "@/components/clinics/profile/clinic-source-section"
 import { ClinicTestPricesSection } from "@/components/clinics/profile/clinic-test-prices-section"
-import {
-  CLINIC_DIRECTORY_ITEMS,
-  CLINIC_TEST_PRICES,
-} from "@/mocks/clinic.mock"
+import { CLINIC_DIRECTORY_ITEMS, CLINIC_TEST_PRICES } from "@/mocks/clinic.mock"
 
 interface ClinicDetailPageProps {
   readonly params: Promise<{ slug: string }>

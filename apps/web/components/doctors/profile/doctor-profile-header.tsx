@@ -11,10 +11,7 @@ interface DoctorProfileHeaderProps {
 
 export function DoctorProfileHeader({ doctor }: DoctorProfileHeaderProps) {
   return (
-    <section
-      aria-labelledby="doctor-profile-heading"
-      className="bg-muted py-9"
-    >
+    <section aria-labelledby="doctor-profile-heading" className="bg-muted py-9">
       <div className="container space-y-5">
         <div className="space-y-2.5">
           <nav
@@ -69,9 +66,7 @@ export function DoctorProfileHeader({ doctor }: DoctorProfileHeaderProps) {
             <p className="text-base text-muted-foreground sm:text-lg">
               {doctor.degrees}
             </p>
-            <p className="text-base text-foreground">
-              {doctor.workplace}
-            </p>
+            <p className="text-base text-foreground">{doctor.workplace}</p>
             <div className="pt-1">
               <Button
                 variant="action"

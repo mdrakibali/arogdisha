@@ -40,14 +40,14 @@ export function ClinicProfileHeader({ clinic }: ClinicProfileHeaderProps) {
 
           <div className="order-1 flex flex-col items-start gap-4 md:order-2">
             <p className="flex items-center gap-2 text-base text-muted-foreground">
-              <MapPin className="size-5 shrink-0 text-action" aria-hidden="true" />
-              {clinic.isSample
-                ? `${clinic.area} — নমুনা এলাকা`
-                : clinic.area}
+              <MapPin
+                className="size-5 shrink-0 text-action"
+                aria-hidden="true"
+              />
+              {clinic.isSample ? `${clinic.area} — নমুনা এলাকা` : clinic.area}
             </p>
             <p className="text-base text-foreground">
-              DGHS নিবন্ধন কোড:{" "}
-              {clinic.dghsCode ?? "তথ্য পাওয়া যায়নি"}
+              DGHS নিবন্ধন কোড: {clinic.dghsCode ?? "তথ্য পাওয়া যায়নি"}
             </p>
             {clinic.mapsUrl ? (
               <LinkButton
@@ -67,8 +67,8 @@ export function ClinicProfileHeader({ clinic }: ClinicProfileHeaderProps) {
           </div>
         </div>
         <p className="rounded-lg border border-border bg-background px-4 py-3 text-sm text-muted-foreground sm:text-base">
-          ছবিটি প্রতীকী। এই নমুনা রেকর্ড বাস্তব প্রতিষ্ঠানের বিবরণ, নিবন্ধন বা
-          সেবার নিশ্চয়তা দেয় না।
+          ছবিটি প্রতীকী। এই নমুনা রেকর্ড বাস্তব প্রতিষ্ঠানের বিবরণ, নিবন্ধন বা সেবার
+          নিশ্চয়তা দেয় না।
         </p>
       </div>
     </section>

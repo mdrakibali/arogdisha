@@ -25,10 +25,7 @@ export function FilterSidebar({
     >
       <h2 className="text-2xl font-bold text-primary">ফিল্টার</h2>
       {groups.map((group) => (
-        <fieldset
-          key={group.id}
-          className="border-t border-border pt-3"
-        >
+        <fieldset key={group.id} className="border-t border-border pt-3">
           <legend className="mb-2.5 text-lg font-semibold text-primary">
             {group.title}
           </legend>

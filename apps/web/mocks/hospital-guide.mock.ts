@@ -2,8 +2,7 @@ import type { HospitalGuideData } from "@/types/hospital-guide.type"
 
 export const HOSPITAL_GUIDE_DATA: HospitalGuideData = {
   title: "হাসপাতালে যাওয়ার গাইড",
-  subtitle:
-    "যাওয়ার আগে, হাসপাতালে পৌঁছে এবং সেবা শেষে কী করবেন—সহজ নির্দেশনা।",
+  subtitle: "যাওয়ার আগে, হাসপাতালে পৌঁছে এবং সেবা শেষে কী করবেন—সহজ নির্দেশনা।",
   preparationHeading: "যাওয়ার আগে প্রস্তুতি",
   preparationSubtitle: "প্রকাশিত সময়সূচি ও যোগাযোগ নিশ্চিত করুন।",
   preparationChecklist: [
@@ -64,4 +63,3 @@ export const HOSPITAL_GUIDE_DATA: HospitalGuideData = {
     },
   ],
 }
-

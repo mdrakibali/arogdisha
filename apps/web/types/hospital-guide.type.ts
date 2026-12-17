@@ -27,4 +27,3 @@ export interface HospitalGuideData {
   readonly contactsSubtitle: string
   readonly quickLinks: readonly HospitalGuideQuickLink[]
 }
-

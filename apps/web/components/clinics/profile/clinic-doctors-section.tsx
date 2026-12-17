@@ -18,7 +18,8 @@ export function ClinicDoctorsSection() {
             যাচাইকৃত ডাক্তারদের তথ্য পাওয়া যায়নি।
           </p>
           <p className="text-base text-muted-foreground">
-            যাচাই না হওয়া পর্যন্ত কোনো ডাক্তারের নাম বা চেম্বার-সময় প্রকাশ করা হবে না।
+            যাচাই না হওয়া পর্যন্ত কোনো ডাক্তারের নাম বা চেম্বার-সময় প্রকাশ করা হবে
+            না।
           </p>
           <Link
             href="/doctors"

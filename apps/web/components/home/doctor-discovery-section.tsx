@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { MapPin } from "lucide-react"
 
-import { HOME_DOCTOR_PREVIEWS } from "@/mocks/home.mock"
+import { HOME_DOCTOR_PREVIEWS } from "@/mocks/home-directory.mock"
 import { Avatar, AvatarFallback } from "@arogdisha/ui/components/ui/avatar"
 import { LinkButton } from "@arogdisha/ui/components/ui/button"
 import { Card, CardContent } from "@arogdisha/ui/components/ui/card"

@@ -1,4 +1,3 @@
-import { useMemo } from "react"
 import { Star } from "lucide-react"
 
 import type { DoctorReviewItem } from "@/types/doctor.type"
@@ -20,30 +19,22 @@ interface DoctorReviewsSectionProps {
 export function DoctorReviewsSection({
   defaultReviews,
 }: DoctorReviewsSectionProps) {
-  const summary = useMemo(() => {
-    const counts: Record<1 | 2 | 3 | 4 | 5, number> = {
-      1: 0,
-      2: 0,
-      3: 0,
-      4: 0,
-      5: 0,
-    }
-    let totalRating = 0
+  const counts: Record<1 | 2 | 3 | 4 | 5, number> = {
+    1: 0,
+    2: 0,
+    3: 0,
+    4: 0,
+    5: 0,
+  }
+  let totalRating = 0
 
-    for (const review of defaultReviews) {
-      counts[review.rating] += 1
-      totalRating += review.rating
-    }
+  for (const review of defaultReviews) {
+    counts[review.rating] += 1
+    totalRating += review.rating
+  }
 
-    return {
-      total: defaultReviews.length,
-      counts,
-      average:
-        defaultReviews.length > 0
-          ? (totalRating / defaultReviews.length).toFixed(1)
-          : null,
-    }
-  }, [defaultReviews])
+  const total = defaultReviews.length
+  const average = total > 0 ? (totalRating / total).toFixed(1) : null
 
   return (
     <section
@@ -67,15 +58,14 @@ export function DoctorReviewsSection({
         <div className="grid items-start gap-6 lg:grid-cols-12">
           <div className="flex flex-col gap-3 rounded-xl border border-border bg-background p-6 lg:col-span-4">
             <p className="text-4xl font-bold text-primary">
-              {summary.average
-                ? `${toBengaliNumber(summary.average)} / ৫`
-                : "— / ৫"}
+              {average ? `${toBengaliNumber(average)} / ৫` : "— / ৫"}
             </p>
             <div
+              role="img"
               className="flex items-center gap-1 text-chart-4"
               aria-label={
-                summary.average
-                  ? `${toBengaliNumber(summary.average)} / ৫`
+                average
+                  ? `${toBengaliNumber(average)} / ৫`
                   : "এখনো কোনো অনুমোদিত রেটিং নেই"
               }
             >
@@ -83,8 +73,7 @@ export function DoctorReviewsSection({
                 <Star
                   key={starValue}
                   className={`size-6 ${
-                    summary.average !== null &&
-                    Number(summary.average) >= starValue - 0.3
+                    average !== null && Number(average) >= starValue - 0.3
                       ? "fill-current"
                       : ""
                   }`}
@@ -93,15 +82,13 @@ export function DoctorReviewsSection({
               ))}
             </div>
             <p className="text-base font-medium text-muted-foreground">
-              {toBengaliNumber(summary.total)}টি অনুমোদিত রিভিউ
+              {toBengaliNumber(total)}টি অনুমোদিত রিভিউ
             </p>
             <div className="flex flex-col gap-2 pt-1">
               {([5, 4, 3, 2, 1] as const).map((starKey) => {
-                const count = summary.counts[starKey]
+                const count = counts[starKey]
                 const percent =
-                  summary.total > 0
-                    ? Math.round((count / summary.total) * 100)
-                    : 0
+                  total > 0 ? Math.round((count / total) * 100) : 0
 
                 return (
                   <div
@@ -125,13 +112,11 @@ export function DoctorReviewsSection({
           </div>
 
           <div className="flex flex-col gap-4 rounded-xl border border-border bg-background p-6 lg:col-span-8">
-            <h3 className="text-2xl font-bold text-primary">
-              প্রকাশিত রিভিউ
-            </h3>
+            <h3 className="text-2xl font-bold text-primary">প্রকাশিত রিভিউ</h3>
             {defaultReviews.length === 0 ? (
               <p className="text-base text-muted-foreground">
-                এখনো কোনো অনুমোদিত রিভিউ প্রকাশিত হয়নি। রিভিউ জমা দেওয়ার
-                সুবিধা চালু হলে জানানো হবে।
+                এখনো কোনো অনুমোদিত রিভিউ প্রকাশিত হয়নি। রিভিউ জমা দেওয়ার সুবিধা চালু
+                হলে জানানো হবে।
               </p>
             ) : (
               defaultReviews.map((review) => (
@@ -151,6 +136,7 @@ export function DoctorReviewsSection({
                     </span>
                   </div>
                   <div
+                    role="img"
                     className="flex items-center gap-1 text-chart-4"
                     aria-label={`${toBengaliNumber(review.rating)} / ৫`}
                   >
@@ -174,8 +160,8 @@ export function DoctorReviewsSection({
         </div>
 
         <p className="text-sm text-muted-foreground sm:text-base">
-          রিভিউ চিকিৎসার গুণমানের প্রমাণ নয়। প্রকাশের আগে প্রতিটি রিভিউ
-          যাচাই করা হয়।
+          রিভিউ চিকিৎসার গুণমানের প্রমাণ নয়। প্রকাশের আগে প্রতিটি রিভিউ যাচাই করা
+          হয়।
         </p>
       </div>
     </section>

@@ -5,6 +5,7 @@ import { useMemo, useState } from "react"
 import { ClinicDirectoryCard } from "@/components/clinics/clinic-directory-card"
 import { ClinicDirectoryIntro } from "@/components/clinics/clinic-directory-intro"
 import { ClinicFilterSidebar } from "@/components/clinics/clinic-filter-sidebar"
+import { toggleFilterValue } from "@/lib/filter-utils"
 import {
   CLINIC_AREA_FILTERS,
   CLINIC_AREA_OPTIONS,
@@ -24,10 +25,6 @@ import {
 
 interface ClinicDirectoryClientProps {
   readonly clinics: readonly ClinicDirectoryItem[]
-}
-
-function toggleStringItem(list: readonly string[], id: string): string[] {
-  return list.includes(id) ? list.filter((item) => item !== id) : [...list, id]
 }
 
 export function ClinicDirectoryClient({ clinics }: ClinicDirectoryClientProps) {
@@ -134,13 +131,13 @@ export function ClinicDirectoryClient({ clinics }: ClinicDirectoryClientProps) {
             selectedAreas={draftAreas}
             selectedInfo={draftInfo}
             onToggleCategory={(id) =>
-              setDraftCategories((prev) => toggleStringItem(prev, id))
+              setDraftCategories((prev) => toggleFilterValue(prev, id))
             }
             onToggleArea={(id) =>
-              setDraftAreas((prev) => toggleStringItem(prev, id))
+              setDraftAreas((prev) => toggleFilterValue(prev, id))
             }
             onToggleInfo={(id) =>
-              setDraftInfo((prev) => toggleStringItem(prev, id))
+              setDraftInfo((prev) => toggleFilterValue(prev, id))
             }
             onApply={applySidebarFilters}
             onReset={resetFilters}

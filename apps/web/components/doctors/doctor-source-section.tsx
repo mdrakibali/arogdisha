@@ -17,13 +17,12 @@ export function DoctorSourceSection() {
             rel="noopener noreferrer"
             className="hover:underline"
           >
-            Doclist BD — প্রকাশিত চেম্বার তালিকা; যোগ্যতা ও BMDC নিবন্ধন
-            আলাদাভাবে যাচাই প্রয়োজন।
+            Doclist BD — প্রকাশিত চেম্বার তালিকা; যোগ্যতা ও BMDC নিবন্ধন আলাদাভাবে
+            যাচাই প্রয়োজন।
           </Link>
         </p>
         <p className="text-sm text-muted-foreground sm:text-base">
-          তথ্য সংগ্রহ: ১৬ ডিসেম্বর ২০২৬ · সরাসরি ফোনে বা মাঠপর্যায়ে যাচাই করা
-          হয়নি।
+          তথ্য সংগ্রহ: ১৬ ডিসেম্বর ২০২৬ · সরাসরি ফোনে বা মাঠপর্যায়ে যাচাই করা হয়নি।
         </p>
       </div>
     </section>

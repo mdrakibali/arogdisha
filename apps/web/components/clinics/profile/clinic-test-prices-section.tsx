@@ -75,8 +75,8 @@ export function ClinicTestPricesSection({
         </div>
 
         <p className="text-sm text-muted-foreground sm:text-base">
-          মূল্য পাওয়া না গেলে সেটিকে শূন্য ধরা হয় না। সেবা ও মূল্য প্রতিষ্ঠানের
-          সঙ্গে সরাসরি নিশ্চিত করুন।
+          মূল্য পাওয়া না গেলে সেটিকে শূন্য ধরা হয় না। সেবা ও মূল্য প্রতিষ্ঠানের সঙ্গে
+          সরাসরি নিশ্চিত করুন।
         </p>
         <div className="flex flex-wrap gap-3">
           <LinkButton href="/clinics" variant="outline" size="lg">
