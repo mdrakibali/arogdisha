@@ -1,10 +1,12 @@
 import "./globals.css"
 import type { ReactNode } from "react"
 
+import { AdminShell } from "@/components/shared/admin-shell"
+
 export const metadata = {
-  title: "Arogdisha Admin — Thakurgaon Moderation Workspace",
+  title: "আরোগদিশা অ্যাডমিন — ঠাকুরগাঁও তথ্য যাচাই ও মডারেশন",
   description:
-    "Administration, verification, and community moderation workspace for Arogdisha Thakurgaon.",
+    "আরোগদিশা ঠাকুরগাঁও স্বাস্থ্যসেবা ডিরেক্টরি পরিচালনা, তথ্য যাচাই ও কমিউনিটি মডারেশন প্যানেল।",
 } as const
 
 type RootLayoutProps = Readonly<{
@@ -13,8 +15,10 @@ type RootLayoutProps = Readonly<{
 
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang="bn">
+      <body>
+        <AdminShell>{children}</AdminShell>
+      </body>
     </html>
   )
 }

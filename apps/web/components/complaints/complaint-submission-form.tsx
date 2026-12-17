@@ -11,6 +11,7 @@ import {
 } from "@/mocks/complaint.mock"
 import type { ComplaintFacilityType } from "@/types/complaint.type"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
+import { FormDatePicker } from "@arogdisha/ui/components/common/form-date-picker"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
 import { FormSelect } from "@arogdisha/ui/components/common/form-select"
 import { FormTextarea } from "@arogdisha/ui/components/common/form-textarea"
@@ -122,12 +123,11 @@ export function ComplaintSubmissionForm({
               required
             />
 
-            <FormInput
+            <FormDatePicker
               id="complaint-incident-date"
               name="incidentDate"
               label="ঘটনার তারিখ (ঐচ্ছিক)"
               defaultValue={state.inputs?.incidentDate ?? ""}
-              placeholder="যেমন: ১৬ ডিসেম্বর ২০২৬"
               error={state.errors?.incidentDate}
             />
           </div>

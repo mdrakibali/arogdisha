@@ -1,0 +1,187 @@
+"use client"
+
+import { useActionState, useState } from "react"
+import Link from "next/link"
+import { ArrowLeft } from "lucide-react"
+
+import {
+  type AdminFormState,
+  submitReviewModerationAction,
+} from "@/actions/admin.action"
+import type { AdminSubmissionRow } from "@/types/admin.type"
+import { AdminStatusBadge } from "@/components/shared/admin-status-badge"
+import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
+import { FormInput } from "@arogdisha/ui/components/common/form-input"
+import { FormTextarea } from "@arogdisha/ui/components/common/form-textarea"
+import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
+import { Button } from "@arogdisha/ui/components/ui/button"
+import { Checkbox } from "@arogdisha/ui/components/ui/checkbox"
+import { Label } from "@arogdisha/ui/components/ui/label"
+
+type SubmissionReviewClientProps = {
+  readonly submission: AdminSubmissionRow
+}
+
+const REVIEW_CHECKS = [
+  { id: "identity", label: "পরিচয় ও ঠিকানা যাচাই করা হয়েছে" },
+  { id: "no-duplicate", label: "বিদ্যমান রেকর্ডের সাথে ডুপ্লিকেট নেই" },
+  { id: "source", label: "বৈধ উৎস বা প্রমাণ সংযুক্ত আছে" },
+  { id: "policy", label: "ব্যক্তিগত মেডিক্যাল তথ্য বা অভিযোগ নেই" },
+] as const
+
+export function SubmissionReviewClient({
+  submission,
+}: SubmissionReviewClientProps) {
+  const initialState: AdminFormState = { status: "idle" }
+  const [state, formAction] = useActionState(
+    submitReviewModerationAction,
+    initialState,
+  )
+  const [checkedIds, setCheckedIds] = useState<string[]>([])
+
+  function toggleCheck(id: string) {
+    setCheckedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    )
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-bold text-primary sm:text-3xl">
+            অবদান ও সংশোধন পর্যালোচনা
+          </h1>
+          <p className="text-sm text-muted-foreground sm:text-base">
+            প্রস্তাবিত তথ্য, প্রমাণ ও ডুপ্লিকেট যাচাই করে অনুমোদন বা সংশোধনের
+            সিদ্ধান্ত নিন।
+          </p>
+        </div>
+
+        <Button
+          variant="outline"
+          size="default"
+          className="gap-1.5 text-primary"
+          render={<Link href="/submissions" />}
+        >
+          <ArrowLeft className="size-4" aria-hidden="true" />
+          <span>সব অনুরোধ</span>
+        </Button>
+      </div>
+
+      <form
+        action={formAction}
+        className="grid items-start gap-6 lg:grid-cols-12"
+        noValidate
+      >
+        <div className="space-y-5 rounded-xl border border-border bg-card p-6 lg:col-span-7">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 className="text-xl font-bold text-primary">
+                {submission.title}
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                {submission.kindLabel}
+              </p>
+            </div>
+            <AdminStatusBadge
+              status={submission.status}
+              label={submission.statusLabel}
+            />
+          </div>
+
+          <FormInput
+            id="sub-type"
+            name="entityType"
+            label="জমা দেওয়া তথ্যের ধরন"
+            readOnly
+            defaultValue={submission.kindLabel}
+          />
+
+          <FormTextarea
+            id="sub-evidence"
+            name="redactedText"
+            label="প্রস্তাবিত পরিবর্তন ও প্রমাণ"
+            required
+            rows={3}
+            defaultValue={submission.changeSummary}
+            error={state.errors?.redactedText}
+          />
+
+          <FormInput
+            id="sub-duplicate"
+            name="duplicateCheck"
+            label="ডুপ্লিকেট মিল যাচাই"
+            readOnly
+            defaultValue="বিদ্যমান রেকর্ডের সাথে কোনো হুবহু ডুপ্লিকেট পাওয়া যায়নি"
+          />
+        </div>
+
+        <aside className="space-y-4 rounded-xl border border-border bg-card p-6 lg:col-span-5">
+          <h2 className="text-xl font-bold text-primary">সিদ্ধান্ত</h2>
+
+          {state.status !== "idle" && state.message ? (
+            <FormAlert
+              variant={state.status === "success" ? "success" : "error"}
+              message={state.message}
+            />
+          ) : null}
+
+          <div className="space-y-3 border-y border-border py-4">
+            {REVIEW_CHECKS.map((item) => (
+              <div key={item.id} className="flex items-start gap-2.5">
+                <Checkbox
+                  id={`sub-chk-${item.id}`}
+                  checked={checkedIds.includes(item.id)}
+                  onCheckedChange={() => toggleCheck(item.id)}
+                />
+                <Label
+                  htmlFor={`sub-chk-${item.id}`}
+                  className="cursor-pointer text-sm leading-snug text-foreground"
+                >
+                  {item.label}
+                </Label>
+              </div>
+            ))}
+          </div>
+
+          <FormTextarea
+            id="sub-reason"
+            name="moderationReason"
+            label="সিদ্ধান্তের কারণ (আবশ্যক)"
+            required
+            rows={3}
+            placeholder="অডিটের জন্য কারণ লিখুন"
+            error={state.errors?.moderationReason}
+          />
+
+          <div className="flex flex-col gap-2.5">
+            <Button
+              variant="outline"
+              className="w-full text-primary"
+              render={<Link href="/clinics/new" />}
+            >
+              রেকর্ড এডিটর খুলুন
+            </Button>
+            <SubmitButton
+              name="decision"
+              value="approve"
+              className="w-full"
+              label="অনুমোদন ও প্রকাশ করুন"
+              pendingLabel="প্রকাশ হচ্ছে..."
+            />
+            <SubmitButton
+              name="decision"
+              value="changes"
+              variant="outline"
+              className="w-full text-primary"
+              label="সংশোধন চান"
+              pendingLabel="পাঠানো হচ্ছে..."
+            />
+          </div>
+        </aside>
+      </form>
+    </div>
+  )
+}
+
