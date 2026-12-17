@@ -9,10 +9,8 @@ import {
   submitFacilityEditorAction,
 } from "@/actions/admin.action"
 import { ADMIN_AREA_FILTER_OPTIONS } from "@/constants/navigation.constant"
-import {
-  AdminFacilityHistoryTab,
-  AdminFacilityServicesTab,
-} from "@/components/shared/admin-facility-tabs"
+import { AdminFacilityHistoryTab } from "@/components/shared/admin-facility-history-tab"
+import { AdminFacilityServicesTab } from "@/components/shared/admin-facility-services-tab"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
 import { FormSelect } from "@arogdisha/ui/components/common/form-select"

@@ -7,6 +7,7 @@ import type {
   AdminReviewDetail,
   AdminReviewRow,
   AdminSubmissionRow,
+  ManagedUserRecord,
 } from "@/types/admin.type"
 
 export const ADMIN_KPIS: readonly AdminKpiItem[] = [
@@ -411,19 +412,6 @@ export const ADMIN_ENTITY_VERIFICATION_STATS = [
   { category: "ফার্মেসি", verified: 2, pending: 3 },
   { category: "অ্যাম্বুলেন্স", verified: 1, pending: 2 },
 ] as const
-
-export type ManagedUserAccountStatus = "active" | "suspended" | "blocked"
-export type ManagedUserAccountType = "admin" | "user"
-
-export interface ManagedUserRecord {
-  readonly id: string
-  readonly name: string
-  readonly email: string
-  readonly accountType: ManagedUserAccountType
-  readonly area: string
-  readonly contributionsCount: number
-  readonly accountStatus: ManagedUserAccountStatus
-}
 
 export const ADMIN_MANAGED_USERS: readonly ManagedUserRecord[] = [
   {

@@ -133,3 +133,78 @@ export interface AdminSubmissionRow {
   readonly status: AdminRecordStatus
   readonly statusLabel: string
 }
+
+export type AdminDrawerField = {
+  readonly label: string
+  readonly value: string
+}
+
+export type AdminDrawerDetail = {
+  readonly id: string
+  readonly title: string
+  readonly subtitle: string
+  readonly status: AdminRecordStatus
+  readonly statusLabel: string
+  readonly editHref: string
+  readonly fields: readonly AdminDrawerField[]
+}
+
+export type AdminRecordDrawerProps = {
+  readonly record: AdminDrawerDetail | null
+  readonly open: boolean
+  readonly onOpenChange: (open: boolean) => void
+  readonly onRequestArchive: (record: AdminDrawerDetail) => void
+}
+
+export type AdminArchiveDialogProps = {
+  readonly open: boolean
+  readonly targetName: string | null
+  readonly onOpenChange: (open: boolean) => void
+  readonly onConfirm: (reason: string) => void
+}
+
+export type AdminTestPriceInitialData = {
+  readonly testName: string
+  readonly facilityName: string
+  readonly areaKey: string
+  readonly priceBdt: string
+  readonly effectiveDate: string
+  readonly sourceNote: string
+}
+
+export type AdminTestPriceFormProps = {
+  readonly title: string
+  readonly description: string
+  readonly initialData?: AdminTestPriceInitialData
+}
+
+export type ServicePriceRow = {
+  readonly id: string
+  readonly name: string
+  readonly fee: string
+}
+
+export type ManagedUserAccountStatus = "active" | "suspended" | "blocked"
+export type ManagedUserAccountType = "admin" | "user"
+
+export type ManagedUserRecord = {
+  readonly id: string
+  readonly name: string
+  readonly email: string
+  readonly accountType: ManagedUserAccountType
+  readonly area: string
+  readonly contributionsCount: number
+  readonly accountStatus: ManagedUserAccountStatus
+}
+
+export type UserDetailDrawerProps = {
+  readonly user: ManagedUserRecord | null
+  readonly statusLabel: string
+  readonly statusClassName: string
+  readonly open: boolean
+  readonly onOpenChange: (open: boolean) => void
+  readonly onStatusAction: (
+    user: ManagedUserRecord,
+    nextStatus: ManagedUserAccountStatus,
+  ) => void
+}

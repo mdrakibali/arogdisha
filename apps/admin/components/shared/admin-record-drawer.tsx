@@ -4,7 +4,7 @@ import Link from "next/link"
 import { Pencil, Trash2 } from "lucide-react"
 
 import { AdminStatusBadge } from "@/components/shared/admin-status-badge"
-import type { AdminRecordStatus } from "@/types/admin.type"
+import type { AdminRecordDrawerProps } from "@/types/admin.type"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import {
   Dialog,
@@ -14,23 +14,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@arogdisha/ui/components/ui/dialog"
-
-export interface AdminDrawerDetail {
-  readonly id: string
-  readonly title: string
-  readonly subtitle: string
-  readonly status: AdminRecordStatus
-  readonly statusLabel: string
-  readonly editHref: string
-  readonly fields: readonly { readonly label: string; readonly value: string }[]
-}
-
-type AdminRecordDrawerProps = {
-  readonly record: AdminDrawerDetail | null
-  readonly open: boolean
-  readonly onOpenChange: (open: boolean) => void
-  readonly onRequestArchive: (record: AdminDrawerDetail) => void
-}
 
 export function AdminRecordDrawer({
   record,

@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 
+import type { AdminArchiveDialogProps } from "@/types/admin.type"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -14,13 +15,6 @@ import {
 } from "@arogdisha/ui/components/ui/alert-dialog"
 import { Label } from "@arogdisha/ui/components/ui/label"
 import { Textarea } from "@arogdisha/ui/components/ui/textarea"
-
-type AdminArchiveDialogProps = {
-  readonly open: boolean
-  readonly targetName: string | null
-  readonly onOpenChange: (open: boolean) => void
-  readonly onConfirm: (reason: string) => void
-}
 
 export function AdminArchiveDialog({
   open,
