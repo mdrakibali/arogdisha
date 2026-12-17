@@ -53,4 +53,3 @@ export default function AdminErrorPage({ error, reset }: AdminErrorPageProps) {
     </div>
   )
 }
-

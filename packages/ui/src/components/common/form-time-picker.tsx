@@ -22,7 +22,20 @@ export type FormTimePickerProps = {
   readonly hint?: string
 }
 
-const HOURS = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"] as const
+const HOURS = [
+  "01",
+  "02",
+  "03",
+  "04",
+  "05",
+  "06",
+  "07",
+  "08",
+  "09",
+  "10",
+  "11",
+  "12",
+] as const
 const MINUTES = ["00", "15", "30", "45"] as const
 const BN_DIGITS = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"] as const
 
@@ -30,7 +43,11 @@ function toBnDigits(input: string): string {
   return input.replace(/\d/g, (d) => BN_DIGITS[Number(d)] ?? d)
 }
 
-function parse24Hour(val: string): { hour12: string; minute: string; period: "AM" | "PM" } {
+function parse24Hour(val: string): {
+  hour12: string
+  minute: string
+  period: "AM" | "PM"
+} {
   const [hStr, mStr] = val.split(":")
   const h = Number(hStr)
   if (Number.isNaN(h)) return { hour12: "04", minute: "00", period: "PM" }
@@ -190,7 +207,9 @@ export function FormTimePicker({
         </PopoverContent>
       </Popover>
 
-      {hint && !resolvedError ? <FieldDescription>{hint}</FieldDescription> : null}
+      {hint && !resolvedError ? (
+        <FieldDescription>{hint}</FieldDescription>
+      ) : null}
       {resolvedError ? (
         <FieldError aria-live="polite">{resolvedError}</FieldError>
       ) : null}

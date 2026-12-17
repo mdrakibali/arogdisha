@@ -236,7 +236,9 @@ export function FormDatePicker({
         </PopoverContent>
       </Popover>
 
-      {hint && !resolvedError ? <FieldDescription>{hint}</FieldDescription> : null}
+      {hint && !resolvedError ? (
+        <FieldDescription>{hint}</FieldDescription>
+      ) : null}
       {resolvedError ? (
         <FieldError aria-live="polite">{resolvedError}</FieldError>
       ) : null}

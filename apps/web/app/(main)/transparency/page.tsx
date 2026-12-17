@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 
+import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
@@ -19,16 +20,11 @@ export default function TransparencyPage() {
     <>
       <section aria-labelledby="transparency-heading" className="bg-muted py-9">
         <div className="container space-y-3">
-          <nav
-            aria-label="ব্রেডক্রাম্ব"
-            className="flex flex-wrap items-center gap-2 text-sm font-medium text-muted-foreground sm:text-base"
-          >
-            <Link href="/" className="rounded-sm hover:text-primary">
-              হোম
-            </Link>
-            <span aria-hidden="true">/</span>
-            <span className="text-foreground">তথ্যের স্বচ্ছতা</span>
-          </nav>
+          <PageBreadcrumb
+            items={[{ label: "হোম", href: "/" }, { label: "তথ্যের স্বচ্ছতা" }]}
+            backHref="/"
+            backLabel="হোমে ফিরুন"
+          />
 
           <h1
             id="transparency-heading"

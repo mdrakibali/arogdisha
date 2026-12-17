@@ -32,8 +32,7 @@ export default function AdminTestPricesPage() {
           পরীক্ষার মূল্য
         </h1>
         <p className="text-sm text-muted-foreground sm:text-base">
-          প্রতিষ্ঠানভিত্তিক ডায়াগনস্টিক পরীক্ষার প্রকাশিত মূল্য ও উৎস যাচাই
-          করুন।
+          প্রতিষ্ঠানভিত্তিক ডায়াগনস্টিক পরীক্ষার প্রকাশিত মূল্য ও উৎস যাচাই করুন।
         </p>
       </div>
 
@@ -51,4 +50,3 @@ export default function AdminTestPricesPage() {
     </div>
   )
 }
-

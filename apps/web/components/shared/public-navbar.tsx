@@ -171,8 +171,8 @@ export function PublicNavbar() {
               লগ আউট করতে চান?
             </AlertDialogTitle>
             <AlertDialogDescription className="text-sm text-muted-foreground sm:text-base">
-              এই ডিভাইস থেকে আপনার বর্তমান সেশন শেষ হয়ে যাবে। পুনরায় মন্তব্য বা
-              তথ্য জমা দিতে আবার প্রবেশ করতে হবে।
+              এই ডিভাইস থেকে আপনার বর্তমান সেশন শেষ হয়ে যাবে। পুনরায় মন্তব্য বা তথ্য
+              জমা দিতে আবার প্রবেশ করতে হবে।
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

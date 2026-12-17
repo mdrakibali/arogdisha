@@ -1,48 +1,20 @@
-import { AdminStatusBadge } from "@/components/shared/admin-status-badge"
-
-const DEMO_STAFF_ROLES = [
-  {
-    id: "st-1",
-    name: "মো. রাকিব আলী",
-    role: "প্রধান অ্যাডমিন",
-    scope: "সম্পূর্ণ প্যানেল ও অডিট লগ",
-  },
-  {
-    id: "st-2",
-    name: "ঠাকুরগাঁও স্বেচ্ছাসেবী যাচাইকারী",
-    role: "এলাকাভিত্তিক যাচাইকারী",
-    scope: "ঠাকুরগাঁও সদর · তথ্য যাচাই ও সংশোধন",
-  },
-] as const
+import { ContributorsManagementClient } from "@/components/contributors/contributors-management-client"
+import { ADMIN_MANAGED_USERS } from "@/mocks/admin.mock"
 
 export default function AdminContributorsPage() {
   return (
     <div className="space-y-6">
       <div className="space-y-1">
         <h1 className="text-2xl font-bold text-primary sm:text-3xl">
-          তথ্যদাতা ও ভূমিকা
+          তথ্যদাতা, ব্যবহারকারী ও ভূমিকা
         </h1>
         <p className="text-sm text-muted-foreground sm:text-base">
-          মডারেটর ও বিশ্বস্ত স্থানীয় যাচাইকারীদের দায়িত্বের সীমা পরিচালনা
-          করুন।
+          নাগরিক ব্যবহারকারী, বিশ্বস্ত তথ্যদাতা ও মডারেটরদের ভূমিকা পরিচালনা এবং
+          সাময়িক স্থগিত বা ব্লক নিয়ন্ত্রণ করুন।
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        {DEMO_STAFF_ROLES.map((staff) => (
-          <article
-            key={staff.id}
-            className="space-y-2 rounded-xl border border-border bg-card p-6"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-lg font-bold text-primary">{staff.name}</h2>
-              <AdminStatusBadge status="verified" label={staff.role} />
-            </div>
-            <p className="text-sm text-muted-foreground">{staff.scope}</p>
-          </article>
-        ))}
-      </div>
+      <ContributorsManagementClient initialUsers={ADMIN_MANAGED_USERS} />
     </div>
   )
 }
-

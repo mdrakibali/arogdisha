@@ -16,4 +16,3 @@ export const CORRECTION_FIELD_OPTIONS = [
   { value: "services", label: "সেবা বা বিভাগের তথ্য" },
   { value: "other", label: "অন্যান্য তথ্য" },
 ] as const
-

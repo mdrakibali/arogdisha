@@ -57,15 +57,33 @@ const ADMIN_NAV_ICONS: Record<AdminNavIconId, LucideIcon> = {
   contributors: Users,
 }
 
-function BrandMark() {
+function BrandLogoFull() {
   return (
-    <Image
-      src="/images/brand/arogdisha-logo.png"
-      alt=""
-      width={36}
-      height={36}
-      className="size-9 shrink-0 rounded-lg border border-border bg-white object-contain p-0.5"
-    />
+    <span className="inline-flex items-center rounded-lg bg-background px-2.5 py-1 shadow-xs">
+      <Image
+        src="/images/brand/arogdisha-logo.png"
+        alt="আরোগদিশা"
+        width={144}
+        height={48}
+        priority
+        className="h-8 w-auto object-contain"
+      />
+    </span>
+  )
+}
+
+function BrandFavMark() {
+  return (
+    <span className="inline-flex size-9 items-center justify-center rounded-lg bg-background p-1 shadow-xs">
+      <Image
+        src="/images/brand/arogdisha-favicon.png"
+        alt="আরোগদিশা"
+        width={32}
+        height={32}
+        priority
+        className="size-7 object-contain"
+      />
+    </span>
   )
 }
 
@@ -75,19 +93,13 @@ function AdminNavigation({ pathname }: { readonly pathname: string }) {
 
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
-      <SidebarHeader className="flex-row items-center justify-between gap-2 px-4 py-4 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-2">
+      <SidebarHeader className="flex-row items-center justify-between gap-2 px-4 py-5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-2">
         <Link
           href="/"
-          className="flex min-w-0 items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sidebar-ring group-data-[collapsible=icon]:hidden"
+          className="flex min-w-0 items-center gap-2 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sidebar-ring group-data-[collapsible=icon]:hidden"
           onClick={() => setOpenMobile(false)}
         >
-          <BrandMark />
-          <span className="min-w-0 text-sm font-bold text-sidebar-foreground">
-            আরোগদিশা
-            <span className="block text-xs font-medium text-sidebar-foreground/75">
-              অ্যাডমিন প্যানেল
-            </span>
-          </span>
+          <BrandLogoFull />
         </Link>
 
         <Button
@@ -100,7 +112,7 @@ function AdminNavigation({ pathname }: { readonly pathname: string }) {
           onClick={toggleSidebar}
           className="hidden text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground md:inline-flex"
         >
-          {isCollapsed ? <BrandMark /> : <PanelLeft aria-hidden="true" />}
+          {isCollapsed ? <BrandFavMark /> : <PanelLeft aria-hidden="true" />}
         </Button>
 
         <Button
@@ -115,19 +127,19 @@ function AdminNavigation({ pathname }: { readonly pathname: string }) {
         </Button>
       </SidebarHeader>
 
-      <SidebarContent className="px-3 pb-4 group-data-[collapsible=icon]:px-2">
+      <SidebarContent className="px-3 py-2 pb-5 group-data-[collapsible=icon]:px-2">
         <nav
           aria-label="অ্যাডমিন নেভিগেশন"
-          className="flex flex-col gap-4 group-data-[collapsible=icon]:gap-2"
+          className="flex flex-col gap-5 group-data-[collapsible=icon]:gap-2"
         >
           {ADMIN_NAV_GROUPS.map((group) => (
-            <div key={group.id} className="flex flex-col gap-1">
+            <div key={group.id} className="flex flex-col gap-1.5">
               {group.label ? (
                 <p className="px-3 text-xs font-semibold text-sidebar-foreground/70 group-data-[collapsible=icon]:hidden">
                   {group.label}
                 </p>
               ) : null}
-              <SidebarMenu className="gap-0.5 group-data-[collapsible=icon]:items-center">
+              <SidebarMenu className="gap-1 group-data-[collapsible=icon]:items-center">
                 {group.items.map((item) => {
                   const Icon = ADMIN_NAV_ICONS[item.id] ?? ClipboardCheck
                   const active = isAdminRouteActive(pathname, item.href)
@@ -137,7 +149,7 @@ function AdminNavigation({ pathname }: { readonly pathname: string }) {
                         size="default"
                         tooltip={item.label}
                         isActive={active}
-                        className="gap-2.5 rounded-lg px-3"
+                        className="gap-3 rounded-lg px-3 py-2"
                         render={
                           <Link
                             href={item.href}
@@ -161,20 +173,25 @@ function AdminNavigation({ pathname }: { readonly pathname: string }) {
         </nav>
       </SidebarContent>
 
-      <SidebarFooter className="gap-2 border-t border-sidebar-border px-4 py-3 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:px-2">
-        <div className="flex items-center gap-2.5 group-data-[collapsible=icon]:hidden">
+      <SidebarFooter className="gap-2.5 border-t border-sidebar-border px-4 py-4 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:px-2">
+        <Link
+          href="/profile"
+          onClick={() => setOpenMobile(false)}
+          className="flex items-center gap-2.5 rounded-lg p-1.5 transition-colors hover:bg-sidebar-accent group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-1"
+          title="আমার প্রোফাইল দেখুন"
+        >
           <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-sidebar-accent text-xs font-bold text-sidebar-accent-foreground">
             রা
           </div>
-          <div className="min-w-0">
+          <div className="min-w-0 group-data-[collapsible=icon]:hidden">
             <p className="truncate text-sm font-semibold text-sidebar-foreground">
               মো. রাকিব আলী
             </p>
             <p className="truncate text-xs text-sidebar-foreground/75">
-              প্রধান মডারেটর (ডেমো)
+              প্রধান মডারেটর · প্রোফাইল দেখুন
             </p>
           </div>
-        </div>
+        </Link>
         <Link
           href="http://127.0.0.1:3000"
           target="_blank"
@@ -242,4 +259,3 @@ export function AdminShell({ children }: { readonly children: ReactNode }) {
     </SidebarProvider>
   )
 }
-

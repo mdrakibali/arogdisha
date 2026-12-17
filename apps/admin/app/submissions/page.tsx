@@ -19,8 +19,8 @@ export default function AdminSubmissionsPage() {
           নতুন তথ্য ও সংশোধন
         </h1>
         <p className="text-sm text-muted-foreground sm:text-base">
-          নাগরিকদের পাঠানো নতুন প্রতিষ্ঠান ও তথ্য সংশোধনের অনুরোধ (আগে বনাম
-          প্রস্তাবিত) পর্যালোচনা করুন।
+          নাগরিকদের পাঠানো নতুন প্রতিষ্ঠান ও তথ্য সংশোধনের অনুরোধ (আগে বনাম প্রস্তাবিত)
+          পর্যালোচনা করুন।
         </p>
       </div>
 
@@ -92,4 +92,3 @@ export default function AdminSubmissionsPage() {
     </div>
   )
 }
-

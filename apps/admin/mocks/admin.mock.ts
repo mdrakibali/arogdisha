@@ -78,7 +78,7 @@ export const ADMIN_CLINICS: readonly AdminDirectoryRow[] = [
     codeOrMeta: "10026956",
     status: "needs-verification",
     statusLabel: "যাচাই প্রয়োজন",
-    editHref: "/clinics/new",
+    editHref: "/clinics/alpha-diagnostic",
   },
   {
     id: "new-desh-diagnostic",
@@ -88,7 +88,7 @@ export const ADMIN_CLINICS: readonly AdminDirectoryRow[] = [
     codeOrMeta: "10032557",
     status: "needs-verification",
     statusLabel: "যাচাই প্রয়োজন",
-    editHref: "/clinics/new",
+    editHref: "/clinics/new-desh-diagnostic",
   },
   {
     id: "seven-day-diagnostic",
@@ -98,7 +98,7 @@ export const ADMIN_CLINICS: readonly AdminDirectoryRow[] = [
     codeOrMeta: "10034708",
     status: "needs-verification",
     statusLabel: "যাচাই প্রয়োজন",
-    editHref: "/clinics/new",
+    editHref: "/clinics/seven-day-diagnostic",
   },
 ] as const
 
@@ -111,7 +111,7 @@ export const ADMIN_BLOOD_BANKS: readonly AdminDirectoryRow[] = [
     codeOrMeta: "10033461",
     status: "needs-verification",
     statusLabel: "যাচাই প্রয়োজন",
-    editHref: "/blood-banks/new",
+    editHref: "/blood-banks/thakurgaon-bb",
   },
   {
     id: "sondhani-bb",
@@ -121,7 +121,7 @@ export const ADMIN_BLOOD_BANKS: readonly AdminDirectoryRow[] = [
     codeOrMeta: "10038917",
     status: "needs-verification",
     statusLabel: "যাচাই প্রয়োজন",
-    editHref: "/blood-banks/new",
+    editHref: "/blood-banks/sondhani-bb",
   },
   {
     id: "bandhan-bb",
@@ -131,7 +131,7 @@ export const ADMIN_BLOOD_BANKS: readonly AdminDirectoryRow[] = [
     codeOrMeta: "10038892",
     status: "needs-verification",
     statusLabel: "যাচাই প্রয়োজন",
-    editHref: "/blood-banks/new",
+    editHref: "/blood-banks/bandhan-bb",
   },
 ] as const
 
@@ -197,7 +197,10 @@ export const ADMIN_REVIEWS: readonly AdminReviewRow[] = [
   {
     id: "DEMO-R01",
     title: "DEMO-R01 · রিভিউ",
+    entityCategory: "doctor",
     entityType: "ডাক্তার",
+    targetName: "ডা. চন্দন কুমার সেন",
+    targetWebUrl: "http://127.0.0.1:3000/doctors/dr-chandan-kumar-sen",
     ratingLabel: "৪ / ৫",
     areaKey: "sadar",
     status: "pending",
@@ -206,62 +209,130 @@ export const ADMIN_REVIEWS: readonly AdminReviewRow[] = [
   {
     id: "DEMO-R02",
     title: "DEMO-R02 · রিভিউ",
-    entityType: "ক্লিনিক",
+    entityCategory: "clinic",
+    entityType: "ক্লিনিক ও ডায়াগনস্টিক",
+    targetName: "আলফা ডায়াগনস্টিক সেন্টার",
+    targetWebUrl: "http://127.0.0.1:3000/clinics/sample-diagnostic-1",
     ratingLabel: "৩ / ৫",
     areaKey: "sadar",
     status: "pending",
     statusLabel: "পর্যালোচনাধীন",
   },
   {
-    id: "DEMO-R03",
-    title: "DEMO-R03 · অভিযোগ",
+    id: "DEMO-R04",
+    title: "DEMO-R04 · রিভিউ",
+    entityCategory: "blood-bank",
     entityType: "ব্লাড ব্যাংক",
-    ratingLabel: "—",
+    targetName: "ঠাকুরগাঁও ব্লাড ব্যাংক এন্ড ট্রান্সফিউশন সেন্টার",
+    targetWebUrl:
+      "http://127.0.0.1:3000/blood-banks/thakurgaon-blood-bank-and-transfusion-center",
+    ratingLabel: "৫ / ৫",
     areaKey: "sadar",
-    status: "private",
-    statusLabel: "ব্যক্তিগত",
+    status: "approved",
+    statusLabel: "অনুমোদিত",
   },
 ] as const
 
 export const ADMIN_REVIEW_DETAILS: Record<string, AdminReviewDetail> = {
   "DEMO-R01": {
     id: "DEMO-R01",
-    title: "DEMO-R01 · রিভিউ",
-    notice: "প্রদর্শনী মডারেশন নমুনা · কোনো বাস্তব ডাক্তার রিভিউ নয়",
+    title: "DEMO-R01 · ডাক্তার রিভিউ",
+    notice:
+      "অনুমোদন করলে এই রিভিউটি সরাসরি সংশ্লিষ্ট ডাক্তারের পাবলিক প্রোফাইল ও রেটিংয়ে যুক্ত হবে।",
     status: "pending",
     statusLabel: "পর্যালোচনাধীন",
     ratingLabel: "৪ / ৫",
+    entityType: "ডাক্তার",
+    targetName: "ডা. চন্দন কুমার সেন",
+    targetWebUrl: "http://127.0.0.1:3000/doctors/dr-chandan-kumar-sen",
     rawComment:
       "কাউন্টার এবং অপেক্ষার সময় সম্পর্কে আরও পরিষ্কার নির্দেশনা থাকলে সুবিধা হতো।",
     redactedText:
       "কাউন্টার এবং অপেক্ষার সময় সম্পর্কে আরও পরিষ্কার নির্দেশনা থাকলে সুবিধা হতো।",
-    entityAndChamber: "ডা. চন্দন কুমার সেন · সেবা হাসপাতাল এন্ড ডায়াগনস্টিক সেন্টার",
+    entityAndChamber:
+      "ডা. চন্দন কুমার সেন · সেবা হাসপাতাল এন্ড ডায়াগনস্টিক সেন্টার",
   },
   "DEMO-R02": {
     id: "DEMO-R02",
-    title: "DEMO-R02 · রিভিউ",
-    notice: "প্রদর্শনী মডারেশন নমুনা · কোনো বাস্তব ক্লিনিক রিভিউ নয়",
+    title: "DEMO-R02 · ক্লিনিক রিভিউ",
+    notice:
+      "অনুমোদন করলে এই রিভিউটি সরাসরি সংশ্লিষ্ট ক্লিনিকের পাবলিক প্রোফাইল ও রেটিংয়ে যুক্ত হবে।",
     status: "pending",
     statusLabel: "পর্যালোচনাধীন",
     ratingLabel: "৩ / ৫",
+    entityType: "ক্লিনিক ও ডায়াগনস্টিক",
+    targetName: "আলফা ডায়াগনস্টিক সেন্টার",
+    targetWebUrl: "http://127.0.0.1:3000/clinics/sample-diagnostic-1",
     rawComment:
       "রিপোর্ট ডেলিভারির সময় কিছুটা দেরি হয়েছে, তবে স্টাফদের আচরণ ভালো ছিল।",
     redactedText:
       "রিপোর্ট ডেলিভারির সময় কিছুটা দেরি হয়েছে, তবে স্টাফদের আচরণ ভালো ছিল।",
     entityAndChamber: "আলফা ডায়াগনস্টিক সেন্টার · ঠাকুরগাঁও সদর",
   },
-  "DEMO-R03": {
-    id: "DEMO-R03",
-    title: "DEMO-R03 · অভিযোগ",
-    notice: "অভিযোগ সবসময় ব্যক্তিগত মডারেশন কিউতে থাকে, পাবলিক রেটিংয়ে যুক্ত হয় না",
-    status: "private",
-    statusLabel: "ব্যক্তিগত",
-    ratingLabel: "—",
-    rawComment: "সার্ভিস চার্জ সম্পর্কে আগে থেকে পরিষ্কার তথ্য জানানো হয়নি।",
-    redactedText: "সার্ভিস চার্জ সম্পর্কে আগে থেকে পরিষ্কার তথ্য জানানো হয়নি।",
-    entityAndChamber: "ঠাকুরগাঁও ব্লাড ব্যাংক এন্ড ট্রান্সফিউশন সেন্টার",
+  "DEMO-R04": {
+    id: "DEMO-R04",
+    title: "DEMO-R04 · ব্লাড ব্যাংক রিভিউ",
+    notice:
+      "অনুমোদিত রিভিউ — সংশ্লিষ্ট ব্লাড ব্যাংকের পাবলিক প্রোফাইলে প্রদর্শিত হচ্ছে।",
+    status: "approved",
+    statusLabel: "অনুমোদিত",
+    ratingLabel: "৫ / ৫",
+    entityType: "ব্লাড ব্যাংক",
+    targetName: "ঠাকুরগাঁও ব্লাড ব্যাংক এন্ড ট্রান্সফিউশন সেন্টার",
+    targetWebUrl:
+      "http://127.0.0.1:3000/blood-banks/thakurgaon-blood-bank-and-transfusion-center",
+    rawComment: "প্রয়োজনের সময় দ্রুত তথ্য ও সহায়তা পাওয়া গেছে।",
+    redactedText: "প্রয়োজনের সময় দ্রুত তথ্য ও সহায়তা পাওয়া গেছে।",
+    entityAndChamber:
+      "ঠাকুরগাঁও ব্লাড ব্যাংক এন্ড ট্রান্সফিউশন সেন্টার · ঠাকুরগাঁও সদর",
   },
 }
+
+export const ADMIN_PHARMACY_AMBULANCE_ROWS: readonly AdminDirectoryRow[] = [
+  {
+    id: "ph-sushri",
+    name: "মেসার্স সুশ্রী মেডিকেল স্টোর (ফার্মেসি)",
+    area: "ঠাকুরগাঁও সদর",
+    areaKey: "sadar",
+    codeOrMeta: "লাইসেন্স THA-000063",
+    status: "needs-verification",
+    statusLabel: "যাচাই প্রয়োজন",
+    editHref: "/pharmacies-ambulances/ph-sushri",
+  },
+  {
+    id: "amb-sadar",
+    name: "ঠাকুরগাঁও সদর সরকারি অ্যাম্বুলেন্স সেবা",
+    area: "ঠাকুরগাঁও সদর",
+    areaKey: "sadar",
+    codeOrMeta: "সরকারি জরুরি সেবা",
+    status: "registry-matched",
+    statusLabel: "রেজিস্ট্রি মিলিত",
+    editHref: "/pharmacies-ambulances/amb-sadar",
+  },
+] as const
+
+export const ADMIN_COMPLAINTS_LIST = [
+  {
+    id: "comp-1",
+    title: "ব্লাড ব্যাংক সার্ভিস চার্জ সংক্রান্ত অভিযোগ",
+    facilityType: "ব্লাড ব্যাংক",
+    facilityName: "ঠাকুরগাঁও ব্লাড ব্যাংক এন্ড ট্রান্সফিউশন সেন্টার",
+    dateLabel: "১৬ ডিসেম্বর ২০২৬",
+    summary: "সার্ভিস চার্জ সম্পর্কে আগে থেকে পরিষ্কার তথ্য জানানো হয়নি।",
+    status: "private" as const,
+    statusLabel: "ব্যক্তিগত পর্যালোচনা",
+  },
+  {
+    id: "comp-2",
+    title: "হাসপাতাল কাউন্টারে দীর্ঘ অপেক্ষা",
+    facilityType: "হাসপাতাল",
+    facilityName: "ঠাকুরগাঁও ২৫০ শয্যাবিশিষ্ট জেনারেল হাসপাতাল",
+    dateLabel: "১৪ ডিসেম্বর ২০২৬",
+    summary: "টিকিট কাউন্টারে সিরিয়াল ব্যবস্থাপনা আরও স্পষ্ট হওয়া প্রয়োজন।",
+    status: "pending" as const,
+    statusLabel: "পর্যালোচনাধীন",
+  },
+] as const
 
 export const ADMIN_AUDIT_LOGS: readonly AdminAuditLogRow[] = [
   {
@@ -325,3 +396,76 @@ export const ADMIN_VERIFICATION_RECORD = {
   lastVerification: "এখনো নিশ্চিত হয়নি",
 } as const
 
+export const ADMIN_VISIT_LOGIN_TREND = [
+  { day: "শনি", visits: 185, logins: 24 },
+  { day: "রবি", visits: 240, logins: 31 },
+  { day: "সোম", visits: 215, logins: 28 },
+  { day: "মঙ্গল", visits: 290, logins: 42 },
+  { day: "বুধ", visits: 325, logins: 49 },
+  { day: "বৃহ", visits: 310, logins: 46 },
+  { day: "শুক্র", visits: 270, logins: 38 },
+] as const
+
+export const ADMIN_ENTITY_VERIFICATION_STATS = [
+  { category: "ডাক্তার", verified: 1, pending: 2 },
+  { category: "ক্লিনিক", verified: 0, pending: 3 },
+  { category: "ব্লাড ব্যাংক", verified: 0, pending: 3 },
+  { category: "ফার্মেসি", verified: 2, pending: 3 },
+  { category: "অ্যাম্বুলেন্স", verified: 1, pending: 2 },
+] as const
+
+export type ManagedUserAccountStatus = "active" | "suspended" | "blocked"
+
+export interface ManagedUserRecord {
+  readonly id: string
+  readonly name: string
+  readonly email: string
+  readonly group: "staff" | "citizen"
+  readonly role: string
+  readonly area: string
+  readonly contributionsCount: number
+  readonly accountStatus: ManagedUserAccountStatus
+}
+
+export const ADMIN_MANAGED_USERS: readonly ManagedUserRecord[] = [
+  {
+    id: "usr-1",
+    name: "মো. রাকিব আলী",
+    email: "rakib@arogdisha.org",
+    group: "staff",
+    role: "প্রধান অ্যাডমিন",
+    area: "ঠাকুরগাঁও জেলা",
+    contributionsCount: 24,
+    accountStatus: "active",
+  },
+  {
+    id: "usr-2",
+    name: "তানভীর আহমেদ",
+    email: "tanvir.verifier@arogdisha.org",
+    group: "staff",
+    role: "এলাকাভিত্তিক যাচাইকারী",
+    area: "ঠাকুরগাঁও সদর",
+    contributionsCount: 15,
+    accountStatus: "active",
+  },
+  {
+    id: "usr-3",
+    name: "সাবিনা ইয়াসমিন",
+    email: "sabina.user@example.com",
+    group: "citizen",
+    role: "বিশ্বস্ত তথ্যদাতা",
+    area: "পীরগঞ্জ",
+    contributionsCount: 9,
+    accountStatus: "active",
+  },
+  {
+    id: "usr-4",
+    name: "কামরুল হাসান",
+    email: "kamrul.demo@example.com",
+    group: "citizen",
+    role: "সাধারণ ব্যবহারকারী",
+    area: "রাণীশংকৈল",
+    contributionsCount: 2,
+    accountStatus: "suspended",
+  },
+] as const

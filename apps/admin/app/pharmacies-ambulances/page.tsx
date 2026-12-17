@@ -1,28 +1,5 @@
 import { AdminDirectoryTableClient } from "@/components/shared/admin-directory-table-client"
-import type { AdminDirectoryRow } from "@/types/admin.type"
-
-const PHARMACY_AMBULANCE_ROWS: readonly AdminDirectoryRow[] = [
-  {
-    id: "ph-sushri",
-    name: "মেসার্স সুশ্রী মেডিকেল স্টোর (ফার্মেসি)",
-    area: "ঠাকুরগাঁও সদর",
-    areaKey: "sadar",
-    codeOrMeta: "লাইসেন্স THA-000063",
-    status: "needs-verification",
-    statusLabel: "যাচাই প্রয়োজন",
-    editHref: "/verification",
-  },
-  {
-    id: "amb-sadar",
-    name: "ঠাকুরগাঁও সদর সরকারি অ্যাম্বুলেন্স সেবা",
-    area: "ঠাকুরগাঁও সদর",
-    areaKey: "sadar",
-    codeOrMeta: "সরকারি জরুরি সেবা",
-    status: "registry-matched",
-    statusLabel: "রেজিস্ট্রি মিলিত",
-    editHref: "/verification",
-  },
-] as const
+import { ADMIN_PHARMACY_AMBULANCE_ROWS } from "@/mocks/admin.mock"
 
 export default function AdminPharmaciesAmbulancesPage() {
   return (
@@ -46,9 +23,8 @@ export default function AdminPharmaciesAmbulancesPage() {
         codeColumnLabel="তথ্য / লাইসেন্স"
         addLabel="সেবা যোগ করুন"
         addHref="/pharmacies-ambulances/new"
-        rows={PHARMACY_AMBULANCE_ROWS}
+        rows={ADMIN_PHARMACY_AMBULANCE_ROWS}
       />
     </div>
   )
 }
-

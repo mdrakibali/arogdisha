@@ -1,10 +1,7 @@
 import { z } from "zod"
 
 export const correctionRequestSchema = z.object({
-  targetType: z
-    .string()
-    .trim()
-    .min(1, { message: "তথ্যের ধরন নির্বাচন করুন।" }),
+  targetType: z.string().trim().min(1, { message: "তথ্যের ধরন নির্বাচন করুন।" }),
   targetName: z
     .string()
     .trim()

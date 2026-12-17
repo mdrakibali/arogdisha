@@ -68,4 +68,3 @@ export const ADMIN_AREA_FILTER_OPTIONS = [
   { value: "pirganj", label: "পীরগঞ্জ" },
   { value: "ranisankail", label: "রাণীশংকৈল" },
 ] as const
-

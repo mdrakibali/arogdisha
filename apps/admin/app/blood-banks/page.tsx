@@ -9,8 +9,7 @@ export default function AdminBloodBanksPage() {
           ব্লাড ব্যাংক
         </h1>
         <p className="text-sm text-muted-foreground sm:text-base">
-          রক্ত পরিসঞ্চালন কেন্দ্রের পরিচয়, যোগাযোগ, ছবি ও যাচাই অবস্থা
-          পরিচালনা করুন।
+          রক্ত পরিসঞ্চালন কেন্দ্রের পরিচয়, যোগাযোগ, ছবি ও যাচাই অবস্থা পরিচালনা করুন।
         </p>
       </div>
 
@@ -29,4 +28,3 @@ export default function AdminBloodBanksPage() {
     </div>
   )
 }
-

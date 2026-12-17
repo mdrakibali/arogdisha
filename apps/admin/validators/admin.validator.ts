@@ -38,9 +38,5 @@ export const facilityEditorSchema = z.object({
   registryCode: z.string().trim().optional(),
   phone: z.string().trim().optional(),
   mapsUrl: z.string().trim().optional(),
-  sourceNote: z
-    .string()
-    .trim()
-    .min(3, { message: "তথ্যের উৎস উল্লেখ করুন।" }),
+  sourceNote: z.string().trim().min(3, { message: "তথ্যের উৎস উল্লেখ করুন।" }),
 })
-

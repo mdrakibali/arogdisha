@@ -14,17 +14,30 @@ import { FormInput } from "@arogdisha/ui/components/common/form-input"
 import { FormSelect } from "@arogdisha/ui/components/common/form-select"
 import { FormTextarea } from "@arogdisha/ui/components/common/form-textarea"
 import { ImageUploadDropzone } from "@arogdisha/ui/components/common/image-upload-dropzone"
+import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
 import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
 import { Button } from "@arogdisha/ui/components/ui/button"
+
+export interface AdminFacilityInitialData {
+  readonly name: string
+  readonly areaKey: string
+  readonly address: string
+  readonly registryCode?: string
+  readonly phone?: string
+  readonly mapsUrl?: string
+  readonly sourceNote?: string
+}
 
 type AdminFacilityFormProps = {
   readonly backHref: string
   readonly backLabel: string
+  readonly breadcrumbSectionLabel?: string
   readonly title: string
   readonly description: string
   readonly nameLabel: string
   readonly namePlaceholder: string
   readonly codeLabel?: string
+  readonly initialData?: AdminFacilityInitialData
 }
 
 const AREA_OPTIONS = ADMIN_AREA_FILTER_OPTIONS.filter(
@@ -34,21 +47,31 @@ const AREA_OPTIONS = ADMIN_AREA_FILTER_OPTIONS.filter(
 export function AdminFacilityForm({
   backHref,
   backLabel,
+  breadcrumbSectionLabel,
   title,
   description,
   nameLabel,
   namePlaceholder,
   codeLabel = "DGHS / নিবন্ধন কোড",
+  initialData,
 }: AdminFacilityFormProps) {
   const initialState: AdminFormState = { status: "idle" }
   const [state, formAction] = useActionState(
     submitFacilityEditorAction,
     initialState,
   )
-  const [area, setArea] = useState("sadar")
+  const [area, setArea] = useState(initialData?.areaKey ?? "sadar")
 
   return (
     <div className="space-y-6">
+      <PageBreadcrumb
+        items={[
+          { label: "ওভারভিউ", href: "/" },
+          { label: breadcrumbSectionLabel ?? backLabel, href: backHref },
+          { label: initialData ? "সম্পাদনা" : "নতুন যোগ" },
+        ]}
+      />
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
           <h1 className="text-2xl font-bold text-primary sm:text-3xl">
@@ -88,6 +111,7 @@ export function AdminFacilityForm({
             name="name"
             label={nameLabel}
             required
+            defaultValue={initialData?.name ?? ""}
             placeholder={namePlaceholder}
             error={state.errors?.name}
           />
@@ -109,6 +133,7 @@ export function AdminFacilityForm({
           name="address"
           label="পূর্ণ ঠিকানা"
           required
+          defaultValue={initialData?.address ?? ""}
           placeholder="রাস্তার নাম, এলাকা ও ঠাকুরগাঁও"
           error={state.errors?.address}
         />
@@ -118,6 +143,7 @@ export function AdminFacilityForm({
             id="facility-code"
             name="registryCode"
             label={codeLabel}
+            defaultValue={initialData?.registryCode ?? ""}
             placeholder="যেমন: 10026956"
             error={state.errors?.registryCode}
           />
@@ -126,6 +152,7 @@ export function AdminFacilityForm({
             id="facility-phone"
             name="phone"
             label="প্রকাশিত ফোন নম্বর (ঐচ্ছিক)"
+            defaultValue={initialData?.phone ?? ""}
             placeholder="যেমন: ০১৭১২-০০০০০০"
             error={state.errors?.phone}
           />
@@ -135,6 +162,7 @@ export function AdminFacilityForm({
           id="facility-maps-url"
           name="mapsUrl"
           label="Google Maps লিঙ্ক (ঐচ্ছিক)"
+          defaultValue={initialData?.mapsUrl ?? ""}
           placeholder="https://www.google.com/maps/..."
           error={state.errors?.mapsUrl}
         />
@@ -145,6 +173,7 @@ export function AdminFacilityForm({
           label="তথ্যের উৎস ও যাচাই নোট"
           required
           rows={3}
+          defaultValue={initialData?.sourceNote ?? ""}
           placeholder="DGHS রেজিস্ট্রি বা প্রতিষ্ঠানের প্রকাশিত উৎসের বিবরণ লিখুন"
           error={state.errors?.sourceNote}
         />
@@ -152,7 +181,8 @@ export function AdminFacilityForm({
         <ImageUploadDropzone
           id="facility-image-upload"
           name="facilityImage"
-          label="প্রতিষ্ঠানের ছবি বা সাইনবোর্ড (ঐচ্ছিক)"
+          label="প্রতিষ্ঠানের ছবি বা সাইনবোর্ড (ঐচ্ছিক, একাধিক)"
+          multiple
         />
 
         <div className="pt-1">

@@ -12,6 +12,7 @@ import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { FormDatePicker } from "@arogdisha/ui/components/common/form-date-picker"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
 import { FormSelect } from "@arogdisha/ui/components/common/form-select"
+import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
 import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
@@ -39,14 +40,21 @@ export default function AdminNewTestPricePage() {
 
   return (
     <div className="space-y-6">
+      <PageBreadcrumb
+        items={[
+          { label: "ওভারভিউ", href: "/" },
+          { label: "পরীক্ষার মূল্য", href: "/test-prices" },
+          { label: "নতুন মূল্য যোগ" },
+        ]}
+      />
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
           <h1 className="text-2xl font-bold text-primary sm:text-3xl">
             পরীক্ষার মূল্য এডিটর
           </h1>
           <p className="text-sm text-muted-foreground sm:text-base">
-            প্রতিষ্ঠানভিত্তিক পরীক্ষার প্রকাশিত মূল্য, কার্যকর তারিখ ও উৎস যোগ
-            করুন।
+            প্রতিষ্ঠানভিত্তিক পরীক্ষার প্রকাশিত মূল্য, কার্যকর তারিখ ও উৎস যোগ করুন।
           </p>
         </div>
 
@@ -104,11 +112,7 @@ export default function AdminNewTestPricePage() {
             required
             placeholder="যেমন: ৪৫০"
           />
-          <FormDatePicker
-            id="tp-date"
-            name="mapsUrl"
-            label="কার্যকর তারিখ"
-          />
+          <FormDatePicker id="tp-date" name="mapsUrl" label="কার্যকর তারিখ" />
         </div>
 
         <FormInput
@@ -130,4 +134,3 @@ export default function AdminNewTestPricePage() {
     </div>
   )
 }
-

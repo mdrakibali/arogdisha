@@ -11,7 +11,9 @@ export type AdminFormState = {
   errors?: Record<string, string>
 }
 
-function collectZodErrors(issues: readonly { path: PropertyKey[]; message: string }[]) {
+function collectZodErrors(
+  issues: readonly { path: PropertyKey[]; message: string }[],
+) {
   const errors: Record<string, string> = {}
   for (const issue of issues) {
     const key = String(issue.path[0] ?? "")
@@ -29,7 +31,8 @@ export async function submitVerificationAction(
   const raw = {
     evidenceNotes: String(formData.get("evidenceNotes") ?? "").trim(),
     decisionReason: String(formData.get("decisionReason") ?? "").trim(),
-    intent: String(formData.get("intent") ?? "pending") as "pending" | "approve",
+    intent: String(formData.get("intent") ?? "pending") as
+      "pending" | "approve",
   }
   const parsed = verificationDecisionSchema.safeParse(raw)
   if (!parsed.success) {
@@ -57,9 +60,7 @@ export async function submitReviewModerationAction(
     redactedText: String(formData.get("redactedText") ?? "").trim(),
     moderationReason: String(formData.get("moderationReason") ?? "").trim(),
     decision: String(formData.get("decision") ?? "approve") as
-      | "approve"
-      | "changes"
-      | "reject",
+      "approve" | "changes" | "reject",
   }
   const parsed = reviewModerationSchema.safeParse(raw)
   if (!parsed.success) {
@@ -139,4 +140,3 @@ export async function submitFacilityEditorAction(
     message: "প্রতিষ্ঠানের রেকর্ড সংরক্ষিত ও যাচাই কিউতে যুক্ত হয়েছে (ডেমো)।",
   }
 }
-

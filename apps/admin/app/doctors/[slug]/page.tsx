@@ -10,9 +10,7 @@ export default async function AdminDoctorEditPage({
 }: AdminDoctorEditPageProps) {
   const { slug } = await params
   const data =
-    ADMIN_DOCTOR_EDITORS[slug] ??
-    ADMIN_DOCTOR_EDITORS["dr-chandan-kumar-sen"]
+    ADMIN_DOCTOR_EDITORS[slug] ?? ADMIN_DOCTOR_EDITORS["dr-chandan-kumar-sen"]
 
   return <DoctorEditorClient initialData={data} />
 }
-

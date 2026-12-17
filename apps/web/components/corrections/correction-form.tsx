@@ -46,7 +46,10 @@ export function CorrectionForm({
     },
   }
 
-  const [state, formAction] = useActionState(submitCorrectionAction, initialState)
+  const [state, formAction] = useActionState(
+    submitCorrectionAction,
+    initialState,
+  )
   const [targetType, setTargetType] = useState(
     state.inputs?.targetType ?? resolvedType,
   )
@@ -111,7 +114,10 @@ export function CorrectionForm({
                 <span className="text-muted-foreground line-through">
                   {state.submittedDiff.previousValue}
                 </span>
-                <ArrowRight className="size-3.5 text-action" aria-hidden="true" />
+                <ArrowRight
+                  className="size-3.5 text-action"
+                  aria-hidden="true"
+                />
                 <span className="font-semibold text-primary">
                   {state.submittedDiff.suggestedValue}
                 </span>
@@ -198,8 +204,9 @@ export function CorrectionForm({
         <ImageUploadDropzone
           id="correction-proof-upload"
           name="proofImages"
-          label="প্রমাণ বা রসিদের ছবি (ঐচ্ছিক)"
-          hint="রসিদ, প্রেসক্রিপশন নয় এমন সাইনবোর্ড বা নোটিশ বোর্ডের ছবি দিতে পারেন।"
+          label="প্রমাণ বা রসিদের ছবি (ঐচ্ছিক, একাধিক)"
+          hint="রসিদ, প্রেসক্রিপশন নয় এমন সাইনবোর্ড বা নোটিশ বোর্ডের ছবি দিতে পারেন (সর্বোচ্চ ৫টি)।"
+          multiple
         />
 
         <div className="pt-1">

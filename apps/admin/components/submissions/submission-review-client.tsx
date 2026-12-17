@@ -13,6 +13,7 @@ import { AdminStatusBadge } from "@/components/shared/admin-status-badge"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
 import { FormTextarea } from "@arogdisha/ui/components/common/form-textarea"
+import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
 import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import { Checkbox } from "@arogdisha/ui/components/ui/checkbox"
@@ -47,14 +48,22 @@ export function SubmissionReviewClient({
 
   return (
     <div className="space-y-6">
+      <PageBreadcrumb
+        items={[
+          { label: "ওভারভিউ", href: "/" },
+          { label: "নতুন তথ্য ও সংশোধন", href: "/submissions" },
+          { label: submission.title },
+        ]}
+      />
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
           <h1 className="text-2xl font-bold text-primary sm:text-3xl">
             অবদান ও সংশোধন পর্যালোচনা
           </h1>
           <p className="text-sm text-muted-foreground sm:text-base">
-            প্রস্তাবিত তথ্য, প্রমাণ ও ডুপ্লিকেট যাচাই করে অনুমোদন বা সংশোধনের
-            সিদ্ধান্ত নিন।
+            প্রস্তাবিত তথ্য, প্রমাণ ও ডুপ্লিকেট যাচাই করে অনুমোদন বা সংশোধনের সিদ্ধান্ত
+            নিন।
           </p>
         </div>
 
@@ -184,4 +193,3 @@ export function SubmissionReviewClient({
     </div>
   )
 }
-

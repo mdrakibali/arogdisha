@@ -146,8 +146,9 @@ export function ComplaintSubmissionForm({
           <ImageUploadDropzone
             id="complaint-evidence-image"
             name="evidenceImage"
-            label="প্রমাণ বা রসিদের ছবি (ঐচ্ছিক)"
-            hint="রসিদ, প্রেসক্রিপশন বা নোটিশের ছবি (PNG, JPG বা WebP, সর্বোচ্চ ৫ MB)"
+            label="প্রমাণ বা রসিদের ছবি (ঐচ্ছিক, একাধিক)"
+            hint="রসিদ, প্রেসক্রিপশন নয় এমন সাইনবোর্ড বা নোটিশের ছবি (PNG, JPG বা WebP, সর্বোচ্চ ৫টি)"
+            multiple
           />
 
           <FormInput

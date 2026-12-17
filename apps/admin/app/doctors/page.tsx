@@ -50,8 +50,8 @@ export default function AdminDoctorsPage() {
         <div className="space-y-1">
           <h2 className="text-xl font-bold text-primary">ডাক্তার ডিরেক্টরি</h2>
           <p className="text-sm text-muted-foreground">
-            প্রকাশিত উৎসভিত্তিক প্রোফাইল; BMDC ও বর্তমান চেম্বারের তথ্য নিশ্চিত
-            করা প্রয়োজন।
+            প্রকাশিত উৎসভিত্তিক প্রোফাইল; BMDC ও বর্তমান চেম্বারের তথ্য নিশ্চিত করা
+            প্রয়োজন।
           </p>
         </div>
 
@@ -124,4 +124,3 @@ export default function AdminDoctorsPage() {
     </div>
   )
 }
-

@@ -19,4 +19,3 @@ type AdminStatusBadgeProps = {
 export function AdminStatusBadge({ status, label }: AdminStatusBadgeProps) {
   return <Badge className={STATUS_CLASS[status]}>{label}</Badge>
 }
-

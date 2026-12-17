@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react"
 import Link from "next/link"
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft, ExternalLink } from "lucide-react"
 
 import {
   type AdminFormState,
@@ -13,6 +13,7 @@ import { AdminStatusBadge } from "@/components/shared/admin-status-badge"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
 import { FormTextarea } from "@arogdisha/ui/components/common/form-textarea"
+import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
 import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import { Checkbox } from "@arogdisha/ui/components/ui/checkbox"
@@ -47,14 +48,21 @@ export function ReviewModerationDetailClient({
 
   return (
     <div className="space-y-6">
+      <PageBreadcrumb
+        items={[
+          { label: "ওভারভিউ", href: "/" },
+          { label: "রেটিং ও রিভিউ", href: "/reviews" },
+          { label: review.id },
+        ]}
+      />
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
           <h1 className="text-2xl font-bold text-primary sm:text-3xl">
             মডারেশন বিস্তারিত
           </h1>
           <p className="text-sm text-muted-foreground sm:text-base">
-            রিভিউয়ের প্রসঙ্গ পড়ুন, শনাক্তকারী তথ্য বাদ দিন এবং নথিভুক্ত সিদ্ধান্ত
-            নিন।
+            রিভিউয়ের প্রসঙ্গ পড়ুন, শনাক্তকারী তথ্য বাদ দিন এবং নথিভুক্ত সিদ্ধান্ত নিন।
           </p>
         </div>
 
@@ -84,6 +92,26 @@ export function ReviewModerationDetailClient({
               status={review.status}
               label={review.statusLabel}
             />
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-accent/50 px-4 py-3 text-sm">
+            <div>
+              <span className="text-muted-foreground">
+                সংশ্লিষ্ট {review.entityType}:{" "}
+              </span>
+              <span className="font-bold text-primary">
+                {review.targetName}
+              </span>
+            </div>
+            <Link
+              href={review.targetWebUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 font-semibold text-action underline-offset-4 hover:underline"
+            >
+              <span>ওয়েবসাইটে প্রোফাইল দেখুন</span>
+              <ExternalLink className="size-3.5" aria-hidden="true" />
+            </Link>
           </div>
 
           <div className="space-y-2 rounded-lg border border-border bg-muted/50 p-4">

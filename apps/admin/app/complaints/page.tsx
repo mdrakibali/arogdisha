@@ -1,9 +1,16 @@
-import Link from "next/link"
+"use client"
 
+import { useState } from "react"
+
+import { ADMIN_COMPLAINTS_LIST } from "@/mocks/admin.mock"
 import { AdminStatusBadge } from "@/components/shared/admin-status-badge"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
 export default function AdminComplaintsPage() {
+  const [decisions, setDecisions] = useState<
+    Record<string, "approved" | "private">
+  >({})
+
   return (
     <div className="space-y-6">
       <div className="space-y-1">
@@ -12,32 +19,72 @@ export default function AdminComplaintsPage() {
         </h1>
         <p className="text-sm text-muted-foreground sm:text-base">
           নাগরিকদের দাখিল করা অভিযোগ ব্যক্তিগত মডারেশন কিউতে পর্যালোচনা করা হয়;
-          রিপোর্টারের পরিচয় পাবলিক সাইটে প্রকাশ করা হয় না।
+          অভিযোগকারীর পরিচয় কখনো পাবলিক সাইটে প্রকাশ করা হয় না এবং এটি
+          রেটিংয়ে যুক্ত হয় না।
         </p>
       </div>
 
-      <article className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-card p-6 sm:flex-row sm:items-center">
-        <div className="space-y-1.5">
-          <AdminStatusBadge status="private" label="ব্যক্তিগত" />
-          <h2 className="text-lg font-bold text-primary">
-            DEMO-R03 · ব্লাড ব্যাংক সার্ভিস চার্জ সংক্রান্ত অভিযোগ
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            ঠাকুরগাঁও ব্লাড ব্যাংক এন্ড ট্রান্সফিউশন সেন্টার · পাবলিক রেটিংয়ে
-            যুক্ত নয়
-          </p>
-        </div>
+      <div className="space-y-4">
+        {ADMIN_COMPLAINTS_LIST.map((item) => {
+          const decision = decisions[item.id]
+          return (
+            <article
+              key={item.id}
+              className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-card p-6 sm:flex-row sm:items-center"
+            >
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-semibold text-primary">
+                    {item.facilityType}
+                  </span>
+                  <AdminStatusBadge
+                    status={decision ?? item.status}
+                    label={
+                      decision === "approved"
+                        ? "অনুমোদিত (নাম গোপন)"
+                        : decision === "private"
+                          ? "ব্যক্তিগত রাখা হয়েছে"
+                          : item.statusLabel
+                    }
+                  />
+                  <span className="text-xs text-muted-foreground">
+                    {item.dateLabel}
+                  </span>
+                </div>
+                <h2 className="text-lg font-bold text-primary">{item.title}</h2>
+                <p className="text-sm font-medium text-action">
+                  {item.facilityName}
+                </p>
+                <p className="text-sm text-muted-foreground">{item.summary}</p>
+              </div>
 
-        <Button
-          variant="outline"
-          size="default"
-          className="text-primary"
-          render={<Link href="/reviews/DEMO-R03" />}
-        >
-          বিস্তারিত দেখুন
-        </Button>
-      </article>
+              <div className="flex shrink-0 flex-wrap gap-2">
+                <Button
+                  type="button"
+                  variant="action"
+                  size="sm"
+                  onClick={() =>
+                    setDecisions((prev) => ({ ...prev, [item.id]: "approved" }))
+                  }
+                >
+                  নাম গোপন রেখে প্রকাশ করুন
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="text-primary"
+                  onClick={() =>
+                    setDecisions((prev) => ({ ...prev, [item.id]: "private" }))
+                  }
+                >
+                  ব্যক্তিগত রাখুন
+                </Button>
+              </div>
+            </article>
+          )
+        })}
+      </div>
     </div>
   )
 }
-

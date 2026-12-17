@@ -8,8 +8,8 @@ export default function AdminVerificationPage() {
           তথ্য যাচাইকরণ
         </h1>
         <p className="text-sm text-muted-foreground sm:text-base">
-          সরকারি উৎসের সাথে মিলিয়ে দেখুন, ক্ষেত্র-ভিত্তিক সঠিকতা যাচাই করুন
-          এবং সিদ্ধান্ত সংরক্ষণ করুন।
+          সরকারি উৎসের সাথে মিলিয়ে দেখুন, ক্ষেত্র-ভিত্তিক সঠিকতা যাচাই করুন এবং
+          সিদ্ধান্ত সংরক্ষণ করুন।
         </p>
       </div>
 
@@ -17,4 +17,3 @@ export default function AdminVerificationPage() {
     </div>
   )
 }
-

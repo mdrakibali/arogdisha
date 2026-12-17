@@ -1,6 +1,14 @@
 import Link from "next/link"
-import { ArrowUpRight, ShieldCheck } from "lucide-react"
+import {
+  ArrowUpRight,
+  Building2,
+  Clock,
+  Droplets,
+  ShieldCheck,
+  Stethoscope,
+} from "lucide-react"
 
+import { OverviewAnalyticsCharts } from "@/components/overview/overview-analytics-charts"
 import { ADMIN_KPIS, ADMIN_RECENT_FACILITIES } from "@/mocks/admin.mock"
 import { AdminStatusBadge } from "@/components/shared/admin-status-badge"
 import { Button } from "@arogdisha/ui/components/ui/button"
@@ -41,32 +49,82 @@ const SAFEGUARD_RULES = [
   "প্রতিটি সিদ্ধান্তে উৎস ও অডিট লগ সংরক্ষণ বাধ্যতামূলক।",
 ] as const
 
+const KPI_META = {
+  doctors: {
+    href: "/doctors",
+    Icon: Stethoscope,
+    iconBg: "bg-emerald-50 text-emerald-700",
+  },
+  clinics: {
+    href: "/clinics",
+    Icon: Building2,
+    iconBg: "bg-teal-50 text-teal-700",
+  },
+  "blood-banks": {
+    href: "/blood-banks",
+    Icon: Droplets,
+    iconBg: "bg-rose-50 text-rose-700",
+  },
+  community: {
+    href: "/reviews",
+    Icon: Clock,
+    iconBg: "bg-amber-50 text-amber-700",
+  },
+} as const
+
 export default function AdminOverviewPage() {
   return (
     <div className="space-y-6">
       <div className="space-y-1">
-        <h1 className="text-2xl font-bold text-primary sm:text-3xl">
-          ওভারভিউ
-        </h1>
+        <h1 className="text-2xl font-bold text-primary sm:text-3xl">ওভারভিউ</h1>
         <p className="text-sm text-muted-foreground sm:text-base">
           ঠাকুরগাঁও জেলার স্বাস্থ্যসেবা রেকর্ড ও কমিউনিটি অবদান পরিচালনা করুন।
         </p>
       </div>
 
-      <section aria-label="সারসংক্ষেপ" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {ADMIN_KPIS.map((kpi) => (
-          <article
-            key={kpi.id}
-            className="space-y-1.5 rounded-xl border border-border bg-card p-5"
-          >
-            <p className="text-sm font-medium text-muted-foreground">
-              {kpi.label}
-            </p>
-            <p className="text-3xl font-bold text-primary">{kpi.value}</p>
-            <p className="text-xs text-muted-foreground">{kpi.caption}</p>
-          </article>
-        ))}
+      <section
+        aria-label="সারসংক্ষেপ"
+        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+      >
+        {ADMIN_KPIS.map((kpi) => {
+          const meta =
+            KPI_META[kpi.id as keyof typeof KPI_META] ?? KPI_META.doctors
+          const Icon = meta.Icon
+          return (
+            <Link
+              key={kpi.id}
+              href={meta.href}
+              className="group flex flex-col justify-between gap-4 rounded-xl border border-border bg-card p-5 transition-all hover:border-action/50 hover:shadow-sm"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-sm font-semibold text-muted-foreground">
+                  {kpi.label}
+                </p>
+                <span
+                  className={`flex size-9 items-center justify-center rounded-lg ${meta.iconBg}`}
+                >
+                  <Icon className="size-4" aria-hidden="true" />
+                </span>
+              </div>
+
+              <div className="space-y-1">
+                <p className="text-3xl font-extrabold tracking-tight text-primary">
+                  {kpi.value}
+                </p>
+                <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                  <span>{kpi.caption}</span>
+                  <ArrowUpRight
+                    className="size-3.5 shrink-0 text-action opacity-0 transition-opacity group-hover:opacity-100"
+                    aria-hidden="true"
+                  />
+                </div>
+              </div>
+            </Link>
+          )
+        })}
       </section>
+
+      <OverviewAnalyticsCharts />
 
       <div className="grid gap-6 lg:grid-cols-12">
         <section

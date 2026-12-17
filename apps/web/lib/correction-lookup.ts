@@ -153,12 +153,9 @@ export function lookupCorrectionTarget(
       slug: test.slug,
       targetName: `${test.shortName} (${test.fullName})`,
       subtitle: "পরীক্ষার প্রকাশিত মূল্য তুলনা",
-      fields: [
-        { key: "fee", label: "পরীক্ষার নাম", value: test.fullName },
-      ],
+      fields: [{ key: "fee", label: "পরীক্ষার নাম", value: test.fullName }],
     }
   }
 
   return undefined
 }
-

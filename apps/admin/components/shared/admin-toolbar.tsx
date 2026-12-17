@@ -59,6 +59,7 @@ export function AdminToolbar({
         </div>
 
         <Select
+          items={ADMIN_STATUS_FILTER_OPTIONS}
           value={statusValue}
           onValueChange={(value) => {
             if (value) onStatusChange(value)
@@ -77,6 +78,7 @@ export function AdminToolbar({
         </Select>
 
         <Select
+          items={ADMIN_AREA_FILTER_OPTIONS}
           value={areaValue}
           onValueChange={(value) => {
             if (value) onAreaChange(value)
@@ -122,4 +124,3 @@ export function AdminToolbar({
     </div>
   )
 }
-

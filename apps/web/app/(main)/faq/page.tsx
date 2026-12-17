@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
-import Link from "next/link"
-
+import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
 import {
   Accordion,
   AccordionContent,
@@ -20,16 +19,11 @@ export default function FaqPage() {
     <>
       <section aria-labelledby="faq-heading" className="bg-muted py-9">
         <div className="container space-y-3">
-          <nav
-            aria-label="ব্রেডক্রাম্ব"
-            className="flex flex-wrap items-center gap-2 text-sm font-medium text-muted-foreground sm:text-base"
-          >
-            <Link href="/" className="rounded-sm hover:text-primary">
-              হোম
-            </Link>
-            <span aria-hidden="true">/</span>
-            <span className="text-foreground">সাধারণ জিজ্ঞাসা</span>
-          </nav>
+          <PageBreadcrumb
+            items={[{ label: "হোম", href: "/" }, { label: "সাধারণ জিজ্ঞাসা" }]}
+            backHref="/"
+            backLabel="হোমে ফিরুন"
+          />
 
           <h1
             id="faq-heading"

@@ -16,6 +16,7 @@ import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
 import { FormTimePicker } from "@arogdisha/ui/components/common/form-time-picker"
 import { ImageUploadDropzone } from "@arogdisha/ui/components/common/image-upload-dropzone"
+import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
 import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { Button } from "@arogdisha/ui/components/ui/button"
@@ -50,6 +51,14 @@ export function DoctorEditorClient({ initialData }: DoctorEditorClientProps) {
 
   return (
     <form action={formAction} className="space-y-6" noValidate>
+      <PageBreadcrumb
+        items={[
+          { label: "ওভারভিউ", href: "/" },
+          { label: "ডাক্তার", href: "/doctors" },
+          { label: initialData ? initialData.fullName : "নতুন ডাক্তার" },
+        ]}
+      />
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
           <h1 className="text-2xl font-bold text-primary sm:text-3xl">
@@ -176,8 +185,7 @@ export function DoctorEditorClient({ initialData }: DoctorEditorClientProps) {
               চেম্বারসমূহ
             </h2>
             <p className="text-sm text-muted-foreground">
-              প্রতিটি চেম্বার স্বাধীনভাবে সংরক্ষিত হয়; সময়সূচিতে ওভারল্যাপ
-              থাকবে না।
+              প্রতিটি চেম্বার স্বাধীনভাবে সংরক্ষিত হয়; সময়সূচিতে ওভারল্যাপ থাকবে না।
             </p>
           </div>
           <Button

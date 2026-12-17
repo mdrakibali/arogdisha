@@ -14,6 +14,14 @@ export type ImageUploadDropzoneProps = {
   readonly hint?: string
   readonly error?: string | readonly string[]
   readonly required?: boolean
+  readonly multiple?: boolean
+  readonly maxFiles?: number
+}
+
+interface PreviewEntry {
+  readonly id: string
+  readonly name: string
+  readonly url: string
 }
 
 const MAX_SIZE_BYTES = 5 * 1024 * 1024
@@ -23,48 +31,63 @@ export function ImageUploadDropzone({
   id,
   name,
   label,
-  hint = "PNG, JPG বা WebP (সর্বোচ্চ ৫ MB)",
+  hint = "PNG, JPG বা WebP (প্রতিটি সর্বোচ্চ ৫ MB)",
   error,
   required = false,
+  multiple = false,
+  maxFiles = 5,
 }: ImageUploadDropzoneProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [isDragging, setIsDragging] = useState(false)
-  const [fileName, setFileName] = useState<string | null>(null)
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+  const [previews, setPreviews] = useState<readonly PreviewEntry[]>([])
   const [localError, setLocalError] = useState<string | null>(null)
 
   const resolvedError =
     localError ?? (Array.isArray(error) ? error[0] : error) ?? undefined
+  const limit = multiple ? maxFiles : 1
 
-  function handleFile(file: File | undefined) {
-    if (!file) return
+  function handleFiles(fileList: FileList | null) {
+    if (!fileList || fileList.length === 0) return
 
-    if (!ACCEPTED_TYPES.includes(file.type)) {
-      setLocalError("শুধুমাত্র JPG, PNG বা WebP ছবি আপলোড করা যাবে।")
-      return
-    }
-    if (file.size > MAX_SIZE_BYTES) {
-      setLocalError("ছবির আকার সর্বোচ্চ ৫ MB হতে পারবে।")
-      return
+    const nextEntries: PreviewEntry[] = []
+    for (const file of Array.from(fileList)) {
+      if (!ACCEPTED_TYPES.includes(file.type)) {
+        setLocalError("শুধুমাত্র JPG, PNG বা WebP ছবি আপলোড করা যাবে।")
+        return
+      }
+      if (file.size > MAX_SIZE_BYTES) {
+        setLocalError("প্রতিটি ছবির আকার সর্বোচ্চ ৫ MB হতে পারবে।")
+        return
+      }
+      nextEntries.push({
+        id: `${file.name}-${file.size}-${Math.random().toString(36).slice(2)}`,
+        name: file.name,
+        url: URL.createObjectURL(file),
+      })
     }
 
     setLocalError(null)
-    setFileName(file.name)
-    const objectUrl = URL.createObjectURL(file)
-    setPreviewUrl((prev) => {
-      if (prev) URL.revokeObjectURL(prev)
-      return objectUrl
+    setPreviews((prev) => {
+      if (!multiple) {
+        for (const old of prev) URL.revokeObjectURL(old.url)
+        return nextEntries.slice(0, 1)
+      }
+      const combined = [...prev, ...nextEntries]
+      if (combined.length > limit) {
+        setLocalError(`সর্বোচ্চ ${limit}টি ছবি সংযুক্ত করা যাবে।`)
+      }
+      return combined.slice(0, limit)
     })
   }
 
-  function clearFile() {
-    setFileName(null)
+  function removeItem(targetId: string) {
     setLocalError(null)
-    setPreviewUrl((prev) => {
-      if (prev) URL.revokeObjectURL(prev)
-      return null
+    setPreviews((prev) => {
+      const target = prev.find((item) => item.id === targetId)
+      if (target) URL.revokeObjectURL(target.url)
+      return prev.filter((item) => item.id !== targetId)
     })
-    if (inputRef.current) {
+    if (inputRef.current && previews.length <= 1) {
       inputRef.current.value = ""
     }
   }
@@ -72,12 +95,8 @@ export function ImageUploadDropzone({
   function handleDrop(event: DragEvent<HTMLDivElement>) {
     event.preventDefault()
     setIsDragging(false)
-    const file = event.dataTransfer.files?.[0]
-    if (file && inputRef.current) {
-      const dt = new DataTransfer()
-      dt.items.add(file)
-      inputRef.current.files = dt.files
-      handleFile(file)
+    if (event.dataTransfer.files?.length) {
+      handleFiles(event.dataTransfer.files)
     }
   }
 
@@ -97,37 +116,56 @@ export function ImageUploadDropzone({
         id={id}
         name={name}
         type="file"
+        multiple={multiple}
         accept="image/jpeg,image/png,image/webp"
-        onChange={(event) => handleFile(event.target.files?.[0])}
+        onChange={(event) => handleFiles(event.target.files)}
         className="sr-only"
       />
 
-      {previewUrl && fileName ? (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/40 p-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <img
-              src={previewUrl}
-              alt={fileName}
-              className="size-14 shrink-0 rounded-lg border border-border object-cover"
-            />
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-foreground">
-                {fileName}
-              </p>
-              <p className="text-xs text-muted-foreground">ছবি সংযুক্ত হয়েছে</p>
-            </div>
+      {previews.length > 0 ? (
+        <div className="space-y-3">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {previews.map((item) => (
+              <div
+                key={item.id}
+                className="flex items-center justify-between gap-2.5 rounded-xl border border-border bg-muted/40 p-2.5"
+              >
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <img
+                    src={item.url}
+                    alt={item.name}
+                    className="size-12 shrink-0 rounded-lg border border-border object-cover"
+                  />
+                  <p className="truncate text-xs font-medium text-foreground sm:text-sm">
+                    {item.name}
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={() => removeItem(item.id)}
+                  aria-label={`${item.name} সরান`}
+                  className="shrink-0 text-destructive hover:text-destructive"
+                >
+                  <X className="size-4" aria-hidden="true" />
+                </Button>
+              </div>
+            ))}
           </div>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={clearFile}
-            aria-label="ছবি সরান"
-            className="text-destructive hover:text-destructive"
-          >
-            <X className="size-4" aria-hidden="true" />
-            <span>মুছুন</span>
-          </Button>
+
+          {multiple && previews.length < limit ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="gap-1.5 text-primary"
+              onClick={() => inputRef.current?.click()}
+            >
+              <ImagePlus className="size-4" aria-hidden="true" />
+              <span>আরও ছবি যোগ করুন ({previews.length}/{limit})</span>
+            </Button>
+          ) : null}
         </div>
       ) : (
         <div
@@ -156,14 +194,16 @@ export function ImageUploadDropzone({
           <ImagePlus className="size-7 text-action" aria-hidden="true" />
           <div className="space-y-0.5">
             <p className="text-sm font-semibold text-primary sm:text-base">
-              ছবি টেনে এনে ছাড়ুন অথবা ব্রাউজ করুন
+              {multiple
+                ? "একাধিক ছবি টেনে এনে ছাড়ুন অথবা ব্রাউজ করুন"
+                : "ছবি টেনে এনে ছাড়ুন অথবা ব্রাউজ করুন"}
             </p>
             <p className="text-xs text-muted-foreground sm:text-sm">{hint}</p>
           </div>
         </div>
       )}
 
-      {hint && !resolvedError && !previewUrl ? (
+      {hint && !resolvedError && previews.length === 0 ? (
         <FieldDescription className="sr-only">{hint}</FieldDescription>
       ) : null}
       {resolvedError ? (
@@ -172,4 +212,3 @@ export function ImageUploadDropzone({
     </Field>
   )
 }
-

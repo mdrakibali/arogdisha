@@ -19,4 +19,3 @@ export default async function AdminReviewDetailPage({
 
   return <ReviewModerationDetailClient review={review} />
 }
-

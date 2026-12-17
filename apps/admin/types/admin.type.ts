@@ -88,7 +88,10 @@ export interface AdminDoctorEditorData {
 export interface AdminReviewRow {
   readonly id: string
   readonly title: string
+  readonly entityCategory: "doctor" | "clinic" | "blood-bank" | "hospital"
   readonly entityType: string
+  readonly targetName: string
+  readonly targetWebUrl: string
   readonly ratingLabel: string
   readonly areaKey: string
   readonly status: AdminRecordStatus
@@ -102,6 +105,9 @@ export interface AdminReviewDetail {
   readonly status: AdminRecordStatus
   readonly statusLabel: string
   readonly ratingLabel: string
+  readonly entityType: string
+  readonly targetName: string
+  readonly targetWebUrl: string
   readonly rawComment: string
   readonly redactedText: string
   readonly entityAndChamber: string
@@ -127,4 +133,3 @@ export interface AdminSubmissionRow {
   readonly status: AdminRecordStatus
   readonly statusLabel: string
 }
-

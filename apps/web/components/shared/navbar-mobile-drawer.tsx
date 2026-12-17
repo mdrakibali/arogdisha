@@ -92,7 +92,9 @@ export function NavbarMobileDrawer({
           <div className="border-t border-border pt-4">
             <Link
               href="/complaints"
-              aria-current={isRouteActive(pathname, "/complaints") ? "page" : undefined}
+              aria-current={
+                isRouteActive(pathname, "/complaints") ? "page" : undefined
+              }
               onClick={() => onOpenChange(false)}
               className={cn(
                 "block rounded-lg px-3 py-2.5 text-base font-medium transition-colors",
@@ -119,10 +121,7 @@ export function NavbarMobileDrawer({
                   variant="action"
                   className="w-full"
                   render={
-                    <Link
-                      href="/account"
-                      onClick={() => onOpenChange(false)}
-                    />
+                    <Link href="/account" onClick={() => onOpenChange(false)} />
                   }
                 >
                   আমার অ্যাকাউন্ট ({user.name})

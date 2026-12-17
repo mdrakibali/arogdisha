@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 
+import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
@@ -16,16 +17,11 @@ export default function HowItWorksPage() {
     <>
       <section aria-labelledby="how-it-works-heading" className="bg-muted py-9">
         <div className="container space-y-3">
-          <nav
-            aria-label="ব্রেডক্রাম্ব"
-            className="flex flex-wrap items-center gap-2 text-sm font-medium text-muted-foreground sm:text-base"
-          >
-            <Link href="/" className="rounded-sm hover:text-primary">
-              হোম
-            </Link>
-            <span aria-hidden="true">/</span>
-            <span className="text-foreground">কীভাবে কাজ করে</span>
-          </nav>
+          <PageBreadcrumb
+            items={[{ label: "হোম", href: "/" }, { label: "কীভাবে কাজ করে" }]}
+            backHref="/"
+            backLabel="হোমে ফিরুন"
+          />
 
           <h1
             id="how-it-works-heading"
