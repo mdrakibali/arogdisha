@@ -27,4 +27,9 @@ export type DirectorySearchProps = {
   readonly onAreaChange: (value: string) => void
   readonly onSearchSubmit: () => void
   readonly showContributeButton?: boolean
+  readonly extraAction?: {
+    readonly label: string
+    readonly href: string
+    readonly external?: boolean
+  }
 }

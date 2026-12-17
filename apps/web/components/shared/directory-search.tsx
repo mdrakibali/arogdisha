@@ -28,6 +28,7 @@ export function DirectorySearch({
   onAreaChange,
   onSearchSubmit,
   showContributeButton = true,
+  extraAction,
 }: DirectorySearchProps) {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -113,10 +114,27 @@ export function DirectorySearch({
           </Button>
         </form>
 
+        {extraAction ? (
+          <div>
+            <LinkButton
+              href={extraAction.href}
+              variant="outline"
+              size="lg"
+              target={extraAction.external ? "_blank" : undefined}
+              rel={extraAction.external ? "noreferrer" : undefined}
+              className="text-primary"
+            >
+              {extraAction.label}
+            </LinkButton>
+          </div>
+        ) : null}
+
         {showContributeButton ? (
-          <LinkButton href="/contribute" variant="outline" size="lg">
-            নতুন তথ্য যোগ করুন
-          </LinkButton>
+          <div>
+            <LinkButton href="/contribute" variant="outline" size="lg">
+              নতুন তথ্য যোগ করুন
+            </LinkButton>
+          </div>
         ) : null}
       </div>
     </section>
