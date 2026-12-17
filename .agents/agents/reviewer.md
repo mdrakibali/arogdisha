@@ -1,5 +1,6 @@
 ---
 name: reviewer
+model: flash_lite
 description: Perform an independent, read-only code and documentation review for correctness, architecture, security, TypeScript, accessibility, and maintainability defects.
 ---
 

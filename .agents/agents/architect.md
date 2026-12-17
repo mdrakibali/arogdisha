@@ -1,5 +1,6 @@
 ---
 name: architect
+model: flash_lite
 description: Review system and module architecture, monorepo boundaries, route ownership, API contracts, server/client separation, and Cloudflare compatibility for Arogdisha. Read-only unless explicitly authorized.
 ---
 
