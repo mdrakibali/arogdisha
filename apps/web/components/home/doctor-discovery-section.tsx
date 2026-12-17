@@ -1,3 +1,4 @@
+import Image from "next/image"
 import Link from "next/link"
 import { MapPin } from "lucide-react"
 
@@ -9,11 +10,11 @@ export function DoctorDiscoverySection() {
   return (
     <section
       aria-labelledby="doctor-discovery-heading"
-      className="bg-muted py-12 md:py-16"
+      className="bg-background py-10"
     >
-      <div className="container space-y-8">
+      <div className="container space-y-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div className="max-w-2xl space-y-2">
+          <div className="max-w-2xl space-y-1.5">
             <h2
               id="doctor-discovery-heading"
               className="text-2xl font-bold text-primary sm:text-3xl"
@@ -39,22 +40,25 @@ export function DoctorDiscoverySection() {
               className="group rounded-2xl focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
             >
               <Card className="h-full border-border bg-background transition-colors group-hover:border-action/50">
-                <CardContent className="flex h-full flex-col gap-4 p-5">
-                  <div className="flex items-center gap-3">
-                    <span
-                      aria-hidden="true"
-                      className="flex size-14 shrink-0 items-center justify-center rounded-full bg-accent text-lg font-bold text-primary"
-                    >
-                      {doctor.initials}
-                    </span>
-                    <div className="min-w-0">
-                      <h3 className="text-lg font-semibold text-primary group-hover:text-action">
-                        {doctor.name}
-                      </h3>
-                      <p className="text-sm font-medium text-action">
-                        {doctor.specialty}
-                      </p>
-                    </div>
+                <CardContent className="flex h-full flex-col gap-2.5 p-5">
+                  <div className="relative aspect-[357/192] w-full overflow-hidden rounded-[10px] border border-border bg-muted">
+                    <Image
+                      src={doctor.imageSrc}
+                      alt={doctor.imageAlt}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 357px"
+                      className="object-cover object-top"
+                    />
+                  </div>
+                  <p className="text-xs text-muted-foreground">প্রতীকী ছবি</p>
+
+                  <div className="space-y-0.5">
+                    <h3 className="text-lg font-semibold text-primary group-hover:text-action sm:text-xl">
+                      {doctor.name}
+                    </h3>
+                    <p className="text-sm font-medium text-action sm:text-base">
+                      {doctor.specialty}
+                    </p>
                   </div>
 
                   <div className="mt-auto flex items-start gap-2 border-t border-border pt-3 text-sm text-muted-foreground">

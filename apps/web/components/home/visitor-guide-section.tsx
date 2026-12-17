@@ -9,12 +9,12 @@ export function VisitorGuideSection() {
   return (
     <section
       aria-labelledby="visitor-guide-heading"
-      className="bg-background py-12 md:py-16"
+      className="bg-background py-12 md:py-[60px]"
     >
       <div className="container grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
         <div className="relative aspect-[560/330] w-full overflow-hidden rounded-2xl border border-border bg-muted">
           <Image
-            src="/images/home/visitor-guide.jpg"
+            src="/images/home/visitor-guide.png"
             alt="হাসপাতাল বহির্বিভাগের প্রতীকী ছবি"
             fill
             sizes="(max-width: 1024px) 100vw, 560px"

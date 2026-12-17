@@ -20,7 +20,7 @@ export function TrustTransparencySection() {
   return (
     <section
       aria-labelledby="trust-heading"
-      className="border-t border-border bg-muted/60 py-12 md:py-14"
+      className="border-t border-border bg-muted py-10 md:py-12"
     >
       <div className="container space-y-8">
         <div className="mx-auto max-w-2xl space-y-2 text-center">

@@ -6,10 +6,7 @@ import { LinkButton } from "@arogdisha/ui/components/ui/button"
 
 export function CommunityExperiencesSection() {
   return (
-    <section
-      aria-labelledby="experiences-heading"
-      className="bg-muted py-12 md:py-14"
-    >
+    <section aria-labelledby="experiences-heading" className="bg-muted py-10">
       <div className="container space-y-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl space-y-1.5">

@@ -7,7 +7,10 @@ import { Input } from "@arogdisha/ui/components/ui/input"
 
 export function HeroSearchSection() {
   return (
-    <section aria-labelledby="hero-heading" className="bg-muted py-10 md:py-14">
+    <section
+      aria-labelledby="hero-heading"
+      className="bg-muted py-12 md:py-[58px]"
+    >
       <div className="container grid items-center gap-8 lg:grid-cols-2 lg:gap-10">
         <div className="space-y-4">
           <h1
@@ -77,7 +80,7 @@ export function HeroSearchSection() {
 
         <div className="relative aspect-[600/440] w-full overflow-hidden rounded-2xl border border-border bg-background shadow-sm">
           <Image
-            src="/images/home/hero-healthcare.jpg"
+            src="/images/home/hero-healthcare.png"
             alt="চিকিৎসাসেবার প্রতীকী ছবি"
             fill
             priority

@@ -4,7 +4,7 @@ export function ContributionCtaSection() {
   return (
     <section
       aria-labelledby="contribution-cta-heading"
-      className="bg-primary py-12 text-primary-foreground md:py-14"
+      className="bg-primary py-10 text-primary-foreground md:py-12"
     >
       <div className="container grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
         <div className="space-y-3 lg:col-span-7">

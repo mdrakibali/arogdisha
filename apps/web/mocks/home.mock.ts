@@ -96,6 +96,8 @@ export const HOME_DOCTOR_PREVIEWS: readonly DoctorPreviewItem[] = [
     initials: "চস",
     specialty: "মেডিসিন বিশেষজ্ঞ",
     chamberName: "সেবা হাসপাতাল এন্ড ডায়াগনস্টিক সেন্টার",
+    imageSrc: "/images/home/doctor-1.jpg",
+    imageAlt: "ডা. চন্দন কুমার সেনের প্রতীকী ছবি",
     href: "/doctors",
   },
   {
@@ -104,6 +106,8 @@ export const HOME_DOCTOR_PREVIEWS: readonly DoctorPreviewItem[] = [
     initials: "সস",
     specialty: "গাইনি ও প্রসূতি বিশেষজ্ঞ",
     chamberName: "সেবা হাসপাতাল এন্ড ডায়াগনস্টিক সেন্টার",
+    imageSrc: "/images/home/doctor-2.jpg",
+    imageAlt: "ডা. সালমা সুলতানার প্রতীকী ছবি",
     href: "/doctors",
   },
   {
@@ -112,6 +116,8 @@ export const HOME_DOCTOR_PREVIEWS: readonly DoctorPreviewItem[] = [
     initials: "আস",
     specialty: "অর্থোপেডিক বিশেষজ্ঞ",
     chamberName: "সেবা হাসপাতাল এন্ড ডায়াগনস্টিক সেন্টার",
+    imageSrc: "/images/home/doctor-3.jpg",
+    imageAlt: "ডা. মো. আবুবকর সিদ্দিকের প্রতীকী ছবি",
     href: "/doctors",
   },
 ] as const
@@ -124,6 +130,8 @@ export const HOME_DIAGNOSTIC_PREVIEWS: readonly DiagnosticPreviewItem[] = [
     dghsCode: null,
     testStatusLabel: "পরীক্ষার তালিকা প্রকাশিত হয়নি",
     verificationLabel: "নিবন্ধন ও তথ্য যাচাই অপেক্ষমাণ",
+    imageSrc: "/images/home/diagnostic-alpha.png",
+    imageAlt: "আলফা ডায়াগনস্টিক সেন্টারের প্রতীকী ল্যাব ছবি",
     href: "/clinics",
   },
   {
@@ -133,6 +141,8 @@ export const HOME_DIAGNOSTIC_PREVIEWS: readonly DiagnosticPreviewItem[] = [
     dghsCode: null,
     testStatusLabel: "পরীক্ষার তালিকা প্রকাশিত হয়নি",
     verificationLabel: "নিবন্ধন ও তথ্য যাচাই অপেক্ষমাণ",
+    imageSrc: "/images/home/diagnostic-new-desh.png",
+    imageAlt: "নিউ দেশ ডায়াগনস্টিক সেন্টারের প্রতীকী ল্যাব ছবি",
     href: "/clinics",
   },
   {
@@ -142,6 +152,8 @@ export const HOME_DIAGNOSTIC_PREVIEWS: readonly DiagnosticPreviewItem[] = [
     dghsCode: "10034708",
     testStatusLabel: "DGHS রেজিস্ট্রি কোড: 10034708",
     verificationLabel: "নিবন্ধন ও তথ্য যাচাই অপেক্ষমাণ",
+    imageSrc: "/images/home/diagnostic-seven-day.png",
+    imageAlt: "সেভেন ডে ডায়াগনস্টিক সেন্টারের প্রতীকী ল্যাব ছবি",
     href: "/clinics",
   },
 ] as const

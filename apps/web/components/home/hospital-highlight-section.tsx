@@ -15,7 +15,7 @@ export function HospitalHighlightSection() {
       <div className="container grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
         <div className="relative aspect-[560/340] w-full overflow-hidden rounded-2xl border border-border bg-muted">
           <Image
-            src="/images/home/hospital-highlight.jpg"
+            src="/images/home/hospital-highlight.png"
             alt="হাসপাতাল ভবনের প্রতীকী ছবি"
             fill
             sizes="(max-width: 1024px) 100vw, 560px"

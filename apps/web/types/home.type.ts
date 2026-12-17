@@ -33,6 +33,8 @@ export type DoctorPreviewItem = Readonly<{
   initials: string
   specialty: string
   chamberName: string
+  imageSrc: string
+  imageAlt: string
   href: string
 }>
 
@@ -43,6 +45,8 @@ export type DiagnosticPreviewItem = Readonly<{
   dghsCode: string | null
   testStatusLabel: string
   verificationLabel: string
+  imageSrc: string
+  imageAlt: string
   href: string
 }>
 

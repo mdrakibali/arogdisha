@@ -39,9 +39,9 @@ export function ServiceCategoriesSection() {
   return (
     <section
       aria-labelledby="categories-heading"
-      className="bg-background py-12 md:py-16"
+      className="bg-muted py-10 md:py-12"
     >
-      <div className="container space-y-8">
+      <div className="container space-y-6">
         <div className="mx-auto max-w-2xl space-y-2 text-center">
           <h2
             id="categories-heading"

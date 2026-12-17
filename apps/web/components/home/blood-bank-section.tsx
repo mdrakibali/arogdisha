@@ -9,9 +9,9 @@ export function BloodBankSection() {
   return (
     <section
       aria-labelledby="blood-bank-heading"
-      className="bg-background py-12 md:py-16"
+      className="bg-background py-12 md:py-[56px]"
     >
-      <div className="container space-y-8">
+      <div className="container space-y-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl space-y-2">
             <h2
@@ -46,7 +46,7 @@ export function BloodBankSection() {
             </div>
             <div className="relative aspect-[358/150] w-full overflow-hidden rounded-xl border border-border bg-background">
               <Image
-                src="/images/home/blood-bank-lab.jpg"
+                src="/images/home/blood-bank-lab.png"
                 alt="রক্ত পরীক্ষাগারের প্রতীকী ছবি"
                 fill
                 sizes="(max-width: 1024px) 100vw, 358px"

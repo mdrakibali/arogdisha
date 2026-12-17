@@ -1,3 +1,4 @@
+import Image from "next/image"
 import Link from "next/link"
 import { MapPin } from "lucide-react"
 
@@ -10,11 +11,11 @@ export function DiagnosticDirectorySection() {
   return (
     <section
       aria-labelledby="diagnostic-directory-heading"
-      className="bg-background py-12 md:py-16"
+      className="bg-background py-12 md:py-[60px]"
     >
-      <div className="container space-y-8">
+      <div className="container space-y-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div className="max-w-2xl space-y-2">
+          <div className="max-w-2xl space-y-1.5">
             <h2
               id="diagnostic-directory-heading"
               className="text-2xl font-bold text-primary sm:text-3xl"
@@ -40,9 +41,19 @@ export function DiagnosticDirectorySection() {
               className="group rounded-2xl focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
             >
               <Card className="h-full border-border bg-background transition-colors group-hover:border-action/50">
-                <CardContent className="flex h-full flex-col gap-3 p-5">
+                <CardContent className="flex h-full flex-col gap-3 p-4">
+                  <div className="relative aspect-[365/184] w-full overflow-hidden rounded-[10px] border border-border bg-muted">
+                    <Image
+                      src={center.imageSrc}
+                      alt={center.imageAlt}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 365px"
+                      className="object-cover"
+                    />
+                  </div>
+
                   <div className="space-y-1">
-                    <h3 className="text-lg font-semibold text-primary group-hover:text-action">
+                    <h3 className="text-lg font-semibold text-primary group-hover:text-action sm:text-xl">
                       {center.name}
                     </h3>
                     <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
