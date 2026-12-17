@@ -12,8 +12,8 @@
 
 ## Current Phase
 
-- **Active Phase:** Phase 02 (Requirements Reconciliation) & Phase 03 (Product Design and UI/UX) — `IN_REVIEW`
-- **Milestone Status:** Phase 01 Discovery Foundation: `COMPLETED` | Phase 01 Field Validation (Milestone B): `NOT_STARTED` (**DEFERRED** to Phase 07) | Phase 02 Reconciled Requirements: `IN_REVIEW` | Phase 03 Design Handoff: `IN_REVIEW` | Android Track (Phase 06): `DEFERRED` *(proposed amendment)*
+- **Active Phase:** Phase 04A — Agentic Engineering Foundation (`IN_REVIEW`)
+- **Milestone Status:** Phase 01 Discovery Foundation: `COMPLETED` | Phase 02 Reconciled Requirements: `COMPLETED` *(merged via PR `#5`)* | Phase 03 Design Handoff: `COMPLETED` *(merged via PR `#5`)* | Phase 04A Agentic Foundation: `IN_REVIEW` | Android Track (Phase 06): `DEFERRED` *(proposed amendment)*
 
 ---
 
@@ -23,9 +23,9 @@
 | --- | --- | --- |
 | Phase 00 | Project Initialization & Documentation Foundation | `COMPLETED` |
 | Phase 01 | Product Discovery and Research | `COMPLETED` *(with deferred field validation)* |
-| Phase 02 | Requirements Engineering | `IN_REVIEW` *(reconciled)* |
-| Phase 03 | Product Design and UI/UX | `IN_REVIEW` |
-| Phase 04 | Frontend Engineering Foundation | `NOT_STARTED` |
+| Phase 02 | Requirements Engineering | `COMPLETED` *(merged via PR `#5`)* |
+| Phase 03 | Product Design and UI/UX | `COMPLETED` *(merged via PR `#5`)* |
+| Phase 04 | Frontend Engineering Foundation | `IN_PROGRESS` *(Phase 04A `IN_REVIEW`)* |
 | Phase 05 | Web Frontend Development | `NOT_STARTED` |
 | Phase 06 | Android Frontend Development | `DEFERRED` *(proposed amendment)* |
 | Phase 07 | Admin Frontend and Product Validation | `NOT_STARTED` |
@@ -50,13 +50,15 @@
 
 - **Phase 02 — Requirements Engineering (`IN_REVIEW` — Reconciled):** Updated all 16 requirements documents in `docs/02-requirements/` (`PR-001`–`PR-013`, `35 FEAT-*`, `FR-001`–`FR-031`, `NFR-001`–`NFR-026`, `BR-001`–`BR-037`, `US-001`–`US-015`, `AC-001`–`AC-046`, `MET-001`–`MET-013`, `REQ-RISK-001`–`REQ-RISK-020`) to reflect Thakurgaon-only scope, Web & Admin priority, Android deferral, Google Auth, multi-chamber doctors, clinics, blood banks (fees only), ambulances, external Google Maps links, approved-only reviews, separate complaint moderation, and role delegation.
 - **Phase 03 — Product Design and UI/UX (`IN_REVIEW`):** Inspected Figma `ewARX3sibODOaRUj6nbbR4` (`Page 1`, `0:1`) and created all 14 design handoff documents in `docs/03-design/` (`README.md`, `DESIGN_SYSTEM.md`, `DESIGN_INVENTORY.md`, `INFORMATION_ARCHITECTURE.md`, `ROUTE_MAP.md`, `USER_FLOWS.md`, `COMPONENT_INVENTORY.md`, `RESPONSIVE_DESIGN.md`, `ACCESSIBILITY_GUIDELINES.md`, `FIGMA_HANDOFF.md`, `DESIGN_ASSETS.md`, `DESIGN_QA_CHECKLIST.md`, `ADMIN_DESIGN.md`, `DESIGN_REPORT.md`).
-- **Phase 04 Preparation (`IN_REVIEW`):** Audited `mdrakibali/zentonest-web` (`main`) and `rumman52/Outcome0S` (`development`) read-only and created [AGENT_MIGRATION_INVENTORY.md](./docs/04-engineering/AGENT_MIGRATION_INVENTORY.md).
+- **Phase 04A — Agentic Engineering Foundation (`IN_REVIEW` on `chore/phase-04-agentic-foundation`):**
+  - Updated root `AGENTS.md` with execution sequence, rule/agent/skill routing, permission boundaries, and escalation criteria.
+  - Created `.agents/agents/` (`architect`, `ui-ux`, `debugger`, `reviewer`, `verifier`, `security-reviewer`, `healthcare-data-verifier`), `.agents/rules/` (`00`–`13`), `.agents/skills/` (8 reused skills with licenses + `figma-to-arogdisha` + `api-contracts`, `healthcare-data-verification`, `content-moderation`, `accessibility-audit`, `security-audit`), `.agents/mcp_config.json`, and `.agents/README.md` (Antigravity, Codex, Claude Code discovery compatibility).
 
 ---
 
 ## Work in Progress
 
-- **Phase 02 & Phase 03 Owner Review (`docs/phase-03-design-handoff`):** Awaiting project owner sign-off on reconciled requirements, Phase 03 design handoff, proposed Android deferral roadmap amendment, and Phase 04 agent migration inventory before starting Phase 04.
+- **Phase 04A Owner Review (`chore/phase-04-agentic-foundation`):** Awaiting owner review and merge of the agentic engineering foundation before Phase 04B (PoCs, monorepo setup, and shared contracts).
 
 ---
 
