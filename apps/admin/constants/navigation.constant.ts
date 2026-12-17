@@ -46,7 +46,7 @@ export const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = [
       { id: "audit-log", label: "অডিট লগ", href: "/audit-log" },
       {
         id: "contributors",
-        label: "তথ্যদাতা ও ভূমিকা",
+        label: "ব্যবহারকারী ও অ্যাডমিন",
         href: "/contributors",
       },
     ],

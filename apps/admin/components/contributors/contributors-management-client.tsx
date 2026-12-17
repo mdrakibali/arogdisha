@@ -40,11 +40,10 @@ const ACCOUNT_STATUS_OPTIONS = [
   { value: "blocked", label: "ব্লক করা" },
 ] as const
 
-const ROLE_OPTIONS = [
-  { value: "সাধারণ ব্যবহারকারী", label: "সাধারণ ব্যবহারকারী" },
-  { value: "বিশ্বস্ত তথ্যদাতা", label: "বিশ্বস্ত তথ্যদাতা" },
-  { value: "এলাকাভিত্তিক যাচাইকারী", label: "এলাকাভিত্তিক যাচাইকারী" },
-  { value: "প্রধান অ্যাডমিন", label: "প্রধান অ্যাডমিন" },
+const ACCOUNT_TYPE_OPTIONS = [
+  { value: "all", label: "সব ধরন" },
+  { value: "admin", label: "অ্যাডমিন" },
+  { value: "user", label: "ব্যবহারকারী" },
 ] as const
 
 const STATUS_META: Record<
@@ -71,6 +70,7 @@ export function ContributorsManagementClient({
   const [users, setUsers] = useState<readonly ManagedUserRecord[]>(initialUsers)
   const [search, setSearch] = useState("")
   const [statusFilter, setStatusFilter] = useState("all")
+  const [typeFilter, setTypeFilter] = useState("all")
   const [pendingAction, setPendingAction] = useState<{
     user: ManagedUserRecord
     nextStatus: ManagedUserAccountStatus
@@ -91,9 +91,12 @@ export function ContributorsManagementClient({
       if (statusFilter !== "all" && u.accountStatus !== statusFilter) {
         return false
       }
+      if (typeFilter !== "all" && u.accountType !== typeFilter) {
+        return false
+      }
       return true
     })
-  }, [users, search, statusFilter])
+  }, [users, search, statusFilter, typeFilter])
 
   function confirmStatusChange() {
     if (!pendingAction) return
@@ -112,13 +115,6 @@ export function ContributorsManagementClient({
     setActionReason("")
   }
 
-  function updateRole(userId: string, nextRole: string) {
-    setUsers((prev) =>
-      prev.map((u) => (u.id === userId ? { ...u, role: nextRole } : u)),
-    )
-    setFeedback(`ব্যবহারকারীর ভূমিকা "${nextRole}"-এ হালনাগাদ হয়েছে (ডেমো)।`)
-  }
-
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-4">
@@ -130,10 +126,33 @@ export function ContributorsManagementClient({
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
+            aria-label="ব্যবহারকারী খুঁজুন"
             placeholder="নাম, ইমেইল বা এলাকা খুঁজুন"
             className="pl-9"
           />
         </div>
+
+        <Select
+          items={ACCOUNT_TYPE_OPTIONS}
+          value={typeFilter}
+          onValueChange={(val) => {
+            if (val) setTypeFilter(val)
+          }}
+        >
+          <SelectTrigger
+            aria-label="অ্যাকাউন্টের ধরন ফিল্টার"
+            className="w-[160px] bg-background"
+          >
+            <SelectValue placeholder="সব ধরন" />
+          </SelectTrigger>
+          <SelectContent>
+            {ACCOUNT_TYPE_OPTIONS.map((opt) => (
+              <SelectItem key={opt.value} value={opt.value}>
+                {opt.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
 
         <Select
           items={ACCOUNT_STATUS_OPTIONS}
@@ -142,7 +161,10 @@ export function ContributorsManagementClient({
             if (val) setStatusFilter(val)
           }}
         >
-          <SelectTrigger className="w-[180px] bg-background">
+          <SelectTrigger
+            aria-label="অ্যাকাউন্টের অবস্থা ফিল্টার"
+            className="w-[180px] bg-background"
+          >
             <SelectValue placeholder="সব অবস্থা" />
           </SelectTrigger>
           <SelectContent>
@@ -187,35 +209,13 @@ export function ContributorsManagementClient({
 
                 <p className="text-xs text-muted-foreground">
                   মোট অবদান: {user.contributionsCount}টি · ধরন:{" "}
-                  {user.group === "staff" ? "অ্যাডমিন / স্টাফ" : "নাগরিক"}
+                  <span className="font-semibold text-primary">
+                    {user.accountType === "admin" ? "অ্যাডমিন" : "ব্যবহারকারী"}
+                  </span>
                 </p>
               </div>
 
               <div className="space-y-3 border-t border-border pt-3">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="text-xs font-semibold text-muted-foreground">
-                    ভূমিকা
-                  </span>
-                  <Select
-                    items={ROLE_OPTIONS}
-                    value={user.role}
-                    onValueChange={(val) => {
-                      if (val) updateRole(user.id, val)
-                    }}
-                  >
-                    <SelectTrigger className="w-[210px] bg-background">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {ROLE_OPTIONS.map((opt) => (
-                        <SelectItem key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
                 <div className="flex flex-wrap gap-2">
                   {user.accountStatus !== "active" ? (
                     <Button
