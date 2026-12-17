@@ -224,3 +224,9 @@ export type DoctorChamberEditorCardProps = {
   readonly canRemove: boolean
   readonly onRemove: (id: string) => void
 }
+
+export type DoctorEditorClientProps = {
+  readonly initialData?: AdminDoctorEditorData
+}
+
+export type InternalComplaintStatus = "under-review" | "resolved" | "dismissed"

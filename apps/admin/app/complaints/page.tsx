@@ -4,9 +4,8 @@ import { useState } from "react"
 
 import { ADMIN_COMPLAINTS_LIST } from "@/mocks/admin.mock"
 import { AdminStatusBadge } from "@/components/shared/admin-status-badge"
+import type { InternalComplaintStatus } from "@/types/admin.type"
 import { Button } from "@arogdisha/ui/components/ui/button"
-
-type InternalComplaintStatus = "under-review" | "resolved" | "dismissed"
 
 const STATUS_DISPLAY: Record<
   InternalComplaintStatus,
@@ -30,8 +29,8 @@ export default function AdminComplaintsPage() {
         </h1>
         <p className="text-sm text-muted-foreground sm:text-base">
           নাগরিকদের দাখিল করা অভিযোগ কেবল ব্যক্তিগত মডারেশন কিউতে পর্যালোচনা করা
-          হয়; কোনো অভিযোগ বা অভিযোগকারীর পরিচয় কখনোই পাবলিক সাইটে প্রকাশ করা হয় না
-          এবং এটি রেটিংয়ে যুক্ত হয় না।
+          হয়; কোনো অভিযোগ বা অভিযোগকারীর পরিচয় কখনোই পাবলিক সাইটে প্রকাশ করা হয়
+          না এবং এটি রেটিংয়ে যুক্ত হয় না।
         </p>
       </div>
 

@@ -9,9 +9,10 @@ import {
   submitDoctorEditorAction,
 } from "@/actions/admin.action"
 import { DoctorChamberEditorCard } from "@/components/doctors/doctor-chamber-editor-card"
+import { createEmptyChamber } from "@/lib/doctor-editor"
 import type {
   AdminChamberDraft,
-  AdminDoctorEditorData,
+  DoctorEditorClientProps,
 } from "@/types/admin.type"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
@@ -19,24 +20,6 @@ import { ImageUploadDropzone } from "@arogdisha/ui/components/common/image-uploa
 import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
 import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
 import { Button } from "@arogdisha/ui/components/ui/button"
-
-type DoctorEditorClientProps = {
-  readonly initialData?: AdminDoctorEditorData
-}
-
-function createEmptyChamber(index: number): AdminChamberDraft {
-  return {
-    id: `ch-${Date.now()}-${index}`,
-    label: `চেম্বার ${index}`,
-    isPrimary: index === 1,
-    facilityName: "",
-    days: "",
-    startTime: "16:00",
-    endTime: "20:00",
-    feeAndPhone: "",
-    sourceAndDate: "",
-  }
-}
 
 export function DoctorEditorClient({ initialData }: DoctorEditorClientProps) {
   const initialState: AdminFormState = { status: "idle" }
