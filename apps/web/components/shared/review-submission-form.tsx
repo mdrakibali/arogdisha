@@ -1,12 +1,22 @@
 "use client"
 
-import { useState, type FormEvent } from "react"
+import { useState } from "react"
 import { Star } from "lucide-react"
 
+import { reviewSubmissionSchema } from "@/validators/review.validator"
+import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
+import { FormInput } from "@arogdisha/ui/components/common/form-input"
+import { FormTextarea } from "@arogdisha/ui/components/common/form-textarea"
+import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
+import { useActionForm } from "@arogdisha/ui/hooks/use-action-form"
+import {
+  createFormActionSuccess,
+  createValidationErrorState,
+  extractFormStrings,
+} from "@arogdisha/ui/lib/form-data"
 import { Button } from "@arogdisha/ui/components/ui/button"
-import { Input } from "@arogdisha/ui/components/ui/input"
-import { Label } from "@arogdisha/ui/components/ui/label"
-import { Textarea } from "@arogdisha/ui/components/ui/textarea"
+import { Field, FieldError, FieldLabel } from "@arogdisha/ui/components/ui/field"
+import type { FormActionState } from "@arogdisha/ui/types/form.type"
 
 type ReviewSubmissionFormProps = {
   readonly onClose: () => void
@@ -20,36 +30,35 @@ const STAR_LABELS: Record<1 | 2 | 3 | 4 | 5, string> = {
   5: "৫ স্টার (অসাধারণ)",
 }
 
+async function submitReviewAction(
+  _prevState: FormActionState<Record<string, string>>,
+  formData: FormData,
+): Promise<FormActionState<Record<string, string>>> {
+  const rawInputs = extractFormStrings(formData)
+  const parsed = reviewSubmissionSchema.safeParse(rawInputs)
+
+  if (!parsed.success) {
+    return createValidationErrorState<Record<string, string>>({
+      fieldErrors: parsed.error.flatten().fieldErrors,
+      inputs: rawInputs,
+    })
+  }
+
+  return createFormActionSuccess({
+    message:
+      "ধন্যবাদ! আপনার রিভিউ জমা হয়েছে। যাচাই ও অনুমোদনের পর এটি প্রকাশিত হবে।",
+    inputs: rawInputs,
+  })
+}
+
 export function ReviewSubmissionForm({ onClose }: ReviewSubmissionFormProps) {
   const [rating, setRating] = useState<1 | 2 | 3 | 4 | 5 | 0>(0)
   const [hoveredRating, setHoveredRating] = useState<number>(0)
-  const [authorName, setAuthorName] = useState("")
-  const [visitContext, setVisitContext] = useState("")
-  const [comment, setComment] = useState("")
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
-  const [submitted, setSubmitted] = useState(false)
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-
-    if (rating === 0) {
-      setErrorMessage("অনুগ্রহ করে ১ থেকে ৫-এর মধ্যে একটি রেটিং নির্বাচন করুন।")
-      return
-    }
-    if (authorName.trim().length < 2) {
-      setErrorMessage("অনুগ্রহ করে আপনার নাম লিখুন।")
-      return
-    }
-    if (comment.trim().length < 5) {
-      setErrorMessage("অনুগ্রহ করে অন্তত ৫ অক্ষরের একটি মন্তব্য লিখুন।")
-      return
-    }
-
-    setErrorMessage(null)
-    setSubmitted(true)
-  }
+  const { state, submitWithTransition, pending } =
+    useActionForm(submitReviewAction)
 
   const displayRating = hoveredRating || rating
+  const ratingError = state.errors?.rating?.[0]
 
   return (
     <div className="rounded-xl border border-border bg-background p-6">
@@ -68,22 +77,30 @@ export function ReviewSubmissionForm({ onClose }: ReviewSubmissionFormProps) {
         </Button>
       </div>
 
-      {submitted ? (
+      {state.success ? (
         <div className="space-y-4">
-          <div className="rounded-lg border border-action/30 bg-accent p-4 text-sm text-primary sm:text-base">
-            <p className="font-semibold">ধন্যবাদ! আপনার রিভিউ জমা হয়েছে।</p>
-            <p className="mt-1 text-muted-foreground">
-              যাচাই ও অনুমোদনের পর এটি পাবলিক তালিকায় প্রকাশিত হবে।
-            </p>
-          </div>
+          <FormAlert state={state} />
           <Button type="button" variant="outline" onClick={onClose}>
             ঠিক আছে
           </Button>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label>আপনার রেটিং *</Label>
+        <form
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault()
+            submitWithTransition(new FormData(event.currentTarget))
+          }}
+          className="space-y-4"
+        >
+          <Field data-invalid={ratingError ? "true" : undefined}>
+            <FieldLabel>
+              <span>আপনার রেটিং</span>
+              <span className="text-destructive" aria-hidden="true">
+                *
+              </span>
+            </FieldLabel>
+            <input type="hidden" name="rating" value={String(rating)} />
             <div
               role="radiogroup"
               aria-label="১ থেকে ৫ স্টার রেটিং নির্বাচন করুন"
@@ -116,55 +133,52 @@ export function ReviewSubmissionForm({ onClose }: ReviewSubmissionFormProps) {
                 </span>
               ) : null}
             </div>
-          </div>
+            {ratingError ? (
+              <FieldError aria-live="polite">{ratingError}</FieldError>
+            ) : null}
+          </Field>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="review-author-name">আপনার নাম *</Label>
-              <Input
-                id="review-author-name"
-                value={authorName}
-                onChange={(event) => setAuthorName(event.target.value)}
-                placeholder="যেমন: মো. রাকিবুল ইসলাম"
-                required
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="review-visit-context">
-                কোন সেবার অভিজ্ঞতা (ঐচ্ছিক)
-              </Label>
-              <Input
-                id="review-visit-context"
-                value={visitContext}
-                onChange={(event) => setVisitContext(event.target.value)}
-                placeholder="যেমন: রক্তের গ্রুপ ও ক্রস ম্যাচিং"
-              />
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="review-comment">আপনার মন্তব্য *</Label>
-            <Textarea
-              id="review-comment"
-              rows={3}
-              value={comment}
-              onChange={(event) => setComment(event.target.value)}
-              placeholder="সেবার মান, আচরণ বা অপেক্ষার সময় সম্পর্কে লিখুন..."
+            <FormInput
+              id="review-author-name"
+              name="authorName"
+              label="আপনার নাম"
+              defaultValue={state.inputs?.authorName ?? ""}
+              placeholder="যেমন: মো. রাকিবুল ইসলাম"
+              error={state.errors?.authorName}
               required
+            />
+
+            <FormInput
+              id="review-visit-context"
+              name="visitContext"
+              label="কোন সেবার অভিজ্ঞতা (ঐচ্ছিক)"
+              defaultValue={state.inputs?.visitContext ?? ""}
+              placeholder="যেমন: রক্তের গ্রুপ ও ক্রস ম্যাচিং"
+              error={state.errors?.visitContext}
             />
           </div>
 
-          {errorMessage ? (
-            <p role="alert" className="text-sm font-medium text-destructive">
-              {errorMessage}
-            </p>
-          ) : null}
+          <FormTextarea
+            id="review-comment"
+            name="comment"
+            label="আপনার মন্তব্য"
+            rows={3}
+            defaultValue={state.inputs?.comment ?? ""}
+            placeholder="সেবার মান, আচরণ বা অপেক্ষার সময় সম্পর্কে লিখুন..."
+            error={state.errors?.comment}
+            required
+          />
+
+          <FormAlert state={state} />
 
           <div className="flex flex-wrap items-center gap-3">
-            <Button type="submit" variant="action" size="lg">
-              রিভিউ জমা দিন
-            </Button>
+            <SubmitButton
+              pending={pending}
+              label="রিভিউ জমা দিন"
+              pendingLabel="জমা হচ্ছে..."
+              size="lg"
+            />
             <Button
               type="button"
               variant="outline"
@@ -179,4 +193,3 @@ export function ReviewSubmissionForm({ onClose }: ReviewSubmissionFormProps) {
     </div>
   )
 }
-

@@ -1,9 +1,10 @@
 "use client"
 
-import { useState, type FormEvent } from "react"
+import { useState } from "react"
 
 import { ContributeSourceConsent } from "@/components/contribute/contribute-source-consent"
 import { ContributeSuccessCard } from "@/components/contribute/contribute-success-card"
+import { createContributeAction } from "@/lib/contribute-action"
 import { toggleFilterValue } from "@/lib/filter-utils"
 import {
   CHAMBER_FACILITY_OPTIONS,
@@ -11,17 +12,13 @@ import {
   WEEKDAY_OPTIONS,
 } from "@/mocks/contribute.mock"
 import type { DoctorChamberDraft } from "@/types/contribute.type"
+import { doctorContributeSchema } from "@/validators/contribute.validator"
+import { FormInput } from "@arogdisha/ui/components/common/form-input"
+import { FormSelect } from "@arogdisha/ui/components/common/form-select"
+import { useActionForm } from "@arogdisha/ui/hooks/use-action-form"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import { Checkbox } from "@arogdisha/ui/components/ui/checkbox"
-import { Input } from "@arogdisha/ui/components/ui/input"
 import { Label } from "@arogdisha/ui/components/ui/label"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@arogdisha/ui/components/ui/select"
 
 function createChamberDraft(index: number): DoctorChamberDraft {
   return {
@@ -36,20 +33,19 @@ function createChamberDraft(index: number): DoctorChamberDraft {
   }
 }
 
+const submitDoctorAction = createContributeAction(
+  doctorContributeSchema,
+  "ডাক্তার",
+)
+
 export function DoctorContributeForm() {
-  const [doctorName, setDoctorName] = useState("")
-  const [bmdcNumber, setBmdcNumber] = useState("")
-  const [specialty, setSpecialty] = useState("")
-  const [degrees, setDegrees] = useState("")
-  const [designation, setDesignation] = useState("")
-  const [photoSource, setPhotoSource] = useState("")
+  const [formKey, setFormKey] = useState(0)
+  const [resetPending, setResetPending] = useState(false)
   const [chambers, setChambers] = useState<DoctorChamberDraft[]>([
     createChamberDraft(1),
   ])
-  const [sourceText, setSourceText] = useState("")
-  const [consentChecked, setConsentChecked] = useState(false)
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
-  const [submitted, setSubmitted] = useState(false)
+  const { state, submitWithTransition, pending } =
+    useActionForm(submitDoctorAction)
 
   function updateChamber(
     id: string,
@@ -63,126 +59,87 @@ export function DoctorContributeForm() {
   }
 
   function handleReset() {
-    setDoctorName("")
-    setBmdcNumber("")
-    setSpecialty("")
-    setDegrees("")
-    setDesignation("")
-    setPhotoSource("")
     setChambers([createChamberDraft(1)])
-    setSourceText("")
-    setConsentChecked(false)
-    setErrorMessage(null)
-    setSubmitted(false)
+    setResetPending(true)
+    setFormKey((prev) => prev + 1)
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-
-    if (doctorName.trim().length < 2) {
-      setErrorMessage("অনুগ্রহ করে ডাক্তারের পূর্ণ নাম লিখুন।")
-      return
-    }
-    if (!specialty) {
-      setErrorMessage("অনুগ্রহ করে বিশেষজ্ঞ বিভাগ নির্বাচন করুন।")
-      return
-    }
-    if (sourceText.trim().length < 5) {
-      setErrorMessage("অনুগ্রহ করে তথ্যের উৎস / প্রমাণ উল্লেখ করুন।")
-      return
-    }
-    if (!consentChecked) {
-      setErrorMessage("জমা দেওয়ার আগে সম্মতি চেকবক্সে টিক দিন।")
-      return
-    }
-
-    setErrorMessage(null)
-    setSubmitted(true)
-  }
-
-  if (submitted) {
+  if (state.success && !resetPending) {
     return (
       <ContributeSuccessCard
-        entityName={doctorName || "ডাক্তার"}
+        entityName={state.inputs?.doctorName || "ডাক্তার"}
         onSubmitAnother={handleReset}
       />
     )
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
-      <div className="space-y-1.5">
-        <Label htmlFor="doctor-full-name">ডাক্তারের পূর্ণ নাম *</Label>
-        <Input
-          id="doctor-full-name"
-          value={doctorName}
-          onChange={(event) => setDoctorName(event.target.value)}
-          placeholder="নাম লিখুন"
-          required
-        />
-      </div>
+    <form
+      key={formKey}
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault()
+        setResetPending(false)
+        submitWithTransition(new FormData(event.currentTarget))
+      }}
+      className="space-y-5"
+    >
+      <FormInput
+        id="doctor-full-name"
+        name="doctorName"
+        label="ডাক্তারের পূর্ণ নাম"
+        defaultValue={state.inputs?.doctorName ?? ""}
+        placeholder="নাম লিখুন"
+        error={state.errors?.doctorName}
+        required
+      />
 
-      <div className="space-y-1.5">
-        <Label htmlFor="doctor-bmdc">BMDC নিবন্ধন নম্বর</Label>
-        <Input
-          id="doctor-bmdc"
-          value={bmdcNumber}
-          onChange={(event) => setBmdcNumber(event.target.value)}
-          placeholder="প্রকাশিত নম্বর"
-        />
-      </div>
+      <FormInput
+        id="doctor-bmdc"
+        name="bmdcNumber"
+        label="BMDC নিবন্ধন নম্বর"
+        defaultValue={state.inputs?.bmdcNumber ?? ""}
+        placeholder="প্রকাশিত নম্বর"
+        error={state.errors?.bmdcNumber}
+      />
 
-      <div className="space-y-1.5">
-        <Label htmlFor="doctor-specialty">বিশেষজ্ঞ বিভাগ *</Label>
-        <Select
-          value={specialty}
-          onValueChange={(value) => setSpecialty(value ?? "")}
-        >
-          <SelectTrigger id="doctor-specialty" className="w-full">
-            <SelectValue placeholder="বিশেষজ্ঞ বিভাগ নির্বাচন করুন">
-              {DOCTOR_SPECIALTY_OPTIONS.find((opt) => opt.value === specialty)
-                ?.label ?? "বিশেষজ্ঞ বিভাগ নির্বাচন করুন"}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            {DOCTOR_SPECIALTY_OPTIONS.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      <FormSelect
+        id="doctor-specialty"
+        name="specialty"
+        label="বিশেষজ্ঞ বিভাগ"
+        placeholder="বিশেষজ্ঞ বিভাগ নির্বাচন করুন"
+        options={DOCTOR_SPECIALTY_OPTIONS}
+        defaultValue={state.inputs?.specialty}
+        error={state.errors?.specialty}
+        required
+      />
 
-      <div className="space-y-1.5">
-        <Label htmlFor="doctor-degrees">শিক্ষাগত যোগ্যতা ও ডিগ্রি</Label>
-        <Input
-          id="doctor-degrees"
-          value={degrees}
-          onChange={(event) => setDegrees(event.target.value)}
-          placeholder="প্রকাশিত ডিগ্রি ও যোগ্যতা লিখুন"
-        />
-      </div>
+      <FormInput
+        id="doctor-degrees"
+        name="degrees"
+        label="শিক্ষাগত যোগ্যতা ও ডিগ্রি"
+        defaultValue={state.inputs?.degrees ?? ""}
+        placeholder="প্রকাশিত ডিগ্রি ও যোগ্যতা লিখুন"
+        error={state.errors?.degrees}
+      />
 
-      <div className="space-y-1.5">
-        <Label htmlFor="doctor-designation">কর্মস্থল</Label>
-        <Input
-          id="doctor-designation"
-          value={designation}
-          onChange={(event) => setDesignation(event.target.value)}
-          placeholder="প্রকাশিত কর্মস্থল"
-        />
-      </div>
+      <FormInput
+        id="doctor-designation"
+        name="designation"
+        label="কর্মস্থল"
+        defaultValue={state.inputs?.designation ?? ""}
+        placeholder="প্রকাশিত কর্মস্থল"
+        error={state.errors?.designation}
+      />
 
-      <div className="space-y-1.5">
-        <Label htmlFor="doctor-photo">ডাক্তারের ছবি</Label>
-        <Input
-          id="doctor-photo"
-          value={photoSource}
-          onChange={(event) => setPhotoSource(event.target.value)}
-          placeholder="প্রকাশের অনুমতিসহ ছবি (ঐচ্ছিক)"
-        />
-      </div>
+      <FormInput
+        id="doctor-photo"
+        name="photoSource"
+        label="ডাক্তারের ছবি"
+        defaultValue={state.inputs?.photoSource ?? ""}
+        placeholder="প্রকাশের অনুমতিসহ ছবি (ঐচ্ছিক)"
+        error={state.errors?.photoSource}
+      />
 
       <div className="space-y-4 rounded-xl border border-border bg-muted/60 p-4 sm:p-5">
         {chambers.map((chamber, index) => (
@@ -211,30 +168,17 @@ export function DoctorContributeForm() {
               ) : null}
             </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor={`${chamber.id}-facility`}>প্রতিষ্ঠান</Label>
-              <Select
-                value={chamber.facilityId}
-                onValueChange={(value) =>
-                  updateChamber(chamber.id, { facilityId: value ?? "" })
-                }
-              >
-                <SelectTrigger id={`${chamber.id}-facility`} className="w-full">
-                  <SelectValue placeholder="বিদ্যমান প্রতিষ্ঠান নির্বাচন করুন">
-                    {CHAMBER_FACILITY_OPTIONS.find(
-                      (opt) => opt.value === chamber.facilityId,
-                    )?.label ?? "বিদ্যমান প্রতিষ্ঠান নির্বাচন করুন"}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  {CHAMBER_FACILITY_OPTIONS.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+            <FormSelect
+              id={`${chamber.id}-facility`}
+              name={`chambers[${index}].facilityId`}
+              label="প্রতিষ্ঠান"
+              placeholder="বিদ্যমান প্রতিষ্ঠান নির্বাচন করুন"
+              options={CHAMBER_FACILITY_OPTIONS}
+              value={chamber.facilityId}
+              onValueChange={(value) =>
+                updateChamber(chamber.id, { facilityId: value })
+              }
+            />
 
             <div className="space-y-2">
               <Label>সাপ্তাহিক দিন</Label>
@@ -262,74 +206,67 @@ export function DoctorContributeForm() {
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor={`${chamber.id}-start`}>শুরুর সময়</Label>
-                <Input
-                  id={`${chamber.id}-start`}
-                  value={chamber.startTime}
-                  onChange={(event) =>
-                    updateChamber(chamber.id, { startTime: event.target.value })
-                  }
-                  placeholder="সময় নির্বাচন"
-                />
-              </div>
+              <FormInput
+                id={`${chamber.id}-start`}
+                name={`chambers[${index}].startTime`}
+                label="শুরুর সময়"
+                value={chamber.startTime}
+                onChange={(event) =>
+                  updateChamber(chamber.id, { startTime: event.target.value })
+                }
+                placeholder="সময় নির্বাচন"
+              />
 
-              <div className="space-y-1.5">
-                <Label htmlFor={`${chamber.id}-end`}>শেষ সময়</Label>
-                <Input
-                  id={`${chamber.id}-end`}
-                  value={chamber.endTime}
-                  onChange={(event) =>
-                    updateChamber(chamber.id, { endTime: event.target.value })
-                  }
-                  placeholder="সময় নির্বাচন"
-                />
-              </div>
+              <FormInput
+                id={`${chamber.id}-end`}
+                name={`chambers[${index}].endTime`}
+                label="শেষ সময়"
+                value={chamber.endTime}
+                onChange={(event) =>
+                  updateChamber(chamber.id, { endTime: event.target.value })
+                }
+                placeholder="সময় নির্বাচন"
+              />
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor={`${chamber.id}-phone`}>সিরিয়াল ফোন</Label>
-                <Input
-                  id={`${chamber.id}-phone`}
-                  value={chamber.serialPhone}
-                  onChange={(event) =>
-                    updateChamber(chamber.id, {
-                      serialPhone: event.target.value,
-                    })
-                  }
-                  placeholder="প্রকাশিত ফোন নম্বর"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor={`${chamber.id}-fee`}>ভিজিট ফি (৳)</Label>
-                <Input
-                  id={`${chamber.id}-fee`}
-                  value={chamber.visitFee}
-                  onChange={(event) =>
-                    updateChamber(chamber.id, { visitFee: event.target.value })
-                  }
-                  placeholder="প্রকাশিত ফি / জানা নেই"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor={`${chamber.id}-effective`}>
-                কার্যকর তারিখ ও তথ্যের উৎস
-              </Label>
-              <Input
-                id={`${chamber.id}-effective`}
-                value={chamber.effectiveNote}
+              <FormInput
+                id={`${chamber.id}-phone`}
+                name={`chambers[${index}].serialPhone`}
+                label="সিরিয়াল ফোন"
+                value={chamber.serialPhone}
                 onChange={(event) =>
                   updateChamber(chamber.id, {
-                    effectiveNote: event.target.value,
+                    serialPhone: event.target.value,
                   })
                 }
-                placeholder="নোটিশ বা অফিশিয়াল লিংক"
+                placeholder="প্রকাশিত ফোন নম্বর"
+              />
+
+              <FormInput
+                id={`${chamber.id}-fee`}
+                name={`chambers[${index}].visitFee`}
+                label="ভিজিট ফি (৳)"
+                value={chamber.visitFee}
+                onChange={(event) =>
+                  updateChamber(chamber.id, { visitFee: event.target.value })
+                }
+                placeholder="প্রকাশিত ফি / জানা নেই"
               />
             </div>
+
+            <FormInput
+              id={`${chamber.id}-effective`}
+              name={`chambers[${index}].effectiveNote`}
+              label="কার্যকর তারিখ ও তথ্যের উৎস"
+              value={chamber.effectiveNote}
+              onChange={(event) =>
+                updateChamber(chamber.id, {
+                  effectiveNote: event.target.value,
+                })
+              }
+              placeholder="নোটিশ বা অফিশিয়াল লিংক"
+            />
           </div>
         ))}
 
@@ -349,14 +286,7 @@ export function DoctorContributeForm() {
         </Button>
       </div>
 
-      <ContributeSourceConsent
-        sourceText={sourceText}
-        onSourceTextChange={setSourceText}
-        consentChecked={consentChecked}
-        onConsentChange={setConsentChecked}
-        errorMessage={errorMessage}
-      />
+      <ContributeSourceConsent state={state} pending={pending} />
     </form>
   )
 }
-

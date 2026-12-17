@@ -2,63 +2,57 @@
 
 import Link from "next/link"
 
+import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
+import { FormCheckbox } from "@arogdisha/ui/components/common/form-checkbox"
+import { FormTextarea } from "@arogdisha/ui/components/common/form-textarea"
+import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
 import { Button } from "@arogdisha/ui/components/ui/button"
-import { Checkbox } from "@arogdisha/ui/components/ui/checkbox"
-import { Label } from "@arogdisha/ui/components/ui/label"
-import { Textarea } from "@arogdisha/ui/components/ui/textarea"
+import type { FormActionState } from "@arogdisha/ui/types/form.type"
 
 type ContributeSourceConsentProps = {
-  readonly sourceText: string
-  readonly onSourceTextChange: (value: string) => void
-  readonly consentChecked: boolean
-  readonly onConsentChange: (checked: boolean) => void
-  readonly errorMessage: string | null
+  readonly state: FormActionState<Record<string, string>>
+  readonly pending: boolean
   readonly sourcePlaceholder?: string
   readonly submitLabel?: string
 }
 
 export function ContributeSourceConsent({
-  sourceText,
-  onSourceTextChange,
-  consentChecked,
-  onConsentChange,
-  errorMessage,
+  state,
+  pending,
   sourcePlaceholder = "সরকারি রেজিস্ট্রি বা প্রতিষ্ঠানের প্রকাশিত নোটিশ",
   submitLabel = "পর্যালোচনার জন্য জমা দিন",
 }: ContributeSourceConsentProps) {
   return (
     <div className="space-y-4">
-      <div className="space-y-1.5">
-        <Label htmlFor="contribute-source-evidence">তথ্যের উৎস / প্রমাণ *</Label>
-        <Textarea
-          id="contribute-source-evidence"
-          rows={3}
-          value={sourceText}
-          onChange={(event) => onSourceTextChange(event.target.value)}
-          placeholder={sourcePlaceholder}
-          required
-        />
-      </div>
+      <FormTextarea
+        id="contribute-source-evidence"
+        name="sourceText"
+        label="তথ্যের উৎস / প্রমাণ"
+        rows={3}
+        defaultValue={state.inputs?.sourceText ?? ""}
+        placeholder={sourcePlaceholder}
+        error={state.errors?.sourceText}
+        required
+      />
 
-      <label className="flex cursor-pointer items-start gap-2.5 text-sm text-foreground sm:text-base">
-        <Checkbox
-          checked={consentChecked}
-          onCheckedChange={(checked) => onConsentChange(checked === true)}
-          className="mt-1"
-        />
-        <span>তথ্য প্রকাশের অনুমতি আছে এবং তথ্যসমূহ সঠিক।</span>
-      </label>
+      <FormCheckbox
+        id="contribute-consent"
+        name="consent"
+        label="তথ্য প্রকাশের অনুমতি আছে এবং তথ্যসমূহ সঠিক।"
+        defaultChecked={state.inputs?.consent === "on"}
+        error={state.errors?.consent}
+        required
+      />
 
-      {errorMessage ? (
-        <p role="alert" className="text-sm font-medium text-destructive">
-          {errorMessage}
-        </p>
-      ) : null}
+      <FormAlert state={state} />
 
       <div className="flex flex-wrap items-center gap-3 pt-1">
-        <Button type="submit" variant="action" size="lg">
-          {submitLabel}
-        </Button>
+        <SubmitButton
+          pending={pending}
+          label={submitLabel}
+          pendingLabel="জমা হচ্ছে..."
+          size="lg"
+        />
         <Button
           type="button"
           variant="outline"
@@ -71,4 +65,3 @@ export function ContributeSourceConsent({
     </div>
   )
 }
-

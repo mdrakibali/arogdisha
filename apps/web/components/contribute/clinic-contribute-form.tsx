@@ -1,27 +1,16 @@
 "use client"
 
-import { useState, type FormEvent } from "react"
+import { useState } from "react"
 
 import { ContributeSourceConsent } from "@/components/contribute/contribute-source-consent"
 import { ContributeSuccessCard } from "@/components/contribute/contribute-success-card"
-import {
-  FacilityBaseFields,
-  type FacilityFormValues,
-} from "@/components/contribute/facility-base-fields"
+import { FacilityBaseFields } from "@/components/contribute/facility-base-fields"
 import { ServiceFeeListFields } from "@/components/contribute/service-fee-list-fields"
+import { createContributeAction } from "@/lib/contribute-action"
 import { CLINIC_SERVICE_TYPE_OPTIONS } from "@/mocks/contribute.mock"
 import type { ServiceFeeDraft } from "@/types/contribute.type"
-
-const INITIAL_FACILITY: FacilityFormValues = {
-  name: "",
-  serviceType: "",
-  licenseNumber: "",
-  upazila: "",
-  address: "",
-  contactAndHours: "",
-  mapsUrl: "",
-  photoSource: "",
-}
+import { facilityContributeSchema } from "@/validators/contribute.validator"
+import { useActionForm } from "@arogdisha/ui/hooks/use-action-form"
 
 function createServiceDraft(index: number): ServiceFeeDraft {
   return {
@@ -33,69 +22,49 @@ function createServiceDraft(index: number): ServiceFeeDraft {
   }
 }
 
+const submitClinicAction = createContributeAction(
+  facilityContributeSchema,
+  "ক্লিনিক / ডায়াগনস্টিক",
+)
+
 export function ClinicContributeForm() {
-  const [facility, setFacility] = useState<FacilityFormValues>(INITIAL_FACILITY)
+  const [formKey, setFormKey] = useState(0)
+  const [resetPending, setResetPending] = useState(false)
   const [services, setServices] = useState<ServiceFeeDraft[]>([
     createServiceDraft(1),
   ])
-  const [sourceText, setSourceText] = useState("")
-  const [consentChecked, setConsentChecked] = useState(false)
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
-  const [submitted, setSubmitted] = useState(false)
+  const { state, submitWithTransition, pending } =
+    useActionForm(submitClinicAction)
 
   function handleReset() {
-    setFacility(INITIAL_FACILITY)
     setServices([createServiceDraft(1)])
-    setSourceText("")
-    setConsentChecked(false)
-    setErrorMessage(null)
-    setSubmitted(false)
+    setResetPending(true)
+    setFormKey((prev) => prev + 1)
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-
-    if (facility.name.trim().length < 2) {
-      setErrorMessage("অনুগ্রহ করে প্রতিষ্ঠানের নাম লিখুন।")
-      return
-    }
-    if (!facility.serviceType) {
-      setErrorMessage("অনুগ্রহ করে সেবার ধরন নির্বাচন করুন।")
-      return
-    }
-    if (!facility.upazila) {
-      setErrorMessage("অনুগ্রহ করে উপজেলা নির্বাচন করুন।")
-      return
-    }
-    if (sourceText.trim().length < 5) {
-      setErrorMessage("অনুগ্রহ করে তথ্যের উৎস / প্রমাণ উল্লেখ করুন।")
-      return
-    }
-    if (!consentChecked) {
-      setErrorMessage("জমা দেওয়ার আগে সম্মতি চেকবক্সে টিক দিন।")
-      return
-    }
-
-    setErrorMessage(null)
-    setSubmitted(true)
-  }
-
-  if (submitted) {
+  if (state.success && !resetPending) {
     return (
       <ContributeSuccessCard
-        entityName={facility.name || "ক্লিনিক / ডায়াগনস্টিক"}
+        entityName={state.inputs?.name || "ক্লিনিক / ডায়াগনস্টিক"}
         onSubmitAnother={handleReset}
       />
     )
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
+    <form
+      key={formKey}
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault()
+        setResetPending(false)
+        submitWithTransition(new FormData(event.currentTarget))
+      }}
+      className="space-y-5"
+    >
       <FacilityBaseFields
-        values={facility}
-        onChange={(field, value) =>
-          setFacility((prev) => ({ ...prev, [field]: value }))
-        }
+        errors={state.errors}
+        inputs={state.inputs}
         serviceTypeOptions={CLINIC_SERVICE_TYPE_OPTIONS}
       />
 
@@ -122,15 +91,7 @@ export function ClinicContributeForm() {
         }
       />
 
-      <ContributeSourceConsent
-        sourceText={sourceText}
-        onSourceTextChange={setSourceText}
-        consentChecked={consentChecked}
-        onConsentChange={setConsentChecked}
-        errorMessage={errorMessage}
-        sourcePlaceholder="সরকারি রেজিস্ট্রি বা প্রতিষ্ঠানের প্রকাশিত নোটিশ"
-      />
+      <ContributeSourceConsent state={state} pending={pending} />
     </form>
   )
 }
-

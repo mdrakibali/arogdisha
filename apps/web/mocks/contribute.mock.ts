@@ -32,7 +32,7 @@ export const CONTRIBUTE_CATEGORIES: readonly ContributeCategoryItem[] = [
     id: "ambulance",
     title: "অ্যাম্বুলেন্স",
     description: "সেবার এলাকা ও যোগাযোগ",
-    href: "/ambulances",
+    href: "/contribute/ambulance",
   },
   {
     id: "correction",
