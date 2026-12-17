@@ -1,0 +1,78 @@
+# Node.js dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+build/
+out/
+.next/
+apps/*/next-env.d.ts
+.vinext/
+.open-next/
+.output/
+
+# Turborepo & Vite caches
+.turbo/
+.vite/
+*.tsbuildinfo
+
+# Expo & React Native local artifacts
+.expo/
+.expo-shared/
+web-build/
+android/app/build/
+ios/build/
+
+# Wrangler & Cloudflare local state
+.wrangler/
+.dev.vars
+
+# Environment & secret files
+.env
+.env.*
+!.env.example
+
+# Local database files
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Signing keys, certificates, and keystores
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+key.properties
+
+# Test reports & coverage outputs
+coverage/
+test-results/
+playwright-report/
+blob-report/
+.maestro/
+
+# Private research records & sensitive local notes
+research-private/
+interviews-private/
+*.private.*
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# IDE & OS artifacts
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+*.swo
+*~

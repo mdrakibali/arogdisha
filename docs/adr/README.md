@@ -1,0 +1,35 @@
+# Architecture Decision Records (ADRs)
+
+## Purpose
+
+Records significant architectural and technical decisions made throughout the lifecycle of **Arogdisha**, including context, considered alternatives, rationale, consequences, and validation requirements.
+
+## Status Conventions
+
+| Status | Meaning |
+| --- | --- |
+| `PROPOSED` | Under evaluation; not yet validated or finalized |
+| `ACCEPTED` | Validated (e.g., via PoC or architectural review) and approved for implementation |
+| `REJECTED` | Evaluated and declined |
+| `SUPERSEDED` | Replaced by a newer ADR |
+
+> Proposed technologies are not marked as `ACCEPTED` until their relevant compatibility validation and formal ADR are completed. ViNext is accepted only for the local Web/Admin build and SSR runtime validated in Phase 04B; Cloudflare deployment remains unverified.
+
+## Index
+
+| ID | Title | Status | Date |
+| --- | --- | --- | --- |
+| [ADR-0000](./ADR-0000-template.md) | ADR Template | `PROPOSED` (Template) | 2026-12-16 |
+| [ADR-0001](./ADR-0001-vinext-web-admin-foundation.md) | Use ViNext for the Web/Admin Foundation | `ACCEPTED` | 2026-12-17 |
+
+## Responsible Development Phase
+
+- **Phase 00–12** (template established in Phase 00; technical ADRs authored starting in Phase 04 and Phase 08)
+
+## Current Completion Status
+
+- `IN_PROGRESS` (technical decisions are recorded as their validation gates complete)
+
+## Dependencies
+
+- Phase 00 — Project Initialization & Documentation Foundation

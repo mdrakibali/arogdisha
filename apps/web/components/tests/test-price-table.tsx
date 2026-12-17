@@ -1,0 +1,134 @@
+import Link from "next/link"
+
+import type { TestPriceComparisonRow } from "@/types/test.type"
+import { Button } from "@arogdisha/ui/components/ui/button"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@arogdisha/ui/components/ui/table"
+
+type TestPriceTableProps = {
+  readonly rows: readonly TestPriceComparisonRow[]
+  readonly onResetFilters: () => void
+}
+
+function formatPublishedPrice(price: number | null): string {
+  if (price === null) return "তথ্য নেই"
+  return `৳${price.toLocaleString("bn-BD")}`
+}
+
+export function TestPriceTable({ rows, onResetFilters }: TestPriceTableProps) {
+  return (
+    <section aria-labelledby="facility-prices-heading" className="py-10">
+      <div className="container space-y-6">
+        <div className="space-y-1.5">
+          <h2
+            id="facility-prices-heading"
+            className="text-2xl font-bold leading-tight text-primary sm:text-3xl"
+          >
+            প্রতিষ্ঠানভিত্তিক মূল্য
+          </h2>
+          <p className="text-base text-muted-foreground sm:text-lg">
+            মূল্য না পাওয়া গেলে সেটি বিনামূল্যের সেবা বোঝায় না।
+          </p>
+        </div>
+
+        <div className="overflow-hidden rounded-xl border border-border bg-card">
+          <Table>
+            <TableHeader className="bg-muted">
+              <TableRow className="border-border hover:bg-muted">
+                <TableHead className="h-auto px-4 py-4 text-base font-semibold text-primary sm:w-[420px]">
+                  প্রতিষ্ঠান
+                </TableHead>
+                <TableHead className="h-auto px-4 py-4 text-base font-semibold text-primary sm:w-[220px]">
+                  পরীক্ষা
+                </TableHead>
+                <TableHead className="h-auto px-4 py-4 text-base font-semibold text-primary sm:w-[260px]">
+                  প্রকাশিত মূল্য
+                </TableHead>
+                <TableHead className="h-auto px-4 py-4 text-base font-semibold text-primary">
+                  যাচাই
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.length > 0 ? (
+                rows.map((row) => (
+                  <TableRow key={row.id} className="border-border">
+                    <TableCell className="px-4 py-4 text-base text-foreground sm:text-lg">
+                      {row.facilitySlug ? (
+                        <Link
+                          href={`/clinics/${row.facilitySlug}`}
+                          className="rounded-sm hover:text-primary hover:underline"
+                        >
+                          {row.facilityName}
+                        </Link>
+                      ) : (
+                        row.facilityName
+                      )}
+                    </TableCell>
+                    <TableCell className="px-4 py-4 text-base text-foreground sm:text-lg">
+                      {row.testLabel}
+                    </TableCell>
+                    <TableCell className="px-4 py-4 text-base text-foreground sm:text-lg">
+                      {formatPublishedPrice(row.publishedPrice)}
+                    </TableCell>
+                    <TableCell className="px-4 py-4 text-base text-foreground sm:text-lg">
+                      {row.verificationStatus}
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell
+                    colSpan={4}
+                    className="px-4 py-8 text-center text-base text-muted-foreground"
+                  >
+                    <p>নির্বাচিত ফিল্টারে কোনো প্রকাশিত মূল্য পাওয়া যায়নি।</p>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={onResetFilters}
+                      className="mt-3 text-primary"
+                    >
+                      সকল প্রতিষ্ঠান দেখুন
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
+
+        <aside
+          aria-labelledby="verify-price-heading"
+          className="space-y-2.5 rounded-xl border border-border bg-card p-5"
+        >
+          <h3
+            id="verify-price-heading"
+            className="text-xl font-semibold text-primary sm:text-2xl"
+          >
+            মূল্য যাচাই করুন
+          </h3>
+          <p className="text-base text-muted-foreground sm:text-lg">
+            একই পরীক্ষার পদ্ধতি, সেবা চার্জ ও রিপোর্টের সময় প্রতিষ্ঠান থেকে নিশ্চিত
+            করুন।
+          </p>
+          <Button
+            variant="outline"
+            size="lg"
+            className="w-full text-sm font-semibold text-primary sm:w-[240px] sm:text-base"
+            render={<Link href="/corrections" />}
+          >
+            তথ্য সংশোধন করুন
+          </Button>
+        </aside>
+      </div>
+    </section>
+  )
+}

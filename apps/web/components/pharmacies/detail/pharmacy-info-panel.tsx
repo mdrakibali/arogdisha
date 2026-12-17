@@ -1,0 +1,137 @@
+import Link from "next/link"
+
+import type { PharmacyProfile } from "@/types/pharmacy.type"
+import { buildGoogleMapsDirectionsUrl } from "@/lib/maps"
+import { SourceAttributionSection } from "@/components/shared/source-attribution-section"
+import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
+
+type PharmacyInfoPanelProps = {
+  readonly profile: PharmacyProfile
+}
+
+export function PharmacyInfoPanel({ profile }: PharmacyInfoPanelProps) {
+  const directionsUrl = buildGoogleMapsDirectionsUrl(profile.mapsUrl)
+  const infoRows = [
+    { label: "প্রতিষ্ঠানের নাম", value: profile.name },
+    { label: "ঠিকানা", value: profile.address },
+    { label: "খোলার সময়", value: profile.openingHours },
+    { label: "লাইসেন্স", value: profile.licenseNote },
+  ] as const
+
+  return (
+    <>
+      <section aria-labelledby="pharmacy-info-heading" className="py-10">
+        <div className="container grid items-start gap-6 lg:grid-cols-12">
+          <div className="rounded-xl border border-border bg-card p-6 lg:col-span-7">
+            <h2
+              id="pharmacy-info-heading"
+              className="pb-4 text-2xl font-bold text-primary sm:text-3xl"
+            >
+              প্রতিষ্ঠানের তথ্য
+            </h2>
+
+            <dl className="divide-y divide-border border-t border-border">
+              {infoRows.map((row) => (
+                <div key={row.label} className="space-y-1.5 py-4">
+                  <dt className="text-sm font-medium text-muted-foreground sm:text-base">
+                    {row.label}
+                  </dt>
+                  <dd className="text-base font-semibold leading-snug text-primary sm:text-lg">
+                    {row.value}
+                  </dd>
+                </div>
+              ))}
+
+              <div className="space-y-1.5 py-4">
+                <dt className="text-sm font-medium text-muted-foreground sm:text-base">
+                  যোগাযোগ
+                </dt>
+                <dd className="text-base font-semibold leading-snug text-primary sm:text-lg">
+                  {profile.phone ? (
+                    <Link
+                      href={`tel:${profile.phone}`}
+                      className="underline-offset-4 hover:underline"
+                    >
+                      {profile.contactDetail}
+                    </Link>
+                  ) : (
+                    profile.contactDetail
+                  )}
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          <aside
+            aria-labelledby="pharmacy-contact-heading"
+            className="space-y-3 rounded-xl border border-border bg-card p-5 lg:col-span-5"
+          >
+            <h2
+              id="pharmacy-contact-heading"
+              className="text-xl font-semibold text-primary sm:text-2xl"
+            >
+              যোগাযোগ ও অবস্থান
+            </h2>
+            <p className="text-base text-muted-foreground sm:text-lg">
+              সেবা গ্রহণের আগে সরাসরি যোগাযোগ করে নিশ্চিত করুন।
+            </p>
+            <div className="flex flex-col gap-2.5 pt-1">
+              {directionsUrl ? (
+                <LinkButton
+                  href={directionsUrl}
+                  variant="outline"
+                  size="lg"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-full text-sm font-semibold text-primary sm:w-[220px] sm:text-base"
+                >
+                  মানচিত্রে দেখুন
+                </LinkButton>
+              ) : null}
+              <Button
+                variant="outline"
+                size="lg"
+                className="w-full text-sm font-semibold text-primary sm:w-[220px] sm:text-base"
+                render={
+                  <Link
+                    href={`/corrections?type=pharmacy&slug=${encodeURIComponent(profile.slug)}&name=${encodeURIComponent(profile.name)}`}
+                  />
+                }
+              >
+                তথ্য সংশোধন
+              </Button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="pharmacy-service-note-heading"
+        className="bg-muted py-10"
+      >
+        <div className="container space-y-3">
+          <h2
+            id="pharmacy-service-note-heading"
+            className="text-2xl font-bold text-primary sm:text-3xl"
+          >
+            সেবা সম্পর্কিত তথ্য
+          </h2>
+          <p className="text-base text-muted-foreground sm:text-lg">
+            ওষুধের প্রাপ্যতা বা মূল্য জানতে ফার্মেসিতে যোগাযোগ করুন।
+          </p>
+          <p className="text-base text-foreground">
+            যাচাই না হওয়া তথ্যকে বর্তমান প্রাপ্যতা হিসেবে দেখানো হয় না।
+          </p>
+        </div>
+      </section>
+
+      <SourceAttributionSection
+        headingId="pharmacy-detail-source-heading"
+        sourceLabel={profile.sourceLabel}
+        sourceUrl={profile.sourceUrl}
+        freshnessNote={profile.freshnessNote}
+        muted={false}
+      />
+    </>
+  )
+}

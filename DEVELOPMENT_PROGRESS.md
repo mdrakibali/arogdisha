@@ -1,0 +1,115 @@
+# Development Progress — Arogdisha (আরোগদিশা)
+
+## Status Legend
+
+- `NOT_STARTED` — Work has not begun.
+- `IN_PROGRESS` — Work is actively underway.
+- `BLOCKED` — Progress is halted by an unresolved dependency or decision.
+- `IN_REVIEW` — Deliverables are complete locally and awaiting owner review.
+- `COMPLETED` — Deliverables are verified and approved.
+
+---
+
+## Current Phase
+
+- **Active Phase:** Phase 04B — Frontend Engineering Foundation (`IN_REVIEW`)
+- **Milestone Status:** Phase 01 Discovery Foundation: `COMPLETED` | Phase 02 Reconciled Requirements: `COMPLETED` *(merged via PR `#5`)* | Phase 03 Design Handoff: `COMPLETED` *(merged via PR `#5`)* | Phase 04A Agentic Foundation: `COMPLETED` *(merged via PR `#6`)* | Phase 04B Frontend Foundation: `IN_REVIEW` | Android Track (Phase 06): `DEFERRED` *(proposed amendment)*
+
+---
+
+## Phase Summary
+
+| Phase | Name | Status |
+| --- | --- | --- |
+| Phase 00 | Project Initialization & Documentation Foundation | `COMPLETED` |
+| Phase 01 | Product Discovery and Research | `COMPLETED` *(with deferred field validation)* |
+| Phase 02 | Requirements Engineering | `COMPLETED` *(merged via PR `#5`)* |
+| Phase 03 | Product Design and UI/UX | `COMPLETED` *(merged via PR `#5`)* |
+| Phase 04 | Frontend Engineering Foundation | `IN_PROGRESS` *(Phase 04A `COMPLETED`; Phase 04B `IN_REVIEW`)* |
+| Phase 05 | Web Frontend Development | `NOT_STARTED` |
+| Phase 06 | Android Frontend Development | `DEFERRED` *(proposed amendment)* |
+| Phase 07 | Admin Frontend and Product Validation | `NOT_STARTED` |
+| Phase 08 | Backend System Architecture | `NOT_STARTED` |
+| Phase 09 | Backend Development | `NOT_STARTED` |
+| Phase 10 | Integration and Quality Assurance | `NOT_STARTED` |
+| Phase 11 | Deployment and Pilot Release | `NOT_STARTED` |
+| Phase 12 | Operations and Continuous Improvement | `NOT_STARTED` |
+
+---
+
+## Completed Work (Verified)
+
+- **Phase 00 (`COMPLETED`):** Repository foundation, governance, templates, and `.gitignore` merged via PR `#1` into `develop` (`7f23b4f`).
+- **Phase 01 — Milestone A (`COMPLETED` locally on `docs/phase-01-product-discovery`):**
+  - Created `PROJECT_CHARTER.md`, `PRODUCT_VISION.md`, `PROBLEM_STATEMENT.md` (`PROB-001`–`PROB-017`), `STAKEHOLDER_ANALYSIS.md`, `TARGET_AUDIENCE.md`, `USER_PERSONAS.md` (`PER-001`–`PER-007`), and `USER_JOURNEY.md`.
+  - Conducted desk research (`DESK_RESEARCH.md`, `SRC-001`–`SRC-007`) and competitor verification (`COMPETITOR_ANALYSIS.md`).
+  - Created `RESEARCH_PLAN.md` and Bengali field research instruments under `docs/01-discovery/field-research/`.
+  - Created `DATA_SOURCE_CATALOG.md` (`DS-001`–`DS-014`), `FEASIBILITY_STUDY.md`, `RISK_REGISTER.md` (`RISK-001`–`RISK-018`), and `DISCOVERY_REPORT.md`.
+
+---
+
+- **Phase 02 — Requirements Engineering (`COMPLETED` via PR `#5`):** Updated all 16 requirements documents in `docs/02-requirements/` (`PR-001`–`PR-013`, `35 FEAT-*`, `FR-001`–`FR-031`, `NFR-001`–`NFR-026`, `BR-001`–`BR-037`, `US-001`–`US-015`, `AC-001`–`AC-046`, `MET-001`–`MET-013`, `REQ-RISK-001`–`REQ-RISK-020`) to reflect Thakurgaon-only scope, Web & Admin priority, Android deferral, Google Auth, multi-chamber doctors, clinics, blood banks (fees only), ambulances, external Google Maps links, approved-only reviews, separate complaint moderation, and role delegation.
+- **Phase 03 — Product Design and UI/UX (`COMPLETED` via PR `#5`):** Inspected Figma `ewARX3sibODOaRUj6nbbR4` (`Page 1`, `0:1`) and created all 14 design handoff documents in `docs/03-design/` (`README.md`, `DESIGN_SYSTEM.md`, `DESIGN_INVENTORY.md`, `INFORMATION_ARCHITECTURE.md`, `ROUTE_MAP.md`, `USER_FLOWS.md`, `COMPONENT_INVENTORY.md`, `RESPONSIVE_DESIGN.md`, `ACCESSIBILITY_GUIDELINES.md`, `FIGMA_HANDOFF.md`, `DESIGN_ASSETS.md`, `DESIGN_QA_CHECKLIST.md`, `ADMIN_DESIGN.md`, `DESIGN_REPORT.md`).
+- **Phase 04A — Agentic Engineering Foundation (`COMPLETED`, merged via PR `#6`):**
+  - Updated root `AGENTS.md` (with orchestration/navigation) and added zero-duplication `CLAUDE.md` (`@AGENTS.md`).
+  - Hardened `.agents/agents/` (`architect`, `ui-ux`, `debugger`, `reviewer`, `verifier`, `security-reviewer`, `healthcare-data-verifier`), `.agents/rules/` (`00`–`17`), `.agents/skills/` (8 reused skills with licenses + 6 hardened Arogdisha skills), `.agents/ORCHESTRATION.md`, `.agents/mcp_config.json`, `.agents/README.md`, and [AGENTIC_FOUNDATION_QUALITY_REPORT.md](./docs/04-engineering/AGENTIC_FOUNDATION_QUALITY_REPORT.md).
+  - Rewrote the folder structure rule for candidate workspaces; added explicit dependency/runtime/env/contract/Turbo/testing boundaries; updated applicable agent responsibilities and Antigravity/Codex/Claude Code discovery guidance; documented the proposed layout and Phase 04B constraints in [MONOREPO_ARCHITECTURE.md](./docs/04-engineering/MONOREPO_ARCHITECTURE.md).
+- **Phase 04B — Frontend Engineering Foundation (`IN_REVIEW` on `chore/phase-04b-frontend-foundation`):**
+  - Added npm Workspaces, Turborepo, ViNext Web/Admin apps, strict TypeScript, ESLint, Prettier, and GitHub Actions CI.
+  - Added 3-layer Global CSS (`packages/design-tokens/src/globals.css` with per-app `@source` boundaries), 28 `base-nova` `shadcn/ui` primitives, CVA `Button` (`action` + `loading`) & `LinkButton`, 6 accessible common form components (`FormInput`, `FormTextarea`, `FormSelect`, `FormCheckbox`, `FormAlert`, `SubmitButton`), controlled `ThakurgaonUpazilaSchema`, and Vitest unit tests (`contracts`, `mock-api`, `ui`).
+  - Verified ViNext production builds and SSR previews for both apps; no Figma page implementation, backend, database, or mobile workspace was started.
+
+---
+
+## Work in Progress
+
+- **Clinic directory UI (`feature/clinics-directory-figma`)**: Implementing Figma Page 1 node `21:647` at `/clinics`, with verified 390px and 768px responsive patterns, separated clinic types/mocks, filter cards, external Google Maps links, and a `/clinics/[slug]` detail route.
+- **Clinic detail rating UI:** Added the shared doctor-style rating summary, five-star distribution, approved-only published-review panel and empty state for Figma node `21:785`. Prototype clinics have no approved reviews; review submission remains disabled until the authorized workflow exists.
+- **Clinic demo fixtures and reuse:** Added explicitly fictional clinic names, contact details, prices and demo reviews, separate from approved records. Homepage preview records now derive from the clinic and doctor fixtures rather than duplicate them. Runtime verification pending.
+- **Phase 04B Owner Review (`chore/phase-04b-frontend-foundation`):** Foundation implementation is complete locally and awaiting PR checks/review before Phase 05 page work.
+
+---
+
+## Pending Work
+
+- **External GitHub Setup (Unverified):** Creation and linkage of GitHub Projects and branch protection rules remain unverified and unconfigured (remote `origin/develop` is active).
+- **Phase 01 — Product Discovery and Research:** Ethical research plan, Thakurgaon field discovery, ecosystem mapping, and feasibility analysis.
+
+---
+
+## Blockers
+
+- **Deferred Validation Exception (Phase 01 -> Phase 07):** Real field research in Thakurgaon is deferred by owner decision. Initial requirements (Phase 02) and frontend prototypes (Phases 03–07) are assumption-driven and **must** pass the mandatory field & usability validation checkpoint in Phase 07 before Phase 08 backend architecture or Phase 11 production release.
+
+---
+
+## Important Decisions
+
+| Decision | Classification | Notes |
+| --- | --- | --- |
+| MIT License (`Copyright (c) 2026 Md Rakib Ali`) | Confirmed | Verified in local `LICENSE` file |
+| Owner deferral of Milestone B field validation to Phase 07 (`2026-12-16`) | Confirmed | Phase 02–07 proceed assumption-driven; mandatory checkpoint before Phase 08 & Phase 11 |
+| Frontend-first, API-contract-first SDLC | Confirmed | Governs Phases 00–12 |
+| Monorepo, Web + Android + Admin, direct APK distribution | Confirmed | Product/architecture direction |
+| Web/Admin foundation: npm Workspaces, Turborepo, ViNext, Tailwind v4, shadcn/ui, Zod contracts, Vitest | Confirmed | ViNext build and local SSR runtime passed; Cloudflare deployment remains unverified |
+| Expo, Hono, Neon, Hyperdrive, Better Auth, Cloudflare deployment, MapLibre | Proposed (`PROPOSED`) | Validate in their authorized later phases; Android remains deferred |
+
+---
+
+## Verification Results
+
+- `npm ci` — `PASS`; reproducible workspace install completed. npm reports four moderate dependency advisories.
+- `npm run format:check` — `PASS`.
+- `npm run lint` — `PASS` for all five workspaces with lint scripts.
+- `npm run typecheck` — `PASS` for all five workspaces with typecheck scripts.
+- `npm test` — `PASS`; 5 contract/mock tests passed.
+- `npm run build` — `PASS`; ViNext production builds completed for Web and Admin.
+- `npm run start --workspace=@arogdisha/web` and `npm run start --workspace=@arogdisha/admin` — `PASS`; production previews returned HTTP 200 and server-rendered their foundation and mock API labels.
+- `npm audit --omit=dev` — `PASS WITH NON-BLOCKING WARNINGS`; four moderate findings remain in ViNext and transitive dependencies; no high/critical findings. Cloudflare deployment remains unverified.
+
+---
+
+## Next Recommended Action
+
+1. Review and merge the Phase 04B foundation PR after required CI checks and approvals pass.
+2. Begin Phase 05 Web pages from the approved design handoff; do not skip the Phase 07 field/usability validation checkpoint before Phase 08 or Phase 11.
