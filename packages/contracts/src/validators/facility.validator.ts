@@ -16,6 +16,14 @@ export const ThakurgaonUpazilaSchema = z.enum([
   "Haripur",
 ])
 
+export const ThakurgaonUpazilaSlugSchema = z.enum([
+  "sadar",
+  "pirganj",
+  "ranisankail",
+  "baliadangi",
+  "haripur",
+])
+
 export const FacilitySummarySchema = z
   .object({
     id: z.string().min(1),

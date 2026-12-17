@@ -1,3 +1,5 @@
+import type { ManagedUserAccountType } from "@arogdisha/contracts"
+
 export type AdminRecordStatus =
   | "needs-verification"
   | "registry-matched"
@@ -185,7 +187,6 @@ export type ServicePriceRow = {
 }
 
 export type ManagedUserAccountStatus = "active" | "suspended" | "blocked"
-export type ManagedUserAccountType = "admin" | "user"
 
 export type ManagedUserRecord = {
   readonly id: string
