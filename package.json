@@ -14,6 +14,8 @@
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev --parallel",
+    "dev:web": "turbo run dev --filter=@arogdisha/web",
+    "dev:admin": "turbo run dev --filter=@arogdisha/admin",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
