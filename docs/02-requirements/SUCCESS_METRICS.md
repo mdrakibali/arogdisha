@@ -15,5 +15,6 @@
 | `MET-008` | **Accessibility** | Automated a11y compliance | Critical/serious WCAG 2.2 AA violations on Web/Admin | axe / Lighthouse / manual | 0 critical/serious issues | None | Phase 10 |
 | `MET-009` | **Operational** | Moderation turnaround | Median time from submission to `APPROVED`/`REJECTED` | Admin audit timestamps | ≤ 72 hours (pilot target) | Moderator ID internal only | Phase 11, 12 |
 | `MET-010` | **Operational** | Duplicate / stale rate | % of active records flagged duplicate or overdue | Admin portal audit | < 5% duplicates | None | Phase 11, 12 |
-| `MET-011` | **Technical** | Reliability & error rate | 5xx error rate & Web/Android crash-free sessions | Edge/app telemetry | < 1% API 5xx | No IP/user tracking in logs | Phase 10, 11 |
+| `MET-011` | **Technical** | Reliability & error rate | 5xx error rate & Web/Admin availability *(Android crash-free deferred)* | Edge telemetry | < 1% API 5xx | No IP/user tracking in logs | Phase 10, 11 |
 | `MET-012` | **Technical** | Performance & security | Web LCP (`NFR-001`), API p95 (`NFR-002`), open critical vulns | Playwright / CI / audit | 0 critical vulns; targets met | None | Phase 10 |
+| `MET-013` | **Trust & Safety** | Review & complaint separation | % of approved reviews vs. complaints routed correctly without PII leaks | Moderation & audit logs | 100% separation; 0 PII leaks | Strict complaint privacy | Phase 10, 11 |

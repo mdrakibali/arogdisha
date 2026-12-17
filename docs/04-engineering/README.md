@@ -11,7 +11,7 @@ Documents technology compatibility proofs of concept, monorepo setup, shared API
 - Shared API contract and Zod schema guidelines
 - Mock API infrastructure and mock dataset rules
 - Frontend testing and linting standards
-- Agent engineering rules and skill configurations (Phase 04)
+- Agent engineering rules and skill configurations (Phase 04) — see [AGENT_MIGRATION_INVENTORY.md](./AGENT_MIGRATION_INVENTORY.md) (`IN_REVIEW` audit)
 
 ## Responsible Development Phase
 

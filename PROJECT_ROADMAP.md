@@ -3,6 +3,7 @@
 This roadmap defines the 13-phase, frontend-first, documentation-first software development lifecycle (SDLC) for **Arogdisha**.
 
 > **Note:** Deadlines and completion percentages are intentionally omitted until Phase 01 discovery and Phase 02 scoping provide evidence-based estimates.
+> **Proposed Roadmap Amendment (`2026-12-17` — Pending Owner Sign-Off):** Prioritize **Public Website** and **Admin & Moderation Portal** for Release `1.0` (Thakurgaon district only) and **defer Android native app development (Phase 06) and APK distribution** until after Web & Admin foundation/pilot progress.
 
 ---
 
@@ -50,22 +51,22 @@ This roadmap defines the 13-phase, frontend-first, documentation-first software 
 - **Deliverables:** PRD, SRS, MVP scope, business rules, user stories, preliminary domain model, and NFRs in `docs/02-requirements/`.
 - **Acceptance Criteria:** Every MVP capability has clear acceptance criteria, verification rules, and privacy boundaries.
 - **Exit Conditions:** MVP scope and requirements signed off by project owner.
-- **Current Status:** `IN_REVIEW` *(Assumption-driven requirements baseline complete; awaiting owner sign-off)*
+- **Current Status:** `IN_REVIEW` *(Reconciled with Phase 03 design decisions; awaiting owner sign-off)*
 
 ---
 
 ## Phase 03 — Product Design and UI/UX
 
-- **Objective:** Design an accessible, Bengali-first user experience across Web, Android, and Admin interfaces and validate usability before engineering.
-- **Dependencies:** Phase 02 completed.
+- **Objective:** Design an accessible, Bengali-first user experience across Public Website and Admin Portal (Android deferred) and prepare engineering handoff.
+- **Dependencies:** Phase 02 reconciled requirements.
 - **Major Tasks:**
-  - Define information architecture, website sitemap, and Android screen map.
-  - Create user flows, low-fidelity wireframes, and Bengali/English design system.
-  - Build high-fidelity designs/prototypes (e.g., Figma) and run usability validation with representative users.
-- **Deliverables:** IA, screen maps, user flows, design system, prototypes, and usability test findings in `docs/03-design/`.
-- **Acceptance Criteria:** Core citizen and moderation journeys are validated for low-literacy and mobile usability.
-- **Exit Conditions:** Design specifications approved for frontend engineering.
-- **Current Status:** `NOT_STARTED`
+  - Define information architecture, website route map, and admin operations workspace.
+  - Document design system tokens (`#064E3B`, `#087F5B`, `Hind Siliguri`, `Manrope`), responsive rules, and WCAG 2.2 AA guidelines.
+  - Inventory Figma Page 1 (`0:1`) screens, prototype overlays, and missing/residual states in `docs/03-design/`.
+- **Deliverables:** 13 design handoff documents + README in `docs/03-design/` and Phase 04 Agent Migration Inventory in `docs/04-engineering/AGENT_MIGRATION_INVENTORY.md`.
+- **Acceptance Criteria:** Core citizen, contribution, review, complaint, and moderation journeys mapped to Figma frames and requirements.
+- **Exit Conditions:** Design specifications and Android deferral amendment approved by project owner.
+- **Current Status:** `IN_REVIEW` *(Design handoff complete; usability validation deferred to Phase 07)*
 
 ---
 
@@ -100,10 +101,10 @@ This roadmap defines the 13-phase, frontend-first, documentation-first software 
 
 ---
 
-## Phase 06 — Android Frontend Development
+## Phase 06 — Android Frontend Development *(PROPOSED DEFERRED)*
 
 - **Objective:** Build the Android mobile application with mock data integration, accessibility, and preliminary offline support.
-- **Dependencies:** Phase 04 completed.
+- **Dependencies:** Phase 04 completed and explicit owner decision to resume Android track.
 - **Major Tasks:**
   - Implement Expo Router navigation and NativeWind screens.
   - Integrate shared contracts, mock API client, and preliminary Expo SQLite offline caching.
@@ -111,7 +112,7 @@ This roadmap defines the 13-phase, frontend-first, documentation-first software 
 - **Deliverables:** Android frontend application and mobile component tests.
 - **Acceptance Criteria:** Core citizen flows work smoothly online and in offline-cached mode against mock data.
 - **Exit Conditions:** Android frontend passes internal review.
-- **Current Status:** `NOT_STARTED`
+- **Current Status:** `DEFERRED` *(Proposed amendment — prioritized Public Web & Admin Portal first)*
 
 ---
 
