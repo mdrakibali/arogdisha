@@ -13,12 +13,19 @@ import {
   CORRECTION_TARGET_PLACEHOLDERS,
   CORRECTION_TARGET_TYPE_OPTIONS,
 } from "@/constants/correction.constant"
+import { CorrectionFullEditForm } from "@/components/corrections/correction-full-edit-form"
 import { ImageUploadDropzone } from "@/components/shared/image-upload-dropzone"
 import type { CorrectionTargetSnapshot } from "@/lib/correction-lookup"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
 import { FormSelect } from "@arogdisha/ui/components/common/form-select"
 import { FormTextarea } from "@arogdisha/ui/components/common/form-textarea"
 import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@arogdisha/ui/components/ui/tabs"
 
 type CorrectionFormProps = {
   readonly defaultTargetType?: string
@@ -103,11 +110,30 @@ export function CorrectionForm({
         </div>
       ) : null}
 
-      <form
-        action={formAction}
-        className="space-y-5 rounded-xl border border-border bg-card p-6"
-        noValidate
-      >
+      <Tabs defaultValue={snapshot ? "full" : "quick"} className="space-y-4">
+        {snapshot ? (
+          <TabsList aria-label="সংশোধনের ধরন" className="min-h-11">
+            <TabsTrigger value="full" className="min-h-9 px-4">
+              সকল তথ্য একসাথে সম্পাদনা
+            </TabsTrigger>
+            <TabsTrigger value="quick" className="min-h-9 px-4">
+              দ্রুত সংশোধন (১টি তথ্য)
+            </TabsTrigger>
+          </TabsList>
+        ) : null}
+
+        {snapshot ? (
+          <TabsContent value="full">
+            <CorrectionFullEditForm snapshot={snapshot} />
+          </TabsContent>
+        ) : null}
+
+        <TabsContent value="quick">
+          <form
+            action={formAction}
+            className="space-y-5 rounded-xl border border-border bg-card p-6"
+            noValidate
+          >
         <input type="hidden" name="previousValue" value={previousValue} />
 
         {state.status === "success" && state.message ? (
@@ -236,6 +262,8 @@ export function CorrectionForm({
           />
         </div>
       </form>
+        </TabsContent>
+      </Tabs>
     </div>
   )
 }
