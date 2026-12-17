@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useState } from "react"
 
 import type { HospitalSectionNavItem } from "@/types/hospital.type"
@@ -21,7 +22,7 @@ export function HospitalSectionNav({ items }: HospitalSectionNavProps) {
           {items.map((item) => {
             const isActive = activeId === item.id
             return (
-              <a
+              <Link
                 key={item.id}
                 href={item.href}
                 onClick={() => setActiveId(item.id)}
@@ -31,7 +32,7 @@ export function HospitalSectionNav({ items }: HospitalSectionNavProps) {
                 }`}
               >
                 {item.label}
-              </a>
+              </Link>
             )
           })}
         </nav>

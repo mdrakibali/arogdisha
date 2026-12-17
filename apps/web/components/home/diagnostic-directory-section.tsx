@@ -2,7 +2,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { MapPin } from "lucide-react"
 
-import { HOME_DIAGNOSTIC_PREVIEWS } from "@/mocks/home.mock"
+import { HOME_DIAGNOSTIC_PREVIEWS } from "@/mocks/home-directory.mock"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { LinkButton } from "@arogdisha/ui/components/ui/button"
 import { Card, CardContent } from "@arogdisha/ui/components/ui/card"
@@ -81,7 +81,8 @@ export function DiagnosticDirectorySection() {
         </div>
 
         <p className="text-sm text-muted-foreground">
-          উৎস: DGHS Facility Registry · সেবা ও মূল্য সরাসরি নিশ্চিত করুন।
+          এখানে দেখানো নাম, এলাকা ও ছবি নকশার উদাহরণ; কোনো যাচাইকৃত
+          প্রতিষ্ঠান-রেকর্ড নয়।
         </p>
       </div>
     </section>

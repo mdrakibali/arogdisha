@@ -48,4 +48,3 @@ export function GuideStepsSection({ guide }: GuideStepsSectionProps) {
     </section>
   )
 }
-

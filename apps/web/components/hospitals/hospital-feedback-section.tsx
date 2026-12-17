@@ -1,3 +1,5 @@
+import Link from "next/link"
+
 import type { HospitalProfileData } from "@/types/hospital.type"
 import { LinkButton } from "@arogdisha/ui/components/ui/button"
 
@@ -70,14 +72,14 @@ export function HospitalFeedbackSection({
             {hospital.sourceRegistryName}
           </p>
           <p className="break-all text-sm text-muted-foreground sm:text-base">
-            <a
+            <Link
               href={hospital.sourceRegistryUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="hover:underline"
             >
               {hospital.sourceRegistryUrl}
-            </a>
+            </Link>
           </p>
           <p className="text-sm text-muted-foreground sm:text-base">
             {hospital.sourceDisclosureNote}

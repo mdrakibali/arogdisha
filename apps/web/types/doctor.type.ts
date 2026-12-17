@@ -1,7 +1,6 @@
-export interface DoctorFilterOption {
-  readonly id: string
-  readonly label: string
-}
+import type { FilterOption } from "@/types/filter.type"
+
+export type DoctorFilterOption = FilterOption
 
 export interface DoctorUpazilaOption {
   readonly value: string
@@ -25,8 +24,6 @@ export interface DoctorDirectoryItem {
   readonly chamberName: string
   readonly degrees: string
   readonly ratingLabel: string
-  readonly imageSrc: string
-  readonly imageAlt: string
   readonly hasChamberInfo: boolean
   readonly hasPublishedSchedule: boolean
   readonly isVerifiedProfile: boolean

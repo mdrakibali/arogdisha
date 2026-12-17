@@ -1,4 +1,5 @@
 import Image from "next/image"
+import Link from "next/link"
 import { ExternalLink } from "lucide-react"
 
 import { FEATURED_HOSPITAL_HIGHLIGHT } from "@/mocks/home.mock"
@@ -47,7 +48,7 @@ export function HospitalHighlightSection() {
             <LinkButton href={hospital.detailHref} variant="action" size="lg">
               {hospital.detailLabel}
             </LinkButton>
-            <a
+            <Link
               href={hospital.mapsUrl}
               target="_blank"
               rel="noopener noreferrer"
@@ -55,7 +56,7 @@ export function HospitalHighlightSection() {
             >
               <span>{hospital.mapsLabel}</span>
               <ExternalLink className="size-4" aria-hidden="true" />
-            </a>
+            </Link>
           </div>
         </div>
       </div>

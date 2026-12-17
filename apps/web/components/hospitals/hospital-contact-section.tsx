@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { ExternalLink } from "lucide-react"
 
 import type { HospitalProfileData } from "@/types/hospital.type"
@@ -41,12 +42,12 @@ export function HospitalContactSection({
                   </dt>
                   <dd className="text-lg font-semibold text-primary">
                     {field.href ? (
-                      <a
+                      <Link
                         href={field.href}
                         className="break-all hover:underline"
                       >
                         {field.value}
-                      </a>
+                      </Link>
                     ) : (
                       field.value
                     )}
@@ -59,7 +60,7 @@ export function HospitalContactSection({
               {hospital.emergencyNumberLabel}
             </p>
 
-            <a
+            <Link
               href={hospital.mapsUrl}
               target="_blank"
               rel="noopener noreferrer"
@@ -67,7 +68,7 @@ export function HospitalContactSection({
             >
               <span>যাওয়ার পথ</span>
               <ExternalLink className="size-4" aria-hidden="true" />
-            </a>
+            </Link>
           </div>
 
           <div className="space-y-3 rounded-xl bg-muted p-6 lg:col-span-7">
@@ -78,7 +79,7 @@ export function HospitalContactSection({
               Google Maps-এ খুলে নিজের অবস্থান থেকে দূরত্ব, সময় ও রুট দেখুন।
             </p>
             <div className="pt-1">
-              <a
+              <Link
                 href={hospital.mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -86,7 +87,7 @@ export function HospitalContactSection({
               >
                 <span>Google Maps-এ খুলুন</span>
                 <ExternalLink className="size-4" aria-hidden="true" />
-              </a>
+              </Link>
             </div>
           </div>
         </div>

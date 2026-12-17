@@ -1,3 +1,5 @@
+import Link from "next/link"
+
 export function DoctorSourceSection() {
   return (
     <section aria-labelledby="doctor-source-heading" className="bg-muted py-6">
@@ -9,22 +11,20 @@ export function DoctorSourceSection() {
           তথ্যের উৎস
         </h2>
         <p className="text-base font-medium text-action">
-          <a
+          <Link
             href="https://doclist-bd.com/doctors/thakurgaon"
             target="_blank"
             rel="noopener noreferrer"
             className="hover:underline"
           >
-            Doclist BD — প্রকাশিত চেম্বার তালিকা; যোগ্যতা ও BMDC নিবন্ধন
-            আলাদাভাবে যাচাই প্রয়োজন।
-          </a>
+            Doclist BD — প্রকাশিত চেম্বার তালিকা; যোগ্যতা ও BMDC নিবন্ধন আলাদাভাবে
+            যাচাই প্রয়োজন।
+          </Link>
         </p>
         <p className="text-sm text-muted-foreground sm:text-base">
-          তথ্য সংগ্রহ: ১৬ ডিসেম্বর ২০২৬ · সরাসরি ফোনে বা মাঠপর্যায়ে যাচাই করা
-          হয়নি।
+          তথ্য সংগ্রহ: ১৬ ডিসেম্বর ২০২৬ · সরাসরি ফোনে বা মাঠপর্যায়ে যাচাই করা হয়নি।
         </p>
       </div>
     </section>
   )
 }
-

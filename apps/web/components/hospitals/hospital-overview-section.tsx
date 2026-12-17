@@ -39,12 +39,12 @@ export function HospitalOverviewSection({
                   প্রকাশিত ইমেইল
                 </dt>
                 <dd className="text-base font-semibold text-primary sm:text-lg">
-                  <a
+                  <Link
                     href={`mailto:${hospital.registryEmail}`}
                     className="break-all hover:underline"
                   >
                     {hospital.registryEmail}
-                  </a>
+                  </Link>
                 </dd>
               </div>
               <div className="space-y-1">

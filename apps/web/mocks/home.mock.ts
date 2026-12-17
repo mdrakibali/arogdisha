@@ -1,8 +1,6 @@
 import type {
   BloodBankPreviewItem,
-  DiagnosticPreviewItem,
   DiagnosticPricePreviewRow,
-  DoctorPreviewItem,
   EmergencyContactCard,
   ExperienceTopicItem,
   FaqItem,
@@ -88,75 +86,6 @@ export const FEATURED_HOSPITAL_HIGHLIGHT: HospitalHighlightData = {
     "https://www.google.com/maps/dir/?api=1&destination=26.024085%2C88.459747",
   mapsLabel: "Google Maps-এ যাওয়ার পথ",
 } as const
-
-export const HOME_DOCTOR_PREVIEWS: readonly DoctorPreviewItem[] = [
-  {
-    id: "doc-chandan-sen",
-    name: "ডা. চন্দন কুমার সেন",
-    initials: "চস",
-    specialty: "মেডিসিন বিশেষজ্ঞ",
-    chamberName: "সেবা হাসপাতাল এন্ড ডায়াগনস্টিক সেন্টার",
-    imageSrc: "/images/home/doctor-1.jpg",
-    imageAlt: "ডা. চন্দন কুমার সেনের প্রতীকী ছবি",
-    href: "/doctors",
-  },
-  {
-    id: "doc-salma-sultana",
-    name: "ডা. সালমা সুলতানা",
-    initials: "সস",
-    specialty: "গাইনি ও প্রসূতি বিশেষজ্ঞ",
-    chamberName: "সেবা হাসপাতাল এন্ড ডায়াগনস্টিক সেন্টার",
-    imageSrc: "/images/home/doctor-2.jpg",
-    imageAlt: "ডা. সালমা সুলতানার প্রতীকী ছবি",
-    href: "/doctors",
-  },
-  {
-    id: "doc-abubakar-siddique",
-    name: "ডা. মো. আবুবকর সিদ্দিক (দিপু)",
-    initials: "আস",
-    specialty: "অর্থোপেডিক বিশেষজ্ঞ",
-    chamberName: "সেবা হাসপাতাল এন্ড ডায়াগনস্টিক সেন্টার",
-    imageSrc: "/images/home/doctor-3.jpg",
-    imageAlt: "ডা. মো. আবুবকর সিদ্দিকের প্রতীকী ছবি",
-    href: "/doctors",
-  },
-] as const
-
-export const HOME_DIAGNOSTIC_PREVIEWS: readonly DiagnosticPreviewItem[] = [
-  {
-    id: "diag-alpha",
-    name: "আলফা ডায়াগনস্টিক সেন্টার",
-    location: "ঠাকুরগাঁও সদর",
-    dghsCode: null,
-    testStatusLabel: "পরীক্ষার তালিকা প্রকাশিত হয়নি",
-    verificationLabel: "নিবন্ধন ও তথ্য যাচাই অপেক্ষমাণ",
-    imageSrc: "/images/home/diagnostic-alpha.png",
-    imageAlt: "আলফা ডায়াগনস্টিক সেন্টারের প্রতীকী ল্যাব ছবি",
-    href: "/clinics",
-  },
-  {
-    id: "diag-new-desh",
-    name: "নিউ দেশ ডায়াগনস্টিক সেন্টার",
-    location: "ঠাকুরগাঁও সদর",
-    dghsCode: null,
-    testStatusLabel: "পরীক্ষার তালিকা প্রকাশিত হয়নি",
-    verificationLabel: "নিবন্ধন ও তথ্য যাচাই অপেক্ষমাণ",
-    imageSrc: "/images/home/diagnostic-new-desh.png",
-    imageAlt: "নিউ দেশ ডায়াগনস্টিক সেন্টারের প্রতীকী ল্যাব ছবি",
-    href: "/clinics",
-  },
-  {
-    id: "diag-seven-day",
-    name: "সেভেন ডে ডায়াগনস্টিক সেন্টার",
-    location: "তাঁতিপাড়া, ঠাকুরগাঁও সদর",
-    dghsCode: "10034708",
-    testStatusLabel: "DGHS রেজিস্ট্রি কোড: 10034708",
-    verificationLabel: "নিবন্ধন ও তথ্য যাচাই অপেক্ষমাণ",
-    imageSrc: "/images/home/diagnostic-seven-day.png",
-    imageAlt: "সেভেন ডে ডায়াগনস্টিক সেন্টারের প্রতীকী ল্যাব ছবি",
-    href: "/clinics",
-  },
-] as const
 
 export const HOME_DIAGNOSTIC_PRICE_ROWS: readonly DiagnosticPricePreviewRow[] =
   [

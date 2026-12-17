@@ -69,4 +69,3 @@ export function DoctorQualificationsSection({
     </section>
   )
 }
-

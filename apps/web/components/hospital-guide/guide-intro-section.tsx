@@ -7,10 +7,7 @@ interface GuideIntroSectionProps {
 
 export function GuideIntroSection({ title, subtitle }: GuideIntroSectionProps) {
   return (
-    <section
-      aria-labelledby="hospital-guide-heading"
-      className="bg-muted py-9"
-    >
+    <section aria-labelledby="hospital-guide-heading" className="bg-muted py-9">
       <div className="container space-y-3.5">
         <nav
           aria-label="ব্রেডক্রাম্ব"
@@ -37,11 +34,8 @@ export function GuideIntroSection({ title, subtitle }: GuideIntroSectionProps) {
           {title}
         </h1>
 
-        <p className="text-base text-muted-foreground sm:text-lg">
-          {subtitle}
-        </p>
+        <p className="text-base text-muted-foreground sm:text-lg">{subtitle}</p>
       </div>
     </section>
   )
 }
-
