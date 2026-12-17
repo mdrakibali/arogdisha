@@ -1,0 +1,142 @@
+import Link from "next/link"
+
+import type { AmbulanceDetailProfile } from "@/types/ambulance.type"
+import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
+
+type AmbulanceInfoPanelProps = {
+  readonly profile: AmbulanceDetailProfile
+}
+
+export function AmbulanceInfoPanel({ profile }: AmbulanceInfoPanelProps) {
+  return (
+    <>
+      <section aria-labelledby="ambulance-info-heading" className="py-10">
+        <div className="container grid items-start gap-6 lg:grid-cols-12">
+          <div className="rounded-xl border border-border bg-card p-6 lg:col-span-7">
+            <h2
+              id="ambulance-info-heading"
+              className="pb-4 text-2xl font-bold text-primary sm:text-[32px]"
+            >
+              প্রতিষ্ঠানের তথ্য
+            </h2>
+
+            <dl className="divide-y divide-border border-t border-border">
+              <div className="space-y-1.5 py-4">
+                <dt className="text-sm font-medium text-muted-foreground sm:text-base">
+                  সেবাদাতার নাম
+                </dt>
+                <dd className="text-lg font-semibold leading-snug text-primary sm:text-[21px]">
+                  {profile.name}
+                </dd>
+              </div>
+
+              <div className="space-y-1.5 py-4">
+                <dt className="text-sm font-medium text-muted-foreground sm:text-base">
+                  সেবার এলাকা
+                </dt>
+                <dd className="text-lg font-semibold leading-snug text-primary sm:text-[21px]">
+                  {profile.serviceAreaNote}
+                </dd>
+              </div>
+
+              <div className="space-y-1.5 py-4">
+                <dt className="text-sm font-medium text-muted-foreground sm:text-base">
+                  যোগাযোগ
+                </dt>
+                <dd className="text-lg font-semibold leading-snug text-primary sm:text-[21px]">
+                  {profile.phone ? (
+                    <a
+                      href={`tel:${profile.phone}`}
+                      className="underline-offset-4 hover:underline"
+                    >
+                      {profile.contactDetail}
+                    </a>
+                  ) : (
+                    profile.contactDetail
+                  )}
+                </dd>
+              </div>
+
+              <div className="space-y-1.5 py-4">
+                <dt className="text-sm font-medium text-muted-foreground sm:text-base">
+                  গাড়ির ধরন
+                </dt>
+                <dd className="text-lg font-semibold leading-snug text-primary sm:text-[21px]">
+                  {profile.vehicleType}
+                </dd>
+              </div>
+
+              <div className="space-y-1.5 py-4">
+                <dt className="text-sm font-medium text-muted-foreground sm:text-base">
+                  প্রকাশিত ভাড়া
+                </dt>
+                <dd className="text-lg font-semibold leading-snug text-primary sm:text-[21px]">
+                  {profile.publishedFare}
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          <aside
+            aria-labelledby="ambulance-contact-heading"
+            className="space-y-3 rounded-xl border border-border bg-card p-5 lg:col-span-5"
+          >
+            <h2
+              id="ambulance-contact-heading"
+              className="text-xl font-semibold text-primary sm:text-2xl"
+            >
+              যোগাযোগ ও অবস্থান
+            </h2>
+            <p className="text-base text-muted-foreground sm:text-lg">
+              সেবা গ্রহণের আগে সরাসরি যোগাযোগ করে নিশ্চিত করুন।
+            </p>
+            <div className="flex flex-col gap-2.5 pt-1">
+              <LinkButton
+                href={profile.mapsUrl}
+                variant="outline"
+                size="lg"
+                target="_blank"
+                rel="noreferrer"
+                className="w-full text-base font-semibold text-primary sm:w-[220px] sm:text-lg"
+              >
+                মানচিত্রে দেখুন
+              </LinkButton>
+              <Button
+                variant="outline"
+                size="lg"
+                className="w-full text-base font-semibold text-primary sm:w-[220px] sm:text-lg"
+                render={<Link href="/corrections" />}
+              >
+                তথ্য সংশোধন
+              </Button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="ambulance-service-note-heading"
+        className="bg-muted py-10"
+      >
+        <div className="container space-y-4">
+          <div className="space-y-1.5">
+            <h2
+              id="ambulance-service-note-heading"
+              className="text-2xl font-bold text-primary sm:text-[32px]"
+            >
+              সেবা সম্পর্কিত তথ্য
+            </h2>
+            <p className="text-base text-muted-foreground sm:text-lg">
+              অ্যাম্বুলেন্সের প্রাপ্যতা, ভাড়া ও সুবিধা ফোনে নিশ্চিত করুন। জরুরি
+              পরিস্থিতিতে ৯৯৯।
+            </p>
+          </div>
+          <p className="text-base text-muted-foreground sm:text-[19px]">
+            যাচাই না হওয়া তথ্যকে বর্তমান প্রাপ্যতা হিসেবে দেখানো হয় না।
+          </p>
+        </div>
+      </section>
+    </>
+  )
+}
+
