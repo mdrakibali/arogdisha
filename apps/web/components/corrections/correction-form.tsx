@@ -9,6 +9,8 @@ import {
 } from "@/actions/correction.action"
 import {
   CORRECTION_FIELD_OPTIONS,
+  CORRECTION_FIELDS_BY_TYPE,
+  CORRECTION_TARGET_PLACEHOLDERS,
   CORRECTION_TARGET_TYPE_OPTIONS,
 } from "@/constants/correction.constant"
 import { ImageUploadDropzone } from "@/components/shared/image-upload-dropzone"
@@ -61,6 +63,17 @@ export function CorrectionForm({
     (item) => item.key === fieldName,
   )
   const previousValue = matchedSnapshotField?.value ?? ""
+  const fieldOptions =
+    CORRECTION_FIELDS_BY_TYPE[targetType] ?? CORRECTION_FIELD_OPTIONS
+  const selectedFieldOption = fieldOptions.find(
+    (item) => item.value === fieldName,
+  )
+  const targetPlaceholder =
+    CORRECTION_TARGET_PLACEHOLDERS[targetType] ??
+    "প্রতিষ্ঠান, ডাক্তার বা পরীক্ষার নাম লিখুন"
+  const suggestedPlaceholder =
+    selectedFieldOption?.placeholder ??
+    "বর্তমান সঠিক মূল্য, সময়সূচি, ফোন নম্বর বা ঠিকানা লিখুন।"
 
   return (
     <div className="space-y-6">
@@ -142,7 +155,14 @@ export function CorrectionForm({
             label="তথ্যের ধরন"
             required
             value={targetType}
-            onValueChange={setTargetType}
+            onValueChange={(nextType) => {
+              setTargetType(nextType)
+              const nextFields =
+                CORRECTION_FIELDS_BY_TYPE[nextType] ?? CORRECTION_FIELD_OPTIONS
+              if (!nextFields.some((item) => item.value === fieldName)) {
+                setFieldName("")
+              }
+            }}
             options={CORRECTION_TARGET_TYPE_OPTIONS}
             placeholder="ধরন নির্বাচন করুন"
             error={state.errors?.targetType}
@@ -155,7 +175,7 @@ export function CorrectionForm({
             required
             value={fieldName}
             onValueChange={setFieldName}
-            options={CORRECTION_FIELD_OPTIONS}
+            options={fieldOptions}
             placeholder="তথ্যের অংশ নির্বাচন করুন"
             error={state.errors?.fieldName}
           />
@@ -167,7 +187,7 @@ export function CorrectionForm({
           label="প্রতিষ্ঠান, ডাক্তার বা পরীক্ষার নাম"
           required
           defaultValue={state.inputs?.targetName ?? resolvedName}
-          placeholder="যেমন: আলফা ডায়াগনস্টিক — CBC পরীক্ষা"
+          placeholder={targetPlaceholder}
           error={state.errors?.targetName}
         />
 
@@ -187,7 +207,7 @@ export function CorrectionForm({
           required
           rows={3}
           defaultValue={state.inputs?.suggestedValue ?? ""}
-          placeholder="বর্তমান সঠিক মূল্য, সময়সূচি, ফোন নম্বর বা ঠিকানা লিখুন।"
+          placeholder={suggestedPlaceholder}
           error={state.errors?.suggestedValue}
         />
 

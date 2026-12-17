@@ -123,7 +123,7 @@ export function TestPriceTable({ rows, onResetFilters }: TestPriceTableProps) {
             variant="outline"
             size="lg"
             className="w-full text-sm font-semibold text-primary sm:w-[240px] sm:text-base"
-            render={<Link href="/corrections" />}
+            render={<Link href="/corrections?type=test-price" />}
           >
             তথ্য সংশোধন করুন
           </Button>
