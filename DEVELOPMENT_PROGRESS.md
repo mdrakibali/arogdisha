@@ -63,6 +63,7 @@
 
 ## Work in Progress
 
+- **Clinic directory UI (`feature/clinics-directory-figma`)**: Implementing Figma Page 1 node `21:647` at `/clinics`, with verified 390px and 768px responsive patterns, separated clinic types/mocks, filter cards, external Google Maps links, and a `/clinics/[slug]` detail route.
 - **Phase 04B Owner Review (`chore/phase-04b-frontend-foundation`):** Foundation implementation is complete locally and awaiting PR checks/review before Phase 05 page work.
 
 ---
