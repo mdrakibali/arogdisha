@@ -13,6 +13,8 @@ import {
 
 type TestPriceTableProps = {
   readonly rows: readonly TestPriceComparisonRow[]
+  readonly testSlug: string
+  readonly testName: string
   readonly onResetFilters: () => void
 }
 
@@ -21,7 +23,12 @@ function formatPublishedPrice(price: number | null): string {
   return `৳${price.toLocaleString("bn-BD")}`
 }
 
-export function TestPriceTable({ rows, onResetFilters }: TestPriceTableProps) {
+export function TestPriceTable({
+  rows,
+  testSlug,
+  testName,
+  onResetFilters,
+}: TestPriceTableProps) {
   return (
     <section aria-labelledby="facility-prices-heading" className="py-10">
       <div className="container space-y-6">
@@ -123,9 +130,13 @@ export function TestPriceTable({ rows, onResetFilters }: TestPriceTableProps) {
             variant="outline"
             size="lg"
             className="w-full text-sm font-semibold text-primary sm:w-[240px] sm:text-base"
-            render={<Link href="/corrections?type=test-price" />}
+            render={
+              <Link
+                href={`/corrections?type=test-price&slug=${encodeURIComponent(testSlug)}&name=${encodeURIComponent(testName)}`}
+              />
+            }
           >
-            তথ্য সংশোধন করুন
+            তথ্য সম্পাদনা / সংশোধন প্রস্তাব
           </Button>
         </aside>
       </div>

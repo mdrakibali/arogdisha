@@ -63,7 +63,7 @@ export function BloodBankInfoPanel({ profile }: BloodBankInfoPanelProps) {
                 variant="outline"
                 size="lg"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="w-full text-sm font-semibold text-primary sm:w-[220px] sm:text-base"
               >
                 ব্লাড ব্যাংক খুঁজুন
@@ -79,7 +79,7 @@ export function BloodBankInfoPanel({ profile }: BloodBankInfoPanelProps) {
                 />
               }
             >
-              তথ্য সংশোধন
+              তথ্য সম্পাদনা / সংশোধন প্রস্তাব
             </Button>
           </div>
         </aside>
