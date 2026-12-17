@@ -1,8 +1,18 @@
-# Git Workflow
+# 12 — Git Workflow
 
-Aligned with root `AGENTS.md` Section 5 (authoritative):
+## Purpose
+Standardize branching, commits, pull requests, and merge safety across all Arogdisha tasks (aligned with root `AGENTS.md` Section 8).
 
-- **Repository:** `https://github.com/mdrakibali/arogdisha` · **Integration branch:** `develop` · **Production branch:** `main`.
-- Before every task: inspect branch/working tree, preserve existing user changes, `git fetch origin`, fast-forward `develop` (`git merge --ff-only origin/develop`), and create a dedicated branch (`feature/*`, `fix/*`, `docs/*`, `chore/*`, `refactor/*`, `test/*`, or the exact requested branch). Never work directly on `main` or `develop`.
-- Stage only task-related files and use Conventional Commits. Push with `-u origin <branch>` and open a PR targeting `develop` with summary, changes, validation results, and known limitations.
-- Respect branch protection and review gates; never merge directly into `main`, never deploy without explicit authorization, and never run destructive Git commands (`git reset --hard`, `git clean -fd`, `git push --force`, deleting unmerged branches, or discarding user changes) without explicit authorization.
+## Mandatory Requirements
+- **Branches:** `main` is production; `develop` is integration. Branch from synced `origin/develop` (`git fetch origin && git merge --ff-only origin/develop`) using `feature/*`, `fix/*`, `docs/*`, `chore/*`, `refactor/*`, or `test/*` (or the exact requested branch).
+- **Preserve Work:** Inspect `git status` and `git diff` first; preserve all existing unrelated user changes.
+- **Commits & PRs:** Stage only task-related files, use Conventional Commits (`.agents/skills/git-commit/SKILL.md`), push with `-u origin <branch>`, and open/update a PR targeting `develop`.
+- **Merge Gate:** Verify CI checks and approvals via `gh pr view`; merge with `gh pr merge --merge --delete-branch` only when authorized and checks pass; then switch to `develop` and `git pull --ff-only origin develop`.
+
+## Prohibited Practices
+- Working directly on `main` or `develop`.
+- Using `git reset --hard`, `git clean -fd`, `git push --force`, rewriting history, deleting unmerged branches, or bypassing branch protection without explicit authorization.
+
+## Verification & Related Docs
+- **Check:** `git status`, `git branch`, and `gh pr view` after PR creation/merge.
+- **Related:** `AGENTS.md` Section 8, `.agents/skills/git-commit/SKILL.md`.

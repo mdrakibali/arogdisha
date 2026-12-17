@@ -1,36 +1,34 @@
 # Arogdisha Agentic Engineering Directory (`.agents/`)
 
-This directory contains the project-specific rules, agent role definitions, skills, and safe MCP configuration examples for **Arogdisha**.
+This directory holds the canonical rules, role specifications, skills, orchestration matrix, and non-secret MCP configuration for **Arogdisha**.
 
-> **Precedence:** Root [AGENTS.md](../AGENTS.md) and `.agents/rules/` are the authoritative source of truth. If a skill or external template conflicts with `.agents/rules/`, **`.agents/rules/` win**.
+> **Precedence:** `.agents/rules/` are the authoritative source of truth. If a skill or host template conflicts with `.agents/rules/`, **`.agents/rules/` win**.
 
 ---
 
-## 1. Cross-Client Discovery & Host Compatibility
+## 1. Host Compatibility & Discovery Mechanisms
 
-Do **not** assume every AI coding client automatically discovers `.agents/`:
+Do **not** assume all AI coding clients discover `.agents/` identically:
 
-| Client | Native Discovery Behavior | Compatibility Guidance |
-| --- | --- | --- |
-| **Antigravity** | Reads root `AGENTS.md`, `.agents/rules/`, `.agents/skills/`, and plugin MCP servers | Primary target; discovers `.agents/skills/` and `.agents/rules/` directly |
-| **OpenAI Codex** | Reads root `AGENTS.md` and `.agents/skills/` (when enabled) | May not auto-load `.agents/agents/` or `.agents/mcp_config.json`; reference `AGENTS.md` routing table explicitly |
-| **Claude Code** | Reads `CLAUDE.md`, `.claude/rules/`, `.claude/skills/`, `.claude/agents/`, and `.mcp.json` | Does **not** automatically discover `.agents/` unless linked or explicitly instructed via `AGENTS.md` / `CLAUDE.md` |
-
-- **Portability Rule:** Keep all canonical instructions in `AGENTS.md` and `.agents/` rather than duplicating content across client-specific folders. If a team member uses Claude Code, they may point a local `CLAUDE.md` or `.claude/` symlink to `AGENTS.md` / `.agents/` without committing duplicate rule files.
+| Host | Native Discovery | Repository Adapter / Guidance | Limitations |
+| --- | --- | --- | --- |
+| **Antigravity** | Auto-discovers `AGENTS.md`, `.agents/rules/`, `.agents/skills/`, and plugin MCPs (`figma_figma`, etc.) | Primary host; uses `.agents/` directly | Custom `.agents/agents/*.md` personas are invoked via `invoke_subagent` when registered in the host |
+| **OpenAI Codex** | Auto-discovers root `AGENTS.md` and `.agents/skills/*/SKILL.md` (progressive disclosure) | Reads `AGENTS.md` routing tables to locate `.agents/rules/` and `.agents/ORCHESTRATION.md` | Does not auto-spawn `.agents/agents/*.md` personas or auto-load `.agents/mcp_config.json`; use sequential fallback in `.agents/rules/15-agent-orchestration.md` |
+| **Claude Code** | Auto-discovers `CLAUDE.md`, `.claude/rules/`, `.claude/skills/`, `.claude/agents/`, and `.mcp.json` | Root [CLAUDE.md](../CLAUDE.md) contains a single `@AGENTS.md` pointer (zero duplication) | Does not auto-scan `.agents/skills/` or `.agents/agents/` natively without local `.claude/` symlinks or explicit reads via `AGENTS.md` |
 
 ---
 
 ## 2. Safe MCP Configuration (`.agents/mcp_config.json`)
 
-`.agents/mcp_config.json` defines non-secret local MCP servers (`chrome-devtools` and `shadcn`):
-- **No secrets:** Never store Figma personal access tokens, OAuth client secrets, Cloudflare tokens, or database URLs in `.agents/mcp_config.json`.
-- **Figma MCP:** In Antigravity, use the signed-in **Figma** plugin (`figma_figma`) rather than committing API keys or unverified MCP credentials.
+`.agents/mcp_config.json` configures only non-secret local developer MCP servers (`chrome-devtools` and `shadcn`):
+- **No secrets:** Never commit Figma tokens, OAuth secrets, Cloudflare tokens, or database URLs.
+- **Figma MCP:** Use Antigravity's authenticated Figma plugin (`figma_figma`) rather than storing credentials in repo config.
 
 ---
 
 ## 3. Reference Attribution & Licenses
 
-Reused skills in `.agents/skills/` preserve their upstream `LICENSE` / `LICENSE.txt` files and origin metadata (derived from `mdrakibali/zentonest-web` `skills-lock.json` and `rumman52/Outcome0S` read-only audit):
+Reused third-party skills in `.agents/skills/` preserve their upstream `LICENSE` / `LICENSE.txt` files and origin metadata (audited from `mdrakibali/zentonest-web` `skills-lock.json` and `rumman52/Outcome0S` read-only):
 - `frontend-design` (`anthropics/skills`, `LICENSE.txt`)
 - `shadcn` (`shadcn/ui`)
 - `vercel-react-best-practices` (`vercel-labs/agent-skills`)
@@ -38,4 +36,4 @@ Reused skills in `.agents/skills/` preserve their upstream `LICENSE` / `LICENSE.
 - `web-perf` (`cloudflare/skills`)
 - `git-commit` (`LICENSE`)
 - `caveman` & `caveman-review` (`juliusbrussee/caveman`)
-- `figma-to-arogdisha` (adapted from `figma-to-zentonest` and `figma-to-outcomeos` for Arogdisha)
+- `figma-to-arogdisha` (adapted for Arogdisha from `figma-to-zentonest` and `figma-to-outcomeos`)

@@ -1,12 +1,20 @@
-# Healthcare Data, Privacy and Moderation Guardrails
+# 13 — Healthcare Data Integrity & Moderation
 
-Canonical rules derived from `docs/02-requirements/BUSINESS_RULES.md` (`BR-001`–`BR-037`):
+## Purpose
+Enforce Arogdisha's non-negotiable civic healthcare accuracy, transparency, and moderation boundaries (`BR-001`–`BR-037`).
 
-- **Scope & Independence:** Initial operational scope is **Thakurgaon district only**; Arogdisha is an independent civic transparency service, never an official government hospital system.
-- **Auth & Access:** Anonymous public browsing without login; **Google Authentication** required for contributions, corrections, reviews, and complaints.
-- **Doctors & Chambers:** Controlled specialty categories only (`BR-031`); one doctor identity supports multiple independent chambers, each with its own weekly days, time slots, fees, contacts, source, and verification history (`BR-014`).
-- **Clinics, Diagnostics & Blood Banks:** Clinics/diagnostics support multiple services, comparable sourced tests, and prices (`Unavailable` never `0`). Blood banks publish transfusion-related services, tests, and service fees only—**blood sales are strictly prohibited** (`BR-030`).
-- **Directions:** External Google Maps direction links only—**never embed maps or display fabricated distances or ETAs** (`BR-037`).
-- **Contributions & Live Records:** Top-level contribution categories are strictly `doctor`, `clinic/diagnostic`, `blood bank`, `pharmacy`, `ambulance`, and `corrections` (chamber schedules and test prices are edited contextually under their parent entity, `BR-032`). Current published records remain unchanged while proposed edits await approval (`BR-033`).
-- **Ratings, Reviews & Complaints:** Public ratings for doctors, clinics, and blood banks must be calculated from **`APPROVED` reviews only** (`BR-035`). Reviews and complaints must use separate submission, visibility, and moderation workflows (`BR-036`).
-- **Zero Fabrication & Privacy:** Never fabricate prices, schedules, availability, reviews, or verification claims. Never collect patient medical records, NID numbers, or unnecessary PII; never provide medical diagnosis or prescriptions.
+## Mandatory Requirements
+- **Scope & Identity:** Initial scope is **Thakurgaon district only**. Maintain clear non-government, non-diagnostic, and non-ambulance-dispatch disclaimers.
+- **Doctors & Chambers (`BR-014`, `BR-031`):** Use controlled specialty categories; support multiple independent chambers per doctor identity, each with its own weekly days, time slots, fees, contacts, source, and verification history.
+- **Clinics, Diagnostics & Blood Banks (`BR-008`–`013`, `BR-030`):** Clinics/diagnostics support multiple services and comparable, sourced test prices (`Unavailable` / `null`, never `0`; neutral sort). Blood banks publish transfusion-related services, tests, and service fees only—**no blood sales**.
+- **Directions (`BR-037`):** Provide external Google Maps direction links only; **never embed maps or display fabricated distances or ETAs**.
+- **Contributions & Live Records (`BR-032`–`034`):** Allow only 6 top-level categories (`doctor`, `clinic/diagnostic`, `blood bank`, `pharmacy`, `ambulance`, `corrections`); manage chamber schedules and test prices contextually under their parent entity. Preserve current published records unchanged while staged revisions await approval. Support contributor tracking, editing, withdrawal, and resubmission.
+- **Ratings & Complaints (`BR-035`, `BR-036`):** Calculate public doctor/clinic/blood-bank ratings from **`APPROVED` reviews only**. Keep public reviews and citizen complaints in separate submission, visibility, and moderation workflows.
+
+## Prohibited Practices
+- Fabricating doctor schedules, prices, availability, reviews, registration numbers, or verification timestamps.
+- Publishing unmoderated submissions, unverified personal allegations, AI placeholder photos as real facilities (`18:138`), or medical diagnosis/prescriptions.
+
+## Verification & Related Docs
+- **Check:** `healthcare-data-verifier` audit + `.agents/skills/healthcare-data-verification/SKILL.md` and `content-moderation/SKILL.md`.
+- **Related:** `docs/02-requirements/BUSINESS_RULES.md`, `healthcare-data-verifier.md`.

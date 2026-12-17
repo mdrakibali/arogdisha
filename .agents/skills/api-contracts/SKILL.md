@@ -5,11 +5,26 @@ description: Design and validate Arogdisha frontend-first TypeScript and Zod API
 
 # API Contracts — Arogdisha
 
-Enforce `.agents/rules/03-typescript-types.md`, `04-validation-zod.md`, and `docs/02-requirements/API_CONTRACT_OVERVIEW.md`:
+## Activation & Required Inputs
+- **Activate when:** Creating or modifying shared API types, Zod schemas, or mock API handlers in Phase 04B+.
+- **Inputs:** `docs/02-requirements/API_CONTRACT_OVERVIEW.md`, `DOMAIN_MODEL.md`, and affected `FR-*` / `BR-*`.
+- **Authoritative Rules:** `.agents/rules/03-typescript-types.md`, `04-validation-zod.md`, `06-api-contracts.md`, `13-healthcare-data-moderation.md`.
 
-1. **Envelope & Pagination:** Use consistent `/v1/` contract shapes with `{ items, page, limit, total, hasMore }` for lists and `{ error: { code, messageBn, messageEn, details? } }` for errors (never expose stack traces).
-2. **Nullable Prices & Schedules:** Represent missing prices or schedules as `null` (`amount: number | null`, currency `"BDT"`), never `0` or placeholder strings.
-3. **Verification & Freshness:** Include `source`, `lastVerifiedAt` (ISO-8601 UTC), and `isStale` on published directory/price/schedule payloads.
-4. **Directions Without Fabrication:** Include optional `googleMapsUrl` on facility/chamber addresses; never add fabricated distance or ETA fields.
-5. **Public vs. Restricted Separation:** Public read contracts must never expose `PENDING` submissions, staged edits, unapproved reviews, restricted complaints, or contributor PII.
-6. **Mock Parity:** Ensure mock API responses pass the exact same Zod output schemas used by frontend consumers.
+## Step-by-Step Execution
+1. **Define Schemas First:** Author Zod schemas in `validators/<domain>.validator.ts` and infer TypeScript types with `z.infer` (never duplicate types manually).
+2. **Apply Standard Envelopes:** Use `/v1/` conceptual routes, list pagination (`{ items, page, limit, total, hasMore }`), and error envelope (`{ error: { code, messageBn, messageEn, details? } }`).
+3. **Enforce Domain Invariants:**
+   - Nullable pricing: `amount: z.number().nonnegative().nullable()` (never `0` for unknown prices).
+   - Freshness metadata: `source`, `lastVerifiedAt` (ISO-8601 UTC), `isStale`.
+   - Directions: `googleMapsUrl` only (no `distanceKm` or `etaMinutes`).
+4. **Separate Public vs. Restricted Payloads:** Exclude `PENDING` submissions, staged revisions, unapproved reviews, restricted complaints, and contributor PII from public read contracts.
+5. **Validate Mock Parity:** Pass all mock API responses through the exact same Zod output schemas used by production clients.
+
+## Example (Price Field)
+- **Good:** `price: { amount: null, currency: "BDT", unit: "per test" }`
+- **Bad:** `price: 0` or `distanceKm: 1.4`
+
+## Error, Verification & Deliverables
+- **Fallback:** If a requirement field is ambiguous, mark it optional/nullable in the draft contract and flag in `API_CONTRACT_OVERVIEW.md`.
+- **Verify:** Run Zod unit tests for valid, invalid, null-price, and public-vs-restricted payload cases.
+- **Deliverables:** Updated `*.validator.ts`, `*.type.ts`, mock handler, and passing contract tests.

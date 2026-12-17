@@ -5,10 +5,21 @@ description: Audit and implement healthcare data provenance, multi-chamber docto
 
 # Healthcare Data Verification — Arogdisha
 
-Enforce `.agents/rules/13-healthcare-data-moderation.md` and `docs/02-requirements/BUSINESS_RULES.md`:
+## Activation & Required Inputs
+- **Activate when:** Authoring or reviewing facility, doctor/chamber, clinic/diagnostic, test price, blood bank, pharmacy, ambulance, or verification code/data.
+- **Inputs:** `docs/02-requirements/BUSINESS_RULES.md`, `DOMAIN_MODEL.md`, `docs/03-design/DESIGN_ASSETS.md` (`18:138`).
+- **Authoritative Rules:** `.agents/rules/13-healthcare-data-moderation.md`.
 
-1. **Thakurgaon Scope & Disclaimers:** Scope initial data to Thakurgaon district; preserve non-government, non-diagnostic, and non-dispatch disclaimers.
-2. **Multi-Chamber Doctors:** Model one doctor identity with controlled specialty categories (`BR-031`) and multiple independent chambers—each with its own weekly days, time slots, fees, contacts, source, and verification history (`BR-014`).
-3. **Comparable Diagnostic Prices:** Pair test prices with standardized test definitions, method distinctions (`BR-009`), currency (`BDT`), unit, source, and `last_verified_at`. Sort neutrally without implying clinical quality rankings (`BR-013`).
-4. **Blood Banks (No Sales):** Allow transfusion-related services, tests, and service fees only; reject any blood-sale language or pricing (`BR-030`).
-5. **Zero Fabrication:** Never invent placeholder prices, doctor schedules, availability counts, or verification timestamps. Render missing fields explicitly as unavailable (`BR-004`).
+## Step-by-Step Execution
+1. **Check Scope & Disclaimers:** Confirm Thakurgaon-only scope and visible non-government, non-diagnostic, and non-dispatch disclaimers.
+2. **Verify Multi-Chamber Doctor Model (`BR-014`, `BR-031`):** Ensure doctors use controlled specialty categories and support multiple independent chambers—each with its own weekly days, time slots, fees, contacts, source, and verification history.
+3. **Verify Diagnostic & Blood Bank Rules (`BR-008`–`013`, `BR-030`):**
+   - Diagnostic prices specify `BDT`, unit, method distinction, source, and `last_verified_at`; missing prices show `Unavailable` (`null`), never `0`; neutral sorting only.
+   - Blood banks list transfusion-related services, tests, and service fees only—reject any blood-sale wording or pricing.
+4. **Check External Directions (`BR-037`):** Confirm external Google Maps links only, with zero embedded maps, distances, or ETAs.
+5. **Check Provenance & Zero Fabrication:** Ensure mock/sample records are clearly labeled fictional and never invent real-world facility prices, schedules, or registration statuses.
+
+## Error, Verification & Deliverables
+- **Fallback:** When real facility/schedule data is unavailable, render `তথ্য পাওয়া যায়নি` (`Unavailable`) and flag `Needs verification`.
+- **Verify:** Run `healthcare-data-verifier` checklist against all touched schemas, mocks, and UI views.
+- **Deliverables:** Compliant models/UI and verification audit summary citing `BR-*` rules.

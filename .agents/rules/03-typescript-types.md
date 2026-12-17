@@ -1,7 +1,20 @@
-# TypeScript and Types
+# 03 — Strict TypeScript & Type Organization
 
-- Enforce strict TypeScript; never use `any` or `@ts-ignore`.
-- Start with `unknown` at unchecked boundaries and narrow with a Zod schema or `is` type predicate.
-- Prefer `type` over `interface` (use `interface` only when extension is required); keep shared contracts in `types/<domain>.type.ts` and never declare component prop types inline inside component files when shared/reusable.
-- Use discriminated unions for states that carry distinct payloads (e.g., `loading | empty | error | ready`).
-- Use named `function` declarations for exported components, hooks, and utilities (`export default` only for framework-required App Router files).
+## Purpose
+Guarantee compile-time type safety and prevent runtime surprises from unvalidated data.
+
+## Mandatory Requirements
+- Enforce strict TypeScript (`strict: true`); never use `any`, `@ts-ignore`, or `@ts-expect-error` without a documented upstream issue.
+- Type unchecked external inputs (API responses, URL params, form payloads, JSON) as `unknown` and narrow with Zod `safeParse` or an `is*` type predicate.
+- Prefer `type` over `interface` by default; use `interface` only when declaration merging or `extends` inheritance is genuinely required.
+- Keep shared domain and API contract types in `types/<domain>.type.ts`; never duplicate domain types across components.
+- Use discriminated unions for async/UI states (e.g., `{ status: "loading" } | { status: "empty" } | { status: "error"; messageBn: string } | { status: "ready"; data: T }`).
+- Use named `function` declarations for exported components, hooks, and utilities.
+
+## Prohibited Practices
+- Casting `as unknown as TargetType` to bypass type checking.
+- Declaring reusable component prop types or domain contracts inline inside UI component files.
+
+## Verification & Related Docs
+- **Check:** `npm run typecheck` (when configured) and grep for `: any`, `as any`, `@ts-ignore`.
+- **Related:** `04-validation-zod.md`, `06-api-contracts.md`.

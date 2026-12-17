@@ -2,7 +2,7 @@
 
 This file is the authoritative central instruction entry point for all AI coding agents operating in the **Arogdisha** repository.
 
-> **Authority & Precedence:** `.agents/rules/` are the single source of truth for engineering, TypeScript, component, security, and healthcare data rules. If a skill conflicts with `.agents/rules/`, **`.agents/rules/` win**. See [.agents/README.md](./.agents/README.md) for Antigravity, Codex, and Claude Code discovery compatibility.
+> **Authority & Precedence:** `.agents/rules/` (`00` through `16`) are the single source of truth for engineering, TypeScript, component, security, testing, accessibility, and healthcare data rules. If a skill conflicts with `.agents/rules/`, **`.agents/rules/` win**. See [.agents/README.md](./.agents/README.md) for Antigravity, Codex, and Claude Code discovery compatibility (root [CLAUDE.md](./CLAUDE.md) points here without duplicating rules).
 
 ---
 
@@ -17,13 +17,13 @@ Before starting any task, agents **must** read the relevant sections of:
 5. [CONTRIBUTING.md](./CONTRIBUTING.md)
 6. [SECURITY.md](./SECURITY.md)
 7. Relevant phase-specific documentation under [docs/](./docs/README.md)
-8. Applicable rules under `.agents/rules/` (`00-overview.md` through `13-healthcare-data-moderation.md`)
+8. Applicable rules under `.agents/rules/` (`00-overview.md` through `16-accessibility-responsive.md`)
 
 ---
 
 ## 2. Mandatory Execution Sequence
 
-Execute every engineering and documentation task in this order:
+Execute every engineering and documentation task in this order (see [.agents/ORCHESTRATION.md](./.agents/ORCHESTRATION.md) for per-task-category routing and sequential fallbacks):
 
 1. **Context loading:** Read root docs, active phase status, and `.agents/rules/`.
 2. **Architecture review:** Confirm module boundaries, shared contracts, and phase scope (invoke `architect` for structural changes).
@@ -39,25 +39,26 @@ Execute every engineering and documentation task in this order:
 
 ## 3. Rules, Agents & Skill Routing
 
-### Rules (`.agents/rules/` — Single Source of Truth)
+### Rules Index (`.agents/rules/` — Single Source of Truth)
 
-- Overview & Folder Structure: [00-overview.md](./.agents/rules/00-overview.md), [01-folder-structure.md](./.agents/rules/01-folder-structure.md)
-- Naming, Types & Zod: [02-naming-conventions.md](./.agents/rules/02-naming-conventions.md), [03-typescript-types.md](./.agents/rules/03-typescript-types.md), [04-validation-zod.md](./.agents/rules/04-validation-zod.md)
-- State, Components & Imports: [08-state-management.md](./.agents/rules/08-state-management.md), [09-components.md](./.agents/rules/09-components.md), [10-imports-exports.md](./.agents/rules/10-imports-exports.md)
-- Quality, Security & Git: [11-error-formatting-env.md](./.agents/rules/11-error-formatting-env.md), [12-git-workflow.md](./.agents/rules/12-git-workflow.md)
-- Healthcare & Moderation Guardrails: [13-healthcare-data-moderation.md](./.agents/rules/13-healthcare-data-moderation.md)
+- **Foundation & Structure:** [00-overview.md](./.agents/rules/00-overview.md), [01-folder-structure.md](./.agents/rules/01-folder-structure.md), [02-naming-conventions.md](./.agents/rules/02-naming-conventions.md)
+- **Types, Validation & Design:** [03-typescript-types.md](./.agents/rules/03-typescript-types.md), [04-validation-zod.md](./.agents/rules/04-validation-zod.md), [05-design-system-tokens.md](./.agents/rules/05-design-system-tokens.md)
+- **Contracts, Security & State:** [06-api-contracts.md](./.agents/rules/06-api-contracts.md), [07-security-privacy.md](./.agents/rules/07-security-privacy.md), [08-state-management.md](./.agents/rules/08-state-management.md)
+- **Components, Imports & Quality:** [09-components.md](./.agents/rules/09-components.md), [10-imports-exports.md](./.agents/rules/10-imports-exports.md), [11-error-formatting-env.md](./.agents/rules/11-error-formatting-env.md)
+- **Git, Domain & Assurance:** [12-git-workflow.md](./.agents/rules/12-git-workflow.md), [13-healthcare-data-moderation.md](./.agents/rules/13-healthcare-data-moderation.md), [14-testing-qa.md](./.agents/rules/14-testing-qa.md)
+- **Orchestration & Accessibility:** [15-agent-orchestration.md](./.agents/rules/15-agent-orchestration.md), [16-accessibility-responsive.md](./.agents/rules/16-accessibility-responsive.md)
 
 ### Agent Selection (`.agents/agents/`)
 
 | Agent | Role & Write Scope | When to Invoke |
 | --- | --- | --- |
-| `architect` | Read-only | Route ownership, contract boundaries, frontend-first decoupling, Cloudflare portability |
-| `ui-ux` | Scoped UI writes | Implementing Figma Page 1 UI with `shadcn/ui`, Lucide, semantic tokens, and WCAG 2.2 AA |
-| `debugger` | Diagnostic / minimal fix | Investigating build, runtime, TypeScript, lint, or test failures |
-| `reviewer` | Read-only (evidence-based) | Code/doc review for defects, strict types, ≤250-line limit, and test coverage |
-| `verifier` | Read-only (command checks) | Running format check, lint, typecheck, tests, build, and link validation |
-| `security-reviewer` | Read-only (evidence-based) | Auditing Google Auth, RBAC, ownership, PII/NID/medical exclusion, and secrets |
-| `healthcare-data-verifier` | Read-only (evidence-based) | Auditing `BR-030`–`BR-037` (no blood sales, multi-chamber independence, approved-only ratings, no maps/ETA, no fabrication) |
+| `architect` | Read-only | System/module boundaries, route ownership, contracts, Cloudflare portability, ADRs |
+| `ui-ux` | Scoped UI writes | Figma Page 1 UI with `shadcn/ui`, Lucide, semantic tokens, Bengali `Hind Siliguri`, WCAG 2.2 AA |
+| `debugger` | Diagnostic / minimal fix | Build, runtime, TypeScript, lint, or test failures + regression tests |
+| `reviewer` | Read-only (evidence-based) | Code/doc review for defects, strict types, ≤250-line limit, duplication, and test coverage |
+| `verifier` | Read-only (command checks) | Format check, lint, typecheck, tests, build, a11y/responsive, and link validation (`PASS`/`FAIL`/`BLOCKED`) |
+| `security-reviewer` | Read-only (evidence-based) | Google Auth, RBAC, IDOR, ownership, XSS/CSRF/injection, PII/NID/medical exclusion, secrets |
+| `healthcare-data-verifier` | Read-only (evidence-based) | `BR-030`–`BR-037` (no blood sales, multi-chamber independence, approved-only ratings, no maps/ETA, no fabrication) |
 
 ### Skill Routing (`.agents/skills/`)
 
@@ -133,7 +134,7 @@ All AI coding agents must follow this workflow for every task (kept aligned with
 - **Integration branch:** `develop`
 - **Production branch:** `main`
 
-### 5.1 Before Starting Every Task
+### 8.1 Before Starting Every Task
 
 1. Read `AGENTS.md`, `PROJECT_CONTEXT.md`, `PROJECT_ROADMAP.md`, and `DEVELOPMENT_PROGRESS.md`.
 2. Inspect the current Git branch, working tree, and remote configuration.
@@ -149,7 +150,7 @@ All AI coding agents must follow this workflow for every task (kept aligned with
    - `test/<test-name>`
 7. Never implement tasks directly on `main` or `develop`.
 
-### 5.2 Task Execution
+### 8.2 Task Execution
 
 - Analyze the requirements and inspect the existing implementation and relevant documentation.
 - Prepare an implementation plan and load applicable rules, skills, and agent configurations.
@@ -157,7 +158,7 @@ All AI coding agents must follow this workflow for every task (kept aligned with
 - Implement only the authorized task; avoid unrelated changes and unnecessary dependencies.
 - Update relevant documentation and `DEVELOPMENT_PROGRESS.md`.
 
-### 5.3 Review and Verification
+### 8.3 Review and Verification
 
 Before committing:
 
@@ -168,7 +169,7 @@ Before committing:
 - Validate Markdown links and references for documentation-only tasks.
 - Fix issues introduced by the task before proceeding.
 
-### 5.4 Commit
+### 8.4 Commit
 
 After successful verification:
 
@@ -176,12 +177,12 @@ After successful verification:
 - Stage only files related to the current task; never include unrelated user changes.
 - Create a meaningful [Conventional Commit](https://www.conventionalcommits.org/) (e.g., `docs: complete phase 03 design handoff`, `chore: configure agentic engineering foundation`, `feat: implement doctor directory`, `fix: resolve responsive navigation overflow`).
 
-### 5.5 Push and Pull Request
+### 8.5 Push and Pull Request
 
 - Push the task branch to GitHub with upstream tracking (`git push -u origin <branch>`).
 - Automatically create a pull request targeting `develop` with a clear summary, changes, verification results, known limitations, and relevant screenshots when available.
 
-### 5.6 Merge Policy
+### 8.6 Merge Policy
 
 - Check pull request status and required CI checks.
 - Merge into `develop` only when all required checks and approvals have passed and the task permits merging; if the task contains an explicit owner review gate, stop after creating the pull request.
