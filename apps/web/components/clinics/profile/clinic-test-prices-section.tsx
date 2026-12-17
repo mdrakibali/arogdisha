@@ -3,10 +3,12 @@ import { LinkButton } from "@arogdisha/ui/components/ui/button"
 
 interface ClinicTestPricesSectionProps {
   readonly tests: readonly ClinicTestPrice[]
+  readonly isDemo: boolean
 }
 
 export function ClinicTestPricesSection({
   tests,
+  isDemo,
 }: ClinicTestPricesSectionProps) {
   return (
     <section
@@ -20,10 +22,12 @@ export function ClinicTestPricesSection({
             id="clinic-test-prices-heading"
             className="text-2xl font-bold text-primary sm:text-3xl"
           >
-            সেবা, পরীক্ষা ও প্রকাশিত মূল্য
+            {isDemo ? "সেবা, পরীক্ষা ও ডেমো মূল্য" : "সেবা, পরীক্ষা ও প্রকাশিত মূল্য"}
           </h2>
           <p className="text-base text-muted-foreground">
-            যাচাইকৃত মূল্য ও পরীক্ষার পদ্ধতি পাওয়া গেলে এখানে দেখানো হবে।
+            {isDemo
+              ? "নমুনা পরীক্ষার মূল্য বাংলাদেশি টাকায়।"
+              : "যাচাইকৃত মূল্য ও পরীক্ষার পদ্ধতি এখানে দেখানো হবে।"}
           </p>
           <p className="text-sm text-muted-foreground">
             পরীক্ষাগুলোও কেবল নকশার উদাহরণ; প্রতিষ্ঠানের সেবার তালিকা নয়।
@@ -41,7 +45,7 @@ export function ClinicTestPricesSection({
                   পরীক্ষা
                 </th>
                 <th scope="col" className="w-[28%] px-3 py-3 sm:px-4">
-                  প্রকাশিত মূল্য
+                  {isDemo ? "ডেমো মূল্য" : "প্রকাশিত মূল্য"}
                 </th>
                 <th scope="col" className="w-[30%] px-3 py-3 sm:px-4">
                   উৎস ও যাচাই
@@ -64,9 +68,11 @@ export function ClinicTestPricesSection({
                       : `৳${test.priceBdt} / ${test.unit}`}
                   </td>
                   <td className="break-words px-3 py-3 text-sm text-muted-foreground sm:px-4 sm:text-base">
-                    {test.source && test.lastVerifiedAt
-                      ? `${test.source} · ${test.lastVerifiedAt}`
-                      : "তথ্য পাওয়া যায়নি"}
+                    {isDemo
+                      ? "ডেমো তথ্য"
+                      : test.source && test.lastVerifiedAt
+                        ? `${test.source} · ${test.lastVerifiedAt}`
+                        : "তথ্য পাওয়া যায়নি"}
                   </td>
                 </tr>
               ))}
@@ -75,8 +81,9 @@ export function ClinicTestPricesSection({
         </div>
 
         <p className="text-sm text-muted-foreground sm:text-base">
-          মূল্য পাওয়া না গেলে সেটিকে শূন্য ধরা হয় না। সেবা ও মূল্য প্রতিষ্ঠানের সঙ্গে
-          সরাসরি নিশ্চিত করুন।
+          {isDemo
+            ? "এই মূল্যগুলো নকশা পরীক্ষার জন্য; বাস্তব ফি হিসেবে ব্যবহার করবেন না।"
+            : "মূল্য পাওয়া না গেলে সেটিকে শূন্য ধরা হয় না। সেবা ও মূল্য সরাসরি নিশ্চিত করুন।"}
         </p>
         <div className="flex flex-wrap gap-3">
           <LinkButton href="/clinics" variant="outline" size="lg">

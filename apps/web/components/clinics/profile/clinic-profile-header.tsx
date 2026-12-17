@@ -40,8 +40,7 @@ export function ClinicProfileHeader({ clinic }: ClinicProfileHeaderProps) {
             {clinic.name}
           </h1>
           <p className="max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            প্রতিষ্ঠানের সেবা, পরীক্ষার মূল্য ও যোগাযোগের তথ্য যাচাই করা হলে এখানে
-            প্রকাশ করা হবে।
+            প্রতিষ্ঠানের পরিচিতি, পরীক্ষার মূল্য ও যোগাযোগের তথ্য।
           </p>
         </div>
 
@@ -66,7 +65,7 @@ export function ClinicProfileHeader({ clinic }: ClinicProfileHeaderProps) {
               {clinic.isSample ? `${clinic.area} — নমুনা এলাকা` : clinic.area}
             </p>
             <p className="text-base text-foreground">
-              DGHS নিবন্ধন কোড: {clinic.dghsCode ?? "তথ্য পাওয়া যায়নি"}
+              DGHS নিবন্ধন কোড: {clinic.dghsCode ?? "যাচাইাধীন"}
             </p>
             {clinic.mapsUrl ? (
               <LinkButton
@@ -80,7 +79,7 @@ export function ClinicProfileHeader({ clinic }: ClinicProfileHeaderProps) {
               </LinkButton>
             ) : (
               <p className="text-sm text-muted-foreground">
-                মানচিত্রের তথ্য পাওয়া যায়নি।
+                ডেমো প্রতিষ্ঠানের জন্য বাস্তব মানচিত্র লিংক নেই।
               </p>
             )}
           </div>

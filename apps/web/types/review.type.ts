@@ -8,8 +8,14 @@ export type PublishedReviewItem = {
   readonly createdAtLabel: string
 }
 
+/** Illustrative fixtures, never supplied to the approved-only data source. */
+export type DemoReviewItem = PublishedReviewItem & {
+  readonly kind: "demo"
+}
+
 export type PublicReviewsSectionProps = {
   readonly approvedReviews: readonly PublishedReviewItem[]
+  readonly demoReviews?: readonly DemoReviewItem[]
   readonly headingId: string
   readonly showReviewActions?: boolean
 }

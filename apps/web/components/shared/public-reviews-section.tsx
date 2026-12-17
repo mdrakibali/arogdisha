@@ -16,9 +16,12 @@ function toBengaliNumber(value: number | string): string {
 
 export function PublicReviewsSection({
   approvedReviews,
+  demoReviews,
   headingId,
   showReviewActions = false,
 }: PublicReviewsSectionProps) {
+  const isDemo = demoReviews !== undefined
+  const visibleReviews = demoReviews ?? approvedReviews
   const counts: Record<1 | 2 | 3 | 4 | 5, number> = {
     1: 0,
     2: 0,
@@ -28,12 +31,12 @@ export function PublicReviewsSection({
   }
   let totalRating = 0
 
-  for (const review of approvedReviews) {
+  for (const review of visibleReviews) {
     counts[review.rating] += 1
     totalRating += review.rating
   }
 
-  const total = approvedReviews.length
+  const total = visibleReviews.length
   const average = total > 0 ? (totalRating / total).toFixed(1) : null
 
   return (
@@ -52,7 +55,9 @@ export function PublicReviewsSection({
               রেটিং ও মানুষের রিভিউ
             </h2>
             <p className="text-base text-muted-foreground">
-              কেবল অনুমোদিত রিভিউ থেকে রেটিং গণনা করা হয়।
+              {isDemo
+                ? "ডেমো রেটিং ও রিভিউ — বাস্তব ব্যবহারকারীর অভিজ্ঞতা নয়।"
+                : "কেবল অনুমোদিত রিভিউ থেকে রেটিং গণনা করা হয়।"}
             </p>
           </div>
           {showReviewActions && (
@@ -89,7 +94,7 @@ export function PublicReviewsSection({
               ))}
             </div>
             <p className="text-base font-medium text-muted-foreground">
-              {toBengaliNumber(total)}টি অনুমোদিত রিভিউ
+              {toBengaliNumber(total)}টি {isDemo ? "ডেমো" : "অনুমোদিত"} রিভিউ
             </p>
             <div className="flex flex-col gap-2 pt-1">
               {([5, 4, 3, 2, 1] as const).map((starKey) => {
@@ -102,7 +107,9 @@ export function PublicReviewsSection({
                     key={starKey}
                     className="flex items-center gap-2.5 text-sm text-muted-foreground sm:text-base"
                   >
-                    <span className="w-9 shrink-0">{toBengaliNumber(starKey)} ★</span>
+                    <span className="w-9 shrink-0">
+                      {toBengaliNumber(starKey)} ★
+                    </span>
                     <div className="h-2 flex-1 overflow-hidden rounded-full bg-border">
                       <div
                         className="h-full rounded-full bg-action"
@@ -119,8 +126,10 @@ export function PublicReviewsSection({
           </div>
 
           <div className="flex flex-col gap-4 rounded-xl border border-border bg-background p-6 lg:col-span-8">
-            <h3 className="text-2xl font-bold text-primary">প্রকাশিত রিভিউ</h3>
-            {approvedReviews.length === 0 ? (
+            <h3 className="text-2xl font-bold text-primary">
+              {isDemo ? "ডেমো রিভিউ" : "প্রকাশিত রিভিউ"}
+            </h3>
+            {visibleReviews.length === 0 ? (
               <div className="flex flex-col items-start gap-3">
                 <p className="text-base text-muted-foreground">
                   এখনো কোনো অনুমোদিত রিভিউ প্রকাশিত হয়নি। রিভিউ জমা দেওয়ার
@@ -133,7 +142,7 @@ export function PublicReviewsSection({
                 )}
               </div>
             ) : (
-              approvedReviews.map((review) => (
+              visibleReviews.map((review) => (
                 <article
                   key={review.id}
                   className="flex flex-col gap-2 rounded-xl border border-border bg-muted/50 p-4"
@@ -174,8 +183,9 @@ export function PublicReviewsSection({
         </div>
 
         <p className="text-sm text-muted-foreground sm:text-base">
-          রিভিউ চিকিৎসার গুণমানের প্রমাণ নয়। প্রকাশের আগে প্রতিটি রিভিউ যাচাই করা
-          হয়।
+          {isDemo
+            ? "এগুলো UI পরীক্ষার জন্য কাল্পনিক রিভিউ; কোনো বাস্তব প্রতিষ্ঠান বা চিকিৎসার মূল্যায়ন নয়।"
+            : "রিভিউ চিকিৎসার গুণমানের প্রমাণ নয়। প্রকাশের আগে প্রতিটি রিভিউ যাচাই করা হয়।"}
         </p>
       </div>
     </section>

@@ -3,8 +3,9 @@ import type {
   ClinicProfileDetail,
   ClinicFilterOption,
   ClinicSortOption,
-  ClinicTestPrice,
 } from "@/types/clinic.type"
+
+import { createClinicDemoDetails } from "@/mocks/clinic-demo.mock"
 
 export const CLINIC_CATEGORY_FILTERS: readonly ClinicFilterOption[] = [
   { id: "x-ray", label: "X-ray" },
@@ -41,7 +42,7 @@ export const CLINIC_SORT_OPTIONS: readonly ClinicSortOption[] = [
 export const CLINIC_DIRECTORY_ITEMS: readonly ClinicProfileDetail[] = [
   {
     id: "sample-diagnostic-1",
-    name: "নমুনা ডায়াগনস্টিক প্রতিষ্ঠান ১",
+    name: "সুবর্ণ ডায়াগনস্টিক (ডেমো)",
     area: "ঠাকুরগাঁও সদর",
     areaKey: "sadar",
     category: "diagnostic",
@@ -53,11 +54,16 @@ export const CLINIC_DIRECTORY_ITEMS: readonly ClinicProfileDetail[] = [
     imageSrc: "/images/clinics/diagnostic-room-1.webp",
     imageAlt: "ডায়াগনস্টিক ল্যাবের প্রতীকী ছবি",
     mapsUrl: null,
+    ...createClinicDemoDetails(
+      "sample-diagnostic-1",
+      "ঠাকুরগাঁও সদর",
+      0,
+    ),
     approvedReviews: [],
   },
   {
     id: "sample-diagnostic-2",
-    name: "নমুনা ডায়াগনস্টিক প্রতিষ্ঠান ২",
+    name: "প্রভাত ডায়াগনস্টিক (ডেমো)",
     area: "ঠাকুরগাঁও সদর",
     areaKey: "sadar",
     category: "diagnostic",
@@ -69,11 +75,16 @@ export const CLINIC_DIRECTORY_ITEMS: readonly ClinicProfileDetail[] = [
     imageSrc: "/images/clinics/diagnostic-room-2.webp",
     imageAlt: "ডায়াগনস্টিক সেন্টারের প্রতীকী ছবি",
     mapsUrl: null,
+    ...createClinicDemoDetails(
+      "sample-diagnostic-2",
+      "ঠাকুরগাঁও সদর",
+      1,
+    ),
     approvedReviews: [],
   },
   {
     id: "sample-diagnostic-3",
-    name: "নমুনা ডায়াগনস্টিক প্রতিষ্ঠান ৩",
+    name: "নবদিগন্ত ডায়াগনস্টিক (ডেমো)",
     area: "তাঁতিপাড়া, ঠাকুরগাঁও সদর",
     areaKey: "sadar",
     category: "diagnostic",
@@ -85,33 +96,11 @@ export const CLINIC_DIRECTORY_ITEMS: readonly ClinicProfileDetail[] = [
     imageSrc: "/images/clinics/diagnostic-room-1.webp",
     imageAlt: "ডায়াগনস্টিক সেন্টারের প্রতীকী ছবি",
     mapsUrl: null,
+    ...createClinicDemoDetails(
+      "sample-diagnostic-3",
+      "তাঁতিপাড়া, ঠাকুরগাঁও সদর",
+      2,
+    ),
     approvedReviews: [],
-  },
-] as const
-
-export const CLINIC_TEST_PRICES: readonly ClinicTestPrice[] = [
-  {
-    testName: "CBC",
-    method: null,
-    priceBdt: null,
-    unit: null,
-    source: null,
-    lastVerifiedAt: null,
-  },
-  {
-    testName: "Chest X-ray",
-    method: "PA",
-    priceBdt: null,
-    unit: null,
-    source: null,
-    lastVerifiedAt: null,
-  },
-  {
-    testName: "আলট্রাসনোগ্রাম",
-    method: null,
-    priceBdt: null,
-    unit: null,
-    source: null,
-    lastVerifiedAt: null,
   },
 ] as const

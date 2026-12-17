@@ -10,3 +10,17 @@ export interface FilterGroupConfig {
   readonly selectedIds: readonly string[]
   readonly onToggle: (id: string) => void
 }
+
+export type DirectorySearchProps = {
+  readonly headingId: string
+  readonly breadcrumb: string
+  readonly title: string
+  readonly description: string
+  readonly searchLabel: string
+  readonly searchQuery: string
+  readonly selectedArea: string
+  readonly areaOptions: readonly { readonly value: string; readonly label: string }[]
+  readonly onSearchQueryChange: (value: string) => void
+  readonly onAreaChange: (value: string) => void
+  readonly onSearchSubmit: () => void
+}

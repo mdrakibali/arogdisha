@@ -65,6 +65,7 @@
 
 - **Clinic directory UI (`feature/clinics-directory-figma`)**: Implementing Figma Page 1 node `21:647` at `/clinics`, with verified 390px and 768px responsive patterns, separated clinic types/mocks, filter cards, external Google Maps links, and a `/clinics/[slug]` detail route.
 - **Clinic detail rating UI:** Added the shared doctor-style rating summary, five-star distribution, approved-only published-review panel and empty state for Figma node `21:785`. Prototype clinics have no approved reviews; review submission remains disabled until the authorized workflow exists.
+- **Clinic demo fixtures and reuse:** Added explicitly fictional clinic names, contact details, prices and demo reviews, separate from approved records. Homepage preview records now derive from the clinic and doctor fixtures rather than duplicate them. Runtime verification pending.
 - **Phase 04B Owner Review (`chore/phase-04b-frontend-foundation`):** Foundation implementation is complete locally and awaiting PR checks/review before Phase 05 page work.
 
 ---

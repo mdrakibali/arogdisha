@@ -1,5 +1,5 @@
 import type { FilterOption } from "@/types/filter.type"
-import type { PublishedReviewItem } from "@/types/review.type"
+import type { DemoReviewItem, PublishedReviewItem } from "@/types/review.type"
 
 export type ClinicFilterOption = FilterOption
 
@@ -29,8 +29,18 @@ export interface ClinicDirectoryItem {
   readonly mapsUrl: string | null
 }
 
+export type ClinicContactDetails = {
+  readonly address: string
+  readonly phoneDisplay: string
+  readonly email: string
+  readonly openingHours: string
+}
+
 export interface ClinicProfileDetail extends ClinicDirectoryItem {
   readonly approvedReviews: readonly PublishedReviewItem[]
+  readonly demoReviews: readonly DemoReviewItem[]
+  readonly contact: ClinicContactDetails
+  readonly testPrices: readonly ClinicTestPrice[]
 }
 
 export interface ClinicTestPrice {

@@ -5,40 +5,58 @@ import {
   CardTitle,
 } from "@arogdisha/ui/components/ui/card"
 
-export function ClinicContactSection() {
+import type { ClinicContactDetails } from "@/types/clinic.type"
+
+type ClinicContactSectionProps = {
+  readonly contact: ClinicContactDetails
+}
+
+export function ClinicContactSection({ contact }: ClinicContactSectionProps) {
   return (
     <section
-      aria-label="ঠিকানা, যোগাযোগ ও তথ্য সংশোধন"
+      aria-label="ঠিকানা ও যোগাযোগ"
       className="bg-muted py-9 md:py-12"
     >
-      <div className="container grid gap-4 md:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>ঠিকানা ও যোগাযোগ</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-3">
-            <p className="text-base text-muted-foreground">
-              ঠিকানা, ফোন ও খোলার সময়: তথ্য পাওয়া যায়নি।
-            </p>
-            <p className="text-sm text-muted-foreground">
-              এই নমুনা রেকর্ডে কোনো যোগাযোগের তথ্য যোগ করা হয়নি।
-            </p>
-          </CardContent>
-        </Card>
+      <div className="container flex flex-col gap-4">
+        <p className="text-sm text-muted-foreground" role="note">
+          ডেমো যোগাযোগের তথ্য — বাস্তব ঠিকানা, ফোন বা সময়সূচি নয়।
+        </p>
+        <div className="grid gap-4 md:grid-cols-2">
+          <Card>
+            <CardHeader>
+              <CardTitle>ঠিকানা ও যোগাযোগ</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <dl className="space-y-3 text-base text-foreground">
+                <div>
+                  <dt className="font-semibold text-primary">ঠিকানা</dt>
+                  <dd>{contact.address}</dd>
+                </div>
+                <div>
+                  <dt className="font-semibold text-primary">ফোন</dt>
+                  <dd className="break-words">{contact.phoneDisplay}</dd>
+                </div>
+                <div>
+                  <dt className="font-semibold text-primary">ইমেইল</dt>
+                  <dd className="break-all">{contact.email}</dd>
+                </div>
+              </dl>
+            </CardContent>
+          </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>তথ্য সংশোধন</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-3">
-            <p className="text-base text-muted-foreground">
-              প্রতিষ্ঠান-সংক্রান্ত তথ্য যাচাই হলে সংশোধনের ব্যবস্থা এখানে যুক্ত হবে।
-            </p>
-            <p className="text-sm text-muted-foreground">
-              এই নমুনা পৃষ্ঠায় তথ্য জমা দেওয়ার সুবিধা চালু নেই।
-            </p>
-          </CardContent>
-        </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>সময় ও নিবন্ধন</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3 text-base text-foreground">
+              <p className="font-semibold text-primary">প্রতিদিন খোলা</p>
+              <p>{contact.openingHours}</p>
+              <p className="text-sm text-muted-foreground">
+                সময়সূচি নমুনা মাত্র; প্রকৃত লাইসেন্স ও নিবন্ধন যাচাই করা হয়নি।
+              </p>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </section>
   )

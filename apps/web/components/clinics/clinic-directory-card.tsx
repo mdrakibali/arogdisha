@@ -37,7 +37,7 @@ export function ClinicDirectoryCard({ clinic }: ClinicDirectoryCardProps) {
         <p className="text-base text-foreground">
           {clinic.dghsCode
             ? `DGHS রেজিস্ট্রি কোড: ${clinic.dghsCode}`
-            : "DGHS রেজিস্ট্রি কোড: তথ্য পাওয়া যায়নি"}
+            : "DGHS রেজিস্ট্রি কোড: যাচাইাধীন"}
         </p>
         <p className="text-sm text-muted-foreground">
           অবস্থান ও সেবার তথ্য যাচাই করা হয়নি।
@@ -66,7 +66,7 @@ export function ClinicDirectoryCard({ clinic }: ClinicDirectoryCardProps) {
           </LinkButton>
         ) : (
           <p className="px-2 text-center text-sm text-muted-foreground">
-            মানচিত্রের তথ্য পাওয়া যায়নি
+            ডেমো প্রতিষ্ঠানের মানচিত্র নেই
           </p>
         )}
       </div>

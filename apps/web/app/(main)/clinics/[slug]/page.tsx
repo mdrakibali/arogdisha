@@ -6,7 +6,7 @@ import { ClinicProfileHeader } from "@/components/clinics/profile/clinic-profile
 import { ClinicReviewsSection } from "@/components/clinics/profile/clinic-reviews-section"
 import { ClinicSourceSection } from "@/components/clinics/profile/clinic-source-section"
 import { ClinicTestPricesSection } from "@/components/clinics/profile/clinic-test-prices-section"
-import { CLINIC_DIRECTORY_ITEMS, CLINIC_TEST_PRICES } from "@/mocks/clinic.mock"
+import { CLINIC_DIRECTORY_ITEMS } from "@/mocks/clinic.mock"
 
 interface ClinicDetailPageProps {
   readonly params: Promise<{ slug: string }>
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: ClinicDetailPageProps) {
 
   return {
     title: clinic
-      ? `${clinic.name} — নমুনা | আরোগদিশা`
+      ? `${clinic.name} | আরোগদিশা`
       : "ক্লিনিকের তথ্য | আরোগদিশা",
   }
 }
@@ -54,11 +54,14 @@ export default async function ClinicDetailPage({
   return (
     <>
       <ClinicProfileHeader clinic={clinic} />
-      <ClinicTestPricesSection tests={CLINIC_TEST_PRICES} />
-      <ClinicContactSection />
+      <ClinicTestPricesSection tests={clinic.testPrices} isDemo={clinic.isSample} />
+      <ClinicContactSection contact={clinic.contact} />
       <ClinicDoctorsSection />
-      <ClinicReviewsSection approvedReviews={clinic.approvedReviews} />
-      <ClinicSourceSection />
+      <ClinicReviewsSection
+        approvedReviews={clinic.approvedReviews}
+        demoReviews={clinic.isSample ? clinic.demoReviews : undefined}
+      />
+      <ClinicSourceSection isDemo={clinic.isSample} />
     </>
   )
 }

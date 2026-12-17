@@ -1,4 +1,8 @@
-export function ClinicSourceSection() {
+type ClinicSourceSectionProps = {
+  readonly isDemo: boolean
+}
+
+export function ClinicSourceSection({ isDemo }: ClinicSourceSectionProps) {
   return (
     <section
       aria-labelledby="clinic-source-heading"
@@ -12,7 +16,9 @@ export function ClinicSourceSection() {
           তথ্যের উৎস
         </h2>
         <p className="text-base text-muted-foreground">
-          এই নমুনা তথ্যের জন্য কোনো যাচাইকৃত উৎস নেই।
+          {isDemo
+            ? "আরোগদিশা UI ডেমো ডেটাসেট — নাম, যোগাযোগ, মূল্য ও রিভিউ কাল্পনিক।"
+            : "যাচাইকৃত উৎস সংযুক্ত হলে এখানে প্রকাশ করা হবে।"}
         </p>
       </div>
     </section>
