@@ -13,8 +13,8 @@
 - **Error Envelope:** `{ error: { code, messageBn, messageEn, details? } }` (never expose stack traces).
 - **Nullable / Unavailable Data:** Missing prices or schedules must be `null` (never `0` or `"N/A"`).
 - **Verification Metadata:** Every public record includes `source`, `lastVerifiedAt` (ISO-8601 UTC), and `isStale` (boolean/hint).
-- **Money & Coordinates:** `{ amount: number | null, currency: "BDT", unit: string }` and `{ lat: number, lng: number }`.
-- **Public vs. Restricted Fields:** Public responses strictly exclude `PENDING` submissions, internal moderator notes, and contributor PII.
+- **Directions & Coordinates:** Facility addresses include an optional external Google Maps URL (`googleMapsUrl`); never return fabricated distances or ETAs.
+- **Public vs. Restricted Fields:** Public responses strictly exclude `PENDING` submissions, staged edits, unapproved reviews, restricted complaints, internal moderator notes, and contributor PII.
 
 ---
 
@@ -22,18 +22,20 @@
 
 | Operation | Consumer | Input / Filters / Sort / Pagination | Expected Output | Auth / RBAC | Error Cases | Freshness & Privacy | Feature / FR |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **List / Search Hospitals** | Web, Android | `district`, `upazila`, `q`, `page`, `limit`; sort by name/distance | Paginated published hospital summaries + verification metadata | Public (`Guest`) | `400` invalid query | Published only; no PII | `FEAT-HOSP-001`, `FR-001` |
-| **Get Hospital Details & Guide** | Web, Android | `facilityId` | Profile, departments, OPD hours, wayfinding steps, official fees | Public (`Guest`) | `404` not found | Explicit `null` for missing sections | `FEAT-HOSP-002`, `FR-002` |
-| **List / Filter Doctors** | Web, Android | `specialty`, `facilityId`, `q`, pagination | Doctor summaries + affiliations | Public (`Guest`) | `400` invalid filter | Published only | `FEAT-DOC-001`, `FR-004` |
-| **Get Doctor Details & Schedules** | Web, Android | `doctorId` | Profile + schedules with `lastVerifiedAt` & disclaimer | Public (`Guest`) | `404` not found | `isStale` flag if expired | `FEAT-DOC-002`, `FR-005` |
-| **List Diagnostic Centers & Tests** | Web, Android | `q`, `category`, `upazila`, pagination | Centers or standardized `MedicalTest` catalog | Public (`Guest`) | `400` invalid query | Published only | `FEAT-DIAG-001`–`002`, `FR-007`–`008` |
-| **Compare Diagnostic Test Prices** | Web, Android | `testId`, `district`; sort by `price_asc` / `distance` / `name` | Equivalent offerings with `amount`, `unit`, `source`, `lastVerifiedAt` | Public (`Guest`) | `404` test not found | `amount: null` if unavailable; neutral sort | `FEAT-DIAG-003`, `FR-009` |
-| **List Pharmacies & Medicines (R1.5)** | Web, Android | `q`, `openNow`, `upazila`, pagination | Pharmacy list (R1.0) + DGDA medicine MRP (R1.5) | Public (`Guest`) | `400` invalid filter | Separate MRP vs. reported price | `FEAT-PHARM-001`–`002`, `FR-010`–`011` |
-| **Nearby Location Discovery** | Web, Android | `lat`, `lng`, `radiusKm`, `type` (optional GPS) | Facilities sorted by distance | Public (`Guest`) | `400` invalid coords | Do **not** persist user GPS | `FEAT-MAP-002`, `FR-012` |
-| **Global Search** | Web, Android | `q` (BN/EN), `limit` | Grouped results (hospitals, doctors, tests, pharmacies) | Public (`Guest`) | `400` empty query | Published only | `FEAT-SEARCH-001`, `FR-013` |
-| **Get Emergency Contacts & Guides** | Web, Android | `district` | `16263`, `999`, local verified numbers, GRS guides | Public (`Guest`) | `500` fallback to local | Always cacheable offline | `FEAT-ASSIST-001`–`002`, `FR-014`–`015` |
-| **Submit Correction Request** | Web, Android | `targetType`, `targetId`, `field`, `proposedValue`, `note`, `turnstileToken` | `{ submissionId, status: "PENDING" }` | Public + Turnstile | `400` validation, `429` rate limit | Strip/reject PII; never auto-publish | `FEAT-COMM-001`, `FR-016`–`017` |
-| **Admin Auth & Moderation Queue** | Admin Portal | Credentials / `status=PENDING`, `page` | Session + pending submissions + audit trail | `Moderator`, `Admin`, `SuperAdmin` | `401`, `403`, `409` conflict | Audit logged (`BR-028`) | `FEAT-ADMIN-001`–`003`, `FR-019`–`021` |
+| **List / Search Hospitals** | Web *(Android deferred)* | `district=thakurgaon`, `upazila`, `q`, `page`, `limit` | Paginated published hospital summaries + verification metadata + `googleMapsUrl` | Public (`Guest`) | `400` invalid query | Published only; no PII | `FEAT-HOSP-001`, `FR-001` |
+| **Get Hospital Details & Guide** | Web | `facilityId` | Profile, departments, OPD hours, wayfinding steps, official fees | Public (`Guest`) | `404` not found | Explicit `null` for missing sections | `FEAT-HOSP-002`, `FR-002` |
+| **List / Filter Doctors** | Web | `specialty`, `upazila`, `facilityId`, `q`, pagination | Doctor summaries + controlled specialty + chambers + approved rating summary | Public (`Guest`) | `400` invalid filter | Published only | `FEAT-DOC-001`, `FR-004` |
+| **Get Doctor Details & Chambers** | Web | `doctorId` | Profile + independent chambers (days, slots, fees, contacts, `lastVerifiedAt`, verification history) + approved reviews | Public (`Guest`) | `404` not found | `isStale` flag if expired | `FEAT-DOC-002`, `FR-005` |
+| **List Clinics, Diagnostics & Tests** | Web | `q`, `category`, `upazila`, pagination | Clinic/diagnostic summaries (services + tests) or standardized `MedicalTest` catalog | Public (`Guest`) | `400` invalid query | Published only | `FEAT-DIAG-001`–`002`, `FR-007`–`008` |
+| **Compare Diagnostic Test Prices** | Web | `testId`, `upazila`; sort by `price_asc` / `name` | Equivalent offerings with `amount`, `unit`, `source`, `lastVerifiedAt` | Public (`Guest`) | `404` test not found | `amount: null` if unavailable; neutral sort | `FEAT-DIAG-003`, `FR-009` |
+| **List Blood Banks & Ambulances** | Web | `upazila`, `serviceType`, `q`, pagination | Blood banks (transfusion services, tests, service fees — no blood sales) & ambulances | Public (`Guest`) | `400` invalid query | Explicit non-sale disclaimer | `FEAT-BLOOD-001`, `FEAT-AMB-001`, `FR-026`–`027` |
+| **List Pharmacies & Medicines (R1.5)** | Web | `q`, `openNow`, `upazila`, pagination | Pharmacy list (R1.0) + DGDA medicine MRP (R1.5) | Public (`Guest`) | `400` invalid filter | Separate MRP vs. reported price | `FEAT-PHARM-001`–`002`, `FR-010`–`011` |
+| **Global Search** | Web | `q` (BN/EN), `limit` | Grouped results (hospitals, doctors, clinics, blood banks, pharmacies, ambulances, tests) | Public (`Guest`) | `400` empty query | Published only | `FEAT-SEARCH-001`, `FR-013` |
+| **Get Emergency Contacts & Guides** | Web | `district=thakurgaon` | `16263`, `999`, local verified numbers, GRS guides | Public (`Guest`) | `500` fallback to static | Non-dispatch disclaimer | `FEAT-ASSIST-001`–`002`, `FR-014`–`015` |
+| **Submit / Track / Edit / Withdraw / Resubmit Contribution** | Web | `category` (6 allowed), `payload`, optional `targetId` | `{ contributionId, status: "PENDING" }` or user's contribution list | `User`, `Trusted Contributor` (Google Auth) | `401`, `400`, `409`, `429` | Live record preserved until approved | `FEAT-COMM-001`–`002`, `FR-016`, `FR-028`–`029` |
+| **Submit / Read Ratings & Reviews** | Web | `targetType` (`doctor`/`clinic`/`blood_bank`), `targetId`, `rating`, `comment` | Approved reviews list + approved-only aggregate; `PENDING` on submit | Read: `Guest`; Write: `User` (Google Auth) | `401`, `400` | Approved-only avg (`BR-035`) | `FEAT-REV-001`, `FR-030` |
+| **Submit Complaint** | Web | `targetType`, `targetId`, `category`, `details` | `{ complaintId, status: "PENDING" }` (restricted) | `User` (Google Auth) | `401`, `400` | Strictly non-public (`BR-036`) | `FEAT-COMM-003`, `FR-018` |
+| **Admin Auth, Moderation, Delegation & Audit** | Admin Portal | Credentials / `queueType` (`contributions`/`reviews`/`complaints`), `delegateRole` | Session + separate queues + delegation + immutable audit trail | `Verifier`, `Moderator`, `Admin` | `401`, `403`, `409` | Audit logged (`BR-028`) | `FEAT-ADMIN-001`–`006`, `FR-019`–`021`, `FR-031` |
 
 ---
 

@@ -12,8 +12,8 @@
 
 ## Current Phase
 
-- **Active Phase:** Phase 02 — Requirements Engineering (`IN_REVIEW`)
-- **Milestone Status:** Phase 01 Discovery Foundation: `COMPLETED` | Phase 01 Field Validation (Milestone B): `NOT_STARTED` (**DEFERRED** to Phase 07) | Phase 02 Requirements Baseline: `IN_REVIEW`
+- **Active Phase:** Phase 02 (Requirements Reconciliation) & Phase 03 (Product Design and UI/UX) — `IN_REVIEW`
+- **Milestone Status:** Phase 01 Discovery Foundation: `COMPLETED` | Phase 01 Field Validation (Milestone B): `NOT_STARTED` (**DEFERRED** to Phase 07) | Phase 02 Reconciled Requirements: `IN_REVIEW` | Phase 03 Design Handoff: `IN_REVIEW` | Android Track (Phase 06): `DEFERRED` *(proposed amendment)*
 
 ---
 
@@ -23,11 +23,11 @@
 | --- | --- | --- |
 | Phase 00 | Project Initialization & Documentation Foundation | `COMPLETED` |
 | Phase 01 | Product Discovery and Research | `COMPLETED` *(with deferred field validation)* |
-| Phase 02 | Requirements Engineering | `IN_REVIEW` |
-| Phase 03 | Product Design and UI/UX | `NOT_STARTED` |
+| Phase 02 | Requirements Engineering | `IN_REVIEW` *(reconciled)* |
+| Phase 03 | Product Design and UI/UX | `IN_REVIEW` |
 | Phase 04 | Frontend Engineering Foundation | `NOT_STARTED` |
 | Phase 05 | Web Frontend Development | `NOT_STARTED` |
-| Phase 06 | Android Frontend Development | `NOT_STARTED` |
+| Phase 06 | Android Frontend Development | `DEFERRED` *(proposed amendment)* |
 | Phase 07 | Admin Frontend and Product Validation | `NOT_STARTED` |
 | Phase 08 | Backend System Architecture | `NOT_STARTED` |
 | Phase 09 | Backend Development | `NOT_STARTED` |
@@ -48,14 +48,15 @@
 
 ---
 
-- **Phase 02 — Requirements Engineering (`IN_REVIEW`):** Created 16 requirements documents in `docs/02-requirements/` (`PRD.md`, `MVP_SCOPE.md`, `FEATURE_MATRIX.md`, `FUNCTIONAL_REQUIREMENTS.md`, `NON_FUNCTIONAL_REQUIREMENTS.md`, `SRS.md`, `BUSINESS_RULES.md`, `USER_ROLES.md`, `USER_STORIES.md`, `ACCEPTANCE_CRITERIA.md`, `DOMAIN_MODEL.md`, `API_CONTRACT_OVERVIEW.md`, `SUCCESS_METRICS.md`, `RISK_REGISTER.md`, `REQUIREMENTS_TRACEABILITY.md`, `REQUIREMENTS_REPORT.md`).
+- **Phase 02 — Requirements Engineering (`IN_REVIEW` — Reconciled):** Updated all 16 requirements documents in `docs/02-requirements/` (`PR-001`–`PR-013`, `35 FEAT-*`, `FR-001`–`FR-031`, `NFR-001`–`NFR-026`, `BR-001`–`BR-037`, `US-001`–`US-015`, `AC-001`–`AC-046`, `MET-001`–`MET-013`, `REQ-RISK-001`–`REQ-RISK-020`) to reflect Thakurgaon-only scope, Web & Admin priority, Android deferral, Google Auth, multi-chamber doctors, clinics, blood banks (fees only), ambulances, external Google Maps links, approved-only reviews, separate complaint moderation, and role delegation.
+- **Phase 03 — Product Design and UI/UX (`IN_REVIEW`):** Inspected Figma `ewARX3sibODOaRUj6nbbR4` (`Page 1`, `0:1`) and created all 14 design handoff documents in `docs/03-design/` (`README.md`, `DESIGN_SYSTEM.md`, `DESIGN_INVENTORY.md`, `INFORMATION_ARCHITECTURE.md`, `ROUTE_MAP.md`, `USER_FLOWS.md`, `COMPONENT_INVENTORY.md`, `RESPONSIVE_DESIGN.md`, `ACCESSIBILITY_GUIDELINES.md`, `FIGMA_HANDOFF.md`, `DESIGN_ASSETS.md`, `DESIGN_QA_CHECKLIST.md`, `ADMIN_DESIGN.md`, `DESIGN_REPORT.md`).
+- **Phase 04 Preparation (`IN_REVIEW`):** Audited `mdrakibali/zentonest-web` (`main`) and `rumman52/Outcome0S` (`development`) read-only and created [AGENT_MIGRATION_INVENTORY.md](./docs/04-engineering/AGENT_MIGRATION_INVENTORY.md).
 
 ---
 
 ## Work in Progress
 
-- **Phase 02 Owner Review:** Awaiting project owner review and sign-off on the proposed Release 1.0 MVP scope and requirements baseline before starting Phase 03.
-- **Repository Governance (`chore/git-workflow-governance`):** Updated `AGENTS.md` with the permanent Mandatory Git & Task Execution Workflow (`develop` integration branch, `main` production branch, PR-to-`develop` flow, merge policy, and final reporting requirements).
+- **Phase 02 & Phase 03 Owner Review (`docs/phase-03-design-handoff`):** Awaiting project owner sign-off on reconciled requirements, Phase 03 design handoff, proposed Android deferral roadmap amendment, and Phase 04 agent migration inventory before starting Phase 04.
 
 ---
 
@@ -92,6 +93,6 @@
 
 ## Next Recommended Action
 
-1. Review Phase 02 requirements & proposed Release 1.0 MVP scope (`docs/02-requirements/REQUIREMENTS_REPORT.md`).
-2. Authorize **Phase 03 — Product Design and UI/UX** upon approval.
+1. Review reconciled Phase 02 requirements (`docs/02-requirements/REQUIREMENTS_REPORT.md`) and Phase 03 design handoff (`docs/03-design/DESIGN_REPORT.md`).
+2. Approve the proposed Android deferral amendment (`PROJECT_ROADMAP.md`) and Phase 04 Agent Migration Inventory (`docs/04-engineering/AGENT_MIGRATION_INVENTORY.md`), then authorize **Phase 04 — Frontend Engineering Foundation**.
 3. Maintain the mandatory Phase 07 field & usability validation checkpoint before Phase 08 and Phase 11.

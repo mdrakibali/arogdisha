@@ -41,21 +41,21 @@ To prevent premature assumptions or fabricated claims, all project statements ar
 - **Approved Research Deferral (2026-12-16):** The project owner has approved **Discovery Foundation (Phase 01 Milestone A)** and explicitly **deferred actual field research / Milestone B** until **Phase 07 — Admin Frontend and Product Validation**. Initial Phase 02 requirements and Phases 03–07 frontend prototypes will proceed as **assumption-driven**, subject to a **mandatory field & usability validation checkpoint before Phase 08 (Backend System Architecture) and Phase 11 (Production Release)**.
 - **Repository structure:** Monorepo (`arogdisha`).
 - **Development strategy:** Documentation-first, frontend-first, API-contract-first, security-conscious iterative SDLC.
-- **Platforms:** Public Website (usable independently), Android Mobile Application, and Administration & Data Moderation Portal.
-- **Android initial distribution:** Direct signed APK download via the official Arogdisha website rather than Google Play Store.
-- **Medical & institutional boundary:** Not an official government app; not a medical diagnosis or prescription tool.
+- **Platforms:** Public Website and Administration & Data Moderation Portal *(Android Mobile Application deferred via proposed roadmap amendment)*
+- **Android initial distribution *(Deferred)*:** Direct signed APK download via the official Arogdisha website rather than Google Play Store.
+- **Medical & institutional boundary:** Not an official government app; not a medical diagnosis or prescription tool; blood banks publish transfusion services and service fees only (no blood sales).
 
 ### Proposed Decisions *(Pending Phase 04 / Phase 08 Validation & ADRs)*
 
 - **Monorepo tooling:** npm Workspaces, Turborepo, TypeScript.
-- **Web & Admin:** ViNext (preferred) with Next.js + OpenNext as fallback, React, Tailwind CSS v4, shadcn/ui.
-- **Android:** React Native, Expo, Expo Router, NativeWind, Expo SQLite, Expo SecureStore.
+- **Web & Admin:** ViNext (preferred) with Next.js + OpenNext as fallback, React, Tailwind CSS v4, shadcn/ui, Lucide icons, `Hind Siliguri` (BN) & `Manrope` (EN).
+- **Android *(Deferred)*:** React Native, Expo, Expo Router, NativeWind, Expo SQLite, Expo SecureStore (deferred until Web & Admin pilot progress).
 - **Shared frontend:** TanStack Query, Zod, React Hook Form, Zustand (when justified), shared API contracts & mock API layer.
 - **Backend:** Hono, TypeScript, REST API, OpenAPI, Modular Monolith Architecture.
 - **Database:** Neon PostgreSQL (preferred over Cloudflare D1), Drizzle ORM, Cloudflare Hyperdrive.
-- **Authentication:** Better Auth.
-- **Infrastructure:** Cloudflare Workers, R2, DNS, CDN, Turnstile, rate limiting, WAF. (KV, Queues, Cron Triggers, Workflows, Durable Objects, Workers AI, Vectorize only if justified.)
-- **Maps:** MapLibre + OpenStreetMap data + production-appropriate tile provider.
+- **Authentication:** Better Auth with Google OAuth (anonymous browsing; Google Auth required for contributions, corrections, reviews, complaints, and role-scoped operations).
+- **Infrastructure:** Cloudflare Workers, R2, DNS, CDN, rate limiting, WAF.
+- **Directions:** External Google Maps direction links only (no embedded map, fabricated distance, or ETA).
 - **Engineering tools:** GitHub Actions, ESLint, Prettier, Vitest, Playwright, React Native Testing Library, Maestro, Figma.
 
 ### Research Hypotheses *(Unvalidated — To Be Tested in Phase 01)*
@@ -165,7 +165,7 @@ Preliminary segments to validate in Phase 01:
 
 ## 9. Current Project Status & Open Questions
 
-- **Current Status:** Phase 02 — Requirements Engineering (`IN_REVIEW`) — Complete assumption-driven requirements foundation (PRD, SRS, proposed Release 1.0 MVP scope, 31 features, 25 FRs, 24 NFRs, 29 BRs, conceptual domain model, and API contract overview) documented in `docs/02-requirements/`, awaiting owner sign-off. Phase 01 Milestone B field validation remains deferred to **Phase 07**, and no technical PoCs or application code have been executed yet.
+- **Current Status:** Phase 02 (Requirements Reconciliation) & Phase 03 (Product Design and UI/UX) — `IN_REVIEW` — Reconciled requirements (`docs/02-requirements/`), complete Phase 03 Figma design handoff (`docs/03-design/`), and Phase 04 Agent Migration Inventory (`docs/04-engineering/AGENT_MIGRATION_INVENTORY.md`) awaiting owner sign-off. Phase 01 Milestone B field validation remains deferred to **Phase 07**, and no application code has been implemented yet.
 - **Open Questions:**
   1. What is the sustainable verification cadence for diagnostic prices and doctor schedules in Thakurgaon?
   2. Which MVP subset delivers the highest citizen value with manageable moderation overhead?
