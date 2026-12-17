@@ -1,7 +1,7 @@
-import Image from "next/image"
 import Link from "next/link"
 
 import type { DoctorProfileDetail } from "@/types/doctor.type"
+import { Avatar, AvatarFallback } from "@arogdisha/ui/components/ui/avatar"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
@@ -47,15 +47,13 @@ export function DoctorProfileHeader({ doctor }: DoctorProfileHeaderProps) {
         </div>
 
         <div className="grid items-center gap-6 lg:grid-cols-12">
-          <div className="relative h-[260px] w-full overflow-hidden rounded-xl border border-border bg-accent sm:w-[250px] lg:col-span-3">
-            <Image
-              src={doctor.imageSrc}
-              alt={doctor.imageAlt}
-              fill
-              priority
-              sizes="(max-width: 640px) 100vw, 250px"
-              className="object-cover object-top"
-            />
+          <div className="flex h-[260px] w-full items-center justify-center rounded-xl border border-border bg-accent sm:w-[250px] lg:col-span-3">
+            <Avatar
+              aria-label={`ডা. ${doctor.name} এর প্রতীকী পরিচিতি`}
+              className="size-24"
+            >
+              <AvatarFallback>{doctor.initials}</AvatarFallback>
+            </Avatar>
           </div>
 
           <div className="space-y-2.5 lg:col-span-6">
@@ -101,4 +99,3 @@ export function DoctorProfileHeader({ doctor }: DoctorProfileHeaderProps) {
     </section>
   )
 }
-

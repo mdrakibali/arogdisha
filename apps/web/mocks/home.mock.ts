@@ -96,8 +96,6 @@ export const HOME_DOCTOR_PREVIEWS: readonly DoctorPreviewItem[] = [
     initials: "চস",
     specialty: "মেডিসিন বিশেষজ্ঞ",
     chamberName: "সেবা হাসপাতাল এন্ড ডায়াগনস্টিক সেন্টার",
-    imageSrc: "/images/home/doctor-1.jpg",
-    imageAlt: "ডা. চন্দন কুমার সেনের প্রতীকী ছবি",
     href: "/doctors",
   },
   {
@@ -106,8 +104,6 @@ export const HOME_DOCTOR_PREVIEWS: readonly DoctorPreviewItem[] = [
     initials: "সস",
     specialty: "গাইনি ও প্রসূতি বিশেষজ্ঞ",
     chamberName: "সেবা হাসপাতাল এন্ড ডায়াগনস্টিক সেন্টার",
-    imageSrc: "/images/home/doctor-2.jpg",
-    imageAlt: "ডা. সালমা সুলতানার প্রতীকী ছবি",
     href: "/doctors",
   },
   {
@@ -116,8 +112,6 @@ export const HOME_DOCTOR_PREVIEWS: readonly DoctorPreviewItem[] = [
     initials: "আস",
     specialty: "অর্থোপেডিক বিশেষজ্ঞ",
     chamberName: "সেবা হাসপাতাল এন্ড ডায়াগনস্টিক সেন্টার",
-    imageSrc: "/images/home/doctor-3.jpg",
-    imageAlt: "ডা. মো. আবুবকর সিদ্দিকের প্রতীকী ছবি",
     href: "/doctors",
   },
 ] as const

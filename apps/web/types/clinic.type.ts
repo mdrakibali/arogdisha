@@ -1,7 +1,6 @@
-export interface ClinicFilterOption {
-  readonly id: string
-  readonly label: string
-}
+import type { FilterOption } from "@/types/filter.type"
+
+export type ClinicFilterOption = FilterOption
 
 export interface ClinicAreaOption {
   readonly value: string
@@ -21,9 +20,19 @@ export interface ClinicDirectoryItem {
   readonly category: "diagnostic" | "clinic"
   readonly serviceKeys: readonly string[]
   readonly dghsCode: string | null
+  readonly isSample: boolean
   readonly hasPublishedPrice: boolean
   readonly isVerified: boolean
   readonly imageSrc: string
   readonly imageAlt: string
-  readonly mapsUrl: string
+  readonly mapsUrl: string | null
+}
+
+export interface ClinicTestPrice {
+  readonly testName: string
+  readonly method: string | null
+  readonly priceBdt: number | null
+  readonly unit: string | null
+  readonly source: string | null
+  readonly lastVerifiedAt: string | null
 }

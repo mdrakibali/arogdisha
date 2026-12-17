@@ -1,8 +1,8 @@
-import Image from "next/image"
 import Link from "next/link"
 import { MapPin } from "lucide-react"
 
 import { HOME_DOCTOR_PREVIEWS } from "@/mocks/home.mock"
+import { Avatar, AvatarFallback } from "@arogdisha/ui/components/ui/avatar"
 import { LinkButton } from "@arogdisha/ui/components/ui/button"
 import { Card, CardContent } from "@arogdisha/ui/components/ui/card"
 
@@ -41,16 +41,17 @@ export function DoctorDiscoverySection() {
             >
               <Card className="h-full border-border bg-background transition-colors group-hover:border-action/50">
                 <CardContent className="flex h-full flex-col gap-2.5 p-5">
-                  <div className="relative aspect-[357/192] w-full overflow-hidden rounded-[10px] border border-border bg-muted">
-                    <Image
-                      src={doctor.imageSrc}
-                      alt={doctor.imageAlt}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 357px"
-                      className="object-cover object-top"
-                    />
+                  <div className="flex aspect-[357/192] w-full items-center justify-center rounded-[10px] border border-border bg-muted">
+                    <Avatar
+                      aria-label={`${doctor.name} এর প্রতীকী পরিচিতি`}
+                      className="size-20"
+                    >
+                      <AvatarFallback>{doctor.initials}</AvatarFallback>
+                    </Avatar>
                   </div>
-                  <p className="text-xs text-muted-foreground">প্রতীকী ছবি</p>
+                  <p className="text-xs text-muted-foreground">
+                    ছবি প্রকাশিত নয়
+                  </p>
 
                   <div className="space-y-0.5">
                     <h3 className="text-lg font-semibold text-primary group-hover:text-action sm:text-xl">

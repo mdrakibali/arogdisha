@@ -1,10 +1,8 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import Image from "next/image"
-import Link from "next/link"
-import { Star } from "lucide-react"
 
+import { DoctorDirectoryCard } from "@/components/doctors/doctor-directory-card"
 import { DoctorDirectoryIntro } from "@/components/doctors/doctor-directory-intro"
 import { DoctorFilterSidebar } from "@/components/doctors/doctor-filter-sidebar"
 import {
@@ -15,7 +13,6 @@ import {
   DOCTOR_UPAZILA_OPTIONS,
 } from "@/mocks/doctor.mock"
 import type { DoctorDirectoryItem } from "@/types/doctor.type"
-import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import {
   Select,
@@ -152,6 +149,7 @@ export function DoctorDirectoryClient({ doctors }: DoctorDirectoryClientProps) {
               setDraftInfoTypes((prev) => toggleStringItem(prev, id))
             }
             onApply={applySidebarFilters}
+            onReset={resetAllFilters}
           />
 
           <div className="space-y-4 lg:col-span-9">
@@ -206,53 +204,7 @@ export function DoctorDirectoryClient({ doctors }: DoctorDirectoryClientProps) {
             ) : (
               <div className="space-y-4">
                 {filteredDoctors.map((doctor) => (
-                  <article
-                    key={doctor.id}
-                    className="flex flex-col gap-5 rounded-xl border border-border bg-background p-5 sm:flex-row sm:items-center"
-                  >
-                    <div className="relative h-[150px] w-full shrink-0 overflow-hidden rounded-xl border border-border bg-accent sm:w-[200px]">
-                      <Image
-                        src={doctor.imageSrc}
-                        alt={doctor.imageAlt}
-                        fill
-                        sizes="(max-width: 640px) 100vw, 200px"
-                        className="object-cover object-top"
-                      />
-                    </div>
-
-                    <div className="min-w-0 flex-1 space-y-1.5">
-                      <Badge
-                        variant="secondary"
-                        className="rounded-md bg-muted px-3 py-1 text-sm font-medium text-primary"
-                      >
-                        {doctor.specialty}
-                      </Badge>
-                      <h3 className="text-xl font-semibold text-primary sm:text-2xl">
-                        {doctor.name}
-                      </h3>
-                      <p className="text-base text-muted-foreground">
-                        {doctor.chamberName}
-                      </p>
-                      <p className="text-base text-foreground">
-                        {doctor.degrees}
-                      </p>
-                      <p className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground sm:text-base">
-                        <Star className="size-4 shrink-0" aria-hidden="true" />
-                        <span>{doctor.ratingLabel}</span>
-                      </p>
-                    </div>
-
-                    <div className="shrink-0">
-                      <Button
-                        variant="outline"
-                        size="lg"
-                        className="w-full text-primary sm:w-44"
-                        render={<Link href={`/doctors/${doctor.slug}`} />}
-                      >
-                        প্রোফাইল দেখুন
-                      </Button>
-                    </div>
-                  </article>
+                  <DoctorDirectoryCard key={doctor.id} doctor={doctor} />
                 ))}
               </div>
             )}

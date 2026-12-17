@@ -1,4 +1,5 @@
 import "./globals.css"
+import Link from "next/link"
 import type { ReactNode } from "react"
 
 export const metadata = {
@@ -15,12 +16,12 @@ export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang="bn">
       <body>
-        <a
+        <Link
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-background focus:px-4 focus:py-3 focus:text-foreground focus:ring-3 focus:ring-action"
           href="#main-content"
         >
           মূল কনটেন্টে যান
-        </a>
+        </Link>
         {children}
       </body>
     </html>

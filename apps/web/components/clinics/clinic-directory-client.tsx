@@ -69,10 +69,7 @@ export function ClinicDirectoryClient({ clinics }: ClinicDirectoryClientProps) {
       ) {
         return false
       }
-      if (selectedArea !== "all" && selectedArea !== "sadar") {
-        return false
-      }
-      if (selectedArea === "sadar" && clinic.areaKey !== "sadar") {
+      if (selectedArea !== "all" && clinic.areaKey !== selectedArea) {
         return false
       }
       if (appliedAreas.length > 0 && !appliedAreas.includes(clinic.areaKey)) {
@@ -146,9 +143,17 @@ export function ClinicDirectoryClient({ clinics }: ClinicDirectoryClientProps) {
               setDraftInfo((prev) => toggleStringItem(prev, id))
             }
             onApply={applySidebarFilters}
+            onReset={resetFilters}
           />
 
           <div className="flex flex-col gap-4 lg:col-span-9">
+            <p
+              role="note"
+              className="rounded-lg border border-border bg-muted px-4 py-3 text-sm text-muted-foreground sm:text-base"
+            >
+              তালিকার নাম, ছবি, এলাকা ও সেবার তথ্য কেবল নকশার উদাহরণ; এগুলো বাস্তব
+              প্রতিষ্ঠান বা যাচাইকৃত সেবার তথ্য নয়।
+            </p>
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
               <h2
                 id="clinics-list-heading"

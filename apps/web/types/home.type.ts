@@ -33,8 +33,6 @@ export type DoctorPreviewItem = Readonly<{
   initials: string
   specialty: string
   chamberName: string
-  imageSrc: string
-  imageAlt: string
   href: string
 }>
 

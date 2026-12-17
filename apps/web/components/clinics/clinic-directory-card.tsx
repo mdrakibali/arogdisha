@@ -1,6 +1,6 @@
 import Image from "next/image"
 import Link from "next/link"
-import { MapPin, Star } from "lucide-react"
+import { MapPin } from "lucide-react"
 
 import type { ClinicDirectoryItem } from "@/types/clinic.type"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
@@ -24,11 +24,8 @@ export function ClinicDirectoryCard({ clinic }: ClinicDirectoryCardProps) {
       </div>
 
       <div className="min-w-0 flex-1 space-y-1.5">
-        <Badge
-          variant="secondary"
-          className="rounded-md bg-muted px-3 py-1 text-sm font-medium text-primary"
-        >
-          ডায়াগনস্টিক প্রতিষ্ঠান
+        <Badge variant="secondary" className="rounded-md px-3 py-1 text-sm">
+          {clinic.isSample ? "নমুনা তথ্য" : "যাচাইাধীন"}
         </Badge>
         <h3 className="text-xl font-semibold text-primary sm:text-2xl">
           {clinic.name}
@@ -40,11 +37,10 @@ export function ClinicDirectoryCard({ clinic }: ClinicDirectoryCardProps) {
         <p className="text-base text-foreground">
           {clinic.dghsCode
             ? `DGHS রেজিস্ট্রি কোড: ${clinic.dghsCode}`
-            : "DGHS রেজিস্ট্রি কোড: তথ্য নেই"}
+            : "DGHS রেজিস্ট্রি কোড: তথ্য পাওয়া যায়নি"}
         </p>
-        <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-          <Star className="size-4 shrink-0" aria-hidden="true" />
-          <span>এখনও রেটিং নেই · ০ রিভিউ</span>
+        <p className="text-sm text-muted-foreground">
+          অবস্থান ও সেবার তথ্য যাচাই করা হয়নি।
         </p>
       </div>
 
@@ -57,16 +53,22 @@ export function ClinicDirectoryCard({ clinic }: ClinicDirectoryCardProps) {
         >
           বিস্তারিত দেখুন
         </Button>
-        <LinkButton
-          href={clinic.mapsUrl}
-          variant="outline"
-          size="lg"
-          className="w-full"
-          target="_blank"
-          rel="noreferrer"
-        >
-          মানচিত্রে পথ
-        </LinkButton>
+        {clinic.mapsUrl ? (
+          <LinkButton
+            href={clinic.mapsUrl}
+            variant="outline"
+            size="lg"
+            className="w-full"
+            target="_blank"
+            rel="noreferrer"
+          >
+            মানচিত্রে পথ
+          </LinkButton>
+        ) : (
+          <p className="px-2 text-center text-sm text-muted-foreground">
+            মানচিত্রের তথ্য পাওয়া যায়নি
+          </p>
+        )}
       </div>
     </article>
   )

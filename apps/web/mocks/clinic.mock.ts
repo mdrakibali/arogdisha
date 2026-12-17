@@ -3,6 +3,7 @@ import type {
   ClinicDirectoryItem,
   ClinicFilterOption,
   ClinicSortOption,
+  ClinicTestPrice,
 } from "@/types/clinic.type"
 
 export const CLINIC_CATEGORY_FILTERS: readonly ClinicFilterOption[] = [
@@ -39,48 +40,75 @@ export const CLINIC_SORT_OPTIONS: readonly ClinicSortOption[] = [
 
 export const CLINIC_DIRECTORY_ITEMS: readonly ClinicDirectoryItem[] = [
   {
-    id: "alpha-diagnostic",
-    name: "আলফা ডায়াগনস্টিক সেন্টার",
+    id: "sample-diagnostic-1",
+    name: "নমুনা ডায়াগনস্টিক প্রতিষ্ঠান ১",
     area: "ঠাকুরগাঁও সদর",
     areaKey: "sadar",
     category: "diagnostic",
     serviceKeys: ["x-ray", "ultrasound", "pathology", "blood"],
-    dghsCode: "10026956",
+    dghsCode: null,
+    isSample: true,
     hasPublishedPrice: false,
     isVerified: false,
-    imageSrc: "/images/home/diagnostic-alpha.png",
+    imageSrc: "/images/clinics/diagnostic-room-1.webp",
     imageAlt: "ডায়াগনস্টিক ল্যাবের প্রতীকী ছবি",
-    mapsUrl:
-      "https://www.google.com/maps/dir/?api=1&destination=Alpha%20Diagnostic%20Center%20Thakurgaon",
+    mapsUrl: null,
   },
   {
-    id: "new-desh-diagnostic",
-    name: "নিউ দেশ ডায়াগনস্টিক সেন্টার",
+    id: "sample-diagnostic-2",
+    name: "নমুনা ডায়াগনস্টিক প্রতিষ্ঠান ২",
     area: "ঠাকুরগাঁও সদর",
     areaKey: "sadar",
     category: "diagnostic",
     serviceKeys: ["x-ray", "ultrasound", "pathology", "blood"],
-    dghsCode: "1003257",
+    dghsCode: null,
+    isSample: true,
     hasPublishedPrice: false,
     isVerified: false,
-    imageSrc: "/images/home/diagnostic-new-desh.png",
+    imageSrc: "/images/clinics/diagnostic-room-2.webp",
     imageAlt: "ডায়াগনস্টিক সেন্টারের প্রতীকী ছবি",
-    mapsUrl:
-      "https://www.google.com/maps/dir/?api=1&destination=New%20Desh%20Diagnostic%20Thakurgaon",
+    mapsUrl: null,
   },
   {
-    id: "seven-day-diagnostic",
-    name: "সেভেন ডে ডায়াগনস্টিক সেন্টার",
+    id: "sample-diagnostic-3",
+    name: "নমুনা ডায়াগনস্টিক প্রতিষ্ঠান ৩",
     area: "তাঁতিপাড়া, ঠাকুরগাঁও সদর",
     areaKey: "sadar",
     category: "diagnostic",
     serviceKeys: ["x-ray", "ultrasound", "pathology", "blood"],
-    dghsCode: "10034708",
+    dghsCode: null,
+    isSample: true,
     hasPublishedPrice: false,
     isVerified: false,
-    imageSrc: "/images/home/diagnostic-seven-day.png",
+    imageSrc: "/images/clinics/diagnostic-room-1.webp",
     imageAlt: "ডায়াগনস্টিক সেন্টারের প্রতীকী ছবি",
-    mapsUrl:
-      "https://www.google.com/maps/dir/?api=1&destination=Seven%20Day%20Diagnostic%20Thakurgaon",
+    mapsUrl: null,
+  },
+] as const
+
+export const CLINIC_TEST_PRICES: readonly ClinicTestPrice[] = [
+  {
+    testName: "CBC",
+    method: null,
+    priceBdt: null,
+    unit: null,
+    source: null,
+    lastVerifiedAt: null,
+  },
+  {
+    testName: "Chest X-ray",
+    method: "PA",
+    priceBdt: null,
+    unit: null,
+    source: null,
+    lastVerifiedAt: null,
+  },
+  {
+    testName: "আলট্রাসনোগ্রাম",
+    method: null,
+    priceBdt: null,
+    unit: null,
+    source: null,
+    lastVerifiedAt: null,
   },
 ] as const
