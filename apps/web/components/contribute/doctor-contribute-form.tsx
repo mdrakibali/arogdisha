@@ -111,8 +111,8 @@ export function DoctorContributeForm() {
       <ImageUploadDropzone
         id="doctor-photo"
         name="photoFile"
-        label="ডাক্তারের ছবি (ঐচ্ছিক)"
-        hint="প্রকাশের অনুমতিসহ ছবি (PNG, JPG বা WebP, সর্বোচ্চ ৫ MB)"
+        label="ডাক্তারের ছবি বা প্রোফাইল লোগো (ঐচ্ছিক)"
+        hint="প্রকাশের অনুমতিসহ ছবি বা লোগো (PNG, JPG বা WebP, সর্বোচ্চ ৫ MB)"
       />
 
       <DoctorChamberListFields

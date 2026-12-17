@@ -16,6 +16,7 @@ export function DoctorReviewsSection({
       approvedReviews={defaultReviews}
       demoReviews={demoReviews}
       headingId="doctor-reviews-heading"
+      showReviewActions
     />
   )
 }

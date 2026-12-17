@@ -70,17 +70,27 @@ export function ClinicProfileHeader({ clinic }: ClinicProfileHeaderProps) {
             <p className="text-base text-foreground">
               DGHS নিবন্ধন কোড: {clinic.dghsCode ?? "যাচাইাধীন"}
             </p>
-            {directionsUrl ? (
+            <div className="flex flex-wrap gap-3">
+              {directionsUrl ? (
+                <LinkButton
+                  href={directionsUrl}
+                  variant="action"
+                  size="lg"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Google Maps-এ খুঁজুন
+                </LinkButton>
+              ) : null}
               <LinkButton
-                href={directionsUrl}
-                variant="action"
+                href={`/corrections?type=clinic&slug=${encodeURIComponent(clinic.id)}&name=${encodeURIComponent(clinic.name)}`}
+                variant="outline"
                 size="lg"
-                target="_blank"
-                rel="noopener noreferrer"
+                className="bg-background text-primary"
               >
-                Google Maps-এ খুঁজুন
+                তথ্য সম্পাদনা / হালনাগাদ প্রস্তাব করুন
               </LinkButton>
-            ) : null}
+            </div>
           </div>
         </div>
         <p className="rounded-lg border border-border bg-background px-4 py-3 text-sm text-muted-foreground sm:text-base">
