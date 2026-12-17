@@ -1,4 +1,5 @@
-import { Building2, ExternalLink } from "lucide-react"
+import Image from "next/image"
+import { ExternalLink } from "lucide-react"
 
 import { FEATURED_HOSPITAL_HIGHLIGHT } from "@/mocks/home.mock"
 import { LinkButton } from "@arogdisha/ui/components/ui/button"
@@ -12,26 +13,17 @@ export function HospitalHighlightSection() {
       className="bg-background py-12 md:py-16"
     >
       <div className="container grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
-        <div
-          aria-hidden="true"
-          className="flex min-h-64 flex-col justify-between rounded-2xl border border-border bg-muted p-6 sm:min-h-80 sm:p-8"
-        >
-          <div className="flex items-center gap-3">
-            <span className="flex size-12 items-center justify-center rounded-xl bg-accent text-primary">
-              <Building2 className="size-6" />
-            </span>
-            <span className="rounded-full bg-background px-3 py-1 text-xs font-medium text-primary">
-              ঠাকুরগাঁও সদর
-            </span>
-          </div>
-          <div className="space-y-2 pt-8">
-            <p className="text-lg font-semibold text-primary">
-              বহির্বিভাগ, ভর্তি ও জরুরি সেবার তথ্য
-            </p>
-            <p className="text-sm text-muted-foreground">
-              প্রকাশিত তথ্য ও দিকনির্দেশনা দেখে হাসপাতালের সেবার প্রস্তুতি নিন।
-            </p>
-          </div>
+        <div className="relative aspect-[560/340] w-full overflow-hidden rounded-2xl border border-border bg-muted">
+          <Image
+            src="/images/home/hospital-highlight.jpg"
+            alt="হাসপাতাল ভবনের প্রতীকী ছবি"
+            fill
+            sizes="(max-width: 1024px) 100vw, 560px"
+            className="object-cover"
+          />
+          <span className="absolute right-3 bottom-3 rounded-md bg-background/90 px-2.5 py-1 text-xs font-medium text-muted-foreground backdrop-blur-xs">
+            প্রতীকী ছবি
+          </span>
         </div>
 
         <div className="space-y-4">
@@ -70,4 +62,3 @@ export function HospitalHighlightSection() {
     </section>
   )
 }
-

@@ -1,5 +1,6 @@
+import Image from "next/image"
 import Link from "next/link"
-import { ArrowRight, ClipboardList } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 
 import { HOME_VISITOR_GUIDE_LINKS } from "@/mocks/home.mock"
 import { LinkButton } from "@arogdisha/ui/components/ui/button"
@@ -11,21 +12,17 @@ export function VisitorGuideSection() {
       className="bg-background py-12 md:py-16"
     >
       <div className="container grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
-        <div
-          aria-hidden="true"
-          className="flex min-h-64 flex-col justify-between rounded-2xl border border-border bg-muted p-6 sm:min-h-80 sm:p-8"
-        >
-          <span className="flex size-12 items-center justify-center rounded-xl bg-accent text-primary">
-            <ClipboardList className="size-6" />
+        <div className="relative aspect-[560/330] w-full overflow-hidden rounded-2xl border border-border bg-muted">
+          <Image
+            src="/images/home/visitor-guide.jpg"
+            alt="হাসপাতাল বহির্বিভাগের প্রতীকী ছবি"
+            fill
+            sizes="(max-width: 1024px) 100vw, 560px"
+            className="object-cover"
+          />
+          <span className="absolute right-3 bottom-3 rounded-md bg-background/90 px-2.5 py-1 text-xs font-medium text-muted-foreground backdrop-blur-xs">
+            প্রতীকী ছবি
           </span>
-          <div className="space-y-2 pt-8">
-            <p className="text-lg font-semibold text-primary">
-              ভিজিটর চেকলিস্ট ও কাউন্টার গাইড
-            </p>
-            <p className="text-sm text-muted-foreground">
-              টিকিট কাউন্টার, বহির্বিভাগ ও প্রয়োজনীয় কাগজপত্রের প্রাথমিক ধারণা।
-            </p>
-          </div>
         </div>
 
         <div className="space-y-4">

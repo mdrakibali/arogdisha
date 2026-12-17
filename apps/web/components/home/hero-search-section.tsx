@@ -1,5 +1,6 @@
+import Image from "next/image"
 import Link from "next/link"
-import { Search, ShieldCheck, Stethoscope, TestTube2 } from "lucide-react"
+import { Search } from "lucide-react"
 
 import { Button } from "@arogdisha/ui/components/ui/button"
 import { Input } from "@arogdisha/ui/components/ui/input"
@@ -74,45 +75,18 @@ export function HeroSearchSection() {
           </div>
         </div>
 
-        <div
-          aria-hidden="true"
-          className="relative overflow-hidden rounded-2xl border border-border bg-background p-6 shadow-sm sm:p-8"
-        >
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-xl bg-accent/70 p-4">
-              <Stethoscope className="mb-3 size-7 text-primary" />
-              <p className="text-base font-semibold text-primary">
-                চেম্বার ও সময়সূচি
-              </p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                ঠাকুরগাঁওয়ের বিশেষজ্ঞ ডাক্তারদের চেম্বারের তথ্য
-              </p>
-            </div>
-            <div className="rounded-xl bg-muted p-4">
-              <TestTube2 className="mb-3 size-7 text-action" />
-              <p className="text-base font-semibold text-primary">
-                পরীক্ষার প্রকাশিত মূল্য
-              </p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                যাওয়ার আগে পরীক্ষার সম্ভাব্য ফি তুলনা করুন
-              </p>
-            </div>
-            <div className="rounded-xl border border-border bg-background p-4 sm:col-span-2">
-              <div className="flex items-center gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-accent text-primary">
-                  <ShieldCheck className="size-5" />
-                </span>
-                <div>
-                  <p className="text-sm font-semibold text-primary">
-                    উৎস ও যাচাইয়ের তারিখসহ তথ্য
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    প্রকাশিত তথ্যের উৎস দেখে নিজের সিদ্ধান্ত নিন
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
+        <div className="relative aspect-[600/440] w-full overflow-hidden rounded-2xl border border-border bg-background shadow-sm">
+          <Image
+            src="/images/home/hero-healthcare.jpg"
+            alt="চিকিৎসাসেবার প্রতীকী ছবি"
+            fill
+            priority
+            sizes="(max-width: 1024px) 100vw, 600px"
+            className="object-cover"
+          />
+          <span className="absolute right-3 bottom-3 rounded-md bg-background/90 px-2.5 py-1 text-xs font-medium text-muted-foreground backdrop-blur-xs">
+            প্রতীকী ছবি
+          </span>
         </div>
       </div>
     </section>

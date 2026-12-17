@@ -180,9 +180,7 @@ export function PublicNavbar() {
                     Google দিয়ে প্রবেশ করুন
                   </LinkButton>
                   <SheetClose
-                    render={
-                      <Button variant="outline" className="w-full" />
-                    }
+                    render={<Button variant="outline" className="w-full" />}
                   >
                     মেনু বন্ধ করুন
                   </SheetClose>
@@ -195,4 +193,3 @@ export function PublicNavbar() {
     </header>
   )
 }
-

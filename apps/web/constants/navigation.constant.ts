@@ -88,4 +88,3 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
     ],
   },
 ] as const
-

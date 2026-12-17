@@ -92,4 +92,3 @@ export type FaqItem = Readonly<{
   question: string
   answer: string
 }>
-

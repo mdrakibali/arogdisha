@@ -18,4 +18,3 @@ export type MobileDrawerCategory = Readonly<{
   label: string
   href: string
 }>
-
