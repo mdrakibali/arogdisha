@@ -61,7 +61,7 @@ export function DoctorDirectoryIntro({
           ডাক্তার খুঁজুন
         </h1>
 
-        <p className="text-base text-muted-foreground sm:text-xl">
+        <p className="text-base text-muted-foreground sm:text-lg">
           বিশেষজ্ঞ বিভাগ, চেম্বার ও প্রকাশিত সময়সূচি অনুযায়ী খুঁজুন।
         </p>
 
@@ -82,7 +82,7 @@ export function DoctorDirectoryIntro({
               onChange={(event) => onSearchQueryChange(event.target.value)}
               aria-label="ডাক্তারের নাম, বিশেষজ্ঞ বিভাগ লিখুন"
               placeholder="ডাক্তারের নাম, বিশেষজ্ঞ বিভাগ লিখুন"
-              className="h-11 border-0 bg-transparent px-0 text-base shadow-none focus-visible:ring-0 sm:text-lg"
+              className="h-11 border-0 bg-transparent px-0 text-base shadow-none focus-visible:ring-0"
             />
           </div>
 

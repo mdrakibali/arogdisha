@@ -16,7 +16,7 @@ export function GuideStepsSection({ guide }: GuideStepsSectionProps) {
           >
             {guide.stepsHeading}
           </h2>
-          <p className="text-base text-muted-foreground sm:text-lg">
+          <p className="text-base text-muted-foreground">
             {guide.stepsSubtitle}
           </p>
         </div>
@@ -37,7 +37,7 @@ export function GuideStepsSection({ guide }: GuideStepsSectionProps) {
                 <h3 className="text-xl font-semibold text-primary sm:text-2xl">
                   {step.title}
                 </h3>
-                <p className="text-base text-muted-foreground sm:text-lg">
+                <p className="text-sm text-muted-foreground sm:text-base">
                   {step.description}
                 </p>
               </div>

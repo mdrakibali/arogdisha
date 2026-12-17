@@ -104,7 +104,7 @@ export function DoctorReviewsSection({
             >
               রেটিং ও মানুষের রিভিউ
             </h2>
-            <p className="text-base text-muted-foreground sm:text-lg">
+            <p className="text-base text-muted-foreground">
               প্রকাশিত রিভিউ সবাই পড়তে পারবেন।
             </p>
           </div>
@@ -258,7 +258,7 @@ export function DoctorReviewsSection({
                 )
               })}
             </div>
-            <p className="text-base font-medium text-muted-foreground sm:text-lg">
+            <p className="text-base font-medium text-muted-foreground">
               {toBengaliNumber(summary.total)}টি প্রকাশিত রিভিউ
             </p>
 
@@ -294,7 +294,7 @@ export function DoctorReviewsSection({
                 <p className="text-xl font-medium text-foreground">
                   এখনো কোনো রিভিউ প্রকাশিত হয়নি
                 </p>
-                <p className="text-base text-muted-foreground sm:text-lg">
+                <p className="text-base text-muted-foreground">
                   আপনার অভিজ্ঞতা জানিয়ে অন্যদের সাহায্য করুন।
                 </p>
                 <div className="flex flex-wrap gap-3 pt-1">

@@ -48,11 +48,11 @@ export function HospitalIdentitySection({
               {hospital.name}
             </h1>
 
-            <p className="text-base text-muted-foreground sm:text-xl">
+            <p className="text-base text-muted-foreground sm:text-lg">
               {hospital.location}
             </p>
 
-            <p className="text-base font-medium text-action sm:text-lg">
+            <p className="text-sm font-medium text-action sm:text-base">
               {hospital.provenanceLabel}
             </p>
 
@@ -113,7 +113,7 @@ export function HospitalIdentitySection({
         </div>
 
         <div className="flex flex-col gap-2 rounded-xl border border-border bg-background p-4 sm:flex-row sm:items-center sm:gap-4">
-          <p className="shrink-0 text-base font-semibold text-primary sm:min-w-48 sm:text-lg">
+          <p className="shrink-0 text-base font-semibold text-primary sm:min-w-48">
             {hospital.freshnessTitle}
           </p>
           <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">

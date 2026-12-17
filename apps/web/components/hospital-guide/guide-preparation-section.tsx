@@ -24,7 +24,7 @@ export function GuidePreparationSection({
             >
               {guide.preparationHeading}
             </h2>
-            <p className="text-base text-muted-foreground sm:text-lg">
+            <p className="text-base text-muted-foreground">
               {guide.preparationSubtitle}
             </p>
           </div>
@@ -33,7 +33,7 @@ export function GuidePreparationSection({
             {guide.preparationChecklist.map((item) => (
               <li
                 key={item}
-                className="flex items-start gap-3 text-base text-foreground sm:text-xl"
+                className="flex items-start gap-3 text-base text-foreground sm:text-lg"
               >
                 <Check
                   className="mt-1 size-5 shrink-0 text-primary"

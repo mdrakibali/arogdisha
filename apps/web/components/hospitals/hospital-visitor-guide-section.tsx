@@ -22,7 +22,7 @@ export function HospitalVisitorGuideSection({
           >
             হাসপাতালে যাওয়ার প্রস্তুতি
           </h2>
-          <p className="text-base text-muted-foreground sm:text-lg">
+          <p className="text-base text-muted-foreground">
             রোগী ও স্বজনদের জন্য সহজ নির্দেশনা।
           </p>
         </div>

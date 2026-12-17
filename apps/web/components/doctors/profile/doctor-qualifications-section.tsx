@@ -34,7 +34,7 @@ export function DoctorQualificationsSection({
           >
             পরিচিতি ও যোগ্যতা
           </h2>
-          <p className="text-base text-muted-foreground sm:text-lg">
+          <p className="text-base text-muted-foreground">
             প্রকাশিত যোগ্যতা ও পেশাগত নিবন্ধনের তথ্য এখানে থাকবে।
           </p>
         </div>
@@ -54,10 +54,10 @@ export function DoctorQualificationsSection({
             <TableBody>
               {rows.map((row) => (
                 <TableRow key={row.id}>
-                  <TableCell className="px-4 py-4 text-base text-foreground sm:text-lg">
+                  <TableCell className="px-4 py-4 text-sm text-foreground sm:text-base">
                     {row.label}
                   </TableCell>
-                  <TableCell className="px-4 py-4 text-base text-foreground sm:text-lg">
+                  <TableCell className="px-4 py-4 text-sm text-foreground sm:text-base">
                     {row.value}
                   </TableCell>
                 </TableRow>

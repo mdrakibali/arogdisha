@@ -1,9 +1,6 @@
 import "./globals.css"
 import type { ReactNode } from "react"
 
-import { PublicFooter } from "@/components/shared/public-footer"
-import { PublicNavbar } from "@/components/shared/public-navbar"
-
 export const metadata = {
   title: "আরোগদিশা — সঠিক তথ্য, সুস্থতার পথে।",
   description:
@@ -24,11 +21,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
         >
           মূল কনটেন্টে যান
         </a>
-        <PublicNavbar />
-        <main id="main-content" className="min-h-screen">
-          {children}
-        </main>
-        <PublicFooter />
+        {children}
       </body>
     </html>
   )

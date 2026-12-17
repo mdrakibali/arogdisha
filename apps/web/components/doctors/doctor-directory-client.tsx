@@ -261,7 +261,7 @@ export function DoctorDirectoryClient({ doctors }: DoctorDirectoryClientProps) {
               <h3 className="text-xl font-semibold text-primary sm:text-2xl">
                 তথ্য যাচাই
               </h3>
-              <p className="text-base text-muted-foreground sm:text-lg">
+              <p className="text-sm text-muted-foreground sm:text-base">
                 যোগাযোগ ও সেবার প্রাপ্যতা সরাসরি নিশ্চিত করুন।
               </p>
             </div>

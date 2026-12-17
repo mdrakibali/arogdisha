@@ -41,7 +41,7 @@ export function DoctorProfileHeader({ doctor }: DoctorProfileHeaderProps) {
           >
             ডাক্তারের প্রোফাইল
           </h1>
-          <p className="text-base text-muted-foreground sm:text-xl">
+          <p className="text-base text-muted-foreground sm:text-lg">
             যোগ্যতা, কর্মস্থল, চেম্বার ও প্রকাশিত সময়সূচি।
           </p>
         </div>
@@ -68,10 +68,10 @@ export function DoctorProfileHeader({ doctor }: DoctorProfileHeaderProps) {
             >
               {doctor.specialty}
             </Badge>
-            <p className="text-base text-muted-foreground sm:text-xl">
+            <p className="text-base text-muted-foreground sm:text-lg">
               {doctor.degrees}
             </p>
-            <p className="text-base text-foreground sm:text-lg">
+            <p className="text-base text-foreground">
               {doctor.workplace}
             </p>
             <div className="pt-1">
@@ -92,7 +92,7 @@ export function DoctorProfileHeader({ doctor }: DoctorProfileHeaderProps) {
             <p className="text-base leading-relaxed text-muted-foreground">
               যোগাযোগ ও সময়সূচি সরাসরি নিশ্চিত করুন।
             </p>
-            <p className="text-base font-medium text-primary sm:text-lg">
+            <p className="text-base font-medium text-primary">
               {doctor.chamberStatusNote}
             </p>
           </aside>

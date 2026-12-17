@@ -25,7 +25,7 @@ export function HospitalExperiencesSection({
             >
               হাসপাতাল নিয়ে মানুষের অভিজ্ঞতা
             </h2>
-            <p className="text-base text-muted-foreground sm:text-lg">
+            <p className="text-base text-muted-foreground">
               সেবার ভালো-মন্দ, হয়রানি ও ফি সম্পর্কে প্রকাশিত অভিজ্ঞতা পড়ুন।
             </p>
           </div>
@@ -49,7 +49,7 @@ export function HospitalExperiencesSection({
                 <h3 className="text-xl font-semibold text-primary sm:text-2xl">
                   {topic.title}
                 </h3>
-                <p className="text-base text-muted-foreground sm:text-lg">
+                <p className="text-sm text-muted-foreground sm:text-base">
                   {topic.description}
                 </p>
               </div>

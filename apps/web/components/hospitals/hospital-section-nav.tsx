@@ -26,7 +26,7 @@ export function HospitalSectionNav({ items }: HospitalSectionNavProps) {
                 href={item.href}
                 onClick={() => setActiveId(item.id)}
                 aria-current={isActive ? "true" : undefined}
-                className={`shrink-0 text-base font-medium transition-colors hover:text-action focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring sm:text-lg ${
+                className={`shrink-0 text-sm font-medium transition-colors hover:text-action focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring sm:text-base ${
                   isActive ? "text-action" : "text-foreground"
                 }`}
               >

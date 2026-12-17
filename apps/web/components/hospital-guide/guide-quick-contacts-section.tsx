@@ -21,7 +21,7 @@ export function GuideQuickContactsSection({
           >
             {guide.contactsHeading}
           </h2>
-          <p className="text-base text-muted-foreground sm:text-lg">
+          <p className="text-base text-muted-foreground">
             {guide.contactsSubtitle}
           </p>
         </div>
@@ -36,7 +36,7 @@ export function GuideQuickContactsSection({
                 <h3 className="text-xl font-semibold text-primary sm:text-2xl">
                   {item.title}
                 </h3>
-                <p className="text-base text-muted-foreground sm:text-lg">
+                <p className="text-sm text-muted-foreground sm:text-base">
                   {item.description}
                 </p>
               </div>

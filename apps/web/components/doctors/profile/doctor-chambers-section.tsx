@@ -25,7 +25,7 @@ export function DoctorChambersSection({
           >
             চেম্বার ও সাপ্তাহিক সময়সূচি
           </h2>
-          <p className="text-base text-muted-foreground sm:text-lg">
+          <p className="text-base text-muted-foreground">
             প্রতিটি চেম্বারের দিন, সময়, ফি ও যোগাযোগ আলাদা থাকবে। যাওয়ার আগে
             নিশ্চিত করুন।
           </p>

@@ -8,7 +8,7 @@ export function DoctorSourceSection() {
         >
           তথ্যের উৎস
         </h2>
-        <p className="text-base font-medium text-action sm:text-lg">
+        <p className="text-base font-medium text-action">
           <a
             href="https://doclist-bd.com/doctors/thakurgaon"
             target="_blank"

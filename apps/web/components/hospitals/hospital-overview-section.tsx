@@ -25,7 +25,7 @@ export function HospitalOverviewSection({
           >
             হাসপাতাল সম্পর্কে
           </h2>
-          <p className="text-base leading-relaxed text-foreground sm:text-xl">
+          <p className="text-base leading-relaxed text-foreground">
             {hospital.overviewDescription}
           </p>
 
@@ -78,7 +78,7 @@ export function HospitalOverviewSection({
               <li key={item.id}>
                 <Link
                   href={item.href}
-                  className="flex items-center justify-between py-3 text-base font-medium text-foreground transition-colors hover:text-action sm:text-lg"
+                  className="flex items-center justify-between py-3 text-base font-medium text-foreground transition-colors hover:text-action"
                 >
                   <span>{item.label}</span>
                   <ArrowRight className="size-4 shrink-0" aria-hidden="true" />

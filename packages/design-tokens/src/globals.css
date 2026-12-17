@@ -182,6 +182,7 @@
   html {
     font-family: var(--font-bengali);
     overflow-x: clip;
+    scroll-behavior: smooth;
     scroll-padding-top: 4.5rem;
     scrollbar-gutter: stable;
   }
@@ -265,23 +266,17 @@
   }
 }
 
-@layer components {
-  .container {
-    width: 100%;
-    max-width: 1240px;
-    margin-inline: auto;
-    padding-inline: 1rem;
-  }
+@utility container {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: 1rem;
 
   @media (min-width: 768px) {
-    .container {
-      padding-inline: 1.5rem;
-    }
+    padding-inline: 1.5rem;
   }
 
   @media (min-width: 1280px) {
-    .container {
-      padding-inline: 2rem;
-    }
+    padding-inline: 2rem;
   }
 }

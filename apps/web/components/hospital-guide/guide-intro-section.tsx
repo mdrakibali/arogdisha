@@ -37,7 +37,7 @@ export function GuideIntroSection({ title, subtitle }: GuideIntroSectionProps) {
           {title}
         </h1>
 
-        <p className="text-base text-muted-foreground sm:text-xl">
+        <p className="text-base text-muted-foreground sm:text-lg">
           {subtitle}
         </p>
       </div>

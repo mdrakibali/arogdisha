@@ -23,7 +23,7 @@ export function HospitalContactSection({
           >
             অবস্থান ও যোগাযোগ
           </h2>
-          <p className="text-base text-muted-foreground sm:text-lg">
+          <p className="text-base text-muted-foreground">
             প্রকাশিত যোগাযোগ ও মানচিত্রের মাধ্যমে হাসপাতাল খুঁজুন।
           </p>
         </div>
@@ -55,7 +55,7 @@ export function HospitalContactSection({
               ))}
             </dl>
 
-            <p className="text-base font-semibold text-destructive sm:text-lg">
+            <p className="text-base font-semibold text-destructive">
               {hospital.emergencyNumberLabel}
             </p>
 
@@ -74,7 +74,7 @@ export function HospitalContactSection({
             <h3 className="text-2xl font-bold text-primary sm:text-[1.75rem]">
               হাসপাতালে যাওয়ার পথ
             </h3>
-            <p className="text-base text-muted-foreground sm:text-xl">
+            <p className="text-base text-muted-foreground">
               Google Maps-এ খুলে নিজের অবস্থান থেকে দূরত্ব, সময় ও রুট দেখুন।
             </p>
             <div className="pt-1">

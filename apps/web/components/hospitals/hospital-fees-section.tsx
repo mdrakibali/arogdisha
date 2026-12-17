@@ -28,7 +28,7 @@ export function HospitalFeesSection({ hospital }: HospitalFeesSectionProps) {
           >
             টিকিট, কাউন্টার ও সেবার ফি
           </h2>
-          <p className="text-base text-muted-foreground sm:text-lg">
+          <p className="text-base text-muted-foreground">
             সরকারি প্রকাশিত মূল্য পাওয়া গেলে উৎসসহ এখানে দেখানো হবে।
           </p>
         </div>
@@ -54,16 +54,16 @@ export function HospitalFeesSection({ hospital }: HospitalFeesSectionProps) {
             <TableBody>
               {hospital.feeRows.map((row) => (
                 <TableRow key={row.id}>
-                  <TableCell className="px-4 py-4 text-base text-foreground sm:text-lg">
+                  <TableCell className="px-4 py-4 text-sm text-foreground sm:text-base">
                     {row.service}
                   </TableCell>
-                  <TableCell className="px-4 py-4 text-base text-foreground sm:text-lg">
+                  <TableCell className="px-4 py-4 text-sm text-foreground sm:text-base">
                     {row.publishedFee}
                   </TableCell>
-                  <TableCell className="px-4 py-4 text-base text-foreground sm:text-lg">
+                  <TableCell className="px-4 py-4 text-sm text-foreground sm:text-base">
                     {row.counterLocation}
                   </TableCell>
-                  <TableCell className="px-4 py-4 text-base text-foreground sm:text-lg">
+                  <TableCell className="px-4 py-4 text-sm text-foreground sm:text-base">
                     {row.status}
                   </TableCell>
                 </TableRow>
