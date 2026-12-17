@@ -8,7 +8,7 @@ import {
   UTILITY_BAR_CONFIG,
 } from "@/constants/navigation.constant"
 import type { DemoAuthUser } from "@/lib/demo-auth"
-import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
+import { Button } from "@arogdisha/ui/components/ui/button"
 import {
   Sheet,
   SheetClose,
@@ -94,14 +94,18 @@ export function NavbarMobileDrawer({
           <div className="mt-auto flex flex-col gap-2 border-t border-border pt-4">
             {user ? (
               <>
-                <LinkButton
-                  href="/account"
+                <Button
                   variant="action"
                   className="w-full"
-                  onClick={() => onOpenChange(false)}
+                  render={
+                    <Link
+                      href="/account"
+                      onClick={() => onOpenChange(false)}
+                    />
+                  }
                 >
                   আমার অ্যাকাউন্ট ({user.name})
-                </LinkButton>
+                </Button>
                 <Button
                   type="button"
                   variant="outline"
@@ -112,14 +116,15 @@ export function NavbarMobileDrawer({
                 </Button>
               </>
             ) : (
-              <LinkButton
-                href="/login"
+              <Button
                 variant="action"
                 className="w-full"
-                onClick={() => onOpenChange(false)}
+                render={
+                  <Link href="/login" onClick={() => onOpenChange(false)} />
+                }
               >
                 লগইন করুন
-              </LinkButton>
+              </Button>
             )}
             <SheetClose
               render={<Button variant="outline" className="w-full" />}

@@ -15,6 +15,16 @@ import {
 } from "@/constants/navigation.constant"
 import { useDemoAuth } from "@/hooks/use-demo-auth"
 import { signOutDemoUser } from "@/lib/demo-auth"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@arogdisha/ui/components/ui/alert-dialog"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import {
   DropdownMenu,
@@ -25,12 +35,18 @@ import {
 
 export function PublicNavbar() {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [logoutDialogOpen, setLogoutDialogOpen] = useState(false)
   const router = useRouter()
   const demoUser = useDemoAuth()
 
-  function handleLogout() {
-    signOutDemoUser()
+  function requestLogout() {
     setMobileOpen(false)
+    setLogoutDialogOpen(true)
+  }
+
+  function confirmLogout() {
+    signOutDemoUser()
+    setLogoutDialogOpen(false)
     router.push("/")
   }
 
@@ -102,15 +118,35 @@ export function PublicNavbar() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <NavbarUserMenu user={demoUser} onLogout={handleLogout} />
+          <NavbarUserMenu user={demoUser} onLogout={requestLogout} />
           <NavbarMobileDrawer
             open={mobileOpen}
             onOpenChange={setMobileOpen}
             user={demoUser}
-            onLogout={handleLogout}
+            onLogout={requestLogout}
           />
         </div>
       </div>
+
+      <AlertDialog open={logoutDialogOpen} onOpenChange={setLogoutDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-lg font-bold text-primary">
+              লগ আউট করতে চান?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-sm text-muted-foreground sm:text-base">
+              এই ডিভাইস থেকে আপনার বর্তমান সেশন শেষ হয়ে যাবে। পুনরায় মন্তব্য বা
+              তথ্য জমা দিতে আবার প্রবেশ করতে হবে।
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>বাতিল করুন</AlertDialogCancel>
+            <AlertDialogAction variant="action" onClick={confirmLogout}>
+              হ্যাঁ, লগ আউট করুন
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </header>
   )
 }

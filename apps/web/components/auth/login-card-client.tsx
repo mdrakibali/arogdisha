@@ -7,6 +7,7 @@ import { ArrowLeft } from "lucide-react"
 import { useDemoAuth } from "@/hooks/use-demo-auth"
 import { signInDemoUser, signOutDemoUser } from "@/lib/demo-auth"
 import { Button } from "@arogdisha/ui/components/ui/button"
+import { ConfirmActionDialog } from "@/components/shared/confirm-action-dialog"
 
 export function LoginCardClient() {
   const router = useRouter()
@@ -57,14 +58,18 @@ export function LoginCardClient() {
               >
                 আমার অ্যাকাউন্টে যান
               </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="default"
-                onClick={handleDemoLogout}
-              >
-                লগ আউট
-              </Button>
+              <ConfirmActionDialog
+                trigger={
+                  <Button type="button" variant="outline" size="default">
+                    লগ আউট
+                  </Button>
+                }
+                title="লগ আউট করতে চান?"
+                description="এই ডিভাইস থেকে আপনার বর্তমান সেশন শেষ হয়ে যাবে।"
+                confirmLabel="হ্যাঁ, লগ আউট করুন"
+                variant="action"
+                onConfirm={handleDemoLogout}
+              />
             </div>
           </div>
         ) : (

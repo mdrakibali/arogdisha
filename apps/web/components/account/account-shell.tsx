@@ -9,6 +9,7 @@ import { signOutDemoUser } from "@/lib/demo-auth"
 import { ACCOUNT_NAV_ITEMS } from "@/mocks/account.mock"
 import type { AccountNavId } from "@/types/account.type"
 import { Button } from "@arogdisha/ui/components/ui/button"
+import { ConfirmActionDialog } from "@/components/shared/confirm-action-dialog"
 
 type AccountShellProps = {
   readonly activeId: AccountNavId
@@ -100,15 +101,23 @@ export function AccountShell({
             </nav>
 
             <div className="pt-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="default"
-                className="w-full text-primary"
-                onClick={handleLogout}
-              >
-                লগ আউট
-              </Button>
+              <ConfirmActionDialog
+                trigger={
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="default"
+                    className="w-full text-primary"
+                  >
+                    লগ আউট
+                  </Button>
+                }
+                title="লগ আউট করতে চান?"
+                description="এই ডিভাইস থেকে আপনার বর্তমান সেশন শেষ হয়ে যাবে। পুনরায় মন্তব্য বা তথ্য জমা দিতে আবার প্রবেশ করতে হবে।"
+                confirmLabel="হ্যাঁ, লগ আউট করুন"
+                variant="action"
+                onConfirm={handleLogout}
+              />
             </div>
           </aside>
 

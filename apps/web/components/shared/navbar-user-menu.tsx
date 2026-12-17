@@ -5,7 +5,7 @@ import { ChevronDown, LogOut, User } from "lucide-react"
 
 import type { DemoAuthUser } from "@/lib/demo-auth"
 import { ACCOUNT_NAV_ITEMS } from "@/mocks/account.mock"
-import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
+import { Button } from "@arogdisha/ui/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,14 +22,14 @@ type NavbarUserMenuProps = {
 export function NavbarUserMenu({ user, onLogout }: NavbarUserMenuProps) {
   if (!user) {
     return (
-      <LinkButton
-        href="/login"
+      <Button
         variant="action"
         size="sm"
         className="hidden sm:inline-flex"
+        render={<Link href="/login" />}
       >
         লগইন
-      </LinkButton>
+      </Button>
     )
   }
 
