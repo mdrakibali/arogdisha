@@ -2,10 +2,10 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { cn } from "cn"
 
 import type { AccountReviewItem } from "@/types/account.type"
 import { Button } from "@arogdisha/ui/components/ui/button"
+import { Tabs, TabsList, TabsTrigger } from "@arogdisha/ui/components/ui/tabs"
 
 type AccountReviewsClientProps = {
   readonly items: readonly AccountReviewItem[]
@@ -36,25 +36,22 @@ export function AccountReviewsClient({ items }: AccountReviewsClientProps) {
         </p>
       </div>
 
-      <div role="tablist" className="flex flex-wrap items-center gap-2">
-        {REVIEW_TABS.map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            role="tab"
-            aria-selected={activeTab === tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            className={cn(
-              "cursor-pointer rounded-md px-4 py-1.5 text-sm font-medium transition-colors",
-              activeTab === tab.id
-                ? "bg-accent text-primary"
-                : "bg-muted text-muted-foreground hover:text-primary",
-            )}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+      <Tabs
+        value={activeTab}
+        onValueChange={(value) => {
+          if (value === "all" || value === "pending" || value === "published") {
+            setActiveTab(value)
+          }
+        }}
+      >
+        <TabsList aria-label="রিভিউ অবস্থা ফিল্টার" className="min-h-11">
+          {REVIEW_TABS.map((tab) => (
+            <TabsTrigger key={tab.id} value={tab.id} className="min-h-9 px-4">
+              {tab.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
 
       {filtered.length > 0 ? (
         <div className="space-y-4">

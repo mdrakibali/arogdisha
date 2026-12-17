@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react"
 import Link from "next/link"
-import { cn } from "cn"
 
 import type {
   AccountContributionItem,
@@ -10,6 +9,7 @@ import type {
 } from "@/types/account.type"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { Button } from "@arogdisha/ui/components/ui/button"
+import { Tabs, TabsList, TabsTrigger } from "@arogdisha/ui/components/ui/tabs"
 
 type AccountContributionsClientProps = {
   readonly items: readonly AccountContributionItem[]
@@ -55,25 +55,27 @@ export function AccountContributionsClient({
           + নতুন তথ্য যোগ করুন
         </Button>
 
-        <div role="tablist" className="flex flex-wrap items-center gap-2">
-          {FILTER_TABS.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={cn(
-                "cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
-                activeTab === tab.id
-                  ? "bg-accent text-primary"
-                  : "bg-muted text-muted-foreground hover:text-primary",
-              )}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
+        <Tabs
+          value={activeTab}
+          onValueChange={(value) => {
+            if (
+              value === "all" ||
+              value === "pending" ||
+              value === "approved" ||
+              value === "rejected"
+            ) {
+              setActiveTab(value)
+            }
+          }}
+        >
+          <TabsList aria-label="অবদানের অবস্থা ফিল্টার" className="min-h-11">
+            {FILTER_TABS.map((tab) => (
+              <TabsTrigger key={tab.id} value={tab.id} className="min-h-9 px-3">
+                {tab.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
       </div>
 
       <p className="text-sm text-muted-foreground">

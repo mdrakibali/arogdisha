@@ -16,7 +16,7 @@ import {
   TableHeader,
   TableRow,
 } from "@arogdisha/ui/components/ui/table"
-import { cn } from "cn"
+import { Tabs, TabsList, TabsTrigger } from "@arogdisha/ui/components/ui/tabs"
 
 const CATEGORY_TABS = [
   { id: "all", label: "সব ধরন" },
@@ -56,8 +56,8 @@ export default function AdminReviewsPage() {
           রেটিং ও রিভিউ
         </h1>
         <p className="text-sm text-muted-foreground sm:text-base">
-          প্রতিটি রিভিউ নির্দিষ্ট ডাক্তার, ক্লিনিক বা ব্লাড ব্যাংকের সাথে যুক্ত;
-          অনুমোদনের পরই সংশ্লিষ্ট পাবলিক প্রোফাইলের রেটিংয়ে যুক্ত হয়।
+          প্রতিটি রিভিউ নির্দিষ্ট ডাক্তার, ক্লিনিক বা ব্লাড ব্যাংকের সাথে যুক্ত; অনুমোদনের
+          পরই সংশ্লিষ্ট পাবলিক প্রোফাইলের রেটিংয়ে যুক্ত হয়।
         </p>
       </div>
 
@@ -68,30 +68,30 @@ export default function AdminReviewsPage() {
               প্রতিষ্ঠান ও ডাক্তারভিত্তিক রিভিউ কিউ
             </h2>
             <p className="text-sm text-muted-foreground">
-              অভিযোগসমূহ আলাদাভাবে &quot;অভিযোগ ও রিপোর্ট&quot; বিভাগে পর্যালোচনা করা
-              হয়, রেটিংয়ে যুক্ত হয় না।
+              অভিযোগসমূহ আলাদাভাবে &quot;অভিযোগ ও রিপোর্ট&quot; বিভাগে পর্যালোচনা
+              করা হয়, রেটিংয়ে যুক্ত হয় না।
             </p>
           </div>
 
-          <div role="tablist" className="flex flex-wrap gap-1.5">
-            {CATEGORY_TABS.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={category === tab.id}
-                onClick={() => setCategory(tab.id)}
-                className={cn(
-                  "cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
-                  category === tab.id
-                    ? "bg-accent font-semibold text-primary"
-                    : "bg-muted text-muted-foreground hover:text-primary",
-                )}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
+          <Tabs
+            value={category}
+            onValueChange={(value) => {
+              const matched = CATEGORY_TABS.find((t) => t.id === value)
+              if (matched) setCategory(matched.id)
+            }}
+          >
+            <TabsList aria-label="রিভিউ ক্যাটাগরি ফিল্টার" className="min-h-11">
+              {CATEGORY_TABS.map((tab) => (
+                <TabsTrigger
+                  key={tab.id}
+                  value={tab.id}
+                  className="min-h-9 px-3"
+                >
+                  {tab.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
         </div>
 
         <AdminToolbar

@@ -208,3 +208,19 @@ export type UserDetailDrawerProps = {
     nextStatus: ManagedUserAccountStatus,
   ) => void
 }
+
+export type ContributorUserCardProps = {
+  readonly user: ManagedUserRecord
+  readonly onViewDetails: (user: ManagedUserRecord) => void
+  readonly onStatusAction: (
+    user: ManagedUserRecord,
+    nextStatus: ManagedUserAccountStatus,
+  ) => void
+}
+
+export type DoctorChamberEditorCardProps = {
+  readonly chamber: AdminChamberDraft
+  readonly index: number
+  readonly canRemove: boolean
+  readonly onRemove: (id: string) => void
+}

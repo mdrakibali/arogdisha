@@ -4,19 +4,10 @@ import { useState } from "react"
 import { Star } from "lucide-react"
 
 import { ReviewSubmissionForm } from "@/components/shared/review-submission-form"
+import { toBengaliNumber } from "@/lib/format-bn"
+import type { PublicReviewsSectionProps } from "@/types/review.type"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { Button } from "@arogdisha/ui/components/ui/button"
-
-import type { PublicReviewsSectionProps } from "@/types/review.type"
-
-const BENGALI_DIGITS = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"]
-
-function toBengaliNumber(value: number | string): string {
-  return String(value).replace(
-    /\d/g,
-    (digit) => BENGALI_DIGITS[Number(digit)] ?? digit,
-  )
-}
 
 export function PublicReviewsSection({
   approvedReviews,
