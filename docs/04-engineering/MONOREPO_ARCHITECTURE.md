@@ -1,54 +1,44 @@
 # Monorepo Architecture Baseline — Arogdisha
 
-- **Status:** Proposed planning baseline for Phase 04B; no workspace tooling or application code is initialized.
+- **Status:** Phase 04B foundation implemented; ViNext local build and SSR runtime verified.
 - **Authority:** Root [AGENTS.md](../../AGENTS.md) is global governance. `.agents/rules/` defines engineering boundaries.
-- **Scope:** Documentation and agent configuration only. This document does not approve dependencies, package creation, database initialization, or backend implementation.
+- **Scope:** Web/Admin frontend foundation only. This does not authorize product-page implementation, backend/API services, databases, production deployment, or the deferred mobile workspace.
 
-## Proposed Layout
+## Implemented Layout
 
 ```text
 apps/
-  web/                 Public website
-  admin/               Administration and moderation portal
-  api/                 Hono REST API on Cloudflare Workers
-  mobile/              React Native and Expo; deferred
+  web/                 ViNext public website
+  admin/               ViNext administration and moderation portal
 packages/
-  ui/                  Shared web UI primitives, only if justified
-  design-tokens/       Platform-independent design tokens
-  contracts/           Shared API contracts, Zod schemas, and DTOs
-  database/            Optional server-only database implementation
-  auth/                Optional server-only authentication utilities
-  utils/               Shared platform-independent utilities
-  typescript-config/   Shared TypeScript configurations
-  eslint-config/       Shared ESLint configurations
+  ui/                  Shared shadcn/ui web primitives
+  design-tokens/       Semantic Tailwind CSS v4 tokens and local fonts
+  contracts/           Shared Zod schemas and inferred DTOs
+  mock-api/            Contract-validated frontend mock adapter
 ```
 
-The list is a set of candidates, not a package-creation checklist. Phase 04B must validate ownership, consumers, runtime compatibility, and maintenance cost before each workspace is created. Do not scaffold empty packages. The mobile app remains deferred until the owner resumes that track.
+Each package has active consumers: both apps use the shared UI, design tokens, and mock adapter; the mock adapter validates through the shared contracts package. Configuration is kept at the repository root rather than extracted into single-purpose config packages. `apps/api`, `apps/mobile`, database/auth, and utility packages are not created; the API/backend and Android tracks remain in their designated later phases.
 
 ## Ownership & Dependency Direction
 
 | Workspace | Owns | May depend on |
 | --- | --- | --- |
-| `apps/web` | Public routes, public experience, web-specific composition | Approved contracts and justified shared web/platform-neutral packages |
-| `apps/admin` | Admin and moderation routes, admin-specific composition | Approved contracts and justified shared web/platform-neutral packages |
-| `apps/api` | Hono handlers, service orchestration, Worker runtime and bindings | Contracts and justified server-only packages |
-| `apps/mobile` | Native screens and native platform behavior, when authorized | Contracts, platform-independent tokens/utilities; not `packages/ui` |
-| `packages/contracts` | Transport DTOs, request/response types, Zod schemas | Runtime-neutral dependencies only |
-| `packages/design-tokens` | Platform-independent token values | No applications |
-| `packages/utils` | Pure utilities with demonstrated cross-workspace reuse | Other low-level platform-neutral packages only |
-| `packages/ui` | Shared web primitives only, after demonstrated reuse | Design tokens and low-level utilities |
-| `packages/database`, `packages/auth` | Optional server-only implementations, if extraction is justified | Server-compatible packages only; never frontend apps |
-| `packages/typescript-config`, `packages/eslint-config` | Shared configuration, if multiple workspaces need it | Tooling dependencies only |
+| `apps/web` | Public routes, public experience, web-specific composition | Mock API, UI, design tokens |
+| `apps/admin` | Admin and moderation routes, admin-specific composition | Mock API, UI, design tokens |
+| `packages/contracts` | Transport DTOs, Zod schemas, and inferred types | Zod only; runtime-neutral |
+| `packages/design-tokens` | Semantic globals, CSS tokens, local fonts | CSS/font tooling only |
+| `packages/mock-api` | Empty/fictional mock adapters validated by contract schemas | `packages/contracts` |
+| `packages/ui` | Reusable shadcn/ui web primitives | React, Base UI, class utilities |
 
-Applications must never import another application's internal source. Shared code is consumed through declared workspace dependencies and intentional package exports. Shared packages must not import applications. Avoid cycles, private deep imports, and TypeScript path aliases that bypass package boundaries. Keep application-specific UI and behavior inside its owner.
+No app-to-app imports are used. Applications consume shared code through named npm workspace dependencies and explicit package exports.
 
 ## Tooling & Runtime Constraints
 
-- **npm Workspaces:** Proposed root package manager and workspace model. Phase 04B must confirm supported Node/npm versions, workspace dependency linking, lockfile policy, and package export behavior. Declare dependencies in each consuming workspace; do not copy syntax specific to another package manager.
-- **Turborepo:** Proposed task orchestration and cache layer. Define dependency graphs, task inputs/outputs, environment forwarding, and affected-workspace behavior from actual scripts. Cache only deterministic outputs; never cache secrets or private data. Do not create Turbo configuration during Phase 04A.
-- **TypeScript:** Strict mode is required. Shared `packages/typescript-config` is a candidate only if multiple workspaces benefit from centrally maintained configs.
-- **ESLint:** Shared `packages/eslint-config` is a candidate only if multiple workspaces share a stable lint baseline; app-specific framework rules remain app-owned.
-- **Runtime compatibility:** Validate selected web framework/browser APIs, Cloudflare Worker constraints for the API, and platform-neutral code's future React Native compatibility. No Node-only, DOM-only, database, or runtime-binding dependencies in contracts or cross-platform utilities without a platform boundary.
+- **npm Workspaces:** Root `package.json` and one `package-lock.json`; supported Node range is `>=24.0.0` and npm is pinned through the package manager field. Each workspace declares its direct dependencies; workspace links use npm's `*` range.
+- **Turborepo:** `build` depends on upstream workspace builds and caches `dist/**`; `dev` is persistent and uncached; lint/typecheck/test tasks declare no output files. No remote cache or secret environment forwarding is configured.
+- **TypeScript:** Strict mode is required and shared through root `tsconfig.base.json`; no configuration package is needed.
+- **ESLint/Prettier:** Root flat ESLint and Prettier configurations are reused by the active app and package scripts. Formatter checks cover maintained source/config files without rewriting historical governance documentation.
+- **Runtime compatibility:** ViNext Web/Admin production builds and local SSR previews are verified. Cloudflare Worker deployment compatibility and future React Native compatibility remain outside this phase.
 - **Server-only packages:** Database drivers, auth secrets, and API internals stay in `apps/api` or an explicitly server-only package. Verify source dependency graphs and built frontend bundles.
 
 ## API Contracts, Environment & Testing
@@ -70,20 +60,17 @@ Root `AGENTS.md` remains the global entry point. Add only concise workspace-spec
 
 Do not duplicate root rules across workspaces. Validate actual loading in each client: Antigravity and Codex discover instructions relative to the active workspace/current directory, while Claude Code has its own CLAUDE/AGENTS mode and nested-file behavior. See [.agents/README.md](../../.agents/README.md).
 
-## Unresolved Decisions for Phase 04B
+## Deferred Decisions
 
 | Decision | Current status | Required resolution |
 | --- | --- | --- |
-| npm Workspaces and Turborepo versions and compatibility | Proposed | Run setup/build/cache PoCs and record supported Node/npm/Turbo versions. |
-| ViNext versus Next.js + OpenNext | Proposed; unvalidated | Complete web-framework and Cloudflare deployment compatibility PoC. |
-| Which shared package candidates should exist initially | Unresolved | Create only packages with confirmed ownership and at least one real consumer; validate whether `ui`, `utils`, configs, `database`, and `auth` merit extraction. |
-| Contracts package runtime and export strategy | Unresolved | Validate Zod/runtime compatibility and public exports across web, admin, API, and deferred mobile. |
-| Worker-compatible database/auth package boundary | Unresolved | Decide whether implementation stays inside `apps/api` or extraction is justified; confirm runtime support and server-only enforcement. |
-| Turbo affected-task and remote-cache policy | Unresolved | Define accurate task dependencies, outputs, env forwarding, cache scope, and access controls. |
+| ViNext production Cloudflare deployment | Not tested in Phase 04B | Validate the deployment adapter and Worker runtime during the deployment phase; do not run a Next.js/OpenNext fallback PoC unless a concrete blocker requires it. |
+| Backend/API and server-only database/auth boundaries | Deferred | Define in Phase 08–09 before creating `apps/api`, database schemas, or production authentication. |
+| Remote Turbo cache | Not configured | Add only if required; define access and secret isolation before enabling it. |
 | Workspace-specific instruction file support | Host-dependent | Confirm current Antigravity, Codex, and Claude Code versions/settings and verify loaded instructions in each workspace. |
-| Mobile sharing boundary | Deferred | Revisit only when Phase 06 is resumed; web UI remains separate from native UI. |
+| Mobile sharing boundary | Deferred | Revisit only when Phase 06 is resumed; native UI remains separate from `packages/ui`. |
 
-Record finalized architecture choices as ADRs under `docs/adr/` during Phase 04B. Until then, these are proposed constraints, not implementation authorization.
+See [ADR-0001](../adr/ADR-0001-vinext-web-admin-foundation.md) for the selected ViNext foundation and its validation scope.
 
 ## References
 

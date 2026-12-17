@@ -3,8 +3,8 @@
 **সঠিক তথ্য, সুস্থতার পথে।**  
 *Your direction to better healthcare.*
 
-> **Project Status:** Phase 04A — Agentic Engineering Foundation (`IN_REVIEW`); Phase 04B monorepo initialization has not started. Phase 01 Milestone B field validation remains deferred to Phase 07.
-> No application code, dependencies, or live deployments exist yet.
+> **Project Status:** Phase 04B — Frontend Engineering Foundation (`IN_REVIEW`). ViNext Web/Admin workspaces, shared UI/tokens/contracts/mock API, and basic CI are implemented; Figma page implementation has not started. Phase 01 Milestone B field validation remains deferred to Phase 07.
+> No live deployment exists yet.
 
 ---
 
@@ -96,20 +96,19 @@ Arogdisha proposes a multi-platform, human-verified healthcare information platf
 
 ---
 
-## Proposed Technology Stack
+## Technology Stack
 
-*(All technical choices below are **proposed** candidates pending compatibility Proofs of Concept and Architecture Decision Records in Phase 04 and Phase 08. None are installed or finalized in Phase 00.)*
-
-- **Monorepo:** npm Workspaces, Turborepo, TypeScript
-- **Website & Admin Portal:** ViNext (preferred candidate; Next.js with OpenNext as fallback), React, Tailwind CSS v4, shadcn/ui
-- **Android Application:** React Native, Expo, Expo Router, NativeWind, Expo SQLite, Expo SecureStore
-- **Shared Frontend Tooling:** TanStack Query, Zod, React Hook Form, Zustand (when justified), shared API contracts, shared API client, mock API layer
+- **Active Phase 04B foundation:** npm Workspaces, Turborepo, strict TypeScript, ViNext for Web/Admin, Tailwind CSS v4, shared shadcn/ui, semantic design tokens, Zod contracts, mock API, ESLint, Prettier, Vitest, and GitHub Actions.
+- **Android Application (deferred):** React Native, Expo, Expo Router, NativeWind, Expo SQLite, Expo SecureStore.
+- **Shared Frontend (later phases):** TanStack Query, React Hook Form, Zustand (when justified), and production API client.
 - **Backend:** Hono, TypeScript, REST API, OpenAPI, Modular Monolith Architecture
 - **Database:** Neon PostgreSQL (preferred over Cloudflare D1 for relational/geospatial needs), Drizzle ORM, Cloudflare Hyperdrive
 - **Authentication:** Better Auth
 - **Infrastructure:** Cloudflare Workers, Cloudflare R2, Cloudflare DNS, Cloudflare CDN, Cloudflare Turnstile, Cloudflare rate limiting & WAF
 - **Maps:** MapLibre, OpenStreetMap data, production-appropriate tile provider
 - **Engineering & QA:** GitHub Actions, ESLint, Prettier, Vitest, Playwright, React Native Testing Library, Maestro, Figma
+
+The ViNext foundation is verified for local production builds and SSR previews. Cloudflare deployment, backend, database, authentication, Android, and product-page implementation remain outside this phase.
 
 ---
 

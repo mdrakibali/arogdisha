@@ -1,0 +1,15 @@
+{
+  "name": "@arogdisha/design-tokens",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./globals.css": "./src/globals.css"
+  },
+  "dependencies": {
+    "@fontsource/hind-siliguri": "^5.2.6",
+    "@fontsource/manrope": "^5.2.6",
+    "shadcn": "^4.24.1",
+    "tailwindcss": "^4.1.0",
+    "tw-animate-css": "^1.5.0"
+  }
+}

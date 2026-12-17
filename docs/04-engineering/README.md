@@ -2,13 +2,13 @@
 
 ## Purpose
 
-Documents technology compatibility proofs of concept, monorepo setup, shared API contracts, design tokens, mock API infrastructure, and frontend engineering standards across Web, Android, and Admin interfaces.
+Documents the Web/Admin monorepo, selected ViNext runtime, shared API contracts, design tokens, mock API infrastructure, and frontend engineering standards. Android-specific setup remains deferred.
 
 ## Expected Documents
 
-- Technology compatibility PoC reports (e.g., ViNext, Expo/NativeWind, MapLibre)
+- [ViNext architecture decision](../adr/ADR-0001-vinext-web-admin-foundation.md) and local build/runtime verification
 - Monorepo structure and workspace conventions
-- [Monorepo architecture baseline](./MONOREPO_ARCHITECTURE.md) (proposed; Phase 04B validation required)
+- [Monorepo architecture baseline](./MONOREPO_ARCHITECTURE.md) (implemented for Phase 04B)
 - Shared API contract and Zod schema guidelines
 - Mock API infrastructure and mock dataset rules
 - Frontend testing and linting standards
@@ -18,7 +18,7 @@ Documents technology compatibility proofs of concept, monorepo setup, shared API
 
 - **Phase 04 — Frontend Engineering Foundation** (with updates during Phases 05–07)
 
-- **Current Completion Status:** `IN_PROGRESS` *(Phase 04A Agentic Engineering Foundation `IN_REVIEW`; monorepo-aware agent governance correction in review)*
+- **Current Completion Status:** `IN_PROGRESS` *(Phase 04A completed; Phase 04B foundation in review)*
 
 ## Dependencies
 

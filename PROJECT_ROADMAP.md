@@ -72,17 +72,18 @@ This roadmap defines the 13-phase, frontend-first, documentation-first software 
 
 ## Phase 04 — Frontend Engineering Foundation
 
-- **Objective:** Validate proposed frontend/monorepo technologies via PoCs, establish the monorepo, define shared API contracts, and build mock API and testing foundations.
+- **Objective:** Establish the Web/Admin monorepo, shared API contracts, mock API, design tokens, UI primitives, and testing/CI foundations.
 - **Dependencies:** Phase 03 completed.
 - **Major Tasks:**
-  - Run compatibility PoCs (ViNext vs. Next.js+OpenNext, Expo/NativeWind, MapLibre) and record ADRs in `docs/adr/`.
-  - Initialize monorepo (npm Workspaces, Turborepo, TypeScript, linting, formatting).
-  - Configure AI agent rules/skills/hooks for engineering phases.
-  - Implement shared domain types, Zod schemas, API contracts, design tokens, mock API layer, and test harness.
-- **Deliverables:** Working monorepo foundation, PoC ADRs, shared contracts package, mock API infrastructure, and engineering docs in `docs/04-engineering/`.
+  - Use the Zentonest project as the ViNext reference; verify only the required Web/Admin build and runtime paths and record the decision in `docs/adr/`.
+  - Initialize npm Workspaces, Turborepo, strict TypeScript, ESLint, Prettier, and GitHub Actions.
+  - Create `apps/web`, `apps/admin`, and the justified shared `ui`, `design-tokens`, `contracts`, and `mock-api` packages.
+  - Add shared semantic tokens, Tailwind CSS v4, shadcn/ui primitives, Zod contracts, contract-valid mocks, and basic tests.
+  - Keep Figma page implementation in Phase 05/07; defer Android-specific Expo/MapLibre validation until that track is resumed.
+- **Deliverables:** Working Web/Admin monorepo foundation, ViNext ADR, shared contracts package, mock API infrastructure, baseline tests/CI, and engineering docs in `docs/04-engineering/`.
 - **Acceptance Criteria:** Shared contracts compile cleanly, mock API serves contract-valid data, and baseline tests/linters pass.
 - **Exit Conditions:** Frontend foundation verified and ready for parallel app development.
-- **Current Status:** `NOT_STARTED`
+- **Current Status:** `IN_PROGRESS` *(Phase 04A completed; Phase 04B implementation in review)*
 
 ---
 

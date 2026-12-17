@@ -36,7 +36,7 @@
 
 | Reference Agent | Disposition | Phase 04 Action |
 | --- | --- | --- |
-| `architect.md` | **Adapt** | Adapt for Arogdisha contracts, ViNext/Next.js PoC, and frontend/backend decoupling |
+| `architect.md` | **Adapt** | Adapt for Arogdisha contracts, the selected ViNext foundation, and frontend/backend decoupling |
 | `ui-ux.md` | **Adapt** | Adapt for Arogdisha Design System (`#064E3B`, `Hind Siliguri`, `1440px`/`768px`/`390px`, WCAG 2.2 AA) |
 | `reviewer.md` | **Adapt** | Adapt to check healthcare privacy, moderation gates, and ≤250-line rule |
 | `verifier.md` | **Adapt** | Adapt for lint, typecheck, Vitest, Playwright, and truthfulness verification |
@@ -52,4 +52,3 @@
   - **Newly Create in Phase 04:** `figma-to-arogdisha` (mapping Arogdisha Figma tokens, `Hind Siliguri`, Bengali/English copy, and `BR-030`–`BR-037` safeguards).
 - **`.agents/mcp_config.json`:**
   - **Reuse:** `chrome-devtools` (`chrome-devtools-mcp@latest`), `shadcn` (`shadcn@latest mcp`), and `figma` (using Antigravity's built-in/plugin Figma MCP rather than unverified npm packages unless needed).
-

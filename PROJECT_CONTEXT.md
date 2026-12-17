@@ -42,21 +42,26 @@ To prevent premature assumptions or fabricated claims, all project statements ar
 - **Repository structure:** Monorepo (`arogdisha`).
 - **Development strategy:** Documentation-first, frontend-first, API-contract-first, security-conscious iterative SDLC.
 - **Platforms:** Public Website and Administration & Data Moderation Portal *(Android Mobile Application deferred via proposed roadmap amendment)*
+- **Phase 04B Web/Admin foundation:** npm Workspaces, Turborepo, ViNext, Tailwind CSS v4, shared shadcn/ui primitives, design tokens, Zod contracts, and mock API are implemented. ViNext local build and SSR runtime are verified; Cloudflare deployment compatibility remains unverified.
 - **Android initial distribution *(Deferred)*:** Direct signed APK download via the official Arogdisha website rather than Google Play Store.
 - **Medical & institutional boundary:** Not an official government app; not a medical diagnosis or prescription tool; blood banks publish transfusion services and service fees only (no blood sales).
 
-### Proposed Decisions *(Pending Phase 04 / Phase 08 Validation & ADRs)*
+### Confirmed Phase 04B Decisions
 
-- **Monorepo tooling:** npm Workspaces, Turborepo, TypeScript.
-- **Web & Admin:** ViNext (preferred) with Next.js + OpenNext as fallback, React, Tailwind CSS v4, shadcn/ui, Lucide icons, `Hind Siliguri` (BN) & `Manrope` (EN).
+- **Monorepo tooling:** npm Workspaces, Turborepo, and strict TypeScript.
+- **Web & Admin foundation:** ViNext with React, Tailwind CSS v4, shadcn/ui, Lucide icons, `Hind Siliguri` (BN), and `Manrope` (EN). Local production builds and SSR previews passed; production Cloudflare deployment is not validated.
+- **Shared frontend foundation:** `packages/ui`, `packages/design-tokens`, `packages/contracts`, and `packages/mock-api`; no backend or database implementation.
+
+### Proposed Decisions *(Pending Later-Phase Validation & ADRs)*
+
 - **Android *(Deferred)*:** React Native, Expo, Expo Router, NativeWind, Expo SQLite, Expo SecureStore (deferred until Web & Admin pilot progress).
-- **Shared frontend:** TanStack Query, Zod, React Hook Form, Zustand (when justified), shared API contracts & mock API layer.
+- **Shared frontend:** TanStack Query, React Hook Form, and Zustand (when justified).
 - **Backend:** Hono, TypeScript, REST API, OpenAPI, Modular Monolith Architecture.
 - **Database:** Neon PostgreSQL (preferred over Cloudflare D1), Drizzle ORM, Cloudflare Hyperdrive.
 - **Authentication:** Better Auth with Google OAuth (anonymous browsing; Google Auth required for contributions, corrections, reviews, complaints, and role-scoped operations).
 - **Infrastructure:** Cloudflare Workers, R2, DNS, CDN, rate limiting, WAF.
 - **Directions:** External Google Maps direction links only (no embedded map, fabricated distance, or ETA).
-- **Engineering tools:** GitHub Actions, ESLint, Prettier, Vitest, Playwright, React Native Testing Library, Maestro, Figma.
+- **Engineering tools:** ESLint, Prettier, Vitest, and GitHub Actions are configured for the foundation. Playwright, React Native Testing Library, Maestro, and Figma workflows remain future-phase tools.
 
 ### Research Hypotheses *(Unvalidated — To Be Tested in Phase 01)*
 
@@ -69,7 +74,7 @@ To prevent premature assumptions or fabricated claims, all project statements ar
 
 - Actual availability, format, and update frequency of hospital, doctor, diagnostic, and pharmacy data in Thakurgaon.
 - User willingness to download and install an Android APK outside Google Play Store.
-- Technical compatibility of ViNext, Expo/NativeWind, MapLibre, Better Auth, Neon, and Hyperdrive.
+- Cloudflare deployment compatibility for ViNext; Expo/NativeWind and MapLibre if the Android track resumes; Better Auth, Neon, and Hyperdrive in their authorized later phases.
 - Legal, privacy, and compliance requirements for publishing facility prices, user feedback, and harassment/incident reports in Bangladesh.
 
 ### Out-of-Scope Items
@@ -158,22 +163,22 @@ Preliminary segments to validate in Phase 01:
 ## 8. Android Distribution Strategy
 
 - Initial distribution will occur directly via HTTPS on the official Arogdisha website (not Google Play Store).
-- Future release engineering (Phases 04, 07, 11) must address: signed release APKs, secure signing key management, SHA-256 checksum verification, release versioning and notes, clear Bengali installation instructions, update notifications, Android developer verification requirements, and secure update procedures.
+- Future release engineering (Phases 07 and 11) must address: signed release APKs, secure signing key management, SHA-256 checksum verification, release versioning and notes, clear Bengali installation instructions, update notifications, Android developer verification requirements, and secure update procedures.
 - The public website must remain fully usable independently of the Android app.
 
 ---
 
 ## 9. Current Project Status & Open Questions
 
-- **Current Status:** Phase 04A — Agentic Engineering Foundation (`IN_REVIEW`) on the existing foundation PR; Phase 02 requirements and Phase 03 design handoff were merged in PR `#5`. Phase 04B workspace initialization has not started. Phase 01 Milestone B field validation remains deferred to **Phase 07**, and no application code has been implemented yet.
+- **Current Status:** Phase 04A Agentic Engineering Foundation was merged in PR `#6`; Phase 04B Web/Admin foundation is in review. Figma page implementation has not started. Phase 01 Milestone B field validation remains deferred to **Phase 07**.
 - **Open Questions:**
   1. What is the sustainable verification cadence for diagnostic prices and doctor schedules in Thakurgaon?
   2. Which MVP subset delivers the highest citizen value with manageable moderation overhead?
-  3. Does ViNext satisfy all Cloudflare deployment and React ecosystem requirements, or is the Next.js + OpenNext fallback needed?
+  3. What Cloudflare deployment configuration is required for ViNext in the deployment phase?
   4. What legal safeguards are required for patient experience feedback and harassment/incident reporting?
 - **Pending Decisions:**
   - Formal MVP scope (Phase 02)
-  - Technology PoC sign-offs and ADRs (Phase 04)
+  - Cloudflare deployment configuration for ViNext (Phase 11)
   - Backend database and auth finalization (Phase 08)
 
 ---

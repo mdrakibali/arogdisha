@@ -1,0 +1,287 @@
+@import "@fontsource/hind-siliguri/400.css";
+@import "@fontsource/hind-siliguri/500.css";
+@import "@fontsource/hind-siliguri/600.css";
+@import "@fontsource/hind-siliguri/700.css";
+@import "@fontsource/manrope/400.css";
+@import "@fontsource/manrope/500.css";
+@import "@fontsource/manrope/600.css";
+@import "@fontsource/manrope/700.css";
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Layer 1: Approved Arogdisha brand & supporting palette */
+:root {
+  --brand-emerald: #064e3b;
+  --brand-action: #087f5b;
+  --brand-accent: #ddf4e7;
+  --brand-white: #ffffff;
+  --brand-muted: #f4f9f5;
+  --brand-foreground: #172b23;
+  --brand-muted-foreground: #52635b;
+  --brand-border: #dce5df;
+
+  --palette-red: #b42318;
+  --palette-red-soft: #fef3f2;
+  --palette-amber: #92400e;
+  --palette-amber-soft: #fef3c7;
+  --palette-blue: #1d4ed8;
+  --palette-blue-soft: #eff6ff;
+  --palette-teal: #0f766e;
+  --palette-slate-thumb: #9eb0a6;
+  --palette-slate-thumb-hover: #74887d;
+
+  --font-bengali: "Hind Siliguri", "Manrope", Arial, sans-serif;
+  --font-english: "Manrope", "Hind Siliguri", Arial, sans-serif;
+  --radius: 0.5rem;
+  --shadow-sm: 0 1px 2px 0 rgb(23 43 35 / 0.05);
+  --shadow-md: 0 4px 12px -2px rgb(23 43 35 / 0.08);
+}
+
+/* Layer 2: Semantic light theme (active for Release 1.0) */
+:root,
+.light {
+  color-scheme: light;
+  --background: var(--brand-white);
+  --foreground: var(--brand-foreground);
+  --card: var(--brand-white);
+  --card-foreground: var(--brand-foreground);
+  --popover: var(--brand-white);
+  --popover-foreground: var(--brand-foreground);
+  --primary: var(--brand-emerald);
+  --primary-foreground: var(--brand-white);
+  --secondary: var(--brand-muted);
+  --secondary-foreground: var(--brand-foreground);
+  --muted: var(--brand-muted);
+  --muted-foreground: var(--brand-muted-foreground);
+  --accent: var(--brand-accent);
+  --accent-foreground: var(--brand-emerald);
+  --action: var(--brand-action);
+  --action-foreground: var(--brand-white);
+  --destructive: var(--palette-red);
+  --destructive-foreground: var(--brand-white);
+  --border: var(--brand-border);
+  --input: var(--brand-border);
+  --ring: var(--brand-action);
+  --heading: var(--brand-emerald);
+  --link: var(--brand-action);
+
+  --success: var(--brand-action);
+  --success-foreground: var(--brand-white);
+  --warning: var(--palette-amber);
+  --warning-foreground: var(--brand-white);
+  --info: var(--palette-blue);
+  --info-foreground: var(--brand-white);
+
+  --status-verified: var(--brand-action);
+  --status-verified-bg: var(--brand-accent);
+  --status-pending: var(--palette-amber);
+  --status-pending-bg: var(--palette-amber-soft);
+  --status-stale: var(--palette-amber);
+  --status-stale-bg: var(--palette-amber-soft);
+  --status-rejected: var(--palette-red);
+  --status-rejected-bg: var(--palette-red-soft);
+
+  --chart-1: var(--brand-emerald);
+  --chart-2: var(--brand-action);
+  --chart-3: var(--palette-teal);
+  --chart-4: var(--palette-amber);
+  --chart-5: var(--palette-blue);
+
+  --sidebar: var(--brand-emerald);
+  --sidebar-foreground: var(--brand-white);
+  --sidebar-primary: var(--brand-action);
+  --sidebar-primary-foreground: var(--brand-white);
+  --sidebar-accent: rgb(255 255 255 / 0.14);
+  --sidebar-accent-foreground: var(--brand-white);
+  --sidebar-border: rgb(255 255 255 / 0.16);
+  --sidebar-ring: var(--brand-accent);
+
+  --scrollbar-track: transparent;
+  --scrollbar-thumb: var(--palette-slate-thumb);
+  --scrollbar-thumb-hover: var(--palette-slate-thumb-hover);
+}
+
+/* Layer 3: Reserved dark theme hook (light-only for Release 1.0; do not invent dark palette without approval) */
+/* .dark { } */
+
+@theme inline {
+  --font-sans: var(--font-bengali);
+  --font-heading: var(--font-english);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-action: var(--action);
+  --color-action-foreground: var(--action-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-heading: var(--heading);
+  --color-link: var(--link);
+
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+
+  --color-status-verified: var(--status-verified);
+  --color-status-verified-bg: var(--status-verified-bg);
+  --color-status-pending: var(--status-pending);
+  --color-status-pending-bg: var(--status-pending-bg);
+  --color-status-stale: var(--status-stale);
+  --color-status-stale-bg: var(--status-stale-bg);
+  --color-status-rejected: var(--status-rejected);
+  --color-status-rejected-bg: var(--status-rejected-bg);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    font-family: var(--font-bengali);
+    overflow-x: clip;
+    scroll-padding-top: 4.5rem;
+    scrollbar-gutter: stable;
+  }
+
+  :lang(en) {
+    font-family: var(--font-english);
+  }
+
+  html,
+  [data-sidebar="content"] {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+
+  html::-webkit-scrollbar,
+  [data-sidebar="content"]::-webkit-scrollbar {
+    width: 0.5rem;
+    height: 0.5rem;
+  }
+
+  html::-webkit-scrollbar-track,
+  [data-sidebar="content"]::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+
+  html::-webkit-scrollbar-thumb,
+  [data-sidebar="content"]::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 9999px;
+  }
+
+  html::-webkit-scrollbar-thumb:hover,
+  [data-sidebar="content"]::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: var(--heading);
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: var(--primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  img,
+  svg,
+  video {
+    max-width: 100%;
+    height: auto;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .container {
+    width: 100%;
+    max-width: 1240px;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  @media (min-width: 768px) {
+    .container {
+      padding-inline: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .container {
+      padding-inline: 2rem;
+    }
+  }
+}
