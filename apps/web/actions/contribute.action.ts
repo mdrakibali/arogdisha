@@ -30,4 +30,3 @@ export const submitAmbulanceAction = createContributeAction(
   ambulanceContributeSchema,
   "অ্যাম্বুলেন্স সেবা",
 )
-

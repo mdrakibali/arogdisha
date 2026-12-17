@@ -1,3 +1,5 @@
+import Link from "next/link"
+
 type AmbulanceSourceSectionProps = {
   readonly sourceLabel?: string
   readonly sourceUrl?: string
@@ -20,21 +22,19 @@ export function AmbulanceSourceSection({
           তথ্যের উৎস
         </h2>
         <p className="text-base font-medium">
-          <a
+          <Link
             href={sourceUrl}
             target="_blank"
             rel="noreferrer"
             className="text-action underline-offset-4 hover:underline"
           >
             {sourceLabel}
-          </a>
+          </Link>
         </p>
         <p className="text-sm text-muted-foreground sm:text-base">
-          তথ্য সংগ্রহ: ১৬ ডিসেম্বর ২০২৬ · সরাসরি ফোনে বা মাঠপর্যায়ে যাচাই করা
-          হয়নি।
+          তথ্য সংগ্রহ: ১৬ ডিসেম্বর ২০২৬ · সরাসরি ফোনে বা মাঠপর্যায়ে যাচাই করা হয়নি।
         </p>
       </div>
     </section>
   )
 }
-

@@ -16,4 +16,3 @@ export const reviewSubmissionSchema = z.object({
     .trim()
     .min(5, { message: "অনুগ্রহ করে অন্তত ৫ অক্ষরের একটি মন্তব্য লিখুন।" }),
 })
-

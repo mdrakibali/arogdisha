@@ -18,8 +18,7 @@ export function ContributeSuccessCard({
           ধন্যবাদ! {entityName}-এর তথ্য পর্যালোচনার জন্য জমা হয়েছে।
         </h2>
         <p className="mt-1.5 text-base text-muted-foreground">
-          ডুপ্লিকেট ও উৎস যাচাই এবং অনুমোদনের পর তথ্যটি আরোগদিশায় প্রকাশিত
-          হবে।
+          ডুপ্লিকেট ও উৎস যাচাই এবং অনুমোদনের পর তথ্যটি আরোগদিশায় প্রকাশিত হবে।
         </p>
       </div>
 
@@ -38,4 +37,3 @@ export function ContributeSuccessCard({
     </div>
   )
 }
-

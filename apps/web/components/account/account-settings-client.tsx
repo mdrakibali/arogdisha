@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation"
 
 import { signOutDemoUser } from "@/lib/demo-auth"
 import { Button } from "@arogdisha/ui/components/ui/button"
+import { ConfirmActionDialog } from "@/components/shared/confirm-action-dialog"
 
 export function AccountSettingsClient() {
   const router = useRouter()
@@ -34,28 +35,34 @@ export function AccountSettingsClient() {
           variant="outline"
           size="lg"
           className="text-primary"
-          render={<Link href="/help" />}
+          render={<Link href="/privacy" />}
         >
           গোপনীয়তা নীতি
         </Button>
       </div>
 
       <div className="space-y-3 rounded-xl border border-border bg-card p-6">
-        <h3 className="text-xl font-bold text-primary">
-          অ্যাকাউন্ট থেকে বের হন
-        </h3>
+        <h3 className="text-xl font-bold text-primary">অ্যাকাউন্ট থেকে বের হন</h3>
         <p className="text-base text-muted-foreground">
           এই ডিভাইসের সেশন শেষ করুন।
         </p>
-        <Button
-          type="button"
-          variant="outline"
-          size="lg"
-          className="text-primary"
-          onClick={handleLogout}
-        >
-          লগ আউট
-        </Button>
+        <ConfirmActionDialog
+          trigger={
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              className="text-primary"
+            >
+              লগ আউট
+            </Button>
+          }
+          title="লগ আউট করতে চান?"
+          description="এই ডিভাইস থেকে আপনার বর্তমান সেশন শেষ হয়ে যাবে। পুনরায় মন্তব্য বা তথ্য জমা দিতে আবার প্রবেশ করতে হবে।"
+          confirmLabel="হ্যাঁ, লগ আউট করুন"
+          variant="action"
+          onConfirm={handleLogout}
+        />
       </div>
 
       <div className="space-y-3 rounded-xl border border-border bg-card p-6">
@@ -70,18 +77,20 @@ export function AccountSettingsClient() {
             অ্যাকাউন্ট মুছে ফেলার অনুরোধ গৃহীত হয়েছে (ডেমো)।
           </p>
         ) : (
-          <Button
-            type="button"
-            variant="outline"
-            size="lg"
-            className="text-primary"
-            onClick={() => setDeleteRequested(true)}
-          >
-            অনুরোধ পাঠান
-          </Button>
+          <ConfirmActionDialog
+            trigger={
+              <Button type="button" variant="destructive" size="lg">
+                অনুরোধ পাঠান
+              </Button>
+            }
+            title="অ্যাকাউন্ট মুছে ফেলার অনুরোধ পাঠাবেন?"
+            description="এই অনুরোধ অনুমোদিত হলে আপনার অ্যাকাউন্ট প্রোফাইল ও ব্যক্তিগত তথ্য মুছে ফেলা হবে। নিশ্চিত করতে নিচের বাটনে ক্লিক করুন।"
+            confirmLabel="হ্যাঁ, অনুরোধ পাঠান"
+            variant="destructive"
+            onConfirm={() => setDeleteRequested(true)}
+          />
         )}
       </div>
     </div>
   )
 }
-

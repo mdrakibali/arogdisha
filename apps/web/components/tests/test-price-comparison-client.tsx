@@ -5,10 +5,7 @@ import { useMemo, useState } from "react"
 import { TestPriceIntro } from "@/components/tests/test-price-intro"
 import { TestPriceTable } from "@/components/tests/test-price-table"
 import { TEST_AREA_OPTIONS } from "@/mocks/test.mock"
-import type {
-  MedicalTestItem,
-  TestPriceComparisonRow,
-} from "@/types/test.type"
+import type { MedicalTestItem, TestPriceComparisonRow } from "@/types/test.type"
 
 type TestPriceComparisonClientProps = {
   readonly test: MedicalTestItem
@@ -60,11 +57,7 @@ export function TestPriceComparisonClient({
         onTogglePublishedOnly={() => setPublishedOnly((prev) => !prev)}
         onResetFilters={handleResetFilters}
       />
-      <TestPriceTable
-        rows={filteredRows}
-        onResetFilters={handleResetFilters}
-      />
+      <TestPriceTable rows={filteredRows} onResetFilters={handleResetFilters} />
     </div>
   )
 }
-

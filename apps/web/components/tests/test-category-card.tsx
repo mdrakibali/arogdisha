@@ -46,7 +46,7 @@ export function TestCategoryCard({
             <Button
               variant="outline"
               size="lg"
-              className="w-full text-base font-semibold text-primary sm:w-[188px] sm:text-lg"
+              className="w-full text-sm font-semibold text-primary sm:w-[188px] sm:text-base"
               render={<Link href={buildCompareHref(test.slug, selectedArea)} />}
             >
               মূল্য তুলনা

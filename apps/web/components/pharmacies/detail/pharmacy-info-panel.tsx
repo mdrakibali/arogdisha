@@ -45,12 +45,12 @@ export function PharmacyInfoPanel({ profile }: PharmacyInfoPanelProps) {
                 </dt>
                 <dd className="text-base font-semibold leading-snug text-primary sm:text-lg">
                   {profile.phone ? (
-                    <a
+                    <Link
                       href={`tel:${profile.phone}`}
                       className="underline-offset-4 hover:underline"
                     >
                       {profile.contactDetail}
-                    </a>
+                    </Link>
                   ) : (
                     profile.contactDetail
                   )}
@@ -73,21 +73,27 @@ export function PharmacyInfoPanel({ profile }: PharmacyInfoPanelProps) {
               সেবা গ্রহণের আগে সরাসরি যোগাযোগ করে নিশ্চিত করুন।
             </p>
             <div className="flex flex-col gap-2.5 pt-1">
-              <LinkButton
-                href={profile.mapsUrl}
-                variant="outline"
-                size="lg"
-                target="_blank"
-                rel="noreferrer"
-                className="w-full text-base font-semibold text-primary sm:w-[220px]"
-              >
-                মানচিত্রে দেখুন
-              </LinkButton>
+              {profile.mapsUrl ? (
+                <LinkButton
+                  href={profile.mapsUrl}
+                  variant="outline"
+                  size="lg"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-full text-sm font-semibold text-primary sm:w-[220px] sm:text-base"
+                >
+                  মানচিত্রে দেখুন
+                </LinkButton>
+              ) : null}
               <Button
                 variant="outline"
                 size="lg"
-                className="w-full text-base font-semibold text-primary sm:w-[220px]"
-                render={<Link href="/contribute/pharmacy" />}
+                className="w-full text-sm font-semibold text-primary sm:w-[220px] sm:text-base"
+                render={
+                  <Link
+                    href={`/corrections?type=pharmacy&name=${encodeURIComponent(profile.name)}`}
+                  />
+                }
               >
                 তথ্য সংশোধন
               </Button>
@@ -116,7 +122,10 @@ export function PharmacyInfoPanel({ profile }: PharmacyInfoPanelProps) {
         </div>
       </section>
 
-      <section aria-labelledby="pharmacy-detail-source-heading" className="py-8">
+      <section
+        aria-labelledby="pharmacy-detail-source-heading"
+        className="py-8"
+      >
         <div className="container space-y-1.5">
           <h2
             id="pharmacy-detail-source-heading"
@@ -125,14 +134,14 @@ export function PharmacyInfoPanel({ profile }: PharmacyInfoPanelProps) {
             তথ্যের উৎস
           </h2>
           <p className="text-base font-medium">
-            <a
+            <Link
               href={profile.sourceUrl}
               target="_blank"
               rel="noreferrer"
               className="text-action underline-offset-4 hover:underline"
             >
               {profile.sourceLabel}
-            </a>
+            </Link>
           </p>
           <p className="text-sm text-muted-foreground sm:text-base">
             {profile.freshnessNote}
@@ -142,4 +151,3 @@ export function PharmacyInfoPanel({ profile }: PharmacyInfoPanelProps) {
     </>
   )
 }
-

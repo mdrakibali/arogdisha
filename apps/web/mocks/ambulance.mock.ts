@@ -97,4 +97,3 @@ export function findAmbulanceBySlug(
 ): AmbulanceDetailProfile | undefined {
   return AMBULANCE_PROFILES.find((item) => item.slug === slug)
 }
-

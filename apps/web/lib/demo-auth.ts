@@ -46,4 +46,3 @@ export function signOutDemoUser(): void {
   cachedUser = null
   window.dispatchEvent(new Event(DEMO_AUTH_EVENT))
 }
-

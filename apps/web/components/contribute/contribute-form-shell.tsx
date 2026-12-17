@@ -20,7 +20,10 @@ export function ContributeFormShell({
 }: ContributeFormShellProps) {
   return (
     <div className="bg-background">
-      <section aria-labelledby="contribute-form-heading" className="bg-muted py-9">
+      <section
+        aria-labelledby="contribute-form-heading"
+        className="bg-muted py-9"
+      >
         <div className="container space-y-3.5">
           <nav
             aria-label="ব্রেডক্রাম্ব"
@@ -63,4 +66,3 @@ export function ContributeFormShell({
     </div>
   )
 }
-

@@ -88,4 +88,3 @@ export const GLOBAL_SEARCH_ITEMS: readonly GlobalSearchResultItem[] = [
     keywords: ["ফার্মেসি", "ওষুধ", "pharmacy", "medicine"],
   },
 ] as const
-

@@ -36,16 +36,18 @@ export function PharmacyDirectoryCard({ item }: PharmacyDirectoryCardProps) {
         >
           তথ্য দেখুন
         </Button>
-        <LinkButton
-          href={item.mapsUrl}
-          variant="outline"
-          size="lg"
-          target="_blank"
-          rel="noreferrer"
-          className="w-full text-base font-semibold text-primary"
-        >
-          যাওয়ার পথ
-        </LinkButton>
+        {item.mapsUrl ? (
+          <LinkButton
+            href={item.mapsUrl}
+            variant="outline"
+            size="lg"
+            target="_blank"
+            rel="noreferrer"
+            className="w-full text-sm font-semibold text-primary sm:text-base"
+          >
+            যাওয়ার পথ
+          </LinkButton>
+        ) : null}
       </div>
     </article>
   )

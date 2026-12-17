@@ -10,4 +10,3 @@ export const metadata = {
 export default function ComplaintsPage() {
   return <ComplaintFeedClient items={PUBLIC_COMPLAINT_ITEMS} />
 }
-

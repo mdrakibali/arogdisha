@@ -82,4 +82,3 @@ export function NavbarUserMenu({ user, onLogout }: NavbarUserMenuProps) {
     </DropdownMenu>
   )
 }
-

@@ -32,8 +32,8 @@ export default function ErrorPage({ error, reset }: GlobalRouteErrorProps) {
               পৃষ্ঠাটি লোড করতে সমস্যা হয়েছে
             </h1>
             <p className="text-base text-muted-foreground sm:text-lg">
-              অনুগ্রহ করে আবার চেষ্টা করুন অথবা হোম পেজে ফিরে যান। জরুরি
-              প্রয়োজনে ৯৯৯ বা ১৬২৬৩ নম্বরে যোগাযোগ করুন।
+              অনুগ্রহ করে আবার চেষ্টা করুন অথবা হোম পেজে ফিরে যান। জরুরি প্রয়োজনে ৯৯৯
+              বা ১৬২৬৩ নম্বরে যোগাযোগ করুন।
             </p>
           </div>
 
@@ -63,4 +63,3 @@ export default function ErrorPage({ error, reset }: GlobalRouteErrorProps) {
     </main>
   )
 }
-

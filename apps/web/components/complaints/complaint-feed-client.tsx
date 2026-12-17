@@ -74,10 +74,7 @@ export function ComplaintFeedClient({ items }: ComplaintFeedClientProps) {
       ) {
         return false
       }
-      if (
-        appliedTopics.length > 0 &&
-        !appliedTopics.includes(item.topicType)
-      ) {
+      if (appliedTopics.length > 0 && !appliedTopics.includes(item.topicType)) {
         return false
       }
       return true
@@ -114,8 +111,7 @@ export function ComplaintFeedClient({ items }: ComplaintFeedClientProps) {
                 মানুষের অভিযোগ
               </h1>
               <p className="text-base text-muted-foreground sm:text-lg">
-                ঠাকুরগাঁওয়ের স্বাস্থ্যসেবা নিয়ে প্রকাশিত অভিযোগ ও অভিজ্ঞতা
-                পড়ুন।
+                ঠাকুরগাঁওয়ের স্বাস্থ্যসেবা নিয়ে প্রকাশিত অভিযোগ ও অভিজ্ঞতা পড়ুন।
               </p>
             </div>
 
@@ -222,8 +218,8 @@ export function ComplaintFeedClient({ items }: ComplaintFeedClientProps) {
             )}
 
             <p className="text-sm text-muted-foreground sm:text-base">
-              মতামত পর্যালোচনার পর প্রকাশিত হবে। প্রকাশিত অভিযোগ স্বাধীনভাবে
-              প্রমাণিত ঘটনা নয়।
+              মতামত পর্যালোচনার পর প্রকাশিত হবে। প্রকাশিত অভিযোগ স্বাধীনভাবে প্রমাণিত
+              ঘটনা নয়।
             </p>
           </div>
         </div>
@@ -231,4 +227,3 @@ export function ComplaintFeedClient({ items }: ComplaintFeedClientProps) {
     </div>
   )
 }
-

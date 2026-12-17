@@ -10,7 +10,11 @@ import { FormTextarea } from "@arogdisha/ui/components/common/form-textarea"
 import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
 import { createInitialFormState } from "@arogdisha/ui/lib/form-data"
 import { Button } from "@arogdisha/ui/components/ui/button"
-import { Field, FieldError, FieldLabel } from "@arogdisha/ui/components/ui/field"
+import {
+  Field,
+  FieldError,
+  FieldLabel,
+} from "@arogdisha/ui/components/ui/field"
 
 type ReviewSubmissionFormProps = {
   readonly onClose: () => void
@@ -43,8 +47,8 @@ export function ReviewSubmissionForm({ onClose }: ReviewSubmissionFormProps) {
             রেটিং ও রিভিউ লিখুন
           </h3>
           <p className="text-sm text-muted-foreground sm:text-base">
-            আপনার বাস্তব অভিজ্ঞতা শেয়ার করুন। প্রকাশের আগে প্রতিটি রিভিউ যাচাই
-            করা হয়।
+            আপনার বাস্তব অভিজ্ঞতা শেয়ার করুন। প্রকাশের আগে প্রতিটি রিভিউ যাচাই করা
+            হয়।
           </p>
         </div>
         <Button type="button" variant="ghost" size="sm" onClick={onClose}>
@@ -147,12 +151,7 @@ export function ReviewSubmissionForm({ onClose }: ReviewSubmissionFormProps) {
               pendingLabel="জমা হচ্ছে..."
               size="lg"
             />
-            <Button
-              type="button"
-              variant="outline"
-              size="lg"
-              onClick={onClose}
-            >
+            <Button type="button" variant="outline" size="lg" onClick={onClose}>
               বাতিল
             </Button>
           </div>

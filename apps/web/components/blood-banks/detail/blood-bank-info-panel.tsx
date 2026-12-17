@@ -55,21 +55,27 @@ export function BloodBankInfoPanel({ profile }: BloodBankInfoPanelProps) {
             সেবা গ্রহণের আগে সরাসরি যোগাযোগ করে নিশ্চিত করুন।
           </p>
           <div className="flex flex-col gap-2.5 pt-1">
-            <LinkButton
-              href={profile.mapsUrl}
-              variant="outline"
-              size="lg"
-              target="_blank"
-              rel="noreferrer"
-              className="w-full text-base font-semibold text-primary sm:w-[220px] sm:text-lg"
-            >
-              ব্লাড ব্যাংক খুঁজুন
-            </LinkButton>
+            {profile.mapsUrl ? (
+              <LinkButton
+                href={profile.mapsUrl}
+                variant="outline"
+                size="lg"
+                target="_blank"
+                rel="noreferrer"
+                className="w-full text-sm font-semibold text-primary sm:w-[220px] sm:text-base"
+              >
+                ব্লাড ব্যাংক খুঁজুন
+              </LinkButton>
+            ) : null}
             <Button
               variant="outline"
               size="lg"
-              className="w-full text-base font-semibold text-primary sm:w-[220px] sm:text-lg"
-              render={<Link href="/corrections" />}
+              className="w-full text-sm font-semibold text-primary sm:w-[220px] sm:text-base"
+              render={
+                <Link
+                  href={`/corrections?type=blood-bank&name=${encodeURIComponent(profile.name)}`}
+                />
+              }
             >
               তথ্য সংশোধন
             </Button>
@@ -79,4 +85,3 @@ export function BloodBankInfoPanel({ profile }: BloodBankInfoPanelProps) {
     </section>
   )
 }
-

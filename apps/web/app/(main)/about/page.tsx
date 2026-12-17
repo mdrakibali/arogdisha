@@ -8,23 +8,7 @@ export const metadata: Metadata = {
     "আরোগদিশা একটি স্বাধীন নাগরিক স্বাস্থ্যতথ্য উদ্যোগ — সঠিক তথ্য, সুস্থতার পথে।",
 }
 
-const PRINCIPLES = [
-  {
-    id: "easy-info",
-    title: "সহজ তথ্য",
-    description: "বাংলায় প্রয়োজনীয় সেবা খোঁজা।",
-  },
-  {
-    id: "transparency",
-    title: "স্বচ্ছতা",
-    description: "উৎস, যাচাইয়ের অবস্থা ও প্রকাশিত তথ্য।",
-  },
-  {
-    id: "independence",
-    title: "স্বাধীনতা",
-    description: "সরকারি হাসপাতালের অফিসিয়াল ওয়েবসাইট নয়।",
-  },
-] as const
+import { ABOUT_PRINCIPLES } from "@/constants/pages.constant"
 
 export default function AboutPage() {
   return (
@@ -67,9 +51,8 @@ export default function AboutPage() {
               আরোগদিশা একটি স্বাধীন নাগরিক স্বাস্থ্যতথ্য উদ্যোগ।
             </p>
             <p className="text-base leading-relaxed text-foreground sm:text-lg">
-              ঠাকুরগাঁও থেকে শুরু করে হাসপাতাল, ডাক্তার, পরীক্ষার মূল্য ও
-              প্রয়োজনীয় সেবার তথ্য সহজভাবে খুঁজে পাওয়ার সুযোগ তৈরি করাই
-              আমাদের উদ্দেশ্য।
+              ঠাকুরগাঁও থেকে শুরু করে হাসপাতাল, ডাক্তার, পরীক্ষার মূল্য ও প্রয়োজনীয় সেবার
+              তথ্য সহজভাবে খুঁজে পাওয়ার সুযোগ তৈরি করাই আমাদের উদ্দেশ্য।
             </p>
           </div>
 
@@ -103,7 +86,7 @@ export default function AboutPage() {
           </div>
 
           <div className="grid gap-6 md:grid-cols-3">
-            {PRINCIPLES.map((item) => (
+            {ABOUT_PRINCIPLES.map((item) => (
               <article
                 key={item.id}
                 className="space-y-2 rounded-xl border border-border bg-card p-6"
@@ -122,4 +105,3 @@ export default function AboutPage() {
     </>
   )
 }
-

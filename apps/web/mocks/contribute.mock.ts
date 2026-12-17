@@ -102,4 +102,3 @@ export const WEEKDAY_OPTIONS: readonly SelectOption[] = [
   { value: "thu", label: "বৃহ" },
   { value: "fri", label: "শুক্র" },
 ] as const
-

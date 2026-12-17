@@ -1,5 +1,6 @@
 import Link from "next/link"
 
+import { COMPLAINT_CHANNELS } from "@/constants/pages.constant"
 import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
 
 export const metadata = {
@@ -7,35 +8,6 @@ export const metadata = {
   description:
     "সরকারি অভিযোগের মাধ্যম এবং স্বাস্থ্যসেবা সংক্রান্ত সমস্যায় করণীয় নির্দেশনা।",
 } as const
-
-const COMPLAINT_CHANNELS = [
-  {
-    id: "hospital-authority",
-    title: "হাসপাতালের দায়িত্বপ্রাপ্ত কর্তৃপক্ষ",
-    description:
-      "স্থানীয় সেবা, কাউন্টার বা প্রশাসনিক সমস্যায় সংশ্লিষ্ট কর্তৃপক্ষের সঙ্গে যোগাযোগ করুন।",
-    buttonLabel: "হাসপাতালের যোগাযোগ",
-    href: "/hospitals",
-    external: false,
-  },
-  {
-    id: "grs-portal",
-    title: "সরকারি অভিযোগ প্রতিকার ব্যবস্থা",
-    description:
-      "সরকারি সেবা সংক্রান্ত অভিযোগের জন্য GRS-এর নির্দেশনা অনুসরণ করুন।",
-    buttonLabel: "সরকারি অভিযোগ পোর্টাল",
-    href: "https://www.grs.gov.bd/",
-    external: true,
-  },
-  {
-    id: "arogdisha-correction",
-    title: "আরোগদিশার তথ্য নিয়ে সমস্যা",
-    description: "আমাদের ওয়েবসাইটের ভুল তথ্য সংশোধনের অনুরোধ পাঠান।",
-    buttonLabel: "তথ্য সংশোধন",
-    href: "/corrections",
-    external: false,
-  },
-] as const
 
 export default function ComplaintGuidancePage() {
   return (
@@ -127,4 +99,3 @@ export default function ComplaintGuidancePage() {
     </div>
   )
 }
-

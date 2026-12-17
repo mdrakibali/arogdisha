@@ -9,44 +9,10 @@ export const metadata: Metadata = {
   description: "আরোগদিশায় কোন তথ্য কোথা থেকে আসে এবং তার সীমাবদ্ধতা কী।",
 }
 
-const SOURCE_ITEMS = [
-  {
-    id: "dghs",
-    title: "DGHS Facility Registry",
-    description: "প্রতিষ্ঠানের পরিচয় ও প্রকাশিত রেজিস্ট্রি তথ্য।",
-    status: "তথ্যভেদে যাচাই ও হালনাগাদের অবস্থা আলাদা।",
-  },
-  {
-    id: "facility-published",
-    title: "প্রতিষ্ঠানের প্রকাশিত তথ্য",
-    description: "যোগাযোগ, বিভাগ, সেবার সময় ও মূল্য তালিকা।",
-    status: "তথ্যভেদে যাচাই ও হালনাগাদের অবস্থা আলাদা।",
-  },
-  {
-    id: "citizen-contribution",
-    title: "নাগরিকদের অবদান",
-    description: "উৎসসহ সংশোধনের অনুরোধ; পর্যালোচনার পরে প্রকাশ।",
-    status: "তথ্যভেদে যাচাই ও হালনাগাদের অবস্থা আলাদা।",
-  },
-] as const
-
-const VERIFICATION_STATUSES = [
-  {
-    label: "যাচাইকৃত",
-    tone: "bg-accent text-primary",
-    description: "উপলব্ধ উৎসের সঙ্গে মিলিয়ে দেখা হয়েছে।",
-  },
-  {
-    label: "যাচাইাধীন",
-    tone: "bg-muted text-foreground",
-    description: "পর্যালোচনা বাকি; সরাসরি নিশ্চিত করুন।",
-  },
-  {
-    label: "হালনাগাদ প্রয়োজন",
-    tone: "bg-destructive/10 text-destructive",
-    description: "তথ্য পুরোনো হতে পারে।",
-  },
-] as const
+import {
+  TRANSPARENCY_SOURCES,
+  VERIFICATION_STATUSES,
+} from "@/constants/pages.constant"
 
 export default function TransparencyPage() {
   return (
@@ -91,7 +57,7 @@ export default function TransparencyPage() {
           </div>
 
           <div className="space-y-5">
-            {SOURCE_ITEMS.map((item) => (
+            {TRANSPARENCY_SOURCES.map((item) => (
               <article
                 key={item.id}
                 className="space-y-2 rounded-xl border border-border bg-card p-6"
@@ -146,7 +112,7 @@ export default function TransparencyPage() {
             <Button
               variant="action"
               size="lg"
-              className="w-full text-base font-semibold sm:w-auto sm:px-7 sm:text-lg"
+              className="w-full text-sm font-semibold sm:w-auto sm:px-7 sm:text-base"
               render={<Link href="/contribute" />}
             >
               তথ্য সংশোধন করুন
@@ -157,4 +123,3 @@ export default function TransparencyPage() {
     </>
   )
 }
-

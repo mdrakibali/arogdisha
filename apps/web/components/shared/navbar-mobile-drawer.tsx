@@ -53,11 +53,7 @@ export function NavbarMobileDrawer({
           </SheetTitle>
           <SheetClose
             render={
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label="মেনু বন্ধ করুন"
-              />
+              <Button variant="ghost" size="icon-sm" aria-label="মেনু বন্ধ করুন" />
             }
           >
             <X className="size-5" aria-hidden="true" />
@@ -136,4 +132,3 @@ export function NavbarMobileDrawer({
     </Sheet>
   )
 }
-

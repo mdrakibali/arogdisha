@@ -123,8 +123,7 @@ export const PUBLIC_COMPLAINT_ITEMS: readonly PublicComplaintItem[] = [
       "প্রকাশিত মূল্য ও কাউন্টারে জানানো মূল্যের পার্থক্য সম্পর্কে জানতে চেয়েছিলাম।",
     fullDescription:
       "নির্ধারিত পরীক্ষার মূল্যতালিকায় উল্লেখিত ফি এবং কাউন্টারে জানানো ফির মধ্যে পার্থক্য থাকায় রসিদ ও পরীক্ষার পদ্ধতি সম্পর্কে বিস্তারিত জানতে চাওয়া হয়েছিল।",
-    moderationNote:
-      "প্রদর্শনী নমুনা — প্রকাশিত অভিযোগ স্বাধীনভাবে প্রমাণিত ঘটনা নয়।",
+    moderationNote: "প্রদর্শনী নমুনা — প্রকাশিত অভিযোগ স্বাধীনভাবে প্রমাণিত ঘটনা নয়।",
     dateLabel: "৩ দিন আগে",
     orderIndex: 2,
   },
@@ -138,20 +137,15 @@ export const PUBLIC_COMPLAINT_ITEMS: readonly PublicComplaintItem[] = [
     facilityHref: "/blood-banks",
     imageSrc: "/images/blood-banks/blood-lab-feature.png",
     imageAlt: "রক্ত পরিসঞ্চালন কেন্দ্রের প্রতীকী ছবি",
-    summary:
-      "যোগাযোগ করার পর প্রয়োজনীয় কাগজপত্র সম্পর্কে পরিষ্কার নির্দেশনা পেয়েছি।",
+    summary: "যোগাযোগ করার পর প্রয়োজনীয় কাগজপত্র সম্পর্কে পরিষ্কার নির্দেশনা পেয়েছি।",
     fullDescription:
       "জরুরি রক্তের প্রয়োজনে যোগাযোগ করার পর রিকুইজিশন ফর্ম, রক্তের গ্রুপ ও ক্রস ম্যাচিং প্রক্রিয়া সম্পর্কে স্পষ্ট ও সহযোগিতাপূর্ণ নির্দেশনা পাওয়া গেছে।",
-    moderationNote:
-      "প্রদর্শনী নমুনা — অভিযোগকারীর পরিচয় জনসম্মুখে প্রকাশ করা হয় না।",
+    moderationNote: "প্রদর্শনী নমুনা — অভিযোগকারীর পরিচয় জনসম্মুখে প্রকাশ করা হয় না।",
     dateLabel: "৫ দিন আগে",
     orderIndex: 3,
   },
 ] as const
 
-export function findComplaintById(
-  id: string,
-): PublicComplaintItem | undefined {
+export function findComplaintById(id: string): PublicComplaintItem | undefined {
   return PUBLIC_COMPLAINT_ITEMS.find((item) => item.id === id)
 }
-

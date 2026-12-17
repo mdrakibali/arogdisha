@@ -6,7 +6,10 @@ type PharmacyDetailIntroProps = {
 
 export function PharmacyDetailIntro({ name }: PharmacyDetailIntroProps) {
   return (
-    <section aria-labelledby="pharmacy-detail-heading" className="bg-muted py-9">
+    <section
+      aria-labelledby="pharmacy-detail-heading"
+      className="bg-muted py-9"
+    >
       <div className="container space-y-3">
         <nav
           aria-label="ব্রেডক্রাম্ব"
@@ -36,4 +39,3 @@ export function PharmacyDetailIntro({ name }: PharmacyDetailIntroProps) {
     </section>
   )
 }
-

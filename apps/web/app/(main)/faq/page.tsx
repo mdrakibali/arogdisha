@@ -13,38 +13,7 @@ export const metadata: Metadata = {
   description: "আরোগদিশা ব্যবহার সম্পর্কে প্রয়োজনীয় প্রশ্ন ও উত্তর।",
 }
 
-const FAQ_ITEMS = [
-  {
-    id: "gov-website",
-    question: "আরোগদিশা কি সরকারি হাসপাতালের ওয়েবসাইট?",
-    answer: "না। এটি স্বাধীন নাগরিক স্বাস্থ্যতথ্য উদ্যোগ।",
-  },
-  {
-    id: "account-required",
-    question: "তথ্য দেখতে কি অ্যাকাউন্ট লাগবে?",
-    answer: "না। তথ্য দেখা ও অনুসন্ধান সবার জন্য উন্মুক্ত।",
-  },
-  {
-    id: "test-price-certainty",
-    question: "পরীক্ষার মূল্য কি নিশ্চিত?",
-    answer: "প্রকাশিত মূল্য পরিবর্তন হতে পারে। প্রতিষ্ঠান থেকে নিশ্চিত করুন।",
-  },
-  {
-    id: "report-wrong-info",
-    question: "ভুল তথ্য কীভাবে জানাব?",
-    answer: "তথ্য সংশোধনের মাধ্যমে উৎসসহ অনুরোধ পাঠান।",
-  },
-  {
-    id: "submit-review",
-    question: "মতামত দিতে কী লাগবে?",
-    answer: "Google দিয়ে প্রবেশ করে মতামত জমা দিন।",
-  },
-  {
-    id: "android-app",
-    question: "অ্যান্ড্রয়েড অ্যাপ কোথায় পাব?",
-    answer: "প্রস্তুত হলে এই ওয়েবসাইটের ডাউনলোড পেজে প্রকাশ করা হবে।",
-  },
-] as const
+import { FAQ_ITEMS } from "@/constants/pages.constant"
 
 export default function FaqPage() {
   return (
@@ -105,4 +74,3 @@ export default function FaqPage() {
     </>
   )
 }
-

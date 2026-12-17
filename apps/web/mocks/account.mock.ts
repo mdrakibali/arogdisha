@@ -68,4 +68,3 @@ export const DEMO_ACCOUNT_COMPLAINTS: readonly AccountComplaintItem[] = [
 ] as const
 
 export const DEMO_ACCOUNT_REVIEWS: readonly AccountReviewItem[] = [] as const
-

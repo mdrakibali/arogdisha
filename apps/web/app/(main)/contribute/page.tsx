@@ -30,7 +30,10 @@ const CATEGORY_ICONS: Record<ContributeCategoryId, typeof HeartPulse> = {
 export default function ContributePage() {
   return (
     <div className="bg-background">
-      <section aria-labelledby="contribute-hub-heading" className="bg-muted py-9">
+      <section
+        aria-labelledby="contribute-hub-heading"
+        className="bg-muted py-9"
+      >
         <div className="container space-y-3.5">
           <nav
             aria-label="ব্রেডক্রাম্ব"
@@ -59,7 +62,10 @@ export default function ContributePage() {
         </div>
       </section>
 
-      <section aria-labelledby="contribute-categories-heading" className="py-10">
+      <section
+        aria-labelledby="contribute-categories-heading"
+        className="py-10"
+      >
         <div className="container space-y-6">
           <div className="space-y-1.5">
             <h2
@@ -151,13 +157,12 @@ export default function ContributePage() {
             স্থানীয় তথ্যদাতা হিসেবে সহযোগিতা করুন
           </h2>
           <p className="text-base text-muted-foreground sm:text-lg">
-            যে কেউ Google দিয়ে প্রবেশ করে তথ্য যোগ বা সংশোধনের প্রস্তাব দিতে
-            পারবেন। বিশ্বস্ত স্থানীয় যাচাইকারীরা নির্ধারিত তথ্য যাচাই করবেন;
-            অনুমোদন ছাড়া কোনো তথ্য প্রকাশ হবে না।
+            যে কেউ Google দিয়ে প্রবেশ করে তথ্য যোগ বা সংশোধনের প্রস্তাব দিতে পারবেন।
+            বিশ্বস্ত স্থানীয় যাচাইকারীরা নির্ধারিত তথ্য যাচাই করবেন; অনুমোদন ছাড়া কোনো
+            তথ্য প্রকাশ হবে না।
           </p>
         </div>
       </section>
     </div>
   )
 }
-

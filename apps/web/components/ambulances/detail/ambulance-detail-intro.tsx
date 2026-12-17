@@ -39,4 +39,3 @@ export function AmbulanceDetailIntro({ title }: AmbulanceDetailIntroProps) {
     </section>
   )
 }
-

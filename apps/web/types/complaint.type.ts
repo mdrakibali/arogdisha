@@ -1,10 +1,5 @@
 export type ComplaintFacilityType =
-  | "hospital"
-  | "clinic"
-  | "blood-bank"
-  | "pharmacy"
-  | "ambulance"
-  | "other"
+  "hospital" | "clinic" | "blood-bank" | "pharmacy" | "ambulance" | "other"
 
 export type ComplaintTopicType =
   | "broker-harassment"
@@ -35,4 +30,3 @@ export interface ComplaintSelectOption {
   readonly value: string
   readonly label: string
 }
-

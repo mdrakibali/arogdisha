@@ -10,4 +10,3 @@ export const metadata = {
 export default function BloodBanksPage() {
   return <BloodBankDirectoryClient items={BLOOD_BANK_DIRECTORY_ITEMS} />
 }
-

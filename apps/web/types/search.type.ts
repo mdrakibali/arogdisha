@@ -26,4 +26,3 @@ export interface GlobalSearchResultItem {
   readonly href: string
   readonly keywords: readonly string[]
 }
-

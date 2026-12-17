@@ -9,29 +9,7 @@ export const metadata: Metadata = {
   description: "আরোগদিশায় তথ্য সংগ্রহ থেকে প্রকাশ ও সংশোধনের ধাপসমূহ।",
 }
 
-const PROCESS_STEPS = [
-  {
-    number: "০১",
-    title: "তথ্য সংগ্রহ",
-    description:
-      "সরকারি রেজিস্ট্রি, প্রতিষ্ঠানের প্রকাশিত তথ্য ও নাগরিকদের জমা দেওয়া উৎস।",
-  },
-  {
-    number: "০২",
-    title: "তথ্য যাচাই",
-    description: "উৎস, পরিচয়, সময়সূচি ও মূল্য পর্যালোচনা।",
-  },
-  {
-    number: "০৩",
-    title: "সহজভাবে প্রকাশ",
-    description: "অনুসন্ধান ও ডিরেক্টরিতে তথ্য দেখানো।",
-  },
-  {
-    number: "০৪",
-    title: "সংশোধন ও হালনাগাদ",
-    description: "ভুল তথ্য সম্পর্কে অনুরোধ পেলে পর্যালোচনা।",
-  },
-] as const
+import { HOW_IT_WORKS_STEPS } from "@/constants/pages.constant"
 
 export default function HowItWorksPage() {
   return (
@@ -68,7 +46,7 @@ export default function HowItWorksPage() {
           </h2>
 
           <div className="space-y-5">
-            {PROCESS_STEPS.map((step) => (
+            {HOW_IT_WORKS_STEPS.map((step) => (
               <article
                 key={step.number}
                 className="flex flex-col gap-4 rounded-xl border border-border bg-card p-6 sm:flex-row sm:items-start"
@@ -95,7 +73,7 @@ export default function HowItWorksPage() {
             <Button
               variant="action"
               size="lg"
-              className="w-full text-base font-semibold sm:w-auto sm:px-7 sm:text-lg"
+              className="w-full text-sm font-semibold sm:w-auto sm:px-7 sm:text-base"
               render={<Link href="/transparency" />}
             >
               তথ্যের স্বচ্ছতা দেখুন
@@ -106,4 +84,3 @@ export default function HowItWorksPage() {
     </>
   )
 }
-

@@ -41,4 +41,3 @@ export const ambulanceContributeSchema = facilityContributeSchema.extend({
   coverageArea: z.string().trim().optional(),
   publishedFareOrContact: z.string().trim().optional(),
 })
-

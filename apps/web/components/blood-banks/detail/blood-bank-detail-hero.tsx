@@ -22,8 +22,7 @@ export function BloodBankDetailHero() {
             রক্ত পরিসঞ্চালন সেবা
           </h2>
           <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
-            রক্তের গ্রুপ, কাগজপত্র, সেবার সময় ও মজুত সংশ্লিষ্ট কেন্দ্রে নিশ্চিত
-            করুন।
+            রক্তের গ্রুপ, কাগজপত্র, সেবার সময় ও মজুত সংশ্লিষ্ট কেন্দ্রে নিশ্চিত করুন।
           </p>
           <p className="text-sm text-muted-foreground">
             প্রতীকী ছবি — নির্দিষ্ট প্রতিষ্ঠানের বাস্তব ছবি নয়।
@@ -33,4 +32,3 @@ export function BloodBankDetailHero() {
     </section>
   )
 }
-

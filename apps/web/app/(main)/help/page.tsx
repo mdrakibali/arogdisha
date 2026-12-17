@@ -10,4 +10,3 @@ export const metadata = {
 export default function HelpPage() {
   return <HelpCenterClient topics={HELP_TOPIC_ITEMS} />
 }
-

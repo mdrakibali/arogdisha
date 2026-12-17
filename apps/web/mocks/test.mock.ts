@@ -35,7 +35,13 @@ export const MEDICAL_TEST_CATEGORIES: readonly MedicalTestCategoryGroup[] = [
         shortName: "Fasting Blood Sugar",
         fullName: "Fasting Blood Sugar (FBS)",
         categoryId: "blood",
-        keywords: ["fbs", "fasting blood sugar", "diabetes", "ডায়াবেটিস", "সুগার"],
+        keywords: [
+          "fbs",
+          "fasting blood sugar",
+          "diabetes",
+          "ডায়াবেটিস",
+          "সুগার",
+        ],
       },
       {
         id: "hba1c",

@@ -130,4 +130,3 @@ export function HelpCenterClient({ topics }: HelpCenterClientProps) {
     </div>
   )
 }
-

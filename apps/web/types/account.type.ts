@@ -1,14 +1,7 @@
 export type AccountNavId =
-  | "profile"
-  | "reviews"
-  | "contributions"
-  | "complaints"
-  | "settings"
+  "profile" | "reviews" | "contributions" | "complaints" | "settings"
 
-export type ContributionStatus =
-  | "needs-revision"
-  | "pending"
-  | "approved"
+export type ContributionStatus = "needs-revision" | "pending" | "approved"
 
 export interface AccountContributionItem {
   readonly id: string
@@ -41,4 +34,3 @@ export interface AccountReviewItem {
   readonly comment: string
   readonly dateLabel: string
 }
-

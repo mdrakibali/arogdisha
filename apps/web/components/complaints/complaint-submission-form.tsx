@@ -46,8 +46,8 @@ export function ComplaintSubmissionForm({
             অভিযোগ যোগ করুন
           </h2>
           <p className="text-sm text-muted-foreground sm:text-base">
-            অভিযোগ জমা দিতে Google অ্যাকাউন্ট দিয়ে প্রবেশ করা প্রয়োজন;
-            অভিযোগকারীর পরিচয় জনসম্মুখে দেখানো হয় না।
+            অভিযোগ জমা দিতে Google অ্যাকাউন্ট দিয়ে প্রবেশ করা প্রয়োজন; অভিযোগকারীর
+            পরিচয় জনসম্মুখে দেখানো হয় না।
           </p>
         </div>
         <Button type="button" variant="ghost" size="sm" onClick={onClose}>
@@ -168,12 +168,7 @@ export function ComplaintSubmissionForm({
               pendingLabel="জমা হচ্ছে..."
               size="lg"
             />
-            <Button
-              type="button"
-              variant="outline"
-              size="lg"
-              onClick={onClose}
-            >
+            <Button type="button" variant="outline" size="lg" onClick={onClose}>
               বাতিল
             </Button>
           </div>
@@ -182,4 +177,3 @@ export function ComplaintSubmissionForm({
     </div>
   )
 }
-

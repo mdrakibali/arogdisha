@@ -116,13 +116,13 @@ export function TestPriceTable({ rows, onResetFilters }: TestPriceTableProps) {
             মূল্য যাচাই করুন
           </h3>
           <p className="text-base text-muted-foreground sm:text-lg">
-            একই পরীক্ষার পদ্ধতি, সেবা চার্জ ও রিপোর্টের সময় প্রতিষ্ঠান থেকে
-            নিশ্চিত করুন।
+            একই পরীক্ষার পদ্ধতি, সেবা চার্জ ও রিপোর্টের সময় প্রতিষ্ঠান থেকে নিশ্চিত
+            করুন।
           </p>
           <Button
             variant="outline"
             size="lg"
-            className="w-full text-base font-semibold text-primary sm:w-[240px] sm:text-lg"
+            className="w-full text-sm font-semibold text-primary sm:w-[240px] sm:text-base"
             render={<Link href="/corrections" />}
           >
             তথ্য সংশোধন করুন
@@ -132,4 +132,3 @@ export function TestPriceTable({ rows, onResetFilters }: TestPriceTableProps) {
     </section>
   )
 }
-

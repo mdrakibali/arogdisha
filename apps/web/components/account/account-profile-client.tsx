@@ -17,7 +17,10 @@ export function AccountProfileClient() {
   const [editing, setEditing] = useState(false)
   const demoUser = useDemoAuth()
   const [state, formAction, pending] = useActionState(
-    async (prevState: FormActionState<Record<string, string>>, formData: FormData) => {
+    async (
+      prevState: FormActionState<Record<string, string>>,
+      formData: FormData,
+    ) => {
       const res = await updateProfileAction(prevState, formData)
       if (res.success && res.inputs?.displayName) {
         signInDemoUser({
@@ -126,4 +129,3 @@ export function AccountProfileClient() {
     </div>
   )
 }
-

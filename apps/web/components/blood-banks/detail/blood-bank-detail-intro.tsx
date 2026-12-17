@@ -39,4 +39,3 @@ export function BloodBankDetailIntro({ name }: BloodBankDetailIntroProps) {
     </section>
   )
 }
-

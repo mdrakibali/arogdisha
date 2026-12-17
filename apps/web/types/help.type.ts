@@ -1,10 +1,5 @@
 export type HelpTopicIconKey =
-  | "hospital"
-  | "guidance"
-  | "correction"
-  | "contribute"
-  | "emergency"
-  | "faq"
+  "hospital" | "guidance" | "correction" | "contribute" | "emergency" | "faq"
 
 export interface HelpAreaOption {
   readonly value: string
@@ -20,4 +15,3 @@ export interface HelpTopicCardItem {
   readonly icon: HelpTopicIconKey
   readonly keywords: readonly string[]
 }
-

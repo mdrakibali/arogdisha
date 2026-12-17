@@ -63,12 +63,12 @@ export function PolicyDocumentPage({
               <ul className="space-y-2.5">
                 {sections.map((section) => (
                   <li key={section.id}>
-                    <a
+                    <Link
                       href={`#${section.id}`}
                       className="block rounded-sm py-0.5 text-base font-medium text-action underline-offset-4 hover:underline"
                     >
                       {section.title}
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -110,4 +110,3 @@ export function PolicyDocumentPage({
     </>
   )
 }
-

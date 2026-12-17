@@ -45,12 +45,12 @@ export function AmbulanceInfoPanel({ profile }: AmbulanceInfoPanelProps) {
                 </dt>
                 <dd className="text-base font-semibold leading-snug text-primary sm:text-lg">
                   {profile.phone ? (
-                    <a
+                    <Link
                       href={`tel:${profile.phone}`}
                       className="underline-offset-4 hover:underline"
                     >
                       {profile.contactDetail}
-                    </a>
+                    </Link>
                   ) : (
                     profile.contactDetail
                   )}
@@ -91,21 +91,25 @@ export function AmbulanceInfoPanel({ profile }: AmbulanceInfoPanelProps) {
               সেবা গ্রহণের আগে সরাসরি যোগাযোগ করে নিশ্চিত করুন।
             </p>
             <div className="flex flex-col gap-2.5 pt-1">
-              <LinkButton
-                href={profile.mapsUrl}
-                variant="outline"
-                size="lg"
-                target="_blank"
-                rel="noreferrer"
-                className="w-full text-base font-semibold text-primary sm:w-[220px] sm:text-lg"
-              >
-                মানচিত্রে দেখুন
-              </LinkButton>
+              {profile.phone ? (
+                <LinkButton
+                  href={`tel:${profile.phone}`}
+                  variant="action"
+                  size="lg"
+                  className="w-full text-sm font-semibold sm:w-[220px] sm:text-base"
+                >
+                  ফোন করুন
+                </LinkButton>
+              ) : null}
               <Button
                 variant="outline"
                 size="lg"
-                className="w-full text-base font-semibold text-primary sm:w-[220px] sm:text-lg"
-                render={<Link href="/corrections" />}
+                className="w-full text-sm font-semibold text-primary sm:w-[220px] sm:text-base"
+                render={
+                  <Link
+                    href={`/corrections?type=ambulance&name=${encodeURIComponent(profile.name)}`}
+                  />
+                }
               >
                 তথ্য সংশোধন
               </Button>
@@ -127,8 +131,8 @@ export function AmbulanceInfoPanel({ profile }: AmbulanceInfoPanelProps) {
               সেবা সম্পর্কিত তথ্য
             </h2>
             <p className="text-base text-muted-foreground sm:text-lg">
-              অ্যাম্বুলেন্সের প্রাপ্যতা, ভাড়া ও সুবিধা ফোনে নিশ্চিত করুন। জরুরি
-              পরিস্থিতিতে ৯৯৯।
+              অ্যাম্বুলেন্সের প্রাপ্যতা, ভাড়া ও সুবিধা ফোনে নিশ্চিত করুন। জরুরি পরিস্থিতিতে
+              ৯৯৯।
             </p>
           </div>
           <p className="text-base text-muted-foreground sm:text-lg">
@@ -139,4 +143,3 @@ export function AmbulanceInfoPanel({ profile }: AmbulanceInfoPanelProps) {
     </>
   )
 }
-

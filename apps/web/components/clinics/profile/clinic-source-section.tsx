@@ -1,3 +1,5 @@
+import Link from "next/link"
+
 type ClinicSourceSectionProps = {
   readonly isDemo: boolean
 }
@@ -20,14 +22,14 @@ export function ClinicSourceSection({ isDemo }: ClinicSourceSectionProps) {
             ? "নাম, কোড, উপজেলা ও ইমেইল: DGHS Facility Registry। মূল্য, ফোন, সময়সূচি ও রিভিউ: UI ডেমো।"
             : "যাচাইকৃত উৎস সংযুক্ত হলে এখানে প্রকাশ করা হবে।"}
         </p>
-        <a
+        <Link
           href="https://hris.mohfw.gov.bd/public/facility-registry/"
           target="_blank"
           rel="noopener noreferrer"
           className="w-fit text-action underline-offset-4 hover:underline"
         >
           DGHS Facility Registry
-        </a>
+        </Link>
       </div>
     </section>
   )

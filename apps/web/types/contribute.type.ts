@@ -1,10 +1,5 @@
 export type ContributeCategoryId =
-  | "doctor"
-  | "clinic"
-  | "blood-bank"
-  | "pharmacy"
-  | "ambulance"
-  | "correction"
+  "doctor" | "clinic" | "blood-bank" | "pharmacy" | "ambulance" | "correction"
 
 export interface ContributeCategoryItem {
   readonly id: ContributeCategoryId
@@ -36,4 +31,3 @@ export interface ServiceFeeDraft {
   readonly unitOrType: string
   readonly effectiveNote: string
 }
-

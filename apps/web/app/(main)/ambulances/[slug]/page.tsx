@@ -3,10 +3,7 @@ import Link from "next/link"
 import { AmbulanceSourceSection } from "@/components/ambulances/ambulance-source-section"
 import { AmbulanceDetailIntro } from "@/components/ambulances/detail/ambulance-detail-intro"
 import { AmbulanceInfoPanel } from "@/components/ambulances/detail/ambulance-info-panel"
-import {
-  AMBULANCE_PROFILES,
-  findAmbulanceBySlug,
-} from "@/mocks/ambulance.mock"
+import { AMBULANCE_PROFILES, findAmbulanceBySlug } from "@/mocks/ambulance.mock"
 
 interface AmbulanceDetailPageProps {
   readonly params: Promise<{ slug: string }>
@@ -67,4 +64,3 @@ export default async function AmbulanceDetailPage({
     </div>
   )
 }
-

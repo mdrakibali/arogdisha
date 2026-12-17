@@ -108,4 +108,3 @@ export const PHARMACY_PROFILES: readonly PharmacyProfile[] = [
 export function getPharmacyBySlug(slug: string): PharmacyProfile | undefined {
   return PHARMACY_PROFILES.find((item) => item.slug === slug)
 }
-

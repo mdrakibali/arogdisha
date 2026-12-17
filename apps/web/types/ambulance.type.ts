@@ -28,4 +28,3 @@ export interface AmbulanceDetailProfile {
   readonly sourceLabel: string
   readonly sourceUrl: string
 }
-

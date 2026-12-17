@@ -65,4 +65,3 @@ export const HELP_TOPIC_ITEMS: readonly HelpTopicCardItem[] = [
     keywords: ["জিজ্ঞাসা", "প্রশ্ন", "faq", "আরোগদিশা"],
   },
 ] as const
-

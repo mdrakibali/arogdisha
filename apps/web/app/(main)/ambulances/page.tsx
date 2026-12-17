@@ -10,4 +10,3 @@ export const metadata = {
 export default function AmbulancesPage() {
   return <AmbulanceDirectoryClient items={AMBULANCE_PROFILES} />
 }
-

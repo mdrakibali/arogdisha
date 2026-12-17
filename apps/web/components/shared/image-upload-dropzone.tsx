@@ -5,7 +5,12 @@ import { ImagePlus, X } from "lucide-react"
 
 import { cn } from "cn"
 import { Button } from "@arogdisha/ui/components/ui/button"
-import { Field, FieldDescription, FieldError, FieldLabel } from "@arogdisha/ui/components/ui/field"
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@arogdisha/ui/components/ui/field"
 
 type ImageUploadDropzoneProps = {
   readonly id: string

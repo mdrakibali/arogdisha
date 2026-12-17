@@ -105,4 +105,3 @@ export function AccountReviewsClient({ items }: AccountReviewsClientProps) {
     </div>
   )
 }
-

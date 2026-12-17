@@ -153,7 +153,10 @@ export function PharmacyDirectoryClient({
               </div>
             ) : (
               <div className="flex flex-col items-center gap-3 rounded-xl border border-border bg-card p-8 text-center">
-                <SearchX className="size-9 text-muted-foreground" aria-hidden="true" />
+                <SearchX
+                  className="size-9 text-muted-foreground"
+                  aria-hidden="true"
+                />
                 <p className="text-lg font-semibold text-primary">
                   কোনো ফার্মেসি পাওয়া যায়নি
                 </p>
@@ -169,7 +172,10 @@ export function PharmacyDirectoryClient({
         </div>
       </section>
 
-      <section aria-labelledby="pharmacy-notice-heading" className="bg-muted py-9">
+      <section
+        aria-labelledby="pharmacy-notice-heading"
+        className="bg-muted py-9"
+      >
         <div className="container flex flex-col gap-3 rounded-xl border border-border bg-card p-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
             <h2
@@ -202,18 +208,18 @@ export function PharmacyDirectoryClient({
             তথ্যের উৎস
           </h2>
           <p className="text-base font-medium">
-            <a
+            <Link
               href="https://dgda.gov.bd/"
               target="_blank"
               rel="noreferrer"
               className="text-action underline-offset-4 hover:underline"
             >
               Social Bangla — DGDA তালিকা থেকে সংগৃহীত তৃতীয় পক্ষের তথ্য
-            </a>
+            </Link>
           </p>
           <p className="text-sm text-muted-foreground sm:text-base">
-            তথ্য সংগ্রহ: ১৬ ডিসেম্বর ২০২৬ · সরাসরি ফোনে বা মাঠপর্যায়ে যাচাই
-            করা হয়নি।
+            তথ্য সংগ্রহ: ১৬ ডিসেম্বর ২০২৬ · সরাসরি ফোনে বা মাঠপর্যায়ে যাচাই করা
+            হয়নি।
           </p>
         </div>
       </section>

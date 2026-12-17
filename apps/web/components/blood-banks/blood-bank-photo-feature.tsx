@@ -24,12 +24,9 @@ export function BloodBankPhotoFeature() {
           <p className="text-base text-muted-foreground sm:text-lg">
             প্রকাশিত তথ্য খুঁজুন। মজুত ও সময়সূচি সরাসরি নিশ্চিত করুন।
           </p>
-          <p className="text-sm text-muted-foreground">
-            প্রতীকী ছবি
-          </p>
+          <p className="text-sm text-muted-foreground">প্রতীকী ছবি</p>
         </div>
       </div>
     </section>
   )
 }
-

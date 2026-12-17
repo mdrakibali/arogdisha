@@ -26,4 +26,3 @@ function getServerSnapshot(): DemoAuthUser | null {
 export function useDemoAuth(): DemoAuthUser | null {
   return useSyncExternalStore(subscribe, getDemoAuthUser, getServerSnapshot)
 }
-

@@ -1,57 +1,23 @@
 import Link from "next/link"
 import { Ambulance, Building2, Droplets, Phone } from "lucide-react"
 
+import {
+  LOCAL_EMERGENCY_SERVICES,
+  NATIONAL_HELPLINES,
+} from "@/constants/pages.constant"
 import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
+
+const SERVICE_ICONS = {
+  hospital: Building2,
+  ambulance: Ambulance,
+  "blood-bank": Droplets,
+} as const
 
 export const metadata = {
   title: "জরুরি যোগাযোগ | আরোগদিশা",
   description:
     "জরুরি পরিস্থিতিতে ৯৯৯, স্বাস্থ্য বাতায়ন ১৬২৬৩ এবং ঠাকুরগাঁও জেলার স্থানীয় জরুরি স্বাস্থ্যসেবার যোগাযোগ।",
 } as const
-
-const NATIONAL_HELPLINES = [
-  {
-    id: "999",
-    title: "জাতীয় জরুরি সেবা",
-    subtitle: "জরুরি পুলিশ, ফায়ার ও অ্যাম্বুলেন্স সহায়তা।",
-    displayNumber: "৯৯৯",
-    telHref: "tel:999",
-  },
-  {
-    id: "16263",
-    title: "স্বাস্থ্য বাতায়ন",
-    subtitle: "সরকারি স্বাস্থ্যসেবা হেল্পলাইন।",
-    displayNumber: "১৬২৬৩",
-    telHref: "tel:16263",
-  },
-] as const
-
-const LOCAL_EMERGENCY_SERVICES = [
-  {
-    id: "hospital",
-    title: "হাসপাতাল",
-    description: "জরুরি বিভাগের যোগাযোগ",
-    buttonLabel: "হাসপাতাল খুঁজুন",
-    href: "/hospitals",
-    Icon: Building2,
-  },
-  {
-    id: "ambulance",
-    title: "অ্যাম্বুলেন্স",
-    description: "সেবা ও যোগাযোগের তালিকা",
-    buttonLabel: "তালিকা দেখুন",
-    href: "/ambulances",
-    Icon: Ambulance,
-  },
-  {
-    id: "blood-bank",
-    title: "ব্লাড ব্যাংক",
-    description: "রক্ত পরিসঞ্চালন কেন্দ্র",
-    buttonLabel: "তালিকা দেখুন",
-    href: "/blood-banks",
-    Icon: Droplets,
-  },
-] as const
 
 export default function EmergencyPage() {
   return (
@@ -109,7 +75,7 @@ export default function EmergencyPage() {
                   href={helpline.telHref}
                   variant="action"
                   size="lg"
-                  className="w-full gap-2 text-base sm:w-44 sm:text-lg"
+                  className="w-full gap-2 text-sm sm:w-44 sm:text-base"
                 >
                   <Phone className="size-4" aria-hidden="true" />
                   <span>ফোন করুন</span>
@@ -139,7 +105,7 @@ export default function EmergencyPage() {
 
           <div className="grid gap-6 md:grid-cols-3">
             {LOCAL_EMERGENCY_SERVICES.map((service) => {
-              const Icon = service.Icon
+              const Icon = SERVICE_ICONS[service.id]
               return (
                 <article
                   key={service.id}
@@ -180,4 +146,3 @@ export default function EmergencyPage() {
     </div>
   )
 }
-

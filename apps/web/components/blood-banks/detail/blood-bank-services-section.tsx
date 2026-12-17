@@ -22,7 +22,10 @@ export function BloodBankServicesSection({
 }: BloodBankServicesSectionProps) {
   return (
     <>
-      <section aria-labelledby="service-info-heading" className="bg-muted py-10">
+      <section
+        aria-labelledby="service-info-heading"
+        className="bg-muted py-10"
+      >
         <div className="container space-y-5">
           <div className="space-y-1.5">
             <h2
@@ -32,8 +35,7 @@ export function BloodBankServicesSection({
               সেবা সম্পর্কিত তথ্য ও শর্তাবলি
             </h2>
             <p className="text-base text-muted-foreground sm:text-lg">
-              রক্তের গ্রুপ, মজুত এবং গ্রহণের প্রয়োজনীয়তা সরাসরি কেন্দ্র থেকে
-              নিশ্চিত করুন।
+              রক্তের গ্রুপ, মজুত এবং গ্রহণের প্রয়োজনীয়তা সরাসরি কেন্দ্র থেকে নিশ্চিত করুন।
             </p>
           </div>
 
@@ -64,8 +66,8 @@ export function BloodBankServicesSection({
             সেবা, পরীক্ষা ও প্রকাশিত ফি
           </h2>
           <p className="text-base text-muted-foreground sm:text-lg">
-            রক্তের গ্রুপ পরীক্ষা, ক্রস ম্যাচিং, স্ক্রিনিং ও পরিসঞ্চালন সংক্রান্ত
-            প্রকাশিত সেবার তথ্য।
+            রক্তের গ্রুপ পরীক্ষা, ক্রস ম্যাচিং, স্ক্রিনিং ও পরিসঞ্চালন সংক্রান্ত প্রকাশিত
+            সেবার তথ্য।
           </p>
 
           <div className="overflow-hidden rounded-xl border border-border bg-card p-4">
@@ -117,7 +119,7 @@ export function BloodBankServicesSection({
           <Button
             variant="outline"
             size="lg"
-            className="w-full text-base font-semibold text-primary sm:w-[320px] sm:text-lg"
+            className="w-full text-sm font-semibold text-primary sm:w-[320px] sm:text-base"
             render={<Link href="/contribute" />}
           >
             সেবা ও ফি যোগ / সংশোধন
@@ -127,4 +129,3 @@ export function BloodBankServicesSection({
     </>
   )
 }
-

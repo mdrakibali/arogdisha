@@ -35,23 +35,24 @@ export function BloodBankDirectoryCard({ item }: BloodBankDirectoryCardProps) {
         <Button
           variant="outline"
           size="lg"
-          className="w-full text-base font-semibold text-primary sm:text-lg"
+          className="w-full text-sm font-semibold text-primary sm:text-base"
           render={<Link href={`/blood-banks/${item.slug}`} />}
         >
           তথ্য দেখুন
         </Button>
-        <LinkButton
-          href={item.mapsUrl}
-          variant="outline"
-          size="lg"
-          target="_blank"
-          rel="noreferrer"
-          className="w-full text-base font-semibold text-primary sm:text-lg"
-        >
-          মানচিত্রে খুঁজুন
-        </LinkButton>
+        {item.mapsUrl ? (
+          <LinkButton
+            href={item.mapsUrl}
+            variant="outline"
+            size="lg"
+            target="_blank"
+            rel="noreferrer"
+            className="w-full text-sm font-semibold text-primary sm:text-base"
+          >
+            মানচিত্রে খুঁজুন
+          </LinkButton>
+        ) : null}
       </div>
     </article>
   )
 }
-

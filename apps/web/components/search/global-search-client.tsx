@@ -5,10 +5,7 @@ import Link from "next/link"
 import { cn } from "cn"
 
 import { DirectorySearch } from "@/components/shared/directory-search"
-import {
-  SEARCH_AREA_OPTIONS,
-  SEARCH_CATEGORY_TABS,
-} from "@/mocks/search.mock"
+import { SEARCH_AREA_OPTIONS, SEARCH_CATEGORY_TABS } from "@/mocks/search.mock"
 import type {
   GlobalSearchCategoryId,
   GlobalSearchResultItem,
@@ -145,7 +142,7 @@ export function GlobalSearchClient({
                   <Button
                     variant="outline"
                     size="lg"
-                    className="w-full shrink-0 text-base font-semibold text-primary sm:w-[180px] sm:text-lg"
+                    className="w-full shrink-0 text-sm font-semibold text-primary sm:w-[180px] sm:text-base"
                     render={<Link href={item.href} />}
                   >
                     বিস্তারিত দেখুন
@@ -159,8 +156,8 @@ export function GlobalSearchClient({
                 কোনো ফলাফল পাওয়া যায়নি।
               </p>
               <p className="mt-1 text-base text-muted-foreground">
-                অন্য কোনো নাম (যেমন: হাসপাতাল, ডাক্তার, CBC, ব্লাড ব্যাংক) দিয়ে
-                খুঁজুন অথবা ফিল্টার রিসেট করুন।
+                অন্য কোনো নাম (যেমন: হাসপাতাল, ডাক্তার, CBC, ব্লাড ব্যাংক) দিয়ে খুঁজুন
+                অথবা ফিল্টার রিসেট করুন।
               </p>
               <Button
                 type="button"
@@ -178,4 +175,3 @@ export function GlobalSearchClient({
     </div>
   )
 }
-

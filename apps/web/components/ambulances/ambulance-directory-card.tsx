@@ -31,7 +31,7 @@ export function AmbulanceDirectoryCard({ item }: AmbulanceDirectoryCardProps) {
         <Button
           variant="outline"
           size="lg"
-          className="w-full text-base font-semibold text-primary sm:text-lg"
+          className="w-full text-sm font-semibold text-primary sm:text-base"
           render={<Link href={`/ambulances/${item.slug}`} />}
         >
           তথ্য দেখুন
@@ -40,4 +40,3 @@ export function AmbulanceDirectoryCard({ item }: AmbulanceDirectoryCardProps) {
     </article>
   )
 }
-
