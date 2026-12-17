@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { cn } from "cn"
 
 import type { MedicalTestItem } from "@/types/test.type"
 
@@ -24,6 +25,9 @@ export function TestPriceIntro({
   onResetFilters,
 }: TestPriceIntroProps) {
   const allInstitutionsActive = !areaFilterActive && !publishedOnly
+
+  const baseChipClass =
+    "min-h-9 w-full cursor-pointer rounded-md border px-3 py-1.5 text-center text-[15px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring sm:w-[210px]"
 
   return (
     <section aria-labelledby="test-price-heading" className="bg-muted py-9">
@@ -62,11 +66,12 @@ export function TestPriceIntro({
             type="button"
             aria-pressed={areaFilterActive}
             onClick={onToggleAreaFilter}
-            className={`min-h-9 w-full cursor-pointer rounded-md border px-3 py-1.5 text-center text-[15px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring sm:w-[210px] ${
+            className={cn(
+              baseChipClass,
               areaFilterActive
                 ? "border-action bg-accent text-primary"
-                : "border-transparent bg-background text-primary hover:border-border"
-            }`}
+                : "border-transparent bg-background text-primary hover:border-border",
+            )}
           >
             {selectedAreaLabel}
           </button>
@@ -75,11 +80,12 @@ export function TestPriceIntro({
             type="button"
             aria-pressed={publishedOnly}
             onClick={onTogglePublishedOnly}
-            className={`min-h-9 w-full cursor-pointer rounded-md border px-3 py-1.5 text-center text-[15px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring sm:w-[210px] ${
+            className={cn(
+              baseChipClass,
               publishedOnly
                 ? "border-action bg-accent text-primary"
-                : "border-transparent bg-background text-primary hover:border-border"
-            }`}
+                : "border-transparent bg-background text-primary hover:border-border",
+            )}
           >
             প্রকাশিত মূল্য
           </button>
@@ -88,11 +94,10 @@ export function TestPriceIntro({
             type="button"
             aria-pressed={allInstitutionsActive}
             onClick={onResetFilters}
-            className={`min-h-9 w-full cursor-pointer rounded-md border px-3 py-1.5 text-center text-[15px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring sm:w-[210px] ${
-              allInstitutionsActive
-                ? "border-action bg-accent text-primary"
-                : "border-transparent bg-background text-primary hover:border-border"
-            }`}
+            className={cn(
+              baseChipClass,
+              "border-transparent bg-background text-primary hover:border-border",
+            )}
           >
             সকল প্রতিষ্ঠান
           </button>

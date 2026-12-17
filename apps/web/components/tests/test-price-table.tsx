@@ -132,3 +132,4 @@ export function TestPriceTable({ rows, onResetFilters }: TestPriceTableProps) {
     </section>
   )
 }
+

@@ -19,7 +19,7 @@ type TestPriceComparisonClientProps = {
 export function TestPriceComparisonClient({
   test,
   rows,
-  initialArea = "sadar",
+  initialArea,
 }: TestPriceComparisonClientProps) {
   const normalizedInitialArea =
     initialArea && initialArea !== "all" ? initialArea : "sadar"
@@ -67,3 +67,4 @@ export function TestPriceComparisonClient({
     </div>
   )
 }
+
