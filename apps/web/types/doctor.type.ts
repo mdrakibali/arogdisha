@@ -1,4 +1,5 @@
 import type { FilterOption } from "@/types/filter.type"
+import type { PublishedReviewItem } from "@/types/review.type"
 
 export type DoctorFilterOption = FilterOption
 
@@ -40,14 +41,7 @@ export interface DoctorChamberSchedule {
   readonly visitFee: string
 }
 
-export interface DoctorReviewItem {
-  readonly id: string
-  readonly authorName: string
-  readonly rating: 1 | 2 | 3 | 4 | 5
-  readonly visitContext: string
-  readonly comment: string
-  readonly createdAtLabel: string
-}
+export type DoctorReviewItem = PublishedReviewItem
 
 export interface DoctorProfileDetail extends DoctorDirectoryItem {
   readonly registrationNumber: string

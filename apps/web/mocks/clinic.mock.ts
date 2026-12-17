@@ -1,6 +1,6 @@
 import type {
   ClinicAreaOption,
-  ClinicDirectoryItem,
+  ClinicProfileDetail,
   ClinicFilterOption,
   ClinicSortOption,
   ClinicTestPrice,
@@ -38,7 +38,7 @@ export const CLINIC_SORT_OPTIONS: readonly ClinicSortOption[] = [
   { value: "area", label: "এলাকা অনুযায়ী" },
 ] as const
 
-export const CLINIC_DIRECTORY_ITEMS: readonly ClinicDirectoryItem[] = [
+export const CLINIC_DIRECTORY_ITEMS: readonly ClinicProfileDetail[] = [
   {
     id: "sample-diagnostic-1",
     name: "নমুনা ডায়াগনস্টিক প্রতিষ্ঠান ১",
@@ -53,6 +53,7 @@ export const CLINIC_DIRECTORY_ITEMS: readonly ClinicDirectoryItem[] = [
     imageSrc: "/images/clinics/diagnostic-room-1.webp",
     imageAlt: "ডায়াগনস্টিক ল্যাবের প্রতীকী ছবি",
     mapsUrl: null,
+    approvedReviews: [],
   },
   {
     id: "sample-diagnostic-2",
@@ -68,6 +69,7 @@ export const CLINIC_DIRECTORY_ITEMS: readonly ClinicDirectoryItem[] = [
     imageSrc: "/images/clinics/diagnostic-room-2.webp",
     imageAlt: "ডায়াগনস্টিক সেন্টারের প্রতীকী ছবি",
     mapsUrl: null,
+    approvedReviews: [],
   },
   {
     id: "sample-diagnostic-3",
@@ -83,6 +85,7 @@ export const CLINIC_DIRECTORY_ITEMS: readonly ClinicDirectoryItem[] = [
     imageSrc: "/images/clinics/diagnostic-room-1.webp",
     imageAlt: "ডায়াগনস্টিক সেন্টারের প্রতীকী ছবি",
     mapsUrl: null,
+    approvedReviews: [],
   },
 ] as const
 

@@ -57,7 +57,7 @@ export default async function ClinicDetailPage({
       <ClinicTestPricesSection tests={CLINIC_TEST_PRICES} />
       <ClinicContactSection />
       <ClinicDoctorsSection />
-      <ClinicReviewsSection />
+      <ClinicReviewsSection approvedReviews={clinic.approvedReviews} />
       <ClinicSourceSection />
     </>
   )
