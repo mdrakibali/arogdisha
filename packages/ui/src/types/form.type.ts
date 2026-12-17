@@ -4,6 +4,18 @@ import type { ButtonProps } from "../components/ui/button"
 
 export type FormFieldError = string | string[]
 
+export type FormFieldErrors<TInputs = Record<string, string>> = Partial<
+  Record<keyof TInputs & string, string[]>
+>
+
+export type FormActionState<TInputs = Record<string, string>> = {
+  success: boolean
+  message?: string
+  errors?: FormFieldErrors<TInputs>
+  inputs?: Partial<TInputs>
+  timestamp?: number
+}
+
 export type FormInputProps = Omit<ComponentProps<"input">, "size"> & {
   label?: string
   error?: FormFieldError
@@ -55,6 +67,7 @@ export type FormCheckboxProps = {
 export type FormAlertProps = {
   variant?: "error" | "success"
   message?: string | null
+  state?: Pick<FormActionState<Record<string, unknown>>, "success" | "message">
   actionLabel?: string
   actionHref?: string
 }

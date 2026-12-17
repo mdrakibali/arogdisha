@@ -7,8 +7,13 @@ import { FormSelect } from "../src/components/common/form-select"
 import { FormTextarea } from "../src/components/common/form-textarea"
 import { SubmitButton } from "../src/components/common/submit-button"
 import { Button, LinkButton, buttonVariants } from "../src/components/ui/button"
+import { useActionForm } from "../src/hooks/use-action-form"
 import {
   buildFieldDescribedBy,
+  createFormActionError,
+  createFormActionSuccess,
+  createInitialFormState,
+  createValidationErrorState,
   extractFormStrings,
   resolveFieldError,
 } from "../src/lib/form-data"
@@ -68,5 +73,25 @@ describe("@arogdisha/ui foundation", () => {
     expect(typeof FormCheckbox).toBe("function")
     expect(typeof FormAlert).toBe("function")
     expect(typeof SubmitButton).toBe("function")
+    expect(typeof useActionForm).toBe("function")
+  })
+
+  it("creates typed FormActionState envelopes for useActionState and useTransition", () => {
+    expect(createInitialFormState()).toEqual({ success: false })
+
+    const errState = createValidationErrorState<{ nameBn: string }>({
+      fieldErrors: { nameBn: ["নাম আবশ্যক"] },
+      inputs: { nameBn: "" },
+    })
+    expect(errState.success).toBe(false)
+    expect(errState.errors?.nameBn).toEqual(["নাম আবশ্যক"])
+
+    const failState = createFormActionError({ message: "সংযোগে সমস্যা হয়েছে" })
+    expect(failState.success).toBe(false)
+    expect(failState.message).toBe("সংযোগে সমস্যা হয়েছে")
+
+    const okState = createFormActionSuccess({ message: "সফলভাবে জমা হয়েছে" })
+    expect(okState.success).toBe(true)
+    expect(okState.message).toBe("সফলভাবে জমা হয়েছে")
   })
 })
