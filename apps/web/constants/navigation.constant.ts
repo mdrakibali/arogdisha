@@ -35,12 +35,10 @@ export const NAV_DROPDOWN_GROUPS: readonly NavDropdownGroup[] = [
     id: "help",
     label: "সহায়তা",
     items: [
+      { label: "সহায়তা কেন্দ্র", href: "/help" },
       { label: "জরুরি যোগাযোগ", href: "/emergency" },
       { label: "হাসপাতাল গাইড", href: "/hospital-guide" },
-      { label: "তথ্য সংশোধন", href: "/corrections" },
-      { label: "তথ্যের স্বচ্ছতা", href: "/transparency" },
-      { label: "আমাদের সম্পর্কে", href: "/about" },
-      { label: "নতুন ডাক্তার / প্রতিষ্ঠান যোগ করুন", href: "/contribute" },
+      { label: "অভিযোগের নির্দেশনা", href: "/complaint-guidance" },
     ],
   },
 ] as const
@@ -72,17 +70,16 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
   {
     title: "সহায়তা",
     links: [
+      { label: "সহায়তা কেন্দ্র", href: "/help" },
       { label: "হাসপাতাল গাইড", href: "/hospital-guide" },
       { label: "জরুরি যোগাযোগ", href: "/emergency" },
-      { label: "তথ্য সংশোধন", href: "/corrections" },
-      { label: "অভিজ্ঞতা ও অভিযোগ", href: "/experiences" },
+      { label: "অভিযোগের নির্দেশনা", href: "/complaint-guidance" },
     ],
   },
   {
     title: "আরোগদিশা",
     links: [
-      { label: "আমাদের সম্পর্কে", href: "/about" },
-      { label: "তথ্যের স্বচ্ছতা", href: "/transparency" },
+      { label: "স্বাস্থ্যসেবা অনুসন্ধান", href: "/search" },
       { label: "গোপনীয়তা", href: "/privacy" },
       { label: "ব্যবহারের শর্ত", href: "/terms" },
     ],
