@@ -1,22 +1,16 @@
 "use client"
 
-import { useState } from "react"
+import { useActionState, useState } from "react"
 import { Star } from "lucide-react"
 
-import { reviewSubmissionSchema } from "@/validators/review.validator"
+import { submitReviewAction } from "@/actions/review.action"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
 import { FormTextarea } from "@arogdisha/ui/components/common/form-textarea"
 import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
-import { useActionForm } from "@arogdisha/ui/hooks/use-action-form"
-import {
-  createFormActionSuccess,
-  createValidationErrorState,
-  extractFormStrings,
-} from "@arogdisha/ui/lib/form-data"
+import { createInitialFormState } from "@arogdisha/ui/lib/form-data"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import { Field, FieldError, FieldLabel } from "@arogdisha/ui/components/ui/field"
-import type { FormActionState } from "@arogdisha/ui/types/form.type"
 
 type ReviewSubmissionFormProps = {
   readonly onClose: () => void
@@ -30,32 +24,13 @@ const STAR_LABELS: Record<1 | 2 | 3 | 4 | 5, string> = {
   5: "৫ স্টার (অসাধারণ)",
 }
 
-async function submitReviewAction(
-  _prevState: FormActionState<Record<string, string>>,
-  formData: FormData,
-): Promise<FormActionState<Record<string, string>>> {
-  const rawInputs = extractFormStrings(formData)
-  const parsed = reviewSubmissionSchema.safeParse(rawInputs)
-
-  if (!parsed.success) {
-    return createValidationErrorState<Record<string, string>>({
-      fieldErrors: parsed.error.flatten().fieldErrors,
-      inputs: rawInputs,
-    })
-  }
-
-  return createFormActionSuccess({
-    message:
-      "ধন্যবাদ! আপনার রিভিউ জমা হয়েছে। যাচাই ও অনুমোদনের পর এটি প্রকাশিত হবে।",
-    inputs: rawInputs,
-  })
-}
-
 export function ReviewSubmissionForm({ onClose }: ReviewSubmissionFormProps) {
   const [rating, setRating] = useState<1 | 2 | 3 | 4 | 5 | 0>(0)
   const [hoveredRating, setHoveredRating] = useState<number>(0)
-  const { state, submitWithTransition, pending } =
-    useActionForm(submitReviewAction)
+  const [state, formAction, pending] = useActionState(
+    submitReviewAction,
+    createInitialFormState(),
+  )
 
   const displayRating = hoveredRating || rating
   const ratingError = state.errors?.rating?.[0]
@@ -85,14 +60,7 @@ export function ReviewSubmissionForm({ onClose }: ReviewSubmissionFormProps) {
           </Button>
         </div>
       ) : (
-        <form
-          noValidate
-          onSubmit={(event) => {
-            event.preventDefault()
-            submitWithTransition(new FormData(event.currentTarget))
-          }}
-          className="space-y-4"
-        >
+        <form noValidate action={formAction} className="space-y-4">
           <Field data-invalid={ratingError ? "true" : undefined}>
             <FieldLabel>
               <span>আপনার রেটিং</span>

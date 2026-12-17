@@ -68,7 +68,7 @@ export function TestDirectoryClient({ categories }: TestDirectoryClientProps) {
           <div className="space-y-1.5">
             <h2
               id="tests-catalogue-heading"
-              className="text-2xl font-bold leading-tight text-primary sm:text-[32px]"
+              className="text-2xl font-bold leading-tight text-primary sm:text-3xl"
             >
               পরীক্ষাসমূহ
             </h2>

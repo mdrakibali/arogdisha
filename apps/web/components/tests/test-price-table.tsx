@@ -28,7 +28,7 @@ export function TestPriceTable({ rows, onResetFilters }: TestPriceTableProps) {
         <div className="space-y-1.5">
           <h2
             id="facility-prices-heading"
-            className="text-2xl font-bold leading-tight text-primary sm:text-[32px]"
+            className="text-2xl font-bold leading-tight text-primary sm:text-3xl"
           >
             প্রতিষ্ঠানভিত্তিক মূল্য
           </h2>

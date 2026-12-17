@@ -27,7 +27,7 @@ export function TestPriceIntro({
   const allInstitutionsActive = !areaFilterActive && !publishedOnly
 
   const baseChipClass =
-    "min-h-9 w-full cursor-pointer rounded-md border px-3 py-1.5 text-center text-[15px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring sm:w-[210px]"
+    "min-h-9 w-full cursor-pointer rounded-md border px-3 py-1.5 text-center text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring sm:w-[210px]"
 
   return (
     <section aria-labelledby="test-price-heading" className="bg-muted py-9">
@@ -49,11 +49,11 @@ export function TestPriceIntro({
 
         <h1
           id="test-price-heading"
-          className="text-3xl font-bold leading-tight text-primary sm:text-[46px]"
+          className="text-3xl font-bold leading-tight text-primary sm:text-4xl"
         >
           {test.shortName} পরীক্ষার মূল্য তুলনা
         </h1>
-        <p className="text-base text-muted-foreground sm:text-xl">
+        <p className="text-base text-muted-foreground sm:text-lg">
           {test.fullName} — একই ধরনের পরীক্ষার প্রকাশিত ফি তুলনা করুন।
         </p>
 

@@ -1,3 +1,4 @@
+import Image from "next/image"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 
@@ -85,27 +86,44 @@ export default async function ComplaintDetailPage({
 
           <h1
             id="complaint-detail-heading"
-            className="text-3xl font-bold leading-tight text-primary sm:text-[42px]"
+            className="text-3xl font-bold leading-tight text-primary sm:text-4xl"
           >
             {complaint.topicLabel}
           </h1>
-          <p className="text-base text-muted-foreground sm:text-xl">
-            {complaint.facilityName}
+          <p className="text-base text-muted-foreground sm:text-lg">
+            <Link
+              href={complaint.facilityHref}
+              className="text-action underline-offset-4 hover:underline"
+            >
+              {complaint.facilityName}
+            </Link>
           </p>
         </div>
       </section>
 
       <section className="py-10">
         <div className="container max-w-4xl space-y-6">
-          <article className="space-y-4 rounded-xl border border-border bg-card p-6">
-            <h2 className="text-xl font-bold text-primary sm:text-2xl">
-              অভিযোগের বিবরণ
-            </h2>
-            <p className="text-base leading-relaxed text-foreground sm:text-lg">
-              {complaint.fullDescription}
-            </p>
-            <div className="rounded-lg bg-muted p-4 text-sm text-muted-foreground sm:text-base">
-              {complaint.moderationNote}
+          <article className="space-y-5 rounded-xl border border-border bg-card p-6">
+            <div className="relative aspect-[16/7] w-full overflow-hidden rounded-xl border border-border bg-muted">
+              <Image
+                src={complaint.imageSrc}
+                alt={complaint.imageAlt}
+                fill
+                sizes="(max-width: 896px) 100vw, 896px"
+                className="object-cover"
+              />
+            </div>
+
+            <div className="space-y-3">
+              <h2 className="text-xl font-bold text-primary sm:text-2xl">
+                অভিযোগের বিবরণ
+              </h2>
+              <p className="text-base leading-relaxed text-foreground sm:text-lg">
+                {complaint.fullDescription}
+              </p>
+              <div className="rounded-lg bg-muted p-4 text-sm text-muted-foreground sm:text-base">
+                {complaint.moderationNote}
+              </div>
             </div>
           </article>
 
@@ -133,4 +151,3 @@ export default async function ComplaintDetailPage({
     </div>
   )
 }
-

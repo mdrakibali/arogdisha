@@ -97,6 +97,9 @@ export const PUBLIC_COMPLAINT_ITEMS: readonly PublicComplaintItem[] = [
     facilityType: "hospital",
     facilityLabel: "হাসপাতাল — কাল্পনিক অভিজ্ঞতা",
     facilityName: "ঠাকুরগাঁও ২৫০ শয্যাবিশিষ্ট জেনারেল হাসপাতাল",
+    facilityHref: "/hospitals",
+    imageSrc: "/images/home/hospital-highlight.png",
+    imageAlt: "হাসপাতালের প্রতীকী ছবি",
     summary:
       "টিকিট সংগ্রহের সময় একজন অপরিচিত ব্যক্তি টাকা দিয়ে দ্রুত সেবা পাইয়ে দেওয়ার কথা বলেছিলেন। আমি তথ্যকেন্দ্রে গিয়ে নির্দেশনা নিই।",
     fullDescription:
@@ -113,6 +116,9 @@ export const PUBLIC_COMPLAINT_ITEMS: readonly PublicComplaintItem[] = [
     facilityType: "clinic",
     facilityLabel: "ক্লিনিক — কাল্পনিক অভিজ্ঞতা",
     facilityName: "নমুনা ডায়াগনস্টিক সেন্টার",
+    facilityHref: "/clinics",
+    imageSrc: "/images/home/diagnostic-alpha.png",
+    imageAlt: "ডায়াগনস্টিক সেবার প্রতীকী ছবি",
     summary:
       "প্রকাশিত মূল্য ও কাউন্টারে জানানো মূল্যের পার্থক্য সম্পর্কে জানতে চেয়েছিলাম।",
     fullDescription:
@@ -129,6 +135,9 @@ export const PUBLIC_COMPLAINT_ITEMS: readonly PublicComplaintItem[] = [
     facilityType: "blood-bank",
     facilityLabel: "ব্লাড ব্যাংক — কাল্পনিক অভিজ্ঞতা",
     facilityName: "নমুনা রক্ত পরিসঞ্চালন কেন্দ্র",
+    facilityHref: "/blood-banks",
+    imageSrc: "/images/blood-banks/blood-lab-feature.png",
+    imageAlt: "রক্ত পরিসঞ্চালন কেন্দ্রের প্রতীকী ছবি",
     summary:
       "যোগাযোগ করার পর প্রয়োজনীয় কাগজপত্র সম্পর্কে পরিষ্কার নির্দেশনা পেয়েছি।",
     fullDescription:

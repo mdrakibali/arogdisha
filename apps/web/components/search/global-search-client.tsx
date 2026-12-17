@@ -102,7 +102,7 @@ export function GlobalSearchClient({
                   aria-selected={isSelected}
                   onClick={() => setActiveCategory(tab.id)}
                   className={cn(
-                    "min-h-9 min-w-[110px] cursor-pointer rounded-md px-3 py-1.5 text-center text-[15px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring sm:min-w-[136px]",
+                    "min-h-9 min-w-[110px] cursor-pointer rounded-md px-3 py-1.5 text-center text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring sm:min-w-[136px]",
                     isSelected
                       ? "bg-accent text-primary"
                       : "bg-background text-primary hover:bg-muted",
@@ -117,7 +117,7 @@ export function GlobalSearchClient({
           <div className="space-y-1.5">
             <h2
               id="search-results-heading"
-              className="text-2xl font-bold leading-tight text-primary sm:text-[32px]"
+              className="text-2xl font-bold leading-tight text-primary sm:text-3xl"
             >
               অনুসন্ধানের ফলাফল
             </h2>
@@ -134,7 +134,7 @@ export function GlobalSearchClient({
                   className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="min-w-0 space-y-1.5">
-                    <h3 className="text-xl font-semibold text-primary sm:text-[25px]">
+                    <h3 className="text-xl font-semibold text-primary sm:text-2xl">
                       {item.title}
                     </h3>
                     <p className="text-base text-muted-foreground sm:text-lg">

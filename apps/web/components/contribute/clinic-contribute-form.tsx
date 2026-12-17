@@ -1,16 +1,15 @@
 "use client"
 
-import { useState } from "react"
+import { useActionState, useState } from "react"
 
+import { submitClinicAction } from "@/actions/contribute.action"
 import { ContributeSourceConsent } from "@/components/contribute/contribute-source-consent"
 import { ContributeSuccessCard } from "@/components/contribute/contribute-success-card"
 import { FacilityBaseFields } from "@/components/contribute/facility-base-fields"
 import { ServiceFeeListFields } from "@/components/contribute/service-fee-list-fields"
-import { createContributeAction } from "@/lib/contribute-action"
 import { CLINIC_SERVICE_TYPE_OPTIONS } from "@/mocks/contribute.mock"
 import type { ServiceFeeDraft } from "@/types/contribute.type"
-import { facilityContributeSchema } from "@/validators/contribute.validator"
-import { useActionForm } from "@arogdisha/ui/hooks/use-action-form"
+import { createInitialFormState } from "@arogdisha/ui/lib/form-data"
 
 function createServiceDraft(index: number): ServiceFeeDraft {
   return {
@@ -22,19 +21,16 @@ function createServiceDraft(index: number): ServiceFeeDraft {
   }
 }
 
-const submitClinicAction = createContributeAction(
-  facilityContributeSchema,
-  "ক্লিনিক / ডায়াগনস্টিক",
-)
-
 export function ClinicContributeForm() {
   const [formKey, setFormKey] = useState(0)
   const [resetPending, setResetPending] = useState(false)
   const [services, setServices] = useState<ServiceFeeDraft[]>([
     createServiceDraft(1),
   ])
-  const { state, submitWithTransition, pending } =
-    useActionForm(submitClinicAction)
+  const [state, formAction, pending] = useActionState(
+    submitClinicAction,
+    createInitialFormState(),
+  )
 
   function handleReset() {
     setServices([createServiceDraft(1)])
@@ -55,11 +51,8 @@ export function ClinicContributeForm() {
     <form
       key={formKey}
       noValidate
-      onSubmit={(event) => {
-        event.preventDefault()
-        setResetPending(false)
-        submitWithTransition(new FormData(event.currentTarget))
-      }}
+      action={formAction}
+      onSubmit={() => setResetPending(false)}
       className="space-y-5"
     >
       <FacilityBaseFields

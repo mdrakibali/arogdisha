@@ -15,7 +15,7 @@ export function AmbulanceInfoPanel({ profile }: AmbulanceInfoPanelProps) {
           <div className="rounded-xl border border-border bg-card p-6 lg:col-span-7">
             <h2
               id="ambulance-info-heading"
-              className="pb-4 text-2xl font-bold text-primary sm:text-[32px]"
+              className="pb-4 text-2xl font-bold text-primary sm:text-3xl"
             >
               প্রতিষ্ঠানের তথ্য
             </h2>
@@ -25,7 +25,7 @@ export function AmbulanceInfoPanel({ profile }: AmbulanceInfoPanelProps) {
                 <dt className="text-sm font-medium text-muted-foreground sm:text-base">
                   সেবাদাতার নাম
                 </dt>
-                <dd className="text-lg font-semibold leading-snug text-primary sm:text-[21px]">
+                <dd className="text-base font-semibold leading-snug text-primary sm:text-lg">
                   {profile.name}
                 </dd>
               </div>
@@ -34,7 +34,7 @@ export function AmbulanceInfoPanel({ profile }: AmbulanceInfoPanelProps) {
                 <dt className="text-sm font-medium text-muted-foreground sm:text-base">
                   সেবার এলাকা
                 </dt>
-                <dd className="text-lg font-semibold leading-snug text-primary sm:text-[21px]">
+                <dd className="text-base font-semibold leading-snug text-primary sm:text-lg">
                   {profile.serviceAreaNote}
                 </dd>
               </div>
@@ -43,7 +43,7 @@ export function AmbulanceInfoPanel({ profile }: AmbulanceInfoPanelProps) {
                 <dt className="text-sm font-medium text-muted-foreground sm:text-base">
                   যোগাযোগ
                 </dt>
-                <dd className="text-lg font-semibold leading-snug text-primary sm:text-[21px]">
+                <dd className="text-base font-semibold leading-snug text-primary sm:text-lg">
                   {profile.phone ? (
                     <a
                       href={`tel:${profile.phone}`}
@@ -61,7 +61,7 @@ export function AmbulanceInfoPanel({ profile }: AmbulanceInfoPanelProps) {
                 <dt className="text-sm font-medium text-muted-foreground sm:text-base">
                   গাড়ির ধরন
                 </dt>
-                <dd className="text-lg font-semibold leading-snug text-primary sm:text-[21px]">
+                <dd className="text-base font-semibold leading-snug text-primary sm:text-lg">
                   {profile.vehicleType}
                 </dd>
               </div>
@@ -70,7 +70,7 @@ export function AmbulanceInfoPanel({ profile }: AmbulanceInfoPanelProps) {
                 <dt className="text-sm font-medium text-muted-foreground sm:text-base">
                   প্রকাশিত ভাড়া
                 </dt>
-                <dd className="text-lg font-semibold leading-snug text-primary sm:text-[21px]">
+                <dd className="text-base font-semibold leading-snug text-primary sm:text-lg">
                   {profile.publishedFare}
                 </dd>
               </div>
@@ -122,7 +122,7 @@ export function AmbulanceInfoPanel({ profile }: AmbulanceInfoPanelProps) {
           <div className="space-y-1.5">
             <h2
               id="ambulance-service-note-heading"
-              className="text-2xl font-bold text-primary sm:text-[32px]"
+              className="text-2xl font-bold text-primary sm:text-3xl"
             >
               সেবা সম্পর্কিত তথ্য
             </h2>
@@ -131,7 +131,7 @@ export function AmbulanceInfoPanel({ profile }: AmbulanceInfoPanelProps) {
               পরিস্থিতিতে ৯৯৯।
             </p>
           </div>
-          <p className="text-base text-muted-foreground sm:text-[19px]">
+          <p className="text-base text-muted-foreground sm:text-lg">
             যাচাই না হওয়া তথ্যকে বর্তমান প্রাপ্যতা হিসেবে দেখানো হয় না।
           </p>
         </div>

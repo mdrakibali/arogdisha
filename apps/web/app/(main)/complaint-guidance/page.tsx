@@ -62,11 +62,11 @@ export default function ComplaintGuidancePage() {
 
           <h1
             id="complaint-guidance-heading"
-            className="text-3xl font-bold leading-tight text-primary sm:text-[46px]"
+            className="text-3xl font-bold leading-tight text-primary sm:text-4xl"
           >
             অভিযোগের নির্দেশনা
           </h1>
-          <p className="text-base text-muted-foreground sm:text-xl">
+          <p className="text-base text-muted-foreground sm:text-lg">
             সরকারি অভিযোগের মাধ্যম এবং সেবা সংক্রান্ত সমস্যায় করণীয়।
           </p>
         </div>
@@ -77,7 +77,7 @@ export default function ComplaintGuidancePage() {
           <div className="space-y-1.5">
             <h2
               id="where-to-complain-heading"
-              className="text-2xl font-bold text-primary sm:text-[32px]"
+              className="text-2xl font-bold text-primary sm:text-3xl"
             >
               কোথায় অভিযোগ করবেন
             </h2>

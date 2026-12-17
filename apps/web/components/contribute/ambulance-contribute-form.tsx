@@ -1,25 +1,20 @@
 "use client"
 
-import { useState } from "react"
+import { useActionState, useState } from "react"
 
+import { submitAmbulanceAction } from "@/actions/contribute.action"
 import { ContributeSourceConsent } from "@/components/contribute/contribute-source-consent"
 import { ContributeSuccessCard } from "@/components/contribute/contribute-success-card"
 import { FacilityBaseFields } from "@/components/contribute/facility-base-fields"
-import { createContributeAction } from "@/lib/contribute-action"
-import { ambulanceContributeSchema } from "@/validators/contribute.validator"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
-import { useActionForm } from "@arogdisha/ui/hooks/use-action-form"
-
-const submitAmbulanceAction = createContributeAction(
-  ambulanceContributeSchema,
-  "অ্যাম্বুলেন্স সেবা",
-)
+import { createInitialFormState } from "@arogdisha/ui/lib/form-data"
 
 export function AmbulanceContributeForm() {
   const [formKey, setFormKey] = useState(0)
   const [resetPending, setResetPending] = useState(false)
-  const { state, submitWithTransition, pending } = useActionForm(
+  const [state, formAction, pending] = useActionState(
     submitAmbulanceAction,
+    createInitialFormState(),
   )
 
   function handleReset() {
@@ -40,11 +35,8 @@ export function AmbulanceContributeForm() {
     <form
       key={formKey}
       noValidate
-      onSubmit={(event) => {
-        event.preventDefault()
-        setResetPending(false)
-        submitWithTransition(new FormData(event.currentTarget))
-      }}
+      action={formAction}
+      onSubmit={() => setResetPending(false)}
       className="space-y-5"
     >
       <FacilityBaseFields

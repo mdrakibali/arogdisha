@@ -15,11 +15,11 @@ export function AmbulanceSourceSection({
       <div className="container space-y-1.5">
         <h2
           id="ambulance-source-heading"
-          className="text-xl font-semibold text-primary sm:text-[22px]"
+          className="text-xl font-semibold text-primary sm:text-2xl"
         >
           তথ্যের উৎস
         </h2>
-        <p className="text-base font-medium sm:text-[17px]">
+        <p className="text-base font-medium">
           <a
             href={sourceUrl}
             target="_blank"

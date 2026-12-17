@@ -28,11 +28,11 @@ export function AmbulanceDetailIntro({ title }: AmbulanceDetailIntroProps) {
 
         <h1
           id="ambulance-detail-heading"
-          className="text-3xl font-bold leading-tight text-primary sm:text-[46px]"
+          className="text-3xl font-bold leading-tight text-primary sm:text-4xl"
         >
           {title}
         </h1>
-        <p className="text-base text-muted-foreground sm:text-xl">
+        <p className="text-base text-muted-foreground sm:text-lg">
           যোগাযোগ, সেবার এলাকা, গাড়ির ধরন ও প্রকাশিত ভাড়া।
         </p>
       </div>

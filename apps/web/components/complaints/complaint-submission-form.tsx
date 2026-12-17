@@ -1,7 +1,8 @@
 "use client"
 
-import { useState } from "react"
+import { useActionState, useState } from "react"
 
+import { submitComplaintAction } from "@/actions/complaint.action"
 import { ImageUploadDropzone } from "@/components/shared/image-upload-dropzone"
 import {
   COMPLAINT_FACILITIES_BY_TYPE,
@@ -9,44 +10,16 @@ import {
   COMPLAINT_TOPIC_OPTIONS,
 } from "@/mocks/complaint.mock"
 import type { ComplaintFacilityType } from "@/types/complaint.type"
-import { complaintSubmissionSchema } from "@/validators/complaint.validator"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
 import { FormSelect } from "@arogdisha/ui/components/common/form-select"
 import { FormTextarea } from "@arogdisha/ui/components/common/form-textarea"
 import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
-import { useActionForm } from "@arogdisha/ui/hooks/use-action-form"
-import {
-  createFormActionSuccess,
-  createValidationErrorState,
-  extractFormStrings,
-} from "@arogdisha/ui/lib/form-data"
+import { createInitialFormState } from "@arogdisha/ui/lib/form-data"
 import { Button } from "@arogdisha/ui/components/ui/button"
-import type { FormActionState } from "@arogdisha/ui/types/form.type"
 
 type ComplaintSubmissionFormProps = {
   readonly onClose: () => void
-}
-
-async function submitComplaintAction(
-  _prevState: FormActionState<Record<string, string>>,
-  formData: FormData,
-): Promise<FormActionState<Record<string, string>>> {
-  const rawInputs = extractFormStrings(formData)
-  const parsed = complaintSubmissionSchema.safeParse(rawInputs)
-
-  if (!parsed.success) {
-    return createValidationErrorState<Record<string, string>>({
-      fieldErrors: parsed.error.flatten().fieldErrors,
-      inputs: rawInputs,
-    })
-  }
-
-  return createFormActionSuccess({
-    message:
-      "আপনার অভিযোগ পর্যালোচনার জন্য জমা হয়েছে। আপনার পরিচয় জনসম্মুখে প্রকাশ করা হবে না।",
-    inputs: rawInputs,
-  })
 }
 
 export function ComplaintSubmissionForm({
@@ -56,8 +29,9 @@ export function ComplaintSubmissionForm({
     "",
   )
   const [facilityId, setFacilityId] = useState("")
-  const { state, submitWithTransition, pending } = useActionForm(
+  const [state, formAction, pending] = useActionState(
     submitComplaintAction,
+    createInitialFormState(),
   )
 
   const facilityOptions = facilityType
@@ -89,14 +63,7 @@ export function ComplaintSubmissionForm({
           </Button>
         </div>
       ) : (
-        <form
-          noValidate
-          onSubmit={(event) => {
-            event.preventDefault()
-            submitWithTransition(new FormData(event.currentTarget))
-          }}
-          className="space-y-4"
-        >
+        <form noValidate action={formAction} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <FormSelect
               id="complaint-facility-type"

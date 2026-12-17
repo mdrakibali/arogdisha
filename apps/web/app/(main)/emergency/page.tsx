@@ -71,11 +71,11 @@ export default function EmergencyPage() {
 
           <h1
             id="emergency-heading"
-            className="text-3xl font-bold leading-tight text-primary sm:text-[46px]"
+            className="text-3xl font-bold leading-tight text-primary sm:text-4xl"
           >
             জরুরি যোগাযোগ
           </h1>
-          <p className="text-base text-muted-foreground sm:text-xl">
+          <p className="text-base text-muted-foreground sm:text-lg">
             জরুরি পরিস্থিতিতে প্রয়োজনীয় সরকারি সেবার যোগাযোগ।
           </p>
         </div>
@@ -128,7 +128,7 @@ export default function EmergencyPage() {
           <div className="space-y-1.5">
             <h2
               id="local-emergency-heading"
-              className="text-2xl font-bold text-primary sm:text-[32px]"
+              className="text-2xl font-bold text-primary sm:text-3xl"
             >
               স্থানীয় জরুরি সেবা
             </h2>

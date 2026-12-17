@@ -109,11 +109,11 @@ export function ComplaintFeedClient({ items }: ComplaintFeedClientProps) {
             <div className="space-y-1.5">
               <h1
                 id="complaints-heading"
-                className="text-3xl font-bold leading-tight text-primary sm:text-[46px]"
+                className="text-3xl font-bold leading-tight text-primary sm:text-4xl"
               >
                 মানুষের অভিযোগ
               </h1>
-              <p className="text-base text-muted-foreground sm:text-xl">
+              <p className="text-base text-muted-foreground sm:text-lg">
                 ঠাকুরগাঁওয়ের স্বাস্থ্যসেবা নিয়ে প্রকাশিত অভিযোগ ও অভিজ্ঞতা
                 পড়ুন।
               </p>
@@ -154,7 +154,7 @@ export function ComplaintFeedClient({ items }: ComplaintFeedClientProps) {
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
               <h2
                 id="complaint-feed-heading"
-                className="text-2xl font-bold text-primary sm:text-[28px]"
+                className="text-2xl font-bold text-primary sm:text-3xl"
               >
                 সাম্প্রতিক প্রকাশিত অভিযোগ
               </h2>

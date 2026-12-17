@@ -17,14 +17,14 @@ export function BloodBankPhotoFeature() {
         <div className="space-y-2.5">
           <h2
             id="blood-bank-feature-heading"
-            className="text-2xl font-bold leading-snug text-primary sm:text-[30px]"
+            className="text-2xl font-bold leading-snug text-primary sm:text-3xl"
           >
             রক্তের প্রয়োজনে নির্ভরযোগ্য যোগাযোগ
           </h2>
-          <p className="text-base text-muted-foreground sm:text-xl">
+          <p className="text-base text-muted-foreground sm:text-lg">
             প্রকাশিত তথ্য খুঁজুন। মজুত ও সময়সূচি সরাসরি নিশ্চিত করুন।
           </p>
-          <p className="text-sm text-muted-foreground sm:text-[15px]">
+          <p className="text-sm text-muted-foreground">
             প্রতীকী ছবি
           </p>
         </div>

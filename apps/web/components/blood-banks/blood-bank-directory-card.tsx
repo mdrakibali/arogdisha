@@ -16,7 +16,7 @@ export function BloodBankDirectoryCard({ item }: BloodBankDirectoryCardProps) {
       </div>
 
       <div className="min-w-0 flex-1 space-y-1.5">
-        <h3 className="text-xl font-semibold leading-snug text-primary sm:text-[25px]">
+        <h3 className="text-xl font-semibold leading-snug text-primary sm:text-2xl">
           {item.name}
         </h3>
         <p className="text-base text-muted-foreground sm:text-lg">

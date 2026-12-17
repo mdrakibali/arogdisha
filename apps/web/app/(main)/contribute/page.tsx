@@ -49,11 +49,11 @@ export default function ContributePage() {
 
           <h1
             id="contribute-hub-heading"
-            className="text-3xl font-bold leading-tight text-primary sm:text-[46px]"
+            className="text-3xl font-bold leading-tight text-primary sm:text-4xl"
           >
             নতুন তথ্য দিন
           </h1>
-          <p className="text-base text-muted-foreground sm:text-xl">
+          <p className="text-base text-muted-foreground sm:text-lg">
             নতুন প্রকাশিত স্বাস্থ্যসেবার তথ্য যোগ করার অনুরোধ পাঠান।
           </p>
         </div>
@@ -64,7 +64,7 @@ export default function ContributePage() {
           <div className="space-y-1.5">
             <h2
               id="contribute-categories-heading"
-              className="text-2xl font-bold text-primary sm:text-[32px]"
+              className="text-2xl font-bold text-primary sm:text-3xl"
             >
               কোন তথ্যটি যোগ করতে চান?
             </h2>
@@ -146,7 +146,7 @@ export default function ContributePage() {
         <div className="container space-y-2">
           <h2
             id="local-contributor-note-heading"
-            className="text-2xl font-bold text-primary sm:text-[32px]"
+            className="text-2xl font-bold text-primary sm:text-3xl"
           >
             স্থানীয় তথ্যদাতা হিসেবে সহযোগিতা করুন
           </h2>

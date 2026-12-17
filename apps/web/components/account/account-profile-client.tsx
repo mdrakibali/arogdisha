@@ -1,55 +1,23 @@
 "use client"
 
-import { useState } from "react"
-import { z } from "zod"
+import { useActionState, useState } from "react"
 
+import { updateProfileAction } from "@/actions/account.action"
 import { useDemoAuth } from "@/hooks/use-demo-auth"
 import { signInDemoUser } from "@/lib/demo-auth"
 import { DEMO_ACCOUNT_USER } from "@/mocks/account.mock"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
 import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
-import { useActionForm } from "@arogdisha/ui/hooks/use-action-form"
-import {
-  createFormActionSuccess,
-  createValidationErrorState,
-  extractFormStrings,
-} from "@arogdisha/ui/lib/form-data"
+import { createInitialFormState } from "@arogdisha/ui/lib/form-data"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import type { FormActionState } from "@arogdisha/ui/types/form.type"
-
-const profileSchema = z.object({
-  displayName: z
-    .string()
-    .trim()
-    .min(2, { message: "অনুগ্রহ করে অন্তত ২ অক্ষরের নাম লিখুন।" }),
-})
-
-async function updateProfileAction(
-  _prevState: FormActionState<Record<string, string>>,
-  formData: FormData,
-): Promise<FormActionState<Record<string, string>>> {
-  const rawInputs = extractFormStrings(formData)
-  const parsed = profileSchema.safeParse(rawInputs)
-
-  if (!parsed.success) {
-    return createValidationErrorState<Record<string, string>>({
-      fieldErrors: parsed.error.flatten().fieldErrors,
-      inputs: rawInputs,
-    })
-  }
-
-  return createFormActionSuccess({
-    message: "প্রোফাইলের নাম আপডেট হয়েছে (ডেমো)।",
-    inputs: rawInputs,
-  })
-}
 
 export function AccountProfileClient() {
   const [editing, setEditing] = useState(false)
   const demoUser = useDemoAuth()
-  const { state, submitWithTransition, pending } = useActionForm(
-    async (prevState, formData) => {
+  const [state, formAction, pending] = useActionState(
+    async (prevState: FormActionState<Record<string, string>>, formData: FormData) => {
       const res = await updateProfileAction(prevState, formData)
       if (res.success && res.inputs?.displayName) {
         signInDemoUser({
@@ -59,6 +27,7 @@ export function AccountProfileClient() {
       }
       return res
     },
+    createInitialFormState(),
   )
   const currentName =
     state.inputs?.displayName || demoUser?.name || DEMO_ACCOUNT_USER.name
@@ -82,14 +51,7 @@ export function AccountProfileClient() {
         </div>
 
         {editing ? (
-          <form
-            noValidate
-            onSubmit={(event) => {
-              event.preventDefault()
-              submitWithTransition(new FormData(event.currentTarget))
-            }}
-            className="space-y-4"
-          >
+          <form noValidate action={formAction} className="space-y-4">
             <FormInput
               id="account-display-name"
               name="displayName"

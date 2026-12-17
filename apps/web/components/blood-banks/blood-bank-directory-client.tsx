@@ -118,7 +118,7 @@ export function BloodBankDirectoryClient({
             <div className="space-y-1.5">
               <h2
                 id="blood-bank-list-heading"
-                className="text-2xl font-bold leading-tight text-primary sm:text-[32px]"
+                className="text-2xl font-bold leading-tight text-primary sm:text-3xl"
               >
                 প্রতিষ্ঠানের তালিকা
               </h2>

@@ -22,7 +22,7 @@ export function BloodBankInfoPanel({ profile }: BloodBankInfoPanelProps) {
         <div className="rounded-xl border border-border bg-card p-6 lg:col-span-7">
           <h2
             id="facility-info-heading"
-            className="pb-4 text-2xl font-bold text-primary sm:text-[32px]"
+            className="pb-4 text-2xl font-bold text-primary sm:text-3xl"
           >
             প্রতিষ্ঠানের তথ্য
           </h2>
@@ -33,7 +33,7 @@ export function BloodBankInfoPanel({ profile }: BloodBankInfoPanelProps) {
                 <dt className="text-sm font-medium text-muted-foreground sm:text-base">
                   {row.label}
                 </dt>
-                <dd className="text-lg font-semibold leading-snug text-primary sm:text-[21px]">
+                <dd className="text-base font-semibold leading-snug text-primary sm:text-lg">
                   {row.value}
                 </dd>
               </div>

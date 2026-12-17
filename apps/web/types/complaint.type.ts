@@ -21,6 +21,9 @@ export interface PublicComplaintItem {
   readonly facilityType: ComplaintFacilityType
   readonly facilityLabel: string
   readonly facilityName: string
+  readonly facilityHref: string
+  readonly imageSrc: string
+  readonly imageAlt: string
   readonly summary: string
   readonly fullDescription: string
   readonly moderationNote: string

@@ -39,11 +39,11 @@ export function ContributeFormShell({
 
           <h1
             id="contribute-form-heading"
-            className="text-3xl font-bold leading-tight text-primary sm:text-[42px]"
+            className="text-3xl font-bold leading-tight text-primary sm:text-4xl"
           >
             {title}
           </h1>
-          <p className="text-base text-muted-foreground sm:text-xl">
+          <p className="text-base text-muted-foreground sm:text-lg">
             {description}
           </p>
         </div>

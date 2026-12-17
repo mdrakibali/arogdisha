@@ -27,7 +27,7 @@ export function BloodBankServicesSection({
           <div className="space-y-1.5">
             <h2
               id="service-info-heading"
-              className="text-2xl font-bold text-primary sm:text-[32px]"
+              className="text-2xl font-bold text-primary sm:text-3xl"
             >
               সেবা সম্পর্কিত তথ্য ও শর্তাবলি
             </h2>
@@ -59,7 +59,7 @@ export function BloodBankServicesSection({
         <div className="container space-y-4">
           <h2
             id="service-fees-heading"
-            className="text-2xl font-bold text-primary sm:text-[34px]"
+            className="text-2xl font-bold text-primary sm:text-3xl"
           >
             সেবা, পরীক্ষা ও প্রকাশিত ফি
           </h2>
@@ -101,7 +101,7 @@ export function BloodBankServicesSection({
                 ) : (
                   <TableRow>
                     <TableCell colSpan={3} className="px-5 py-5">
-                      <p className="text-lg font-medium text-primary sm:text-[22px]">
+                      <p className="text-lg font-medium text-primary sm:text-xl">
                         এখনো যাচাইকৃত সেবা ও ফি পাওয়া যায়নি
                       </p>
                       <p className="mt-1 text-base text-muted-foreground">

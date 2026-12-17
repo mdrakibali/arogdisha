@@ -1,0 +1,139 @@
+"use client"
+
+import Link from "next/link"
+import { Menu, X } from "lucide-react"
+
+import {
+  MOBILE_DRAWER_CATEGORIES,
+  UTILITY_BAR_CONFIG,
+} from "@/constants/navigation.constant"
+import type { DemoAuthUser } from "@/lib/demo-auth"
+import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@arogdisha/ui/components/ui/sheet"
+
+type NavbarMobileDrawerProps = {
+  readonly open: boolean
+  readonly onOpenChange: (open: boolean) => void
+  readonly user: DemoAuthUser | null
+  readonly onLogout: () => void
+}
+
+export function NavbarMobileDrawer({
+  open,
+  onOpenChange,
+  user,
+  onLogout,
+}: NavbarMobileDrawerProps) {
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetTrigger
+        render={
+          <Button
+            variant="outline"
+            size="icon-sm"
+            className="lg:hidden"
+            aria-label="নেভিগেশন মেনু খুলুন"
+          />
+        }
+      >
+        <Menu className="size-5" aria-hidden="true" />
+      </SheetTrigger>
+
+      <SheetContent side="right" showCloseButton={false} className="p-0">
+        <SheetHeader className="flex-row items-center justify-between border-b border-border px-5 py-4">
+          <SheetTitle className="text-base font-bold text-primary">
+            সেবা খুঁজুন
+          </SheetTitle>
+          <SheetClose
+            render={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="মেনু বন্ধ করুন"
+              />
+            }
+          >
+            <X className="size-5" aria-hidden="true" />
+          </SheetClose>
+        </SheetHeader>
+
+        <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-5 py-4">
+          <div className="flex flex-col gap-1">
+            {MOBILE_DRAWER_CATEGORIES.map((item) => (
+              <Link
+                key={item.href + item.label}
+                href={item.href}
+                onClick={() => onOpenChange(false)}
+                className="rounded-lg px-3 py-2.5 text-base font-medium text-foreground transition-colors hover:bg-muted hover:text-primary"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+
+          <div className="border-t border-border pt-4">
+            <Link
+              href="/complaints"
+              onClick={() => onOpenChange(false)}
+              className="block rounded-lg px-3 py-2.5 text-base font-medium text-foreground transition-colors hover:bg-muted hover:text-primary"
+            >
+              অভিযোগ
+            </Link>
+            <Link
+              href="/contribute"
+              onClick={() => onOpenChange(false)}
+              className="block rounded-lg px-3 py-2.5 text-base font-semibold text-action transition-colors hover:bg-muted"
+            >
+              {UTILITY_BAR_CONFIG.contributeLabel}
+            </Link>
+          </div>
+
+          <div className="mt-auto flex flex-col gap-2 border-t border-border pt-4">
+            {user ? (
+              <>
+                <LinkButton
+                  href="/account"
+                  variant="action"
+                  className="w-full"
+                  onClick={() => onOpenChange(false)}
+                >
+                  আমার অ্যাকাউন্ট ({user.name})
+                </LinkButton>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full text-destructive"
+                  onClick={onLogout}
+                >
+                  লগ আউট
+                </Button>
+              </>
+            ) : (
+              <LinkButton
+                href="/login"
+                variant="action"
+                className="w-full"
+                onClick={() => onOpenChange(false)}
+              >
+                লগইন করুন
+              </LinkButton>
+            )}
+            <SheetClose
+              render={<Button variant="outline" className="w-full" />}
+            >
+              মেনু বন্ধ করুন
+            </SheetClose>
+          </div>
+        </div>
+      </SheetContent>
+    </Sheet>
+  )
+}
+
