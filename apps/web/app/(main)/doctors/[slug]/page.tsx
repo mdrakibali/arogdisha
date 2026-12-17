@@ -39,7 +39,11 @@ export default async function DoctorProfilePage({
     <>
       <DoctorProfileHeader doctor={doctor} />
       <DoctorQualificationsSection doctor={doctor} />
-      <DoctorChambersSection chambers={doctor.chambers} />
+      <DoctorChambersSection
+        chambers={doctor.chambers}
+        doctorSlug={doctor.slug}
+        doctorName={doctor.name}
+      />
       <EntityImageGallery
         headingId="doctor-gallery-heading"
         title="চেম্বার ও পরামর্শ পরিবেশ"

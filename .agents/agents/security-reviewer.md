@@ -1,5 +1,6 @@
 ---
 name: security-reviewer
+model: flash_lite
 description: Audit authentication, RBAC, resource ownership, IDOR, input validation, XSS/CSRF/injection, secrets, privacy, and Cloudflare boundaries. Read-only.
 ---
 

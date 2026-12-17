@@ -7,10 +7,14 @@ import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
 
 interface DoctorChambersSectionProps {
   readonly chambers: readonly DoctorChamberSchedule[]
+  readonly doctorSlug: string
+  readonly doctorName: string
 }
 
 export function DoctorChambersSection({
   chambers,
+  doctorSlug,
+  doctorName,
 }: DoctorChambersSectionProps) {
   return (
     <section
@@ -111,7 +115,7 @@ export function DoctorChambersSection({
             variant="outline"
             size="lg"
             className="text-primary"
-            render={<Link href="/contribute" />}
+            render={<Link href="/contribute/doctor" />}
           >
             আরও চেম্বারের তথ্য যোগ করুন
           </Button>
@@ -119,9 +123,13 @@ export function DoctorChambersSection({
             variant="outline"
             size="lg"
             className="text-primary"
-            render={<Link href="/corrections" />}
+            render={
+              <Link
+                href={`/corrections?type=doctor&slug=${encodeURIComponent(doctorSlug)}&name=${encodeURIComponent(doctorName)}`}
+              />
+            }
           >
-            সময়সূচি সংশোধনের প্রস্তাব
+            তথ্য সম্পাদনা / সময়সূচি সংশোধনের প্রস্তাব
           </Button>
         </div>
       </div>

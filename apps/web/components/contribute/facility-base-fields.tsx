@@ -118,12 +118,19 @@ export function FacilityBaseFields({
       />
 
       <ImageUploadDropzone
+        id="facility-logo"
+        name="logoFile"
+        label="প্রতিষ্ঠানের লোগো (ঐচ্ছিক)"
+        hint="থাকলে প্রতিষ্ঠানের লোগো বা মনোগ্রাম দিন (PNG, JPG বা WebP, সর্বোচ্চ ৫ MB)"
+      />
+
+      <ImageUploadDropzone
         id="facility-photo"
         name="photoFile"
-        label="প্রতিষ্ঠানের ছবি (ঐচ্ছিক)"
-        hint="প্রকাশের অনুমতিসহ একাধিক ছবি (PNG, JPG বা WebP, সর্বোচ্চ ৫টি)"
+        label="প্রতিষ্ঠানের ছবি ও পরিবেশ (ঐচ্ছিক, একাধিক)"
+        hint="সাইনবোর্ড, ভবন, ভেতরের পরিবেশ বা সেবার একাধিক ছবি দিন (সর্বোচ্চ ৬টি)"
         multiple
-        maxFiles={5}
+        maxFiles={6}
       />
     </div>
   )

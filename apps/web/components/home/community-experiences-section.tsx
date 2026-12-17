@@ -14,16 +14,16 @@ export function CommunityExperiencesSection() {
               id="experiences-heading"
               className="text-2xl font-bold text-primary sm:text-3xl"
             >
-              মানুষের অভিজ্ঞতা ও অভিযোগ
+              সেবা ও অভিযোগ সহায়তা
             </h2>
             <p className="text-base text-muted-foreground sm:text-lg">
-              সেবা নিতে গিয়ে অন্যদের কী অভিজ্ঞতা হয়েছে জানুন। নিজের অভিজ্ঞতাও লিখতে
-              পারেন।
+              সেবা নিতে গিয়ে হয়রানি বা অনিয়মের মুখোমুখি হলে গোপনীয়ভাবে অভিযোগ জানান
+              এবং সরকারি প্রতিকারের নির্দেশনা জানুন।
             </p>
           </div>
 
           <LinkButton href="/complaints" variant="action" size="lg">
-            অভিজ্ঞতা লিখুন
+            গোপনীয় অভিযোগ জানান
           </LinkButton>
         </div>
 
@@ -45,7 +45,7 @@ export function CommunityExperiencesSection() {
                 href={topic.href}
                 className="inline-flex items-center gap-1.5 text-sm font-medium text-action hover:underline sm:text-base"
               >
-                <span>অভিজ্ঞতা দেখুন</span>
+                <span>গোপনীয়ভাবে জানান</span>
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
             </div>
@@ -53,8 +53,8 @@ export function CommunityExperiencesSection() {
         </div>
 
         <div>
-          <LinkButton href="/complaints" variant="outline" size="lg">
-            সব অভিযোগ ও অভিজ্ঞতা দেখুন
+          <LinkButton href="/complaint-guidance" variant="outline" size="lg">
+            অভিযোগ ও সহায়তা নির্দেশিকা দেখুন
           </LinkButton>
         </div>
       </div>

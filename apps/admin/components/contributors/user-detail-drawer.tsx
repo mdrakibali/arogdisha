@@ -46,7 +46,7 @@ export function UserDetailDrawer({
           <div className="flex flex-wrap items-center gap-2">
             <Badge className={statusClassName}>{statusLabel}</Badge>
             <Badge variant="secondary">
-              {user.group === "staff" ? "অ্যাডমিন" : "ব্যবহারকারী"}
+              {user.accountType === "admin" ? "অ্যাডমিন" : "ব্যবহারকারী"}
             </Badge>
           </div>
           <SheetTitle className="text-xl font-bold text-primary">
@@ -71,7 +71,9 @@ export function UserDetailDrawer({
           <div className="rounded-lg border border-border bg-muted/40 p-3">
             <p className="text-xs text-muted-foreground">অ্যাকাউন্টের ধরন</p>
             <p className="mt-0.5 text-sm font-semibold text-foreground">
-              {user.group === "staff" ? "অ্যাডমিন (Admin)" : "ব্যবহারকারী (User)"}
+              {user.accountType === "admin"
+                ? "অ্যাডমিন (Admin)"
+                : "ব্যবহারকারী (User)"}
             </p>
           </div>
         </div>

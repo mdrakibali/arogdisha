@@ -6,9 +6,20 @@ import { ADMIN_COMPLAINTS_LIST } from "@/mocks/admin.mock"
 import { AdminStatusBadge } from "@/components/shared/admin-status-badge"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
+type InternalComplaintStatus = "under-review" | "resolved" | "dismissed"
+
+const STATUS_DISPLAY: Record<
+  InternalComplaintStatus,
+  { badgeStatus: "pending" | "verified" | "private"; label: string }
+> = {
+  "under-review": { badgeStatus: "pending", label: "পর্যালোচনাধীন (ব্যক্তিগত)" },
+  resolved: { badgeStatus: "verified", label: "সমাধানকৃত (অভ্যন্তরীণ)" },
+  dismissed: { badgeStatus: "private", label: "নথিবদ্ধ (অভ্যন্তরীণ)" },
+}
+
 export default function AdminComplaintsPage() {
   const [decisions, setDecisions] = useState<
-    Record<string, "approved" | "private">
+    Record<string, InternalComplaintStatus>
   >({})
 
   return (
@@ -18,15 +29,16 @@ export default function AdminComplaintsPage() {
           অভিযোগ ও রিপোর্ট
         </h1>
         <p className="text-sm text-muted-foreground sm:text-base">
-          নাগরিকদের দাখিল করা অভিযোগ ব্যক্তিগত মডারেশন কিউতে পর্যালোচনা করা হয়;
-          অভিযোগকারীর পরিচয় কখনো পাবলিক সাইটে প্রকাশ করা হয় না এবং এটি
-          রেটিংয়ে যুক্ত হয় না।
+          নাগরিকদের দাখিল করা অভিযোগ কেবল ব্যক্তিগত মডারেশন কিউতে পর্যালোচনা করা
+          হয়; কোনো অভিযোগ বা অভিযোগকারীর পরিচয় কখনোই পাবলিক সাইটে প্রকাশ করা হয় না
+          এবং এটি রেটিংয়ে যুক্ত হয় না।
         </p>
       </div>
 
       <div className="space-y-4">
         {ADMIN_COMPLAINTS_LIST.map((item) => {
           const decision = decisions[item.id]
+          const resolved = decision ? STATUS_DISPLAY[decision] : null
           return (
             <article
               key={item.id}
@@ -38,14 +50,8 @@ export default function AdminComplaintsPage() {
                     {item.facilityType}
                   </span>
                   <AdminStatusBadge
-                    status={decision ?? item.status}
-                    label={
-                      decision === "approved"
-                        ? "অনুমোদিত (নাম গোপন)"
-                        : decision === "private"
-                          ? "ব্যক্তিগত রাখা হয়েছে"
-                          : item.statusLabel
-                    }
+                    status={resolved ? resolved.badgeStatus : item.status}
+                    label={resolved ? resolved.label : item.statusLabel}
                   />
                   <span className="text-xs text-muted-foreground">
                     {item.dateLabel}
@@ -64,10 +70,13 @@ export default function AdminComplaintsPage() {
                   variant="action"
                   size="sm"
                   onClick={() =>
-                    setDecisions((prev) => ({ ...prev, [item.id]: "approved" }))
+                    setDecisions((prev) => ({
+                      ...prev,
+                      [item.id]: "resolved",
+                    }))
                   }
                 >
-                  নাম গোপন রেখে প্রকাশ করুন
+                  সমাধানকৃত চিহ্নিত করুন
                 </Button>
                 <Button
                   type="button"
@@ -75,10 +84,27 @@ export default function AdminComplaintsPage() {
                   size="sm"
                   className="text-primary"
                   onClick={() =>
-                    setDecisions((prev) => ({ ...prev, [item.id]: "private" }))
+                    setDecisions((prev) => ({
+                      ...prev,
+                      [item.id]: "under-review",
+                    }))
                   }
                 >
-                  ব্যক্তিগত রাখুন
+                  পর্যালোচনাধীন রাখুন
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="text-muted-foreground"
+                  onClick={() =>
+                    setDecisions((prev) => ({
+                      ...prev,
+                      [item.id]: "dismissed",
+                    }))
+                  }
+                >
+                  নথিবদ্ধ করুন
                 </Button>
               </div>
             </article>

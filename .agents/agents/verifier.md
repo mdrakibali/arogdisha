@@ -1,5 +1,6 @@
 ---
 name: verifier
+model: flash_lite
 description: Independently run formatting, lint, typecheck, test, build, responsive, accessibility, and documentation checks and report observed results. Read-only.
 ---
 

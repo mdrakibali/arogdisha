@@ -249,8 +249,7 @@ export const ADMIN_REVIEW_DETAILS: Record<string, AdminReviewDetail> = {
       "কাউন্টার এবং অপেক্ষার সময় সম্পর্কে আরও পরিষ্কার নির্দেশনা থাকলে সুবিধা হতো।",
     redactedText:
       "কাউন্টার এবং অপেক্ষার সময় সম্পর্কে আরও পরিষ্কার নির্দেশনা থাকলে সুবিধা হতো।",
-    entityAndChamber:
-      "ডা. চন্দন কুমার সেন · সেবা হাসপাতাল এন্ড ডায়াগনস্টিক সেন্টার",
+    entityAndChamber: "ডা. চন্দন কুমার সেন · সেবা হাসপাতাল এন্ড ডায়াগনস্টিক সেন্টার",
   },
   "DEMO-R02": {
     id: "DEMO-R02",
@@ -283,8 +282,7 @@ export const ADMIN_REVIEW_DETAILS: Record<string, AdminReviewDetail> = {
       "http://127.0.0.1:3000/blood-banks/thakurgaon-blood-bank-and-transfusion-center",
     rawComment: "প্রয়োজনের সময় দ্রুত তথ্য ও সহায়তা পাওয়া গেছে।",
     redactedText: "প্রয়োজনের সময় দ্রুত তথ্য ও সহায়তা পাওয়া গেছে।",
-    entityAndChamber:
-      "ঠাকুরগাঁও ব্লাড ব্যাংক এন্ড ট্রান্সফিউশন সেন্টার · ঠাকুরগাঁও সদর",
+    entityAndChamber: "ঠাকুরগাঁও ব্লাড ব্যাংক এন্ড ট্রান্সফিউশন সেন্টার · ঠাকুরগাঁও সদর",
   },
 }
 
@@ -415,13 +413,13 @@ export const ADMIN_ENTITY_VERIFICATION_STATS = [
 ] as const
 
 export type ManagedUserAccountStatus = "active" | "suspended" | "blocked"
+export type ManagedUserAccountType = "admin" | "user"
 
 export interface ManagedUserRecord {
   readonly id: string
   readonly name: string
   readonly email: string
-  readonly group: "staff" | "citizen"
-  readonly role: string
+  readonly accountType: ManagedUserAccountType
   readonly area: string
   readonly contributionsCount: number
   readonly accountStatus: ManagedUserAccountStatus
@@ -432,8 +430,7 @@ export const ADMIN_MANAGED_USERS: readonly ManagedUserRecord[] = [
     id: "usr-1",
     name: "মো. রাকিব আলী",
     email: "rakib@arogdisha.org",
-    group: "staff",
-    role: "প্রধান অ্যাডমিন",
+    accountType: "admin",
     area: "ঠাকুরগাঁও জেলা",
     contributionsCount: 24,
     accountStatus: "active",
@@ -441,9 +438,8 @@ export const ADMIN_MANAGED_USERS: readonly ManagedUserRecord[] = [
   {
     id: "usr-2",
     name: "তানভীর আহমেদ",
-    email: "tanvir.verifier@arogdisha.org",
-    group: "staff",
-    role: "এলাকাভিত্তিক যাচাইকারী",
+    email: "tanvir@arogdisha.org",
+    accountType: "admin",
     area: "ঠাকুরগাঁও সদর",
     contributionsCount: 15,
     accountStatus: "active",
@@ -452,8 +448,7 @@ export const ADMIN_MANAGED_USERS: readonly ManagedUserRecord[] = [
     id: "usr-3",
     name: "সাবিনা ইয়াসমিন",
     email: "sabina.user@example.com",
-    group: "citizen",
-    role: "বিশ্বস্ত তথ্যদাতা",
+    accountType: "user",
     area: "পীরগঞ্জ",
     contributionsCount: 9,
     accountStatus: "active",
@@ -462,8 +457,7 @@ export const ADMIN_MANAGED_USERS: readonly ManagedUserRecord[] = [
     id: "usr-4",
     name: "কামরুল হাসান",
     email: "kamrul.demo@example.com",
-    group: "citizen",
-    role: "সাধারণ ব্যবহারকারী",
+    accountType: "user",
     area: "রাণীশংকৈল",
     contributionsCount: 2,
     accountStatus: "suspended",
