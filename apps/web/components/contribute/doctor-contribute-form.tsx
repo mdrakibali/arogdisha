@@ -115,15 +115,6 @@ export function DoctorContributeForm() {
         hint="প্রকাশের অনুমতিসহ ছবি বা লোগো (PNG, JPG বা WebP, সর্বোচ্চ ৫ MB)"
       />
 
-      <ImageUploadDropzone
-        id="doctor-chamber-photos"
-        name="chamberPhotos"
-        label="চেম্বার ও সাইনবোর্ডের ছবি (ঐচ্ছিক, একাধিক)"
-        hint="চেম্বার, সাইনবোর্ড বা পরামর্শ পরিবেশের একাধিক ছবি দিতে পারেন (সর্বোচ্চ ৬টি)"
-        multiple
-        maxFiles={6}
-      />
-
       <DoctorChamberListFields
         chambers={chambers}
         onAdd={() =>
