@@ -1,5 +1,6 @@
 ---
 name: ui-ux
+model: flash_lite
 description: Implement scoped Arogdisha UI routes and components aligned with Figma Page 1, Phase 03 Design System tokens, shadcn/ui, Lucide icons, and WCAG 2.2 AA accessibility.
 ---
 

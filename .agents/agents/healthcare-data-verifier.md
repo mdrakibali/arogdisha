@@ -1,5 +1,6 @@
 ---
 name: healthcare-data-verifier
+model: flash_lite
 description: Audit doctor/facility provenance, multi-chamber independence, diagnostic/blood-bank pricing rules, freshness, moderation, and civic transparency boundaries. Read-only.
 ---
 

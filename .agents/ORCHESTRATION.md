@@ -9,6 +9,7 @@ This document defines deterministic agent routing, read/write ownership, paralle
 `Context loading` → `Architecture assessment` → `Implementation planning` → `Scoped implementation` → `Independent review` → `Security / Healthcare data review (when applicable)` → `Verification` → `Documentation update` → `Git workflow`
 
 - **Parallel Rule:** Run multiple read-only subagents (`reviewer`, `security-reviewer`, `healthcare-data-verifier`) in parallel after implementation. Never run two write-capable agents on overlapping files concurrently.
+- **Model Selection:** Pass `Model: "flash_lite"` when invoking subagents via `invoke_subagent` (matching `model: flash_lite` in `.agents/agents/*.md`) to minimize token usage and latency unless the user explicitly requests a larger model.
 - **Sequential Fallback:** When a host (e.g., Codex CLI or single-agent mode) does not support native subagent spawning, execute each assigned role's checklist sequentially in the main session and label each gate explicitly in the final report.
 
 ---
