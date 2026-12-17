@@ -45,24 +45,27 @@ export function OverviewAnalyticsCharts() {
               data={[...ADMIN_VISIT_LOGIN_TREND]}
               margin={{ top: 8, right: 12, left: -16, bottom: 0 }}
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-              <XAxis dataKey="day" tick={{ fontSize: 12, fill: "#475569" }} />
-              <YAxis tick={{ fontSize: 12, fill: "#475569" }} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+              <XAxis
+                dataKey="day"
+                tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
+              />
+              <YAxis tick={{ fontSize: 12, fill: "var(--muted-foreground)" }} />
               <Tooltip />
               <Area
                 type="monotone"
                 dataKey="visits"
                 name="ভিজিট"
-                stroke="#064e3b"
-                fill="#d1fae5"
+                stroke="var(--primary)"
+                fill="var(--accent)"
                 strokeWidth={2}
               />
               <Area
                 type="monotone"
                 dataKey="logins"
                 name="Google লগইন"
-                stroke="#047857"
-                fill="#a7f3d0"
+                stroke="var(--action)"
+                fill="var(--chart-2)"
                 strokeWidth={2}
               />
             </AreaChart>
@@ -91,23 +94,23 @@ export function OverviewAnalyticsCharts() {
               data={[...ADMIN_ENTITY_VERIFICATION_STATS]}
               margin={{ top: 8, right: 8, left: -20, bottom: 0 }}
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
               <XAxis
                 dataKey="category"
-                tick={{ fontSize: 11, fill: "#475569" }}
+                tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
               />
-              <YAxis tick={{ fontSize: 12, fill: "#475569" }} />
+              <YAxis tick={{ fontSize: 12, fill: "var(--muted-foreground)" }} />
               <Tooltip />
               <Bar
                 dataKey="verified"
                 name="যাচাইকৃত"
-                fill="#047857"
+                fill="var(--action)"
                 radius={[4, 4, 0, 0]}
               />
               <Bar
                 dataKey="pending"
                 name="যাচাই প্রয়োজন"
-                fill="#f59e0b"
+                fill="var(--chart-4)"
                 radius={[4, 4, 0, 0]}
               />
             </BarChart>

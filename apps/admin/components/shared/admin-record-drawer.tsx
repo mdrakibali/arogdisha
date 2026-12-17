@@ -7,13 +7,13 @@ import { AdminStatusBadge } from "@/components/shared/admin-status-badge"
 import type { AdminRecordStatus } from "@/types/admin.type"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from "@arogdisha/ui/components/ui/sheet"
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@arogdisha/ui/components/ui/dialog"
 
 export interface AdminDrawerDetail {
   readonly id: string
@@ -41,40 +41,38 @@ export function AdminRecordDrawer({
   if (!record) return null
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full sm:max-w-md">
-        <SheetHeader className="border-b border-border pb-4">
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader className="border-b border-border pb-3">
           <div className="flex flex-wrap items-center gap-2">
             <AdminStatusBadge
               status={record.status}
               label={record.statusLabel}
             />
           </div>
-          <SheetTitle className="text-xl font-bold text-primary">
+          <DialogTitle className="text-xl font-bold text-primary">
             {record.title}
-          </SheetTitle>
-          <SheetDescription>{record.subtitle}</SheetDescription>
-        </SheetHeader>
+          </DialogTitle>
+          <DialogDescription>{record.subtitle}</DialogDescription>
+        </DialogHeader>
 
-        <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
-          <dl className="space-y-3">
-            {record.fields.map((field) => (
-              <div
-                key={field.label}
-                className="rounded-lg border border-border bg-muted/40 p-3"
-              >
-                <dt className="text-xs font-medium text-muted-foreground">
-                  {field.label}
-                </dt>
-                <dd className="mt-0.5 text-sm font-semibold text-foreground">
-                  {field.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        <dl className="grid gap-3 py-2 sm:grid-cols-2">
+          {record.fields.map((field) => (
+            <div
+              key={field.label}
+              className="rounded-lg border border-border bg-muted/40 p-3"
+            >
+              <dt className="text-xs font-medium text-muted-foreground">
+                {field.label}
+              </dt>
+              <dd className="mt-0.5 text-sm font-semibold text-foreground">
+                {field.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
 
-        <SheetFooter className="border-t border-border pt-4 sm:flex-row sm:justify-between">
+        <DialogFooter className="border-t border-border pt-3 sm:justify-between">
           <Button
             type="button"
             variant="outline"
@@ -97,8 +95,8 @@ export function AdminRecordDrawer({
             <Pencil className="size-4" aria-hidden="true" />
             <span>সম্পাদনা করুন</span>
           </Button>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }
