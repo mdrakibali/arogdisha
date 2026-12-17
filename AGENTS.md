@@ -35,6 +35,10 @@ Execute every engineering and documentation task in this order (see [.agents/ORC
 8. **Documentation update:** Update affected `docs/` and `DEVELOPMENT_PROGRESS.md`.
 9. **Git workflow:** Follow Section 8 (`chore/`, `feature/`, `fix/`, `docs/` branch from `develop`, Conventional Commit, push, PR to `develop`).
 
+### Fast Implementation Mode Override
+
+When the user **explicitly requests `Fast Implementation Mode`** for a task, the execution restrictions defined in [figma-to-arogdisha](./.agents/skills/figma-to-arogdisha/SKILL.md#fast-implementation-mode) apply **only to that task** (direct implementation on `develop` when authorized, no subagents, no extensive audit/full review/full test suite, essential implementation checks only, and no branch/commit/push/PR/merge). At all other times, the standard workflow above remains unchanged.
+
 ---
 
 ## 3. Rules, Agents & Skill Routing

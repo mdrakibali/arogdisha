@@ -24,3 +24,24 @@ description: Implement or update Arogdisha React/Next/ViNext routes and componen
 ## Verification & Deliverables
 - **Verify:** Check `1440px` (`1240px` container), `768px`, and `390px` layouts, keyboard focus, Bengali labels, loading/empty/error/stale states, line counts, and lint/typecheck/tests.
 - **Deliverables:** Scoped UI components, separated types/mocks, and handoff summary noting Figma node IDs and any responsive assumptions.
+
+## Fast Implementation Mode
+
+Activate **only** when the user explicitly requests `Fast Implementation Mode` for a Figma-to-UI task. All standard workflow steps remain unchanged for normal tasks.
+
+- **Governance & Rules:** Follow `AGENTS.md`, `.agents/rules/`, and this skill (`figma-to-arogdisha`).
+- **Direct Design-to-Code:** Inspect the supplied Figma node(s) via Figma MCP (`get_metadata`, `get_design_context`, `get_screenshot`) and implement directly without broad exploratory research.
+- **Reuse & Styling:** Reuse existing `@arogdisha/ui` primitives, common form components (`@arogdisha/ui/components/common/*`), and semantic CSS tokens; never hardcode hex colors in components.
+- **Component & File Organization:**
+  - Place Navbar, Footer, Logo, and shared layout components under `components/shared/` (or `shared`/`layout` directory).
+  - Place each page section in its own separate component file.
+  - Keep types, constants, hooks, utilities, and mock data in separate files.
+  - Follow the `<= ~250`-line handwritten source-file guideline and responsive (`1440px` / `768px` / `390px`) layout rules.
+- **Execution Restrictions:**
+  - Do **not** invoke any subagents.
+  - Do **not** run unnecessary research, extensive repository audits, full multi-agent reviews, or the full repository test suite.
+  - Run only **essential implementation checks** (e.g., affected workspace format/lint/typecheck/build or targeted check).
+- **Git & Completion:**
+  - When authorized by the user, work directly on the `develop` branch.
+  - Do **not** create a branch, commit, push, open a PR, or merge.
+  - Return a concise implementation summary listing created/updated files and essential check results.
