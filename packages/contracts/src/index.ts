@@ -1,4 +1,29 @@
 export {
+  AdminAmbulanceInputSchema,
+  AdminChamberInputSchema,
+  AdminChamberSlotInputSchema,
+  AdminDoctorInputSchema,
+  AdminDoctorUpdateSchema,
+  AdminEmergencyContactInputSchema,
+  AdminFacilityInputSchema,
+  AdminFacilityUpdateSchema,
+  AdminMedicalTestInputSchema,
+  AdminSpecialtyInputSchema,
+  AdminTestPriceUpsertSchema,
+} from "./validators/admin-directory.validator"
+export {
+  AdminAuditEventItemSchema,
+  AdminDashboardSummarySchema,
+  AdminFileUploadResponseSchema,
+  AdminModerationReasonSchema,
+  AdminRoleDelegationInputSchema,
+  AdminSourceInputSchema,
+  AdminUserRoleUpdateSchema,
+  AdminUserStatusUpdateSchema,
+  AdminUserSummarySchema,
+  AdminVerificationInputSchema,
+} from "./validators/admin-governance.validator"
+export {
   ACCOUNT_STATUSES,
   PERMISSIONS,
   ROLE_PERMISSIONS,
@@ -113,6 +138,28 @@ export type {
   DoctorDetail,
   DoctorSummary,
 } from "./types/doctor.type"
+export type {
+  AdminAmbulanceInput,
+  AdminAuditEventItem,
+  AdminChamberInput,
+  AdminDashboardSummary,
+  AdminDoctorInput,
+  AdminDoctorUpdate,
+  AdminEmergencyContactInput,
+  AdminFacilityInput,
+  AdminFacilityUpdate,
+  AdminFileUploadResponse,
+  AdminMedicalTestInput,
+  AdminModerationReason,
+  AdminRoleDelegationInput,
+  AdminSourceInput,
+  AdminSpecialtyInput,
+  AdminTestPriceUpsert,
+  AdminUserRoleUpdate,
+  AdminUserStatusUpdate,
+  AdminUserSummary,
+  AdminVerificationInput,
+} from "./types/admin.type"
 export type {
   ContributionDetail,
   ContributionSubmission,

@@ -5,6 +5,7 @@ export {
   type ApiClientConfig,
   type ApiRequestOptions,
 } from "./client"
+export { createAdminClient } from "./admin"
 export { createCommunityClient } from "./community"
 export {
   createDirectoryClient,
