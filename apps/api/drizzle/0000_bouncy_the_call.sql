@@ -18,6 +18,7 @@ CREATE TABLE "ambulance_services" (
 	"upazila_id" uuid NOT NULL,
 	"location_id" uuid,
 	"phone_primary" text,
+	"phone_secondary" text,
 	"vehicle_type" text,
 	"coverage_area" text,
 	"published_fare_bdt" numeric(12, 2),
@@ -153,18 +154,6 @@ CREATE TABLE "emergency_contacts" (
 	"last_verified_at" timestamp with time zone
 );
 --> statement-breakpoint
-CREATE TABLE "files" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
-	"uploaded_by_user_id" text NOT NULL,
-	"object_key" text NOT NULL,
-	"original_name" text NOT NULL,
-	"mime_type" text NOT NULL,
-	"size_bytes" integer NOT NULL,
-	"purpose" text NOT NULL,
-	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
-	CONSTRAINT "files_object_key_unique" UNIQUE("object_key")
-);
---> statement-breakpoint
 CREATE TABLE "reviews" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"author_user_id" text NOT NULL,
@@ -282,6 +271,8 @@ CREATE TABLE "doctors" (
 	"degrees" text NOT NULL,
 	"bmdc_registration" text,
 	"workplace" text,
+	"photo_file_id" uuid,
+	"image_alt" text,
 	"publication_status" "publication_status" DEFAULT 'DRAFT' NOT NULL,
 	"verification_status" "verification_status" DEFAULT 'PENDING' NOT NULL,
 	"version" integer DEFAULT 1 NOT NULL,
@@ -313,8 +304,12 @@ CREATE TABLE "healthcare_facilities" (
 	"upazila_id" uuid NOT NULL,
 	"location_id" uuid,
 	"phone_primary" text,
+	"phone_secondary" text,
 	"email" text,
+	"overview" text,
 	"opening_hours" text,
+	"photo_file_id" uuid,
+	"image_alt" text,
 	"dghs_code" text,
 	"license_no" text,
 	"publication_status" "publication_status" DEFAULT 'DRAFT' NOT NULL,
@@ -382,6 +377,17 @@ CREATE TABLE "hospital_fees" (
 	CONSTRAINT "hospital_fees_non_negative_chk" CHECK ("hospital_fees"."fee_bdt" IS NULL OR "hospital_fees"."fee_bdt" >= 0)
 );
 --> statement-breakpoint
+CREATE TABLE "hospital_visitor_steps" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"facility_id" uuid NOT NULL,
+	"facility_type" "facility_type" DEFAULT 'hospital' NOT NULL,
+	"step_number" integer NOT NULL,
+	"title" text NOT NULL,
+	"description" text NOT NULL,
+	"sort_order" integer DEFAULT 0 NOT NULL,
+	CONSTRAINT "hospital_visitor_steps_type_chk" CHECK ("hospital_visitor_steps"."facility_type" = 'hospital')
+);
+--> statement-breakpoint
 CREATE TABLE "moderation_decisions" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"entity_type" text NOT NULL,
@@ -390,6 +396,18 @@ CREATE TABLE "moderation_decisions" (
 	"decision" text NOT NULL,
 	"reason" text NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "files" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"uploaded_by_user_id" text NOT NULL,
+	"object_key" text NOT NULL,
+	"original_name" text NOT NULL,
+	"mime_type" text NOT NULL,
+	"size_bytes" integer NOT NULL,
+	"purpose" text NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "files_object_key_unique" UNIQUE("object_key")
 );
 --> statement-breakpoint
 ALTER TABLE "ambulance_services" ADD CONSTRAINT "ambulance_services_upazila_id_upazilas_id_fk" FOREIGN KEY ("upazila_id") REFERENCES "public"."upazilas"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
@@ -409,7 +427,6 @@ ALTER TABLE "complaints" ADD CONSTRAINT "complaints_assigned_moderator_id_users_
 ALTER TABLE "contributions" ADD CONSTRAINT "contributions_submitted_by_user_id_users_id_fk" FOREIGN KEY ("submitted_by_user_id") REFERENCES "public"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "emergency_contacts" ADD CONSTRAINT "emergency_contacts_upazila_id_upazilas_id_fk" FOREIGN KEY ("upazila_id") REFERENCES "public"."upazilas"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "emergency_contacts" ADD CONSTRAINT "emergency_contacts_source_id_information_sources_id_fk" FOREIGN KEY ("source_id") REFERENCES "public"."information_sources"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "files" ADD CONSTRAINT "files_uploaded_by_user_id_users_id_fk" FOREIGN KEY ("uploaded_by_user_id") REFERENCES "public"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "reviews" ADD CONSTRAINT "reviews_author_user_id_users_id_fk" FOREIGN KEY ("author_user_id") REFERENCES "public"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "reviews" ADD CONSTRAINT "reviews_deleted_by_users_id_fk" FOREIGN KEY ("deleted_by") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "staged_revisions" ADD CONSTRAINT "staged_revisions_contribution_id_contributions_id_fk" FOREIGN KEY ("contribution_id") REFERENCES "public"."contributions"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
@@ -428,17 +445,21 @@ ALTER TABLE "doctor_chambers" ADD CONSTRAINT "doctor_chambers_location_id_locati
 ALTER TABLE "doctor_chambers" ADD CONSTRAINT "doctor_chambers_source_id_information_sources_id_fk" FOREIGN KEY ("source_id") REFERENCES "public"."information_sources"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "doctor_specialties" ADD CONSTRAINT "doctor_specialties_doctor_id_doctors_id_fk" FOREIGN KEY ("doctor_id") REFERENCES "public"."doctors"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "doctor_specialties" ADD CONSTRAINT "doctor_specialties_specialty_id_specialties_id_fk" FOREIGN KEY ("specialty_id") REFERENCES "public"."specialties"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "doctors" ADD CONSTRAINT "doctors_photo_file_id_files_id_fk" FOREIGN KEY ("photo_file_id") REFERENCES "public"."files"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "doctors" ADD CONSTRAINT "doctors_deleted_by_users_id_fk" FOREIGN KEY ("deleted_by") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "facility_services" ADD CONSTRAINT "facility_services_facility_id_healthcare_facilities_id_fk" FOREIGN KEY ("facility_id") REFERENCES "public"."healthcare_facilities"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "healthcare_facilities" ADD CONSTRAINT "healthcare_facilities_upazila_id_upazilas_id_fk" FOREIGN KEY ("upazila_id") REFERENCES "public"."upazilas"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "healthcare_facilities" ADD CONSTRAINT "healthcare_facilities_location_id_locations_id_fk" FOREIGN KEY ("location_id") REFERENCES "public"."locations"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "healthcare_facilities" ADD CONSTRAINT "healthcare_facilities_photo_file_id_files_id_fk" FOREIGN KEY ("photo_file_id") REFERENCES "public"."files"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "healthcare_facilities" ADD CONSTRAINT "healthcare_facilities_source_id_information_sources_id_fk" FOREIGN KEY ("source_id") REFERENCES "public"."information_sources"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "healthcare_facilities" ADD CONSTRAINT "healthcare_facilities_deleted_by_users_id_fk" FOREIGN KEY ("deleted_by") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "locations" ADD CONSTRAINT "locations_upazila_id_upazilas_id_fk" FOREIGN KEY ("upazila_id") REFERENCES "public"."upazilas"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "hospital_departments" ADD CONSTRAINT "hospital_departments_facility_fk" FOREIGN KEY ("facility_id","facility_type") REFERENCES "public"."healthcare_facilities"("id","facility_type") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "hospital_fees" ADD CONSTRAINT "hospital_fees_source_id_information_sources_id_fk" FOREIGN KEY ("source_id") REFERENCES "public"."information_sources"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "hospital_fees" ADD CONSTRAINT "hospital_fees_facility_fk" FOREIGN KEY ("facility_id","facility_type") REFERENCES "public"."healthcare_facilities"("id","facility_type") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "hospital_visitor_steps" ADD CONSTRAINT "hospital_visitor_steps_facility_fk" FOREIGN KEY ("facility_id","facility_type") REFERENCES "public"."healthcare_facilities"("id","facility_type") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "moderation_decisions" ADD CONSTRAINT "moderation_decisions_moderator_user_id_users_id_fk" FOREIGN KEY ("moderator_user_id") REFERENCES "public"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "files" ADD CONSTRAINT "files_uploaded_by_user_id_users_id_fk" FOREIGN KEY ("uploaded_by_user_id") REFERENCES "public"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 CREATE UNIQUE INDEX "ambulance_services_active_slug_uidx" ON "ambulance_services" USING btree ("slug") WHERE "ambulance_services"."deleted_at" IS NULL;--> statement-breakpoint
 CREATE INDEX "ambulance_services_pub_upazila_idx" ON "ambulance_services" USING btree ("publication_status","upazila_id","deleted_at");--> statement-breakpoint
 CREATE INDEX "audit_events_entity_idx" ON "audit_events" USING btree ("entity_type","entity_id");--> statement-breakpoint

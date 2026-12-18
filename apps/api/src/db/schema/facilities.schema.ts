@@ -18,6 +18,7 @@ import {
   verificationStatusEnum,
 } from "./enums"
 import { informationSources, locations, upazilas } from "./geography.schema"
+import { files } from "./storage.schema"
 
 export const healthcareFacilities = pgTable(
   "healthcare_facilities",
@@ -33,8 +34,14 @@ export const healthcareFacilities = pgTable(
       onDelete: "set null",
     }),
     phonePrimary: text("phone_primary"),
+    phoneSecondary: text("phone_secondary"),
     email: text("email"),
+    overview: text("overview"),
     openingHours: text("opening_hours"),
+    photoFileId: uuid("photo_file_id").references(() => files.id, {
+      onDelete: "set null",
+    }),
+    imageAlt: text("image_alt"),
     dghsCode: text("dghs_code"),
     licenseNo: text("license_no"),
     publicationStatus: publicationStatusEnum("publication_status")

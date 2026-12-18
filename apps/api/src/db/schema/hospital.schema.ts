@@ -76,3 +76,32 @@ export const hospitalFees = pgTable(
   ],
 )
 
+export const hospitalVisitorSteps = pgTable(
+  "hospital_visitor_steps",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    facilityId: uuid("facility_id").notNull(),
+    facilityType: facilityTypeEnum("facility_type")
+      .notNull()
+      .default("hospital"),
+    stepNumber: integer("step_number").notNull(),
+    title: text("title").notNull(),
+    description: text("description").notNull(),
+    sortOrder: integer("sort_order").notNull().default(0),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.facilityId, table.facilityType],
+      foreignColumns: [
+        healthcareFacilities.id,
+        healthcareFacilities.facilityType,
+      ],
+      name: "hospital_visitor_steps_facility_fk",
+    }).onDelete("cascade"),
+    check(
+      "hospital_visitor_steps_type_chk",
+      sql`${table.facilityType} = 'hospital'`,
+    ),
+  ],
+)
+

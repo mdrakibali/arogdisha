@@ -27,6 +27,7 @@ export const ambulanceServices = pgTable(
       onDelete: "set null",
     }),
     phonePrimary: text("phone_primary"),
+    phoneSecondary: text("phone_secondary"),
     vehicleType: text("vehicle_type"),
     coverageArea: text("coverage_area"),
     publishedFareBdt: numeric("published_fare_bdt", { precision: 12, scale: 2 }),

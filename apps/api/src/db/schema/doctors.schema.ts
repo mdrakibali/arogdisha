@@ -23,6 +23,7 @@ import {
 } from "./enums"
 import { healthcareFacilities } from "./facilities.schema"
 import { informationSources, locations, upazilas } from "./geography.schema"
+import { files } from "./storage.schema"
 
 export const specialties = pgTable("specialties", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -39,6 +40,10 @@ export const doctors = pgTable(
     degrees: text("degrees").notNull(),
     bmdcRegistration: text("bmdc_registration"),
     workplace: text("workplace"),
+    photoFileId: uuid("photo_file_id").references(() => files.id, {
+      onDelete: "set null",
+    }),
+    imageAlt: text("image_alt"),
     publicationStatus: publicationStatusEnum("publication_status")
       .notNull()
       .default("DRAFT"),

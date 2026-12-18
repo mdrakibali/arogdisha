@@ -29,7 +29,7 @@ describe("@arogdisha/api database connection and schema", () => {
     expect(devUrl).toBe("postgres://local:dev@127.0.0.1:5432/arogdisha_dev")
   })
 
-  it("exports all 31 MVP tables", () => {
+  it("exports all 32 MVP tables", () => {
     const tables = [
       schema.users,
       schema.sessions,
@@ -42,6 +42,7 @@ describe("@arogdisha/api database connection and schema", () => {
       schema.healthcareFacilities,
       schema.hospitalDepartments,
       schema.hospitalFees,
+      schema.hospitalVisitorSteps,
       schema.facilityServices,
       schema.bloodBankServices,
       schema.ambulanceServices,
@@ -63,7 +64,7 @@ describe("@arogdisha/api database connection and schema", () => {
       schema.emergencyContacts,
       schema.files,
     ]
-    expect(tables).toHaveLength(31)
+    expect(tables).toHaveLength(32)
     for (const table of tables) {
       expect(table).toBeDefined()
     }

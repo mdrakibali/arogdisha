@@ -3,7 +3,7 @@
 - **Status:** `LOCKED — Phase 03 Implementation`
 - **Database Engine:** Neon Serverless PostgreSQL
 - **ORM & Migration Tooling:** `drizzle-orm@^0.45.4`, `drizzle-kit@^0.31.11`, `pg@^8.23.1` (`drizzle-orm/node-postgres`)
-- **MVP Table Count:** **31 MVP tables** (`medicines` and `medicine_prices` deferred to `R1.5`).
+- **MVP Table Count:** **32 MVP tables** (`medicines` and `medicine_prices` deferred to `R1.5`).
 
 ---
 
@@ -41,11 +41,11 @@
 
 ---
 
-## 3. Final MVP Table Inventory (31 Tables)
+## 3. Final MVP Table Inventory (32 Tables)
 
 1. **Identity & Delegation (5):** `users`, `sessions`, `accounts`, `verifications`, `role_delegations`
 2. **Geography & Provenance (3):** `upazilas`, `locations`, `information_sources`
-3. **Facilities & Subtypes (6):** `healthcare_facilities`, `hospital_departments`, `hospital_fees`, `facility_services`, `blood_bank_services`, `ambulance_services`
+3. **Facilities & Subtypes (7):** `healthcare_facilities`, `hospital_departments`, `hospital_fees`, `hospital_visitor_steps`, `facility_services`, `blood_bank_services`, `ambulance_services`
 4. **Doctors & Normalized Schedules (6):** `specialties`, `doctors`, `doctor_specialties`, `doctor_chambers`, `doctor_chamber_slots`, `doctor_chamber_exceptions`
 5. **Diagnostics (3):** `medical_tests`, `test_prices`, `test_price_history`
 6. **Community, Moderation, Audit & Assistance (8):** `contributions`, `staged_revisions`, `reviews`, `complaints`, `moderation_decisions`, `audit_events`, `emergency_contacts`, `files`
