@@ -1,0 +1,72 @@
+import { describe, expect, it } from "vitest"
+
+import { resolveConnectionString, schema } from "../src/db"
+
+describe("@arogdisha/api database connection and schema", () => {
+  it("requires HYPERDRIVE in production and never falls back to DATABASE_URL", () => {
+    expect(() =>
+      resolveConnectionString({
+        APP_ENV: "production",
+        DATABASE_URL: "postgres://local:dev@127.0.0.1:5432/dev",
+      }),
+    ).toThrow(/HYPERDRIVE/)
+
+    const prodUrl = resolveConnectionString({
+      APP_ENV: "production",
+      HYPERDRIVE: {
+        connectionString: "postgres://hyperdrive-proxy/arogdisha",
+      } as Hyperdrive,
+      DATABASE_URL: "postgres://local:dev@127.0.0.1:5432/dev",
+    })
+    expect(prodUrl).toBe("postgres://hyperdrive-proxy/arogdisha")
+  })
+
+  it("uses DATABASE_URL in development", () => {
+    const devUrl = resolveConnectionString({
+      APP_ENV: "development",
+      DATABASE_URL: "postgres://local:dev@127.0.0.1:5432/arogdisha_dev",
+    })
+    expect(devUrl).toBe("postgres://local:dev@127.0.0.1:5432/arogdisha_dev")
+  })
+
+  it("exports all 31 MVP tables", () => {
+    const tables = [
+      schema.users,
+      schema.sessions,
+      schema.accounts,
+      schema.verifications,
+      schema.roleDelegations,
+      schema.upazilas,
+      schema.locations,
+      schema.informationSources,
+      schema.healthcareFacilities,
+      schema.hospitalDepartments,
+      schema.hospitalFees,
+      schema.facilityServices,
+      schema.bloodBankServices,
+      schema.ambulanceServices,
+      schema.specialties,
+      schema.doctors,
+      schema.doctorSpecialties,
+      schema.doctorChambers,
+      schema.doctorChamberSlots,
+      schema.doctorChamberExceptions,
+      schema.medicalTests,
+      schema.testPrices,
+      schema.testPriceHistory,
+      schema.contributions,
+      schema.stagedRevisions,
+      schema.reviews,
+      schema.complaints,
+      schema.moderationDecisions,
+      schema.auditEvents,
+      schema.emergencyContacts,
+      schema.files,
+    ]
+    expect(tables).toHaveLength(31)
+    for (const table of tables) {
+      expect(table).toBeDefined()
+    }
+  })
+})
+

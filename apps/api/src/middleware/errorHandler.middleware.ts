@@ -5,6 +5,11 @@ import { ZodError } from "zod"
 
 import type { AppContext } from "../types/env"
 import { ApiError } from "../utils/apiError"
+import { logger } from "../utils/logger"
+
+interface PgErrorShape {
+  code?: string
+}
 
 export const errorHandler: ErrorHandler<AppContext> = (err, c) => {
   const requestId = c.get("requestId")
@@ -43,7 +48,32 @@ export const errorHandler: ErrorHandler<AppContext> = (err, c) => {
     )
   }
 
-  console.error("[arogdisha-api] Unhandled error", {
+  const pgErr = err as PgErrorShape
+  if (pgErr.code === "23505") {
+    return c.json(
+      {
+        error: {
+          code: "CONFLICT",
+          message: "এই তথ্যটি ইতিমধ্যে সংরক্ষিত আছে।",
+        },
+      },
+      StatusCodes.CONFLICT,
+    )
+  }
+
+  if (pgErr.code === "23503" || pgErr.code === "23514") {
+    return c.json(
+      {
+        error: {
+          code: "INVALID_REFERENCE",
+          message: "প্রদত্ত তথ্য বা রেফারেন্স সঠিক নয়।",
+        },
+      },
+      StatusCodes.BAD_REQUEST,
+    )
+  }
+
+  logger.error("Unhandled error", {
     requestId,
     message: err instanceof Error ? err.message : "Unknown error",
   })

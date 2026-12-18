@@ -3,6 +3,11 @@ export {
   API_SERVICE_VERSION,
   API_VERSION_PREFIX,
 } from "./constants/api.constant"
+export {
+  WEEKDAY_LABEL_BN,
+  WeekdaySchema,
+  type Weekday,
+} from "./constants/weekday.constant"
 export { ApiErrorResponseSchema } from "./validators/error.validator"
 export {
   FacilityDirectoryResponseSchema,

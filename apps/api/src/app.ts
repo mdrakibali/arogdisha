@@ -12,6 +12,7 @@ import { StatusCodes } from "http-status-codes"
 import { corsMiddleware } from "./middleware/cors.middleware"
 import { defaultHook } from "./middleware/defaultHook"
 import { errorHandler } from "./middleware/errorHandler.middleware"
+import { requestLogger } from "./middleware/requestLogger.middleware"
 import apiRouter from "./routes"
 import { buildHealthPayload } from "./routes/v1/health.routes"
 import type { AppContext } from "./types/env"
@@ -19,6 +20,7 @@ import type { AppContext } from "./types/env"
 const app = new OpenAPIHono<AppContext>({ defaultHook })
 
 app.use("*", requestId())
+app.use("*", requestLogger)
 app.use("*", secureHeaders())
 app.use("*", corsMiddleware)
 

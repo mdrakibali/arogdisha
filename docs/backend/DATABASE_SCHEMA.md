@@ -1,0 +1,61 @@
+# Arogdisha Database Architecture & Schema Specification (Locked MVP)
+
+- **Status:** `LOCKED — Phase 03 Implementation`
+- **Database Engine:** Neon Serverless PostgreSQL
+- **ORM & Migration Tooling:** `drizzle-orm@^0.45.4`, `drizzle-kit@^0.31.11`, `pg@^8.23.1` (`drizzle-orm/node-postgres`)
+- **MVP Table Count:** **31 MVP tables** (`medicines` and `medicine_prices` deferred to `R1.5`).
+
+---
+
+## 1. Changes from Original 31-Table Proposal
+
+| Area | Original Proposal | Final Locked Phase 03 Design |
+| --- | --- | --- |
+| **Deferred R1.5 Tables** | Included `medicines` and `medicine_prices` in initial schema | **Deferred to R1.5** — not implemented in Phase 03 MVP schema/migrations. |
+| **Doctor Schedules** | `days_bn` text string on `doctor_chambers` | Normalized into **`doctor_chamber_slots`** (`weekday_enum`, `start_time_dhaka`, `end_time_dhaka`, `CHECK (end > start)`) and **`doctor_chamber_exceptions`** (`exception_date`, `is_closed`, override times). |
+| **Monetary Columns** | Mixed `integer` and `numeric(10,2)` | Unified **`numeric(12, 2)`** across all price/fee columns with `CHECK (col IS NULL OR col >= 0)`. `NULL` = unavailable; `0.00` = verified free. |
+| **Soft Deletion** | `is_deleted` boolean on many tables | **`deleted_at timestamptz` + `deleted_by text`** only on core directory/review tables (`healthcare_facilities`, `ambulance_services`, `doctors`, `reviews`), paired with **partial unique indexes** (`WHERE deleted_at IS NULL`). |
+| **Facility-Type Integrity** | Plain `facility_id` FKs | Composite unique `(id, facility_type)` on `healthcare_facilities` + composite FKs + `CHECK` constraints on `hospital_departments`, `hospital_fees`, `blood_bank_services`, and `test_prices`. |
+| **Concurrency Control** | No optimistic locking | `version integer NOT NULL DEFAULT 1` on mutable entities (`healthcare_facilities`, `doctors`, `doctor_chambers`, `test_prices`, `contributions`) + `base_version` on `staged_revisions`. |
+
+---
+
+## 2. Connection Lifecycle & Hyperdrive Caching Rules
+
+### Runtime (`src/db/client.ts` & `src/db/index.ts`)
+- **Single Driver:** `pg` (`drizzle-orm/node-postgres`). No `@neondatabase/serverless` or second driver.
+- **No Global Pool Reuse:** Each Worker request creates a request-scoped `pg.Client` (or `createDb(env)` returning `{ db, close }`) and closes it cleanly after the request (`await close()`). Never share mutable `pg.Client` instances across Worker requests.
+- **Production vs. Development:**
+  - `APP_ENV !== 'development'`: Requires `env.HYPERDRIVE?.connectionString`. Throws a configuration error if missing — **never** falls back to `DATABASE_URL` or production credentials.
+  - `APP_ENV === 'development'` (or `test`): Uses `env.DATABASE_URL` (from `.dev.vars`) or `env.HYPERDRIVE?.connectionString`. Never logs connection strings.
+- **Migrations (`drizzle.config.ts`) & Seed (`src/db/seed.ts`):** Run in Node.js CLI only using `DATABASE_URL` against an isolated Neon `dev` branch. `dotenv` is **never** imported in Worker runtime code.
+
+### Hyperdrive Caching Policy
+- Hyperdrive's default read-query cache can serve stale reads for up to its configured TTL.
+- **Never rely on Hyperdrive-cached reads for:**
+  1. Authentication & session verification (`users`, `sessions`, `accounts`)
+  2. Authorization & role delegation checks (`role_delegations`)
+  3. Moderation queues, `contributions`, `staged_revisions`, and restricted `complaints`
+  4. Immediate post-update read-after-write verification in admin workflows
+- Configure Hyperdrive caching to be disabled (`caching: { disabled: true }`) or bypassed for auth/moderation/write-verification paths in production deployment.
+
+---
+
+## 3. Final MVP Table Inventory (31 Tables)
+
+1. **Identity & Delegation (5):** `users`, `sessions`, `accounts`, `verifications`, `role_delegations`
+2. **Geography & Provenance (3):** `upazilas`, `locations`, `information_sources`
+3. **Facilities & Subtypes (6):** `healthcare_facilities`, `hospital_departments`, `hospital_fees`, `facility_services`, `blood_bank_services`, `ambulance_services`
+4. **Doctors & Normalized Schedules (6):** `specialties`, `doctors`, `doctor_specialties`, `doctor_chambers`, `doctor_chamber_slots`, `doctor_chamber_exceptions`
+5. **Diagnostics (3):** `medical_tests`, `test_prices`, `test_price_history`
+6. **Community, Moderation, Audit & Assistance (8):** `contributions`, `staged_revisions`, `reviews`, `complaints`, `moderation_decisions`, `audit_events`, `emergency_contacts`, `files`
+
+**Deferred to R1.5:** `medicines`, `medicine_prices`.
+
+---
+
+## 4. Privacy, Retention & Audit Privileges
+
+- **Complaints (`complaints`):** Never queried or returned by public routes. Reporter `reporter_user_id` is visible only to assigned `Moderator`/`Admin` roles.
+- **Audit Events (`audit_events`):** Append-only. Application database role should only be granted `INSERT` and `SELECT` (no `UPDATE` or `DELETE` on `audit_events` or `test_price_history` in production Postgres roles). Metadata must never store passwords, OAuth/session tokens, or private complaint text.
+- **Retention:** Soft-deleted directory records retain `deleted_at`/`deleted_by` for auditability and restoration; `sessions` and `verifications` expire via `expires_at`.
