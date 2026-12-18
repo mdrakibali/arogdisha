@@ -91,21 +91,6 @@ export function NavbarMobileDrawer({
 
           <div className="border-t border-border pt-4">
             <Link
-              href="/complaints"
-              aria-current={
-                isRouteActive(pathname, "/complaints") ? "page" : undefined
-              }
-              onClick={() => onOpenChange(false)}
-              className={cn(
-                "block rounded-lg px-3 py-2.5 text-base font-medium transition-colors",
-                isRouteActive(pathname, "/complaints")
-                  ? "bg-accent font-semibold text-primary"
-                  : "text-foreground hover:bg-muted hover:text-primary",
-              )}
-            >
-              অভিযোগ
-            </Link>
-            <Link
               href="/contribute"
               onClick={() => onOpenChange(false)}
               className="block rounded-lg px-3 py-2.5 text-base font-semibold text-action transition-colors hover:bg-muted"

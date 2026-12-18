@@ -173,10 +173,10 @@ export const HOME_EMERGENCY_CARDS: readonly EmergencyContactCard[] = [
     icon: "heart",
   },
   {
-    id: "complaint",
-    title: "অভিযোগের নির্দেশনা",
-    description: "সরকারি অভিযোগের মাধ্যম ও প্রয়োজনীয় নির্দেশনা।",
-    href: "/complaint-guidance",
+    id: "hospital-guide",
+    title: "হাসপাতাল গাইড",
+    description: "টিকিট, বিভাগ ও জরুরি কাউন্টার নির্দেশনা।",
+    href: "/hospital-guide",
     icon: "file",
   },
 ] as const

@@ -1,5 +1,4 @@
 import { BloodBankSection } from "@/components/home/blood-bank-section"
-import { CommunityExperiencesSection } from "@/components/home/community-experiences-section"
 import { ContributionCtaSection } from "@/components/home/contribution-cta-section"
 import { DiagnosticDirectorySection } from "@/components/home/diagnostic-directory-section"
 import { DoctorDiscoverySection } from "@/components/home/doctor-discovery-section"
@@ -22,7 +21,6 @@ export default function HomePage() {
       <DiagnosticDirectorySection />
       <PriceComparisonSection />
       <BloodBankSection />
-      <CommunityExperiencesSection />
       <VisitorGuideSection />
       <EmergencyAssistanceSection />
       <TrustTransparencySection />

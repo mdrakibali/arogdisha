@@ -15,7 +15,7 @@ export const UTILITY_BAR_CONFIG = {
 export const PRIMARY_NAV_LINKS: readonly NavLinkItem[] = [
   { label: "হোম", href: "/" },
   { label: "হাসপাতাল", href: "/hospitals" },
-  { label: "অভিযোগ", href: "/complaints" },
+  { label: "ডাক্তার", href: "/doctors" },
   { label: "ক্লিনিক ও ডায়াগনস্টিক", href: "/clinics" },
   { label: "ব্লাড ব্যাংক", href: "/blood-banks" },
 ] as const
@@ -38,7 +38,6 @@ export const NAV_DROPDOWN_GROUPS: readonly NavDropdownGroup[] = [
       { label: "সহায়তা কেন্দ্র", href: "/help" },
       { label: "জরুরি যোগাযোগ", href: "/emergency" },
       { label: "হাসপাতাল গাইড", href: "/hospital-guide" },
-      { label: "অভিযোগের নির্দেশনা", href: "/complaint-guidance" },
     ],
   },
 ] as const
@@ -73,7 +72,6 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
       { label: "সহায়তা কেন্দ্র", href: "/help" },
       { label: "হাসপাতাল গাইড", href: "/hospital-guide" },
       { label: "জরুরি যোগাযোগ", href: "/emergency" },
-      { label: "অভিযোগের নির্দেশনা", href: "/complaint-guidance" },
     ],
   },
   {

@@ -1,6 +1,6 @@
 import type { GalleryImageItem } from "@/components/shared/entity-image-gallery"
 
-export type GalleryEntityType = "clinic" | "blood-bank" | "doctor" | "complaint"
+export type GalleryEntityType = "clinic" | "blood-bank" | "doctor"
 
 const CLINIC_GALLERY: readonly GalleryImageItem[] = [
   {
@@ -66,24 +66,6 @@ const DOCTOR_GALLERY: readonly GalleryImageItem[] = [
   },
 ]
 
-const COMPLAINT_GALLERY: readonly GalleryImageItem[] = [
-  {
-    src: "/images/home/hospital-highlight.jpg",
-    alt: "অভিযোগ সংশ্লিষ্ট প্রতিষ্ঠানের বহির্বিভাগ (প্রতীকী প্রমাণ)",
-    caption: "সংযুক্ত প্রমাণচিত্র ১ — বহির্বিভাগ ও অপেক্ষমাণ এলাকা (প্রতীকী)",
-  },
-  {
-    src: "/images/home/visitor-guide.jpg",
-    alt: "সেবা গ্রহণের সময়সীমা ও টিকিট কাউন্টার (প্রতীকী প্রমাণ)",
-    caption: "সংযুক্ত প্রমাণচিত্র ২ — টিকিট ও সিরিয়াল কাউন্টার (প্রতীকী)",
-  },
-  {
-    src: "/images/clinics/diagnostic-room-2.webp",
-    alt: "ডায়াগনস্টিক ও বিলিং অংশ (প্রতীকী প্রমাণ)",
-    caption: "সংযুক্ত প্রমাণচিত্র ৩ — পরীক্ষাগার ও বিলিং অংশ (প্রতীকী)",
-  },
-]
-
 export function getEntityGalleryImages(
   entityType: GalleryEntityType,
   primaryImage?: { readonly src: string; readonly alt: string },
@@ -93,9 +75,7 @@ export function getEntityGalleryImages(
       ? CLINIC_GALLERY
       : entityType === "blood-bank"
         ? BLOOD_BANK_GALLERY
-        : entityType === "doctor"
-          ? DOCTOR_GALLERY
-          : COMPLAINT_GALLERY
+        : DOCTOR_GALLERY
 
   if (!primaryImage) {
     return baseList
@@ -106,10 +86,7 @@ export function getEntityGalleryImages(
     {
       src: primaryImage.src,
       alt: primaryImage.alt,
-      caption:
-        entityType === "complaint"
-          ? "মূল সংযুক্ত প্রমাণচিত্র (প্রতীকী)"
-          : primaryImage.alt,
+      caption: primaryImage.alt,
     },
     ...deduped,
   ]
