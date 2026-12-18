@@ -5,6 +5,7 @@ import {
   FacilityDirectoryResponseSchema,
   FacilitySummarySchema,
   FacilityTypeSchema,
+  HealthResponseSchema,
   TestPriceSchema,
   ThakurgaonUpazilaSchema,
 } from "../src/index"
@@ -131,5 +132,19 @@ describe("shared API contracts", () => {
         isStale: false,
       }).success,
     ).toBe(false)
+  })
+
+  it("validates API health response contract", () => {
+    expect(
+      HealthResponseSchema.safeParse({
+        success: true,
+        status: "ok",
+        service: "arogdisha-api",
+        version: "0.1.0",
+        environment: "development",
+        requestId: "req_123",
+        timestamp: "2026-12-18T05:00:00.000Z",
+      }).success,
+    ).toBe(true)
   })
 })

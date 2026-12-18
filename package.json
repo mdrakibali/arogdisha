@@ -16,6 +16,8 @@
     "dev": "turbo run dev --parallel",
     "dev:web": "turbo run dev --filter=@arogdisha/web",
     "dev:admin": "turbo run dev --filter=@arogdisha/admin",
+    "dev:api": "turbo run dev --filter=@arogdisha/api",
+    "cf-typegen": "npm run cf-typegen --workspace=@arogdisha/api",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",

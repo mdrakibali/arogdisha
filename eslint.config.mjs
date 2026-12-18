@@ -5,7 +5,14 @@ import tseslint from "typescript-eslint"
 
 export default tseslint.config(
   {
-    ignores: ["**/.next/**", "**/.vinext/**", "**/dist/**", "**/coverage/**"],
+    ignores: [
+      "**/.next/**",
+      "**/.vinext/**",
+      "**/.wrangler/**",
+      "**/worker-configuration.d.ts",
+      "**/dist/**",
+      "**/coverage/**",
+    ],
   },
   eslint.configs.recommended,
   ...tseslint.configs.recommended,

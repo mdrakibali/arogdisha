@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./constants/*": "./src/constants/*.constant.ts",
     "./validators/*": "./src/validators/*.validator.ts",
     "./types/*": "./src/types/*.type.ts"
   },

@@ -1,0 +1,29 @@
+{
+  "name": "@arogdisha/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8787 --ip 127.0.0.1",
+    "build": "wrangler deploy --dry-run --outdir dist",
+    "deploy": "wrangler deploy",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "cf-typegen": "wrangler types"
+  },
+  "dependencies": {
+    "@arogdisha/contracts": "*",
+    "@arogdisha/utils": "*",
+    "@hono/zod-openapi": "^1.0.0",
+    "@scalar/hono-api-reference": "^0.12.13",
+    "hono": "^4.7.2",
+    "http-status-codes": "^2.3.0",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250214.0",
+    "wrangler": "^4.15.0"
+  }
+}
+
