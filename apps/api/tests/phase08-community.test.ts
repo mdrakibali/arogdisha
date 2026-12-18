@@ -71,7 +71,10 @@ describe("@arogdisha/api Phase 08 reviews & contributions", () => {
 
   it("blocks protected and unsupported fields in contribution proposedPayload", () => {
     expect(() =>
-      assertSafeProposedPayload({ name: "নমুনা ক্লিনিক", phonePrimary: "01700-000000" }),
+      assertSafeProposedPayload({
+        name: "নমুনা ক্লিনিক",
+        phonePrimary: "01700-000000",
+      }),
     ).not.toThrow()
 
     for (const badKey of [

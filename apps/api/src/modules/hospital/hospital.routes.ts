@@ -1,3 +1,11 @@
+import {
+  DoctorSummarySchema,
+  FacilityServiceItemSchema,
+  HospitalContactsSchema,
+  HospitalDepartmentItemSchema,
+  HospitalDetailSchema,
+  HospitalFeeItemSchema,
+} from "@arogdisha/contracts"
 import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi"
 
 import { defaultHook } from "../../middleware/defaultHook"
@@ -16,7 +24,7 @@ export const getHospitalRoute = createRoute({
   tags: ["Hospital"],
   summary: "Get Thakurgaon 250-bed Hospital profile and visitor guide",
   responses: {
-    200: createApiResponseSchema(z.unknown(), "হাসপাতালের তথ্য"),
+    200: createApiResponseSchema(HospitalDetailSchema, "হাসপাতালের তথ্য"),
     404: createErrorResponseSchema("হাসপাতালের তথ্য পাওয়া যায়নি।"),
   },
 })
@@ -28,7 +36,10 @@ export const getHospitalDepartmentsRoute = createRoute({
   tags: ["Hospital"],
   summary: "List hospital departments and OPD hours",
   responses: {
-    200: createApiResponseSchema(z.array(z.unknown()), "হাসপাতালের বিভাগসমূহ"),
+    200: createApiResponseSchema(
+      z.array(HospitalDepartmentItemSchema),
+      "হাসপাতালের বিভাগসমূহ",
+    ),
   },
 })
 
@@ -39,7 +50,10 @@ export const getHospitalServicesRoute = createRoute({
   tags: ["Hospital"],
   summary: "List hospital services",
   responses: {
-    200: createApiResponseSchema(z.array(z.unknown()), "হাসপাতালের সেবাসমূহ"),
+    200: createApiResponseSchema(
+      z.array(FacilityServiceItemSchema),
+      "হাসপাতালের সেবাসমূহ",
+    ),
   },
 })
 
@@ -50,7 +64,10 @@ export const getHospitalFeesRoute = createRoute({
   tags: ["Hospital"],
   summary: "List published government hospital fees",
   responses: {
-    200: createApiResponseSchema(z.array(z.unknown()), "সরকারি ফি তালিকা"),
+    200: createApiResponseSchema(
+      z.array(HospitalFeeItemSchema),
+      "সরকারি ফি তালিকা",
+    ),
   },
 })
 
@@ -61,7 +78,10 @@ export const getHospitalDoctorsRoute = createRoute({
   tags: ["Hospital"],
   summary: "List doctors affiliated with the hospital",
   responses: {
-    200: createPaginatedApiResponseSchema(z.unknown(), "হাসপাতালের ডাক্তারগণ"),
+    200: createPaginatedApiResponseSchema(
+      DoctorSummarySchema,
+      "হাসপাতালের ডাক্তারগণ",
+    ),
   },
 })
 
@@ -72,7 +92,7 @@ export const getHospitalContactsRoute = createRoute({
   tags: ["Hospital"],
   summary: "List hospital and emergency contacts",
   responses: {
-    200: createApiResponseSchema(z.unknown(), "জরুরি যোগাযোগ নম্বর"),
+    200: createApiResponseSchema(HospitalContactsSchema, "জরুরি যোগাযোগ নম্বর"),
   },
 })
 

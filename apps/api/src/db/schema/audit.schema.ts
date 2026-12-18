@@ -1,4 +1,11 @@
-import { index, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core"
+import {
+  index,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core"
 
 import { users } from "./auth.schema"
 
@@ -22,4 +29,3 @@ export const auditEvents = pgTable(
     index("audit_events_created_at_idx").on(table.createdAt),
   ],
 )
-

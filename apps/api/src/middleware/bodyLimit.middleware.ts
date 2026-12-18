@@ -20,4 +20,3 @@ export function createBodyLimitMiddleware(maxBytes = MAX_JSON_BODY_BYTES) {
 }
 
 export const bodyLimitMiddleware = createBodyLimitMiddleware()
-

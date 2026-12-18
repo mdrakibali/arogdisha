@@ -127,4 +127,3 @@ export const roleDelegations = pgTable(
     index("role_delegations_user_active_idx").on(table.userId, table.isActive),
   ],
 )
-

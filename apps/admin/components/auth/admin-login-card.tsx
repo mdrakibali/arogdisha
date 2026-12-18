@@ -49,7 +49,9 @@ export function AdminLoginCard() {
         </p>
       </div>
 
-      {errorMessage ? <FormAlert variant="error" message={errorMessage} /> : null}
+      {errorMessage ? (
+        <FormAlert variant="error" message={errorMessage} />
+      ) : null}
 
       <Button
         type="button"

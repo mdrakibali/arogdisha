@@ -1,6 +1,8 @@
 import {
   BloodBankServiceFeeItemSchema,
   FacilityServiceItemSchema,
+  PublicFacilityDetailSchema,
+  PublicFacilityListItemSchema,
 } from "@arogdisha/contracts"
 import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi"
 
@@ -11,7 +13,10 @@ import {
   createErrorResponseSchema,
   createPaginatedApiResponseSchema,
 } from "../../utils/apiResponse"
-import { slugParamSchema, uuidParamSchema } from "../../validators/common.validator"
+import {
+  slugParamSchema,
+  uuidParamSchema,
+} from "../../validators/common.validator"
 import * as bloodBanksController from "./blood-banks.controller"
 import { listBloodBanksQuerySchema } from "./blood-banks.validation"
 
@@ -23,7 +28,10 @@ export const listBloodBanksRoute = createRoute({
   summary: "List published blood banks in Thakurgaon",
   request: { query: listBloodBanksQuerySchema },
   responses: {
-    200: createPaginatedApiResponseSchema(z.unknown(), "ব্লাড ব্যাংক তালিকা"),
+    200: createPaginatedApiResponseSchema(
+      PublicFacilityListItemSchema,
+      "ব্লাড ব্যাংক তালিকা",
+    ),
   },
 })
 
@@ -35,7 +43,10 @@ export const getBloodBankBySlugRoute = createRoute({
   summary: "Get blood bank details by slug",
   request: { params: slugParamSchema },
   responses: {
-    200: createApiResponseSchema(z.unknown(), "ব্লাড ব্যাংকের বিস্তারিত তথ্য"),
+    200: createApiResponseSchema(
+      PublicFacilityDetailSchema,
+      "ব্লাড ব্যাংকের বিস্তারিত তথ্য",
+    ),
     404: createErrorResponseSchema("ব্লাড ব্যাংকের তথ্য খুঁজে পাওয়া যায়নি।"),
   },
 })
@@ -75,7 +86,10 @@ export const listBloodBankFeesRoute = createRoute({
 
 const bloodBanksRouter = new OpenAPIHono<AppContext>({ defaultHook })
 
-bloodBanksRouter.openapi(listBloodBanksRoute, bloodBanksController.getBloodBanks)
+bloodBanksRouter.openapi(
+  listBloodBanksRoute,
+  bloodBanksController.getBloodBanks,
+)
 bloodBanksRouter.openapi(
   getBloodBankBySlugRoute,
   bloodBanksController.getBloodBankDetail,

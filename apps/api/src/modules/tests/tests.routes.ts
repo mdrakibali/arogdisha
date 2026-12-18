@@ -1,5 +1,8 @@
-import { MedicalTestCatalogItemSchema } from "@arogdisha/contracts"
-import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi"
+import {
+  MedicalTestCatalogItemSchema,
+  TestPriceComparisonRowSchema,
+} from "@arogdisha/contracts"
+import { OpenAPIHono, createRoute } from "@hono/zod-openapi"
 
 import { defaultHook } from "../../middleware/defaultHook"
 import type { AppContext } from "../../types/env"
@@ -8,7 +11,10 @@ import {
   createErrorResponseSchema,
   createPaginatedApiResponseSchema,
 } from "../../utils/apiResponse"
-import { slugParamSchema, uuidParamSchema } from "../../validators/common.validator"
+import {
+  slugParamSchema,
+  uuidParamSchema,
+} from "../../validators/common.validator"
 import * as testsController from "./tests.controller"
 import { testListQuerySchema, testPricesQuerySchema } from "./tests.validation"
 
@@ -48,7 +54,10 @@ export const listTestPricesRoute = createRoute({
   summary: "Compare published test prices across facilities",
   request: { params: uuidParamSchema, query: testPricesQuerySchema },
   responses: {
-    200: createPaginatedApiResponseSchema(z.unknown(), "পরীক্ষার মূল্য তুলনা"),
+    200: createPaginatedApiResponseSchema(
+      TestPriceComparisonRowSchema,
+      "পরীক্ষার মূল্য তুলনা",
+    ),
   },
 })
 
@@ -60,7 +69,10 @@ export const listTestFacilitiesRoute = createRoute({
   summary: "List facilities offering a specific diagnostic test",
   request: { params: uuidParamSchema, query: testPricesQuerySchema },
   responses: {
-    200: createPaginatedApiResponseSchema(z.unknown(), "প্রতিষ্ঠান তালিকা"),
+    200: createPaginatedApiResponseSchema(
+      TestPriceComparisonRowSchema,
+      "প্রতিষ্ঠান তালিকা",
+    ),
   },
 })
 

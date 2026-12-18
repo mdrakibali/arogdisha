@@ -1,5 +1,4 @@
-export type AccountNavId =
-  "profile" | "reviews" | "contributions" | "settings"
+export type AccountNavId = "profile" | "reviews" | "contributions" | "settings"
 
 export type ContributionStatus = "needs-revision" | "pending" | "approved"
 

@@ -69,4 +69,3 @@ describe("@arogdisha/api database connection and schema", () => {
     }
   })
 })
-

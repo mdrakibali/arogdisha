@@ -10,7 +10,9 @@ export const slugParamSchema = z.object({
     .string()
     .trim()
     .min(1, { error: "স্লাগ খালি হতে পারবে না।" })
-    .regex(/^[a-z0-9-]+$/, { error: "স্লাগে শুধুমাত্র ছোট হাতের অক্ষর, সংখ্যা ও হাইফেন থাকতে পারবে।" }),
+    .regex(/^[a-z0-9-]+$/, {
+      error: "স্লাগে শুধুমাত্র ছোট হাতের অক্ষর, সংখ্যা ও হাইফেন থাকতে পারবে।",
+    }),
 })
 
 export const paginationQuerySchema = z.object({
@@ -22,4 +24,3 @@ export const upazilaQuerySchema = z.object({
   upazila: ThakurgaonUpazilaSlugSchema.optional(),
   q: z.string().trim().max(120).optional(),
 })
-

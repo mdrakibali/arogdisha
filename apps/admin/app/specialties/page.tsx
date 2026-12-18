@@ -1,5 +1,12 @@
 import Link from "next/link"
-import { Baby, Bone, HeartPulse, type LucideIcon, Plus, Stethoscope } from "lucide-react"
+import {
+  Baby,
+  Bone,
+  HeartPulse,
+  type LucideIcon,
+  Plus,
+  Stethoscope,
+} from "lucide-react"
 
 import { AdminDirectoryTableClient } from "@/components/shared/admin-directory-table-client"
 import { ADMIN_SPECIALTY_OPTIONS } from "@/constants/navigation.constant"
@@ -35,7 +42,8 @@ export default function AdminSpecialtiesPage() {
             বিশেষজ্ঞতা ক্যাটালগ
           </h1>
           <p className="text-sm text-muted-foreground sm:text-base">
-            ডাক্তার প্রোফাইলে সিলেক্ট করার জন্য আইকনসহ নিয়ন্ত্রিত বিশেষজ্ঞতার তালিকা পরিচালনা করুন।
+            ডাক্তার প্রোফাইলে সিলেক্ট করার জন্য আইকনসহ নিয়ন্ত্রিত বিশেষজ্ঞতার তালিকা
+            পরিচালনা করুন।
           </p>
         </div>
 

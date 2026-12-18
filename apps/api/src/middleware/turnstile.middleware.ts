@@ -46,4 +46,3 @@ export const verifyTurnstile = createMiddleware<AppContext>(async (c, next) => {
 
   await next()
 })
-

@@ -65,4 +65,3 @@ describe("@arogdisha/api health and foundation endpoints", () => {
     expect(spec.paths["/api/v1/health"]).toBeDefined()
   })
 })
-

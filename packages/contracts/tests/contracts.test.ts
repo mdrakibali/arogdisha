@@ -250,7 +250,7 @@ describe("shared API contracts", () => {
         facilityType: "clinic_diagnostic",
         name: "নমুনা ডায়াগনস্টিক",
         overview: null,
-        upazila: "Thakurgaon Sadar",
+        upazilaName: "ঠাকুরগাঁও সদর",
         location: {
           address: "বঙ্গবন্ধু সড়ক",
           latitude: null,

@@ -22,7 +22,8 @@ export default function AdminHospitalsPage() {
           হাসপাতাল ও ভিজিটর গাইড
         </h1>
         <p className="text-sm text-muted-foreground sm:text-base">
-          সরকারি হাসপাতালের বিভাগ, নির্ধারিত ফি ও ধাপে ধাপে ভিজিটর গাইড পরিচালনা করুন।
+          সরকারি হাসপাতালের বিভাগ, নির্ধারিত ফি ও ধাপে ধাপে ভিজিটর গাইড পরিচালনা
+          করুন।
         </p>
       </div>
 
@@ -40,4 +41,3 @@ export default function AdminHospitalsPage() {
     </div>
   )
 }
-

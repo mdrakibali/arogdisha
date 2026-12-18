@@ -15,7 +15,9 @@ import { seedPhase08SampleFixtures } from "./seed-phase08-fixtures"
 async function runSeed() {
   const appEnv = process.env.APP_ENV ?? process.env.NODE_ENV ?? "development"
   if (appEnv === "production") {
-    throw new Error("Refusing to run development seed in production environment.")
+    throw new Error(
+      "Refusing to run development seed in production environment.",
+    )
   }
 
   const databaseUrl = process.env.DATABASE_URL
@@ -108,4 +110,3 @@ runSeed().catch((error: unknown) => {
   )
   process.exit(1)
 })
-

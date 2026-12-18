@@ -23,10 +23,7 @@ import {
   ADMIN_SPECIALTY_ICON_OPTIONS,
   ADMIN_TEST_CATEGORY_OPTIONS,
 } from "@/constants/navigation.constant"
-import type {
-  CatalogItemFormProps,
-  SpecialtyIconKey,
-} from "@/types/admin.type"
+import type { CatalogItemFormProps, SpecialtyIconKey } from "@/types/admin.type"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
 import { FormSelect } from "@arogdisha/ui/components/common/form-select"

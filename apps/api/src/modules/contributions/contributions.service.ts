@@ -126,13 +126,11 @@ export async function getMyContributionById(
     ...toContributionSummary(found.row),
     baseVersion: found.revision?.baseVersion ?? 1,
     proposedPayload:
-      (found.revision?.proposedPayload as Record<string, unknown> | undefined) ??
-      {},
+      (found.revision?.proposedPayload as
+        Record<string, unknown> | undefined) ?? {},
     diffSummary:
       (found.revision?.diffSummary as
-        | Record<string, unknown>
-        | null
-        | undefined) ?? null,
+        Record<string, unknown> | null | undefined) ?? null,
     appliedAt: found.revision?.appliedAt?.toISOString() ?? null,
   }
 }
@@ -291,9 +289,7 @@ export async function moderateContribution(
       .returning()
 
     if (!updated) {
-      throw ApiError.conflict(
-        "অবদানটি ইতিমধ্যে হালনাগাদ হয়েছে (সংস্করণ দ্বন্দ্ব)।",
-      )
+      throw ApiError.conflict("অবদানটি ইতিমধ্যে হালনাগাদ হয়েছে (সংস্করণ দ্বন্দ্ব)।")
     }
 
     if (options.decision === "APPROVED") {

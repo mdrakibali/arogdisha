@@ -107,5 +107,8 @@ export const ADMIN_MEDICAL_TEST_OPTIONS = [
 
 export const ADMIN_FACILITY_SELECT_OPTIONS = [
   { value: "sample-clinic-1", label: "নমুনা ডায়াগনস্টিক সেন্টার (কাল্পনিক)" },
-  { value: "sample-hospital-1", label: "২৫০ শয্যা বিশিষ্ট জেনারেল হাসপাতাল, ঠাকুরগাঁও" },
+  {
+    value: "sample-hospital-1",
+    label: "২৫০ শয্যা বিশিষ্ট জেনারেল হাসপাতাল, ঠাকুরগাঁও",
+  },
 ] as const

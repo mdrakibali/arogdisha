@@ -191,7 +191,10 @@ export async function seedPhase06SampleFixtures(tx: SeedTx): Promise<void> {
       })
       .returning({ id: doctors.id })
 
-    const specRows = await tx.select({ id: specialties.id }).from(specialties).limit(2)
+    const specRows = await tx
+      .select({ id: specialties.id })
+      .from(specialties)
+      .limit(2)
     if (doc) {
       for (const spec of specRows) {
         await tx

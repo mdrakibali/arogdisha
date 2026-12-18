@@ -17,4 +17,3 @@ export interface FileMetadataItem {
   sizeBytes: number
   purpose: string
 }
-

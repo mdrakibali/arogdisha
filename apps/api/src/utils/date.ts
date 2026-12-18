@@ -28,4 +28,3 @@ export function getBangladeshWeekday(date: Date = new Date()): Weekday {
 
   return WEEKDAY_MAP[dayName] ?? "SAT"
 }
-

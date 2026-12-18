@@ -3,7 +3,9 @@ import { z } from "zod"
 import type { Bindings } from "../types/env"
 
 export const RuntimeEnvSchema = z.object({
-  APP_ENV: z.enum(["development", "test", "staging", "production"]).default("development"),
+  APP_ENV: z
+    .enum(["development", "test", "staging", "production"])
+    .default("development"),
   APP_NAME: z.string().trim().min(1).default("arogdisha-api"),
   API_VERSION: z.string().trim().min(1).default("v1"),
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
@@ -29,4 +31,3 @@ export function validateRuntimeConfig(env?: Bindings): RuntimeConfig {
 
   return parsed.data
 }
-

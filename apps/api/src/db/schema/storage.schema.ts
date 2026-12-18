@@ -16,4 +16,3 @@ export const files = pgTable("files", {
     .notNull()
     .defaultNow(),
 })
-

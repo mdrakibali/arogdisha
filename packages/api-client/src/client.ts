@@ -84,4 +84,3 @@ export function createApiClient(config: ApiClientConfig) {
 
   return { request }
 }
-

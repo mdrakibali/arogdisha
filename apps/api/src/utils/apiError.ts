@@ -30,9 +30,7 @@ export class ApiError extends Error {
     })
   }
 
-  public static unauthorized(
-    message = "এই কাজের জন্য লগইন প্রয়োজন।",
-  ): ApiError {
+  public static unauthorized(message = "এই কাজের জন্য লগইন প্রয়োজন।"): ApiError {
     return new ApiError({
       statusCode: StatusCodes.UNAUTHORIZED,
       code: "UNAUTHORIZED",
@@ -40,9 +38,7 @@ export class ApiError extends Error {
     })
   }
 
-  public static forbidden(
-    message = "এই কাজের জন্য আপনার অনুমতি নেই।",
-  ): ApiError {
+  public static forbidden(message = "এই কাজের জন্য আপনার অনুমতি নেই।"): ApiError {
     return new ApiError({
       statusCode: StatusCodes.FORBIDDEN,
       code: "FORBIDDEN",
@@ -58,9 +54,7 @@ export class ApiError extends Error {
     })
   }
 
-  public static conflict(
-    message = "এই তথ্যটি ইতিমধ্যে সংরক্ষিত আছে।",
-  ): ApiError {
+  public static conflict(message = "এই তথ্যটি ইতিমধ্যে সংরক্ষিত আছে।"): ApiError {
     return new ApiError({
       statusCode: StatusCodes.CONFLICT,
       code: "CONFLICT",

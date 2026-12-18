@@ -8,10 +8,7 @@ import type { AppContext } from "../types/env"
 export function catchAsync<R extends RouteConfig, E extends Env = AppContext>(
   fn: RouteHandler<R, E>,
 ): RouteHandler<R, E> {
-  return (async (
-    c: Parameters<RouteHandler<R, E>>[0],
-    next: Next,
-  ) => {
+  return (async (c: Parameters<RouteHandler<R, E>>[0], next: Next) => {
     try {
       return await fn(c, next)
     } catch (error) {

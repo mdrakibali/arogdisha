@@ -1,7 +1,4 @@
-export {
-  createArogdishaAuthClient,
-  getSafeRedirectPath,
-} from "./auth-client"
+export { createArogdishaAuthClient, getSafeRedirectPath } from "./auth-client"
 export {
   ApiClientError,
   createApiClient,
@@ -15,4 +12,3 @@ export {
   type DoctorListParams,
   type TestListParams,
 } from "./directory"
-

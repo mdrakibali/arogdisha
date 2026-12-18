@@ -19,4 +19,3 @@ export type MedicalTestCatalogItem = z.infer<
   typeof MedicalTestCatalogItemSchema
 >
 export type PublishedReviewItem = z.infer<typeof PublishedReviewItemSchema>
-

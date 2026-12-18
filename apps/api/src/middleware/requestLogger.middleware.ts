@@ -26,4 +26,3 @@ export const requestLogger = createMiddleware<AppContext>(async (c, next) => {
     logger.info("Request completed", payload)
   }
 })
-

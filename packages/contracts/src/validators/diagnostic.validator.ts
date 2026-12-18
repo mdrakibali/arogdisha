@@ -1,7 +1,6 @@
 import { z } from "zod"
 
 import { VerificationStatusSchema } from "./common.validator"
-import { ThakurgaonUpazilaSchema } from "./facility.validator"
 
 export const TestPriceComparisonRowSchema = z
   .object({
@@ -11,13 +10,13 @@ export const TestPriceComparisonRowSchema = z
     facilityId: z.string().min(1),
     facilitySlug: z.string().min(1),
     facilityName: z.string().min(1),
-    upazila: ThakurgaonUpazilaSchema,
+    upazila: z.string().min(1),
     method: z.string().nullable().optional(),
     unit: z.string().nullable().optional(),
     priceBdt: z.string().nullable(),
     verificationStatus: VerificationStatusSchema,
     sourceName: z.string().nullable().optional(),
     lastVerifiedAt: z.iso.datetime().nullable(),
+    isStale: z.boolean().optional(),
   })
   .strict()
-

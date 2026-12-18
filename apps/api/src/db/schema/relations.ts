@@ -2,7 +2,11 @@ import { relations } from "drizzle-orm"
 
 import { accounts, roleDelegations, sessions, users } from "./auth.schema"
 import { contributions, reviews, stagedRevisions } from "./contributions.schema"
-import { medicalTests, testPriceHistory, testPrices } from "./diagnostics.schema"
+import {
+  medicalTests,
+  testPriceHistory,
+  testPrices,
+} from "./diagnostics.schema"
 import {
   doctorChamberExceptions,
   doctorChamberSlots,
@@ -109,4 +113,3 @@ export const contributionsRelations = relations(contributions, ({ one }) => ({
     references: [stagedRevisions.contributionId],
   }),
 }))
-

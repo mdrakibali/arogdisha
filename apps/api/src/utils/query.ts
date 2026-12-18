@@ -29,4 +29,3 @@ export function normalizeSearchQuery(raw?: string): string | undefined {
   const normalized = raw.trim().replace(/\s+/g, " ")
   return normalized.length > 0 ? normalized : undefined
 }
-

@@ -1,5 +1,15 @@
 import type { AmbulanceFareItem, AmbulanceSummary } from "@arogdisha/contracts"
-import { and, asc, desc, eq, ilike, isNull, or, sql, type SQL } from "drizzle-orm"
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  ilike,
+  isNull,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm"
 
 import type { Database } from "../../db"
 import {

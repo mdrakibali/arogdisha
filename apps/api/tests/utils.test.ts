@@ -49,9 +49,9 @@ describe("@arogdisha/api utils and common validators", () => {
     ).toBe(true)
     expect(uuidParamSchema.safeParse({ id: "bad-id" }).success).toBe(false)
 
-    expect(slugParamSchema.safeParse({ slug: "thakurgaon-sadar" }).success).toBe(
-      true,
-    )
+    expect(
+      slugParamSchema.safeParse({ slug: "thakurgaon-sadar" }).success,
+    ).toBe(true)
     expect(slugParamSchema.safeParse({ slug: "Bad Slug!" }).success).toBe(false)
 
     expect(paginationQuerySchema.parse({ page: "2", limit: "15" })).toEqual({
@@ -60,4 +60,3 @@ describe("@arogdisha/api utils and common validators", () => {
     })
   })
 })
-

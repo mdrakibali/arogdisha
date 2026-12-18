@@ -30,7 +30,10 @@ export const ambulanceServices = pgTable(
     phoneSecondary: text("phone_secondary"),
     vehicleType: text("vehicle_type"),
     coverageArea: text("coverage_area"),
-    publishedFareBdt: numeric("published_fare_bdt", { precision: 12, scale: 2 }),
+    publishedFareBdt: numeric("published_fare_bdt", {
+      precision: 12,
+      scale: 2,
+    }),
     publicationStatus: publicationStatusEnum("publication_status")
       .notNull()
       .default("DRAFT"),
@@ -67,4 +70,3 @@ export const ambulanceServices = pgTable(
     ),
   ],
 )
-

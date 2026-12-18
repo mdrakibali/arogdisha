@@ -30,10 +30,7 @@ export async function searchDirectory(
   const results: SearchResultItem[] = []
 
   const facilityTypes: (
-    | "hospital"
-    | "clinic_diagnostic"
-    | "blood_bank"
-    | "pharmacy"
+    "hospital" | "clinic_diagnostic" | "blood_bank" | "pharmacy"
   )[] = []
   if (!query.type || query.type === "hospital") facilityTypes.push("hospital")
   if (!query.type || query.type === "clinic_diagnostic")

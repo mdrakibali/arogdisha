@@ -88,4 +88,3 @@ export const errorHandler: ErrorHandler<AppContext> = (err, c) => {
     StatusCodes.INTERNAL_SERVER_ERROR,
   )
 }
-

@@ -13,4 +13,3 @@ export const HealthResponseSchema = z
     timestamp: z.iso.datetime(),
   })
   .strict()
-

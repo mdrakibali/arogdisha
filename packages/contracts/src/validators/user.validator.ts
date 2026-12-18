@@ -1,6 +1,10 @@
 import { z } from "zod"
 
-import { ACCOUNT_STATUSES, PERMISSIONS, USER_ROLES } from "../constants/auth.constant"
+import {
+  ACCOUNT_STATUSES,
+  PERMISSIONS,
+  USER_ROLES,
+} from "../constants/auth.constant"
 
 export const ManagedUserAccountTypeSchema = z.enum([
   "public",

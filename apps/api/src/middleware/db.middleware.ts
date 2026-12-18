@@ -12,4 +12,3 @@ export const dbMiddleware = createMiddleware<AppContext>(async (c, next) => {
     await conn.close()
   }
 })
-

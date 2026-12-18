@@ -13,7 +13,8 @@ export async function queryMyContributionsPage(
 ) {
   const conditions: SQL[] = [eq(contributions.submittedByUserId, actorUserId)]
   if (query.status) conditions.push(eq(contributions.status, query.status))
-  if (query.category) conditions.push(eq(contributions.category, query.category))
+  if (query.category)
+    conditions.push(eq(contributions.category, query.category))
 
   const whereClause = and(...conditions)
   const [countRow] = await db

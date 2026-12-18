@@ -65,4 +65,3 @@ export const deleteMe = catchAsync<typeof deleteMeRoute, AppContext>(
     }
   },
 )
-

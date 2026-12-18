@@ -14,4 +14,3 @@ export function generateSlug(input: string, fallbackPrefix = "item"): string {
 
   return `${fallbackPrefix}-${suffix}`
 }
-

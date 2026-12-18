@@ -77,7 +77,10 @@ export async function getR2Object(env: Bindings, key: string) {
   return env.R2_BUCKET.get(key)
 }
 
-export async function deleteR2Object(env: Bindings, key: string): Promise<void> {
+export async function deleteR2Object(
+  env: Bindings,
+  key: string,
+): Promise<void> {
   if (!env.R2_BUCKET) {
     throw ApiError.internal("ফাইল স্টোরেজ (R2) কনফিগার করা হয়নি।")
   }
@@ -129,4 +132,3 @@ export async function getFilesMetadataByIds(
     .from(files)
     .where(inArray(files.id, fileIds))
 }
-

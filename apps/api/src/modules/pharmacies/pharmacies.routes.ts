@@ -1,4 +1,8 @@
-import { FacilityServiceItemSchema } from "@arogdisha/contracts"
+import {
+  FacilityServiceItemSchema,
+  PublicFacilityDetailSchema,
+  PublicFacilityListItemSchema,
+} from "@arogdisha/contracts"
 import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi"
 
 import { defaultHook } from "../../middleware/defaultHook"
@@ -8,7 +12,10 @@ import {
   createErrorResponseSchema,
   createPaginatedApiResponseSchema,
 } from "../../utils/apiResponse"
-import { slugParamSchema, uuidParamSchema } from "../../validators/common.validator"
+import {
+  slugParamSchema,
+  uuidParamSchema,
+} from "../../validators/common.validator"
 import * as pharmaciesController from "./pharmacies.controller"
 import { listPharmaciesQuerySchema } from "./pharmacies.validation"
 
@@ -20,7 +27,10 @@ export const listPharmaciesRoute = createRoute({
   summary: "List published pharmacies in Thakurgaon",
   request: { query: listPharmaciesQuerySchema },
   responses: {
-    200: createPaginatedApiResponseSchema(z.unknown(), "ফার্মেসি তালিকা"),
+    200: createPaginatedApiResponseSchema(
+      PublicFacilityListItemSchema,
+      "ফার্মেসি তালিকা",
+    ),
   },
 })
 
@@ -32,7 +42,10 @@ export const getPharmacyBySlugRoute = createRoute({
   summary: "Get pharmacy details by slug",
   request: { params: slugParamSchema },
   responses: {
-    200: createApiResponseSchema(z.unknown(), "ফার্মেসির বিস্তারিত তথ্য"),
+    200: createApiResponseSchema(
+      PublicFacilityDetailSchema,
+      "ফার্মেসির বিস্তারিত তথ্য",
+    ),
     404: createErrorResponseSchema("ফার্মেসির তথ্য খুঁজে পাওয়া যায়নি।"),
   },
 })
@@ -55,7 +68,10 @@ export const listPharmacyServicesRoute = createRoute({
 
 const pharmaciesRouter = new OpenAPIHono<AppContext>({ defaultHook })
 
-pharmaciesRouter.openapi(listPharmaciesRoute, pharmaciesController.getPharmacies)
+pharmaciesRouter.openapi(
+  listPharmaciesRoute,
+  pharmaciesController.getPharmacies,
+)
 pharmaciesRouter.openapi(
   getPharmacyBySlugRoute,
   pharmaciesController.getPharmacyDetail,

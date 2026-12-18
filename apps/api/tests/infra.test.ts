@@ -21,9 +21,9 @@ describe("@arogdisha/api Phase 04 core infrastructure", () => {
     expect(config.APP_ENV).toBe("staging")
     expect(config.LOG_LEVEL).toBe("warn")
 
-    expect(() =>
-      validateRuntimeConfig({ APP_ENV: "invalid-env" }),
-    ).toThrow(/Invalid runtime environment configuration/)
+    expect(() => validateRuntimeConfig({ APP_ENV: "invalid-env" })).toThrow(
+      /Invalid runtime environment configuration/,
+    )
   })
 
   it("handles CORS preflight OPTIONS requests for allowed origins only", async () => {
@@ -76,7 +76,9 @@ describe("@arogdisha/api Phase 04 core infrastructure", () => {
     })
     expect(res.status).toBe(503)
 
-    const body = (await res.json()) as { error: { code: string; message: string } }
+    const body = (await res.json()) as {
+      error: { code: string; message: string }
+    }
     expect(body.error.code).toBe("SERVICE_UNAVAILABLE")
     expect(body.error.message).not.toContain("postgres://")
   })
@@ -101,4 +103,3 @@ describe("@arogdisha/api Phase 04 core infrastructure", () => {
     expect(spec.paths["/api/v1/ready"]).toBeDefined()
   })
 })
-

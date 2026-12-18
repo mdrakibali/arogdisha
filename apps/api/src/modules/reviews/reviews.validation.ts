@@ -1,4 +1,7 @@
-import { ReviewStatusSchema, ReviewTargetTypeSchema } from "@arogdisha/contracts"
+import {
+  ReviewStatusSchema,
+  ReviewTargetTypeSchema,
+} from "@arogdisha/contracts"
 import { z } from "zod"
 
 export const PublicReviewsQuerySchema = z.object({

@@ -18,6 +18,7 @@ import {
   doctorChambers,
   doctors,
   doctorSpecialties,
+  healthcareFacilities,
   informationSources,
   locations,
   reviews,
@@ -41,6 +42,9 @@ export async function findActiveChambersByDoctorId(
       id: doctorChambers.id,
       chamberName: doctorChambers.chamberName,
       facilityId: doctorChambers.facilityId,
+      facilitySlug: healthcareFacilities.slug,
+      facilityName: healthcareFacilities.name,
+      facilityType: healthcareFacilities.facilityType,
       serialPhone: doctorChambers.serialPhone,
       visitFeeBdt: doctorChambers.visitFeeBdt,
       isPrimary: doctorChambers.isPrimary,
@@ -53,6 +57,14 @@ export async function findActiveChambersByDoctorId(
     })
     .from(doctorChambers)
     .innerJoin(upazilas, eq(doctorChambers.upazilaId, upazilas.id))
+    .leftJoin(
+      healthcareFacilities,
+      and(
+        eq(doctorChambers.facilityId, healthcareFacilities.id),
+        eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
+        isNull(healthcareFacilities.deletedAt),
+      ),
+    )
     .leftJoin(locations, eq(doctorChambers.locationId, locations.id))
     .leftJoin(
       informationSources,

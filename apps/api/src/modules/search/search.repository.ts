@@ -17,10 +17,7 @@ export async function queryFacilitySearch(
   db: Database,
   options: {
     facilityTypes: (
-      | "hospital"
-      | "clinic_diagnostic"
-      | "blood_bank"
-      | "pharmacy"
+      "hospital" | "clinic_diagnostic" | "blood_bank" | "pharmacy"
     )[]
     pattern: string
     upazila?: string
@@ -170,7 +167,10 @@ export async function queryAmbulanceSearch(
     isNull(ambulanceServices.deletedAt),
     or(
       ilike(ambulanceServices.name, options.pattern),
-      ilike(sql`coalesce(${ambulanceServices.coverageArea}, '')`, options.pattern),
+      ilike(
+        sql`coalesce(${ambulanceServices.coverageArea}, '')`,
+        options.pattern,
+      ),
       ilike(ambulanceServices.slug, options.pattern),
     ),
   ]

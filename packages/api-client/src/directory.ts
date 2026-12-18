@@ -2,6 +2,9 @@ import {
   AmbulanceFareItemSchema,
   AmbulanceSummarySchema,
   BloodBankServiceFeeItemSchema,
+  ClinicChamberItemSchema,
+  ClinicDetailWithServicesSchema,
+  ClinicTestPriceItemSchema,
   DoctorChamberSummarySchema,
   DoctorDetailSchema,
   DoctorSummarySchema,
@@ -9,10 +12,12 @@ import {
   FacilityServiceItemSchema,
   HomeSummarySchema,
   HospitalDepartmentItemSchema,
+  HospitalDetailSchema,
   HospitalFeeItemSchema,
   MedicalTestCatalogItemSchema,
   PaginationMetaSchema,
   PublicFacilityDetailSchema,
+  PublicFacilityListItemSchema,
   SearchResultItemSchema,
   SpecialtyItemSchema,
   TestPriceComparisonRowSchema,
@@ -46,7 +51,9 @@ function paginatedEnvelopeOf<T extends z.ZodTypeAny>(itemSchema: T) {
   })
 }
 
-function buildQuery(params?: Record<string, string | number | undefined>): string {
+function buildQuery(
+  params?: Record<string, string | number | undefined>,
+): string {
   if (!params) return ""
   const searchParams = new URLSearchParams()
   for (const [key, value] of Object.entries(params)) {
@@ -88,7 +95,7 @@ export function createDirectoryClient(config: ApiClientConfig) {
       request("/api/v1/specialties", envelopeOf(z.array(SpecialtyItemSchema))),
 
     getHospital: () =>
-      request("/api/v1/hospital", envelopeOf(PublicFacilityDetailSchema)),
+      request("/api/v1/hospital", envelopeOf(HospitalDetailSchema)),
 
     getHospitalDepartments: () =>
       request(
@@ -135,25 +142,25 @@ export function createDirectoryClient(config: ApiClientConfig) {
     getClinics: (params?: DirectoryListParams) =>
       request(
         `/api/v1/clinics${buildQuery({ ...params })}`,
-        paginatedEnvelopeOf(PublicFacilityDetailSchema),
+        paginatedEnvelopeOf(PublicFacilityListItemSchema),
       ),
 
     getClinicBySlug: (slug: string) =>
       request(
         `/api/v1/clinics/${encodeURIComponent(slug)}`,
-        envelopeOf(PublicFacilityDetailSchema),
+        envelopeOf(ClinicDetailWithServicesSchema),
       ),
 
     getClinicDoctors: (id: string) =>
       request(
         `/api/v1/clinics/${encodeURIComponent(id)}/doctors`,
-        envelopeOf(z.array(DoctorSummarySchema)),
+        paginatedEnvelopeOf(DoctorSummarySchema),
       ),
 
     getClinicChambers: (id: string) =>
       request(
         `/api/v1/clinics/${encodeURIComponent(id)}/chambers`,
-        envelopeOf(z.array(DoctorChamberSummarySchema)),
+        envelopeOf(z.array(ClinicChamberItemSchema)),
       ),
 
     getClinicServices: (id: string) =>
@@ -165,7 +172,7 @@ export function createDirectoryClient(config: ApiClientConfig) {
     getClinicTests: (id: string) =>
       request(
         `/api/v1/clinics/${encodeURIComponent(id)}/tests`,
-        envelopeOf(z.array(TestPriceComparisonRowSchema)),
+        envelopeOf(z.array(ClinicTestPriceItemSchema)),
       ),
 
     getTests: (params?: TestListParams) =>
@@ -195,7 +202,7 @@ export function createDirectoryClient(config: ApiClientConfig) {
     getBloodBanks: (params?: DirectoryListParams) =>
       request(
         `/api/v1/blood-banks${buildQuery({ ...params })}`,
-        paginatedEnvelopeOf(PublicFacilityDetailSchema),
+        paginatedEnvelopeOf(PublicFacilityListItemSchema),
       ),
 
     getBloodBankBySlug: (slug: string) =>
@@ -219,7 +226,7 @@ export function createDirectoryClient(config: ApiClientConfig) {
     getPharmacies: (params?: DirectoryListParams) =>
       request(
         `/api/v1/pharmacies${buildQuery({ ...params })}`,
-        paginatedEnvelopeOf(PublicFacilityDetailSchema),
+        paginatedEnvelopeOf(PublicFacilityListItemSchema),
       ),
 
     getPharmacyBySlug: (slug: string) =>

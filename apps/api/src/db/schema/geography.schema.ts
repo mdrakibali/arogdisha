@@ -1,10 +1,4 @@
-import {
-  numeric,
-  pgTable,
-  text,
-  timestamp,
-  uuid,
-} from "drizzle-orm/pg-core"
+import { numeric, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core"
 
 import { sourceTypeEnum } from "./enums"
 

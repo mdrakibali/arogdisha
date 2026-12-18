@@ -4,7 +4,6 @@ import {
   PublicationStatusSchema,
   VerificationStatusSchema,
 } from "./common.validator"
-import { ThakurgaonUpazilaSchema } from "./facility.validator"
 
 export const UpazilaItemSchema = z
   .object({
@@ -56,6 +55,29 @@ export const HospitalFeeItemSchema = z
   })
   .strict()
 
+export const PublicFacilityListItemSchema = z
+  .object({
+    id: z.string().min(1),
+    slug: z.string().min(1),
+    facilityType: z.enum([
+      "hospital",
+      "clinic_diagnostic",
+      "blood_bank",
+      "pharmacy",
+    ]),
+    name: z.string().min(1),
+    upazilaName: z.string().min(1),
+    upazilaSlug: z.string().min(1),
+    googleMapsUrl: z.string().nullable(),
+    dghsCode: z.string().nullable(),
+    phonePrimary: z.string().nullable(),
+    verificationStatus: VerificationStatusSchema,
+    source: z.string().min(1),
+    lastVerifiedAt: z.iso.datetime().nullable(),
+    isStale: z.boolean(),
+  })
+  .strict()
+
 export const PublicFacilityDetailSchema = z
   .object({
     id: z.string().min(1),
@@ -68,7 +90,7 @@ export const PublicFacilityDetailSchema = z
     ]),
     name: z.string().min(1),
     overview: z.string().nullable(),
-    upazila: ThakurgaonUpazilaSchema,
+    upazilaName: z.string().min(1),
     location: PublicLocationSchema.nullable(),
     phonePrimary: z.string().nullable(),
     phoneSecondary: z.string().nullable(),
@@ -82,6 +104,74 @@ export const PublicFacilityDetailSchema = z
     sourceUrl: z.string().nullable(),
     lastVerifiedAt: z.iso.datetime().nullable(),
     isStale: z.boolean(),
+  })
+  .strict()
+
+export const ClinicDetailWithServicesSchema = PublicFacilityDetailSchema.extend(
+  {
+    services: z.array(FacilityServiceItemSchema),
+  },
+).strict()
+
+export const ClinicChamberItemSchema = z
+  .object({
+    chamberId: z.string().min(1),
+    chamberName: z.string().min(1),
+    serialPhone: z.string().nullable(),
+    visitFeeBdt: z.string().nullable(),
+    doctorId: z.string().min(1),
+    doctorSlug: z.string().min(1),
+    doctorName: z.string().min(1),
+    degrees: z.string().min(1),
+  })
+  .strict()
+
+export const ClinicTestPriceItemSchema = z
+  .object({
+    id: z.string().min(1),
+    testId: z.string().min(1),
+    testSlug: z.string().min(1),
+    testName: z.string().min(1),
+    category: z.enum(["blood", "imaging", "other"]),
+    method: z.string().nullable(),
+    unit: z.string().nullable(),
+    priceBdt: z.string().nullable(),
+    verificationStatus: VerificationStatusSchema,
+    sourceName: z.string().nullable(),
+    lastVerifiedAt: z.iso.datetime().nullable(),
+    isStale: z.boolean(),
+  })
+  .strict()
+
+export const HospitalVisitorStepSchema = z
+  .object({
+    id: z.string().min(1),
+    stepNumber: z.number().int(),
+    title: z.string().min(1),
+    description: z.string().min(1),
+    imageAlt: z.string().nullable(),
+    sortOrder: z.number().int(),
+  })
+  .strict()
+
+export const HospitalDetailSchema = PublicFacilityDetailSchema.extend({
+  visitorSteps: z.array(HospitalVisitorStepSchema),
+}).strict()
+
+export const HospitalContactsSchema = z
+  .object({
+    hospitalPhonePrimary: z.string().nullable(),
+    hospitalPhoneSecondary: z.string().nullable(),
+    hospitalEmail: z.string().nullable(),
+    helplines: z.array(
+      z.object({
+        id: z.string().min(1),
+        title: z.string().min(1),
+        phone: z.string().min(1),
+        category: z.string().min(1),
+        is247: z.boolean(),
+      }),
+    ),
   })
   .strict()
 

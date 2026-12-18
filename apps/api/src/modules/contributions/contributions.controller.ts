@@ -47,12 +47,7 @@ export const getMyContributionDetail = catchAsyncWithDb<
 >(async (c) => {
   const user = c.get("user")!
   const { id } = c.req.valid("param")
-  const data = await getMyContributionById(
-    c.get("db")!,
-    id,
-    user.id,
-    user.role,
-  )
+  const data = await getMyContributionById(c.get("db")!, id, user.id, user.role)
   return sendResponse(c, {
     statusCode: 200,
     message: "অবদানের তথ্য পাওয়া গেছে।",

@@ -73,7 +73,10 @@ export const doctors = pgTable(
       .where(
         sql`${table.deletedAt} IS NULL AND ${table.bmdcRegistration} IS NOT NULL`,
       ),
-    index("doctors_pub_status_idx").on(table.publicationStatus, table.deletedAt),
+    index("doctors_pub_status_idx").on(
+      table.publicationStatus,
+      table.deletedAt,
+    ),
   ],
 )
 
@@ -184,4 +187,3 @@ export const doctorChamberExceptions = pgTable(
     ),
   ],
 )
-

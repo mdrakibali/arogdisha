@@ -104,7 +104,9 @@ export const testPriceHistory = pgTable(
       .defaultNow(),
   },
   (table) => [
-    index("test_price_history_price_idx").on(table.testPriceId, table.recordedAt),
+    index("test_price_history_price_idx").on(
+      table.testPriceId,
+      table.recordedAt,
+    ),
   ],
 )
-

@@ -32,7 +32,9 @@ export const submitReviewRoute = createRoute({
     "Submit a new healthcare review (requires authentication, starts PENDING)",
   middleware: [requireAuth] as const,
   request: {
-    body: { content: { "application/json": { schema: ReviewSubmissionSchema } } },
+    body: {
+      content: { "application/json": { schema: ReviewSubmissionSchema } },
+    },
   },
   responses: {
     201: createApiResponseSchema(MyReviewItemSchema, "রিভিউ জমা হয়েছে"),
@@ -142,10 +144,16 @@ export const deleteMyReviewRoute = createRoute({
 const reviewsRouter = new OpenAPIHono<AppContext>({ defaultHook })
 
 reviewsRouter.openapi(submitReviewRoute, reviewsController.postReview)
-reviewsRouter.openapi(listPublicReviewsRoute, reviewsController.getPublicReviews)
+reviewsRouter.openapi(
+  listPublicReviewsRoute,
+  reviewsController.getPublicReviews,
+)
 reviewsRouter.openapi(getRatingSummaryRoute, reviewsController.getRatingSummary)
 reviewsRouter.openapi(listMyReviewsRoute, reviewsController.getMyReviews)
-reviewsRouter.openapi(getPublicReviewByIdRoute, reviewsController.getReviewDetail)
+reviewsRouter.openapi(
+  getPublicReviewByIdRoute,
+  reviewsController.getReviewDetail,
+)
 reviewsRouter.openapi(updateMyReviewRoute, reviewsController.patchMyReview)
 reviewsRouter.openapi(deleteMyReviewRoute, reviewsController.removeMyReview)
 

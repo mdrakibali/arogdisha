@@ -64,4 +64,3 @@ usersRouter.openapi(patchMeRoute, usersController.patchMe)
 usersRouter.openapi(deleteMeRoute, usersController.deleteMe)
 
 export default usersRouter
-

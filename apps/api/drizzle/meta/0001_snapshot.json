@@ -174,12 +174,8 @@
           "name": "ambulance_services_upazila_id_upazilas_id_fk",
           "tableFrom": "ambulance_services",
           "tableTo": "upazilas",
-          "columnsFrom": [
-            "upazila_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["upazila_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -187,12 +183,8 @@
           "name": "ambulance_services_location_id_locations_id_fk",
           "tableFrom": "ambulance_services",
           "tableTo": "locations",
-          "columnsFrom": [
-            "location_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["location_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -200,12 +192,8 @@
           "name": "ambulance_services_source_id_information_sources_id_fk",
           "tableFrom": "ambulance_services",
           "tableTo": "information_sources",
-          "columnsFrom": [
-            "source_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["source_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -213,12 +201,8 @@
           "name": "ambulance_services_deleted_by_users_id_fk",
           "tableFrom": "ambulance_services",
           "tableTo": "users",
-          "columnsFrom": [
-            "deleted_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["deleted_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -326,12 +310,8 @@
           "name": "audit_events_actor_user_id_users_id_fk",
           "tableFrom": "audit_events",
           "tableTo": "users",
-          "columnsFrom": [
-            "actor_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["actor_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -470,12 +450,8 @@
           "name": "accounts_user_id_users_id_fk",
           "tableFrom": "accounts",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -583,12 +559,8 @@
           "name": "role_delegations_user_id_users_id_fk",
           "tableFrom": "role_delegations",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -596,12 +568,8 @@
           "name": "role_delegations_upazila_id_upazilas_id_fk",
           "tableFrom": "role_delegations",
           "tableTo": "upazilas",
-          "columnsFrom": [
-            "upazila_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["upazila_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -609,12 +577,8 @@
           "name": "role_delegations_granted_by_user_id_users_id_fk",
           "tableFrom": "role_delegations",
           "tableTo": "users",
-          "columnsFrom": [
-            "granted_by_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["granted_by_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -702,12 +666,8 @@
           "name": "sessions_user_id_users_id_fk",
           "tableFrom": "sessions",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -717,9 +677,7 @@
         "sessions_token_unique": {
           "name": "sessions_token_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "token"
-          ]
+          "columns": ["token"]
         }
       },
       "policies": {},
@@ -799,9 +757,7 @@
         "users_email_unique": {
           "name": "users_email_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "email"
-          ]
+          "columns": ["email"]
         }
       },
       "policies": {},
@@ -931,12 +887,8 @@
           "name": "blood_bank_services_source_id_information_sources_id_fk",
           "tableFrom": "blood_bank_services",
           "tableTo": "information_sources",
-          "columnsFrom": [
-            "source_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["source_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -944,14 +896,8 @@
           "name": "blood_bank_services_facility_fk",
           "tableFrom": "blood_bank_services",
           "tableTo": "healthcare_facilities",
-          "columnsFrom": [
-            "facility_id",
-            "facility_type"
-          ],
-          "columnsTo": [
-            "id",
-            "facility_type"
-          ],
+          "columnsFrom": ["facility_id", "facility_type"],
+          "columnsTo": ["id", "facility_type"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1086,12 +1032,8 @@
           "name": "contributions_submitted_by_user_id_users_id_fk",
           "tableFrom": "contributions",
           "tableTo": "users",
-          "columnsFrom": [
-            "submitted_by_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["submitted_by_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -1163,12 +1105,8 @@
           "name": "emergency_contacts_upazila_id_upazilas_id_fk",
           "tableFrom": "emergency_contacts",
           "tableTo": "upazilas",
-          "columnsFrom": [
-            "upazila_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["upazila_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -1176,12 +1114,8 @@
           "name": "emergency_contacts_source_id_information_sources_id_fk",
           "tableFrom": "emergency_contacts",
           "tableTo": "information_sources",
-          "columnsFrom": [
-            "source_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["source_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -1320,12 +1254,8 @@
           "name": "reviews_author_user_id_users_id_fk",
           "tableFrom": "reviews",
           "tableTo": "users",
-          "columnsFrom": [
-            "author_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["author_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -1333,12 +1263,8 @@
           "name": "reviews_deleted_by_users_id_fk",
           "tableFrom": "reviews",
           "tableTo": "users",
-          "columnsFrom": [
-            "deleted_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["deleted_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -1403,12 +1329,8 @@
           "name": "staged_revisions_contribution_id_contributions_id_fk",
           "tableFrom": "staged_revisions",
           "tableTo": "contributions",
-          "columnsFrom": [
-            "contribution_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["contribution_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1418,9 +1340,7 @@
         "staged_revisions_contribution_id_unique": {
           "name": "staged_revisions_contribution_id_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "contribution_id"
-          ]
+          "columns": ["contribution_id"]
         }
       },
       "policies": {},
@@ -1477,9 +1397,7 @@
         "medical_tests_slug_unique": {
           "name": "medical_tests_slug_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "slug"
-          ]
+          "columns": ["slug"]
         }
       },
       "policies": {},
@@ -1563,12 +1481,8 @@
           "name": "test_price_history_test_price_id_test_prices_id_fk",
           "tableFrom": "test_price_history",
           "tableTo": "test_prices",
-          "columnsFrom": [
-            "test_price_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["test_price_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -1576,12 +1490,8 @@
           "name": "test_price_history_source_id_information_sources_id_fk",
           "tableFrom": "test_price_history",
           "tableTo": "information_sources",
-          "columnsFrom": [
-            "source_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["source_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -1589,12 +1499,8 @@
           "name": "test_price_history_changed_by_user_id_users_id_fk",
           "tableFrom": "test_price_history",
           "tableTo": "users",
-          "columnsFrom": [
-            "changed_by_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["changed_by_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -1738,12 +1644,8 @@
           "name": "test_prices_test_id_medical_tests_id_fk",
           "tableFrom": "test_prices",
           "tableTo": "medical_tests",
-          "columnsFrom": [
-            "test_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["test_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -1751,12 +1653,8 @@
           "name": "test_prices_source_id_information_sources_id_fk",
           "tableFrom": "test_prices",
           "tableTo": "information_sources",
-          "columnsFrom": [
-            "source_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["source_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -1764,14 +1662,8 @@
           "name": "test_prices_facility_fk",
           "tableFrom": "test_prices",
           "tableTo": "healthcare_facilities",
-          "columnsFrom": [
-            "facility_id",
-            "facility_type"
-          ],
-          "columnsTo": [
-            "id",
-            "facility_type"
-          ],
+          "columnsFrom": ["facility_id", "facility_type"],
+          "columnsTo": ["id", "facility_type"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1868,12 +1760,8 @@
           "name": "doctor_chamber_exceptions_chamber_id_doctor_chambers_id_fk",
           "tableFrom": "doctor_chamber_exceptions",
           "tableTo": "doctor_chambers",
-          "columnsFrom": [
-            "chamber_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["chamber_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1961,12 +1849,8 @@
           "name": "doctor_chamber_slots_chamber_id_doctor_chambers_id_fk",
           "tableFrom": "doctor_chamber_slots",
           "tableTo": "doctor_chambers",
-          "columnsFrom": [
-            "chamber_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["chamber_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2126,12 +2010,8 @@
           "name": "doctor_chambers_doctor_id_doctors_id_fk",
           "tableFrom": "doctor_chambers",
           "tableTo": "doctors",
-          "columnsFrom": [
-            "doctor_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["doctor_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2139,12 +2019,8 @@
           "name": "doctor_chambers_facility_id_healthcare_facilities_id_fk",
           "tableFrom": "doctor_chambers",
           "tableTo": "healthcare_facilities",
-          "columnsFrom": [
-            "facility_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["facility_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -2152,12 +2028,8 @@
           "name": "doctor_chambers_upazila_id_upazilas_id_fk",
           "tableFrom": "doctor_chambers",
           "tableTo": "upazilas",
-          "columnsFrom": [
-            "upazila_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["upazila_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -2165,12 +2037,8 @@
           "name": "doctor_chambers_location_id_locations_id_fk",
           "tableFrom": "doctor_chambers",
           "tableTo": "locations",
-          "columnsFrom": [
-            "location_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["location_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -2178,12 +2046,8 @@
           "name": "doctor_chambers_source_id_information_sources_id_fk",
           "tableFrom": "doctor_chambers",
           "tableTo": "information_sources",
-          "columnsFrom": [
-            "source_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["source_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -2222,12 +2086,8 @@
           "name": "doctor_specialties_doctor_id_doctors_id_fk",
           "tableFrom": "doctor_specialties",
           "tableTo": "doctors",
-          "columnsFrom": [
-            "doctor_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["doctor_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2235,12 +2095,8 @@
           "name": "doctor_specialties_specialty_id_specialties_id_fk",
           "tableFrom": "doctor_specialties",
           "tableTo": "specialties",
-          "columnsFrom": [
-            "specialty_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["specialty_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -2248,10 +2104,7 @@
       "compositePrimaryKeys": {
         "doctor_specialties_doctor_id_specialty_id_pk": {
           "name": "doctor_specialties_doctor_id_specialty_id_pk",
-          "columns": [
-            "doctor_id",
-            "specialty_id"
-          ]
+          "columns": ["doctor_id", "specialty_id"]
         }
       },
       "uniqueConstraints": {},
@@ -2422,12 +2275,8 @@
           "name": "doctors_photo_file_id_files_id_fk",
           "tableFrom": "doctors",
           "tableTo": "files",
-          "columnsFrom": [
-            "photo_file_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["photo_file_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -2435,12 +2284,8 @@
           "name": "doctors_deleted_by_users_id_fk",
           "tableFrom": "doctors",
           "tableTo": "users",
-          "columnsFrom": [
-            "deleted_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["deleted_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -2494,9 +2339,7 @@
         "specialties_slug_unique": {
           "name": "specialties_slug_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "slug"
-          ]
+          "columns": ["slug"]
         }
       },
       "policies": {},
@@ -2561,12 +2404,8 @@
           "name": "facility_services_facility_id_healthcare_facilities_id_fk",
           "tableFrom": "facility_services",
           "tableTo": "healthcare_facilities",
-          "columnsFrom": [
-            "facility_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["facility_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2807,12 +2646,8 @@
           "name": "healthcare_facilities_upazila_id_upazilas_id_fk",
           "tableFrom": "healthcare_facilities",
           "tableTo": "upazilas",
-          "columnsFrom": [
-            "upazila_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["upazila_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -2820,12 +2655,8 @@
           "name": "healthcare_facilities_location_id_locations_id_fk",
           "tableFrom": "healthcare_facilities",
           "tableTo": "locations",
-          "columnsFrom": [
-            "location_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["location_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -2833,12 +2664,8 @@
           "name": "healthcare_facilities_photo_file_id_files_id_fk",
           "tableFrom": "healthcare_facilities",
           "tableTo": "files",
-          "columnsFrom": [
-            "photo_file_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["photo_file_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -2846,12 +2673,8 @@
           "name": "healthcare_facilities_source_id_information_sources_id_fk",
           "tableFrom": "healthcare_facilities",
           "tableTo": "information_sources",
-          "columnsFrom": [
-            "source_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["source_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -2859,12 +2682,8 @@
           "name": "healthcare_facilities_deleted_by_users_id_fk",
           "tableFrom": "healthcare_facilities",
           "tableTo": "users",
-          "columnsFrom": [
-            "deleted_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["deleted_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -2874,10 +2693,7 @@
         "healthcare_facilities_id_type_uq": {
           "name": "healthcare_facilities_id_type_uq",
           "nullsNotDistinct": false,
-          "columns": [
-            "id",
-            "facility_type"
-          ]
+          "columns": ["id", "facility_type"]
         }
       },
       "policies": {},
@@ -2998,12 +2814,8 @@
           "name": "locations_upazila_id_upazilas_id_fk",
           "tableFrom": "locations",
           "tableTo": "upazilas",
-          "columnsFrom": [
-            "upazila_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["upazila_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -3052,9 +2864,7 @@
         "upazilas_slug_unique": {
           "name": "upazilas_slug_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "slug"
-          ]
+          "columns": ["slug"]
         }
       },
       "policies": {},
@@ -3118,14 +2928,8 @@
           "name": "hospital_departments_facility_fk",
           "tableFrom": "hospital_departments",
           "tableTo": "healthcare_facilities",
-          "columnsFrom": [
-            "facility_id",
-            "facility_type"
-          ],
-          "columnsTo": [
-            "id",
-            "facility_type"
-          ],
+          "columnsFrom": ["facility_id", "facility_type"],
+          "columnsTo": ["id", "facility_type"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3203,12 +3007,8 @@
           "name": "hospital_fees_source_id_information_sources_id_fk",
           "tableFrom": "hospital_fees",
           "tableTo": "information_sources",
-          "columnsFrom": [
-            "source_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["source_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -3216,14 +3016,8 @@
           "name": "hospital_fees_facility_fk",
           "tableFrom": "hospital_fees",
           "tableTo": "healthcare_facilities",
-          "columnsFrom": [
-            "facility_id",
-            "facility_type"
-          ],
-          "columnsTo": [
-            "id",
-            "facility_type"
-          ],
+          "columnsFrom": ["facility_id", "facility_type"],
+          "columnsTo": ["id", "facility_type"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3312,12 +3106,8 @@
           "name": "hospital_visitor_steps_photo_file_id_files_id_fk",
           "tableFrom": "hospital_visitor_steps",
           "tableTo": "files",
-          "columnsFrom": [
-            "photo_file_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["photo_file_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -3325,14 +3115,8 @@
           "name": "hospital_visitor_steps_facility_fk",
           "tableFrom": "hospital_visitor_steps",
           "tableTo": "healthcare_facilities",
-          "columnsFrom": [
-            "facility_id",
-            "facility_type"
-          ],
-          "columnsTo": [
-            "id",
-            "facility_type"
-          ],
+          "columnsFrom": ["facility_id", "facility_type"],
+          "columnsTo": ["id", "facility_type"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3425,12 +3209,8 @@
           "name": "moderation_decisions_moderator_user_id_users_id_fk",
           "tableFrom": "moderation_decisions",
           "tableTo": "users",
-          "columnsFrom": [
-            "moderator_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["moderator_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -3502,12 +3282,8 @@
           "name": "files_uploaded_by_user_id_users_id_fk",
           "tableFrom": "files",
           "tableTo": "users",
-          "columnsFrom": [
-            "uploaded_by_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["uploaded_by_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -3517,9 +3293,7 @@
         "files_object_key_unique": {
           "name": "files_object_key_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "object_key"
-          ]
+          "columns": ["object_key"]
         }
       },
       "policies": {},
@@ -3531,10 +3305,7 @@
     "public.account_status": {
       "name": "account_status",
       "schema": "public",
-      "values": [
-        "ACTIVE",
-        "SUSPENDED"
-      ]
+      "values": ["ACTIVE", "SUSPENDED"]
     },
     "public.contribute_category": {
       "name": "contribute_category",
@@ -3563,39 +3334,22 @@
     "public.facility_type": {
       "name": "facility_type",
       "schema": "public",
-      "values": [
-        "hospital",
-        "clinic_diagnostic",
-        "blood_bank",
-        "pharmacy"
-      ]
+      "values": ["hospital", "clinic_diagnostic", "blood_bank", "pharmacy"]
     },
     "public.publication_status": {
       "name": "publication_status",
       "schema": "public",
-      "values": [
-        "DRAFT",
-        "PUBLISHED",
-        "ARCHIVED"
-      ]
+      "values": ["DRAFT", "PUBLISHED", "ARCHIVED"]
     },
     "public.review_status": {
       "name": "review_status",
       "schema": "public",
-      "values": [
-        "PENDING",
-        "APPROVED",
-        "REJECTED"
-      ]
+      "values": ["PENDING", "APPROVED", "REJECTED"]
     },
     "public.review_target": {
       "name": "review_target",
       "schema": "public",
-      "values": [
-        "doctor",
-        "clinic_diagnostic",
-        "blood_bank"
-      ]
+      "values": ["doctor", "clinic_diagnostic", "blood_bank"]
     },
     "public.source_type": {
       "name": "source_type",
@@ -3611,11 +3365,7 @@
     "public.test_category": {
       "name": "test_category",
       "schema": "public",
-      "values": [
-        "blood",
-        "imaging",
-        "other"
-      ]
+      "values": ["blood", "imaging", "other"]
     },
     "public.user_role": {
       "name": "user_role",
@@ -3631,25 +3381,12 @@
     "public.verification_status": {
       "name": "verification_status",
       "schema": "public",
-      "values": [
-        "PENDING",
-        "VERIFIED",
-        "NEEDS_REVERIFICATION",
-        "REJECTED"
-      ]
+      "values": ["PENDING", "VERIFIED", "NEEDS_REVERIFICATION", "REJECTED"]
     },
     "public.weekday": {
       "name": "weekday",
       "schema": "public",
-      "values": [
-        "SAT",
-        "SUN",
-        "MON",
-        "TUE",
-        "WED",
-        "THU",
-        "FRI"
-      ]
+      "values": ["SAT", "SUN", "MON", "TUE", "WED", "THU", "FRI"]
     }
   },
   "schemas": {},

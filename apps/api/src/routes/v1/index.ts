@@ -39,4 +39,3 @@ v1Router.route("/reviews", reviewsRouter)
 v1Router.route("/contributions", contributionsRouter)
 
 export default v1Router
-

@@ -1,3 +1,11 @@
+import {
+  ClinicChamberItemSchema,
+  ClinicDetailWithServicesSchema,
+  ClinicTestPriceItemSchema,
+  DoctorSummarySchema,
+  FacilityServiceItemSchema,
+  PublicFacilityListItemSchema,
+} from "@arogdisha/contracts"
 import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi"
 
 import { defaultHook } from "../../middleware/defaultHook"
@@ -7,7 +15,10 @@ import {
   createErrorResponseSchema,
   createPaginatedApiResponseSchema,
 } from "../../utils/apiResponse"
-import { slugParamSchema, uuidParamSchema } from "../../validators/common.validator"
+import {
+  slugParamSchema,
+  uuidParamSchema,
+} from "../../validators/common.validator"
 import * as clinicsController from "./clinics.controller"
 import { listClinicsQuerySchema } from "./clinics.validation"
 
@@ -20,7 +31,7 @@ export const listClinicsRoute = createRoute({
   request: { query: listClinicsQuerySchema },
   responses: {
     200: createPaginatedApiResponseSchema(
-      z.unknown(),
+      PublicFacilityListItemSchema,
       "ক্লিনিক ও ডায়াগনস্টিক তালিকা",
     ),
   },
@@ -34,7 +45,10 @@ export const getClinicBySlugRoute = createRoute({
   summary: "Get clinic or diagnostic center details",
   request: { params: slugParamSchema },
   responses: {
-    200: createApiResponseSchema(z.unknown(), "প্রতিষ্ঠানের বিস্তারিত তথ্য"),
+    200: createApiResponseSchema(
+      ClinicDetailWithServicesSchema,
+      "প্রতিষ্ঠানের বিস্তারিত তথ্য",
+    ),
     404: createErrorResponseSchema("তথ্য খুঁজে পাওয়া যায়নি।"),
   },
 })
@@ -48,7 +62,7 @@ export const listClinicDoctorsRoute = createRoute({
   request: { params: uuidParamSchema },
   responses: {
     200: createPaginatedApiResponseSchema(
-      z.unknown(),
+      DoctorSummarySchema,
       "প্রতিষ্ঠানের ডাক্তারগণ",
     ),
   },
@@ -63,7 +77,7 @@ export const listClinicChambersRoute = createRoute({
   request: { params: uuidParamSchema },
   responses: {
     200: createApiResponseSchema(
-      z.array(z.unknown()),
+      z.array(ClinicChamberItemSchema),
       "প্রতিষ্ঠানের চেম্বারসমূহ",
     ),
   },
@@ -77,7 +91,10 @@ export const listClinicServicesRoute = createRoute({
   summary: "List healthcare services offered by a clinic",
   request: { params: uuidParamSchema },
   responses: {
-    200: createApiResponseSchema(z.array(z.unknown()), "প্রতিষ্ঠানের সেবাসমূহ"),
+    200: createApiResponseSchema(
+      z.array(FacilityServiceItemSchema),
+      "প্রতিষ্ঠানের সেবাসমূহ",
+    ),
   },
 })
 
@@ -90,7 +107,7 @@ export const listClinicTestsRoute = createRoute({
   request: { params: uuidParamSchema },
   responses: {
     200: createApiResponseSchema(
-      z.array(z.unknown()),
+      z.array(ClinicTestPriceItemSchema),
       "প্রতিষ্ঠানের পরীক্ষার মূল্য",
     ),
   },
@@ -100,7 +117,10 @@ const clinicsRouter = new OpenAPIHono<AppContext>({ defaultHook })
 
 clinicsRouter.openapi(listClinicsRoute, clinicsController.getClinics)
 clinicsRouter.openapi(getClinicBySlugRoute, clinicsController.getClinicDetail)
-clinicsRouter.openapi(listClinicDoctorsRoute, clinicsController.getClinicDoctors)
+clinicsRouter.openapi(
+  listClinicDoctorsRoute,
+  clinicsController.getClinicDoctors,
+)
 clinicsRouter.openapi(
   listClinicChambersRoute,
   clinicsController.getClinicChambers,

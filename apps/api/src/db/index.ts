@@ -5,4 +5,3 @@ export {
   type DatabaseConnection,
 } from "./client"
 export * as schema from "./schema"
-

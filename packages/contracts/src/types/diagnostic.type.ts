@@ -5,4 +5,3 @@ import type { TestPriceComparisonRowSchema } from "../validators/diagnostic.vali
 export type TestPriceComparisonRow = z.infer<
   typeof TestPriceComparisonRowSchema
 >
-

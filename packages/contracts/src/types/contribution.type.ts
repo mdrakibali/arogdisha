@@ -7,4 +7,3 @@ import type {
 
 export type ContributionStatus = z.infer<typeof ContributionStatusSchema>
 export type ContributionSummary = z.infer<typeof ContributionSummarySchema>
-

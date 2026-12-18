@@ -42,4 +42,3 @@ export function isSafeInternalRedirect(
 
   return trimmed
 }
-

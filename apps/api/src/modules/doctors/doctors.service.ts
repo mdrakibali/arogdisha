@@ -39,6 +39,15 @@ export async function listDoctorChambers(db: Database, doctorId: string) {
     id: ch.id,
     chamberName: ch.chamberName,
     facilityId: ch.facilityId ?? null,
+    facility:
+      ch.facilityId && ch.facilitySlug && ch.facilityName && ch.facilityType
+        ? {
+            id: ch.facilityId,
+            slug: ch.facilitySlug,
+            name: ch.facilityName,
+            facilityType: ch.facilityType,
+          }
+        : null,
     upazilaName: ch.upazilaName,
     upazilaSlug: ch.upazilaSlug,
     address: ch.address ?? null,

@@ -69,4 +69,3 @@ export const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
   ],
   ADMIN: [...PERMISSIONS],
 }
-

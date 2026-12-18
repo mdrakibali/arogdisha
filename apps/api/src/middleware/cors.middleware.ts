@@ -46,4 +46,3 @@ export const corsMiddleware = cors({
   exposeHeaders: ["X-Request-Id"],
   credentials: true,
 })
-

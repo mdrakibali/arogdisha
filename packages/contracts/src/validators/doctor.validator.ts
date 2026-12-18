@@ -3,19 +3,29 @@ import { z } from "zod"
 import { WeekdaySchema } from "../constants/weekday.constant"
 import {
   PublicationStatusSchema,
-  PublishedReviewItemSchema,
   SpecialtyItemSchema,
   VerificationStatusSchema,
 } from "./common.validator"
-import { ThakurgaonUpazilaSchema } from "./facility.validator"
+import { FacilityTypeSchema } from "./facility.validator"
 
 export const DoctorChamberSlotSchema = z
   .object({
     id: z.string().min(1),
+    chamberId: z.string().min(1).optional(),
     weekday: WeekdaySchema,
+    weekdayLabelBn: z.string().min(1).optional(),
     startTimeDhaka: z.string().regex(/^\d{2}:\d{2}(:\d{2})?$/),
     endTimeDhaka: z.string().regex(/^\d{2}:\d{2}(:\d{2})?$/),
     isActive: z.boolean(),
+  })
+  .strict()
+
+export const DoctorChamberFacilityRefSchema = z
+  .object({
+    id: z.string().min(1),
+    slug: z.string().min(1),
+    name: z.string().min(1),
+    facilityType: FacilityTypeSchema,
   })
   .strict()
 
@@ -23,7 +33,10 @@ export const DoctorChamberSummarySchema = z
   .object({
     id: z.string().min(1),
     chamberName: z.string().min(1),
-    upazila: ThakurgaonUpazilaSchema,
+    facilityId: z.string().min(1).nullable().optional(),
+    facility: DoctorChamberFacilityRefSchema.nullable().optional(),
+    upazilaName: z.string().min(1),
+    upazilaSlug: z.string().min(1),
     address: z.string().nullable().optional(),
     googleMapsUrl: z
       .url()
@@ -57,6 +70,13 @@ export const DoctorSummarySchema = z
 
 export const DoctorDetailSchema = DoctorSummarySchema.extend({
   chambers: z.array(DoctorChamberSummarySchema),
-  approvedReviews: z.array(PublishedReviewItemSchema),
+  approvedReviews: z.array(
+    z.object({
+      id: z.string().min(1),
+      rating: z.number().int().min(1).max(5),
+      visitContext: z.string().nullable(),
+      comment: z.string().min(1),
+      publishedAt: z.iso.datetime().nullable(),
+    }),
+  ),
 }).strict()
-

@@ -1,4 +1,7 @@
-import { ThakurgaonUpazilaSlugSchema, WeekdaySchema } from "@arogdisha/contracts"
+import {
+  ThakurgaonUpazilaSlugSchema,
+  WeekdaySchema,
+} from "@arogdisha/contracts"
 import { z } from "@hono/zod-openapi"
 
 export const doctorListQuerySchema = z.object({

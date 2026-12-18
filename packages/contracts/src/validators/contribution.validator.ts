@@ -24,4 +24,3 @@ export const ContributionSummarySchema = z
     updatedAt: z.iso.datetime(),
   })
   .strict()
-

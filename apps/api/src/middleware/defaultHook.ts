@@ -30,4 +30,3 @@ export const defaultHook: Hook<unknown, AppContext, string, unknown> = (
     StatusCodes.BAD_REQUEST,
   )
 }
-

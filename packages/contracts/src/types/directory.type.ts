@@ -4,12 +4,18 @@ import type {
   AmbulanceFareItemSchema,
   AmbulanceSummarySchema,
   BloodBankServiceFeeItemSchema,
+  ClinicChamberItemSchema,
+  ClinicDetailWithServicesSchema,
   EmergencyContactItemSchema,
   FacilityServiceItemSchema,
   HomeSummarySchema,
+  HospitalContactsSchema,
   HospitalDepartmentItemSchema,
+  HospitalDetailSchema,
   HospitalFeeItemSchema,
+  HospitalVisitorStepSchema,
   PublicFacilityDetailSchema,
+  PublicFacilityListItemSchema,
   PublicLocationSchema,
   SearchResultItemSchema,
   UpazilaItemSchema,
@@ -22,7 +28,17 @@ export type HospitalDepartmentItem = z.infer<
   typeof HospitalDepartmentItemSchema
 >
 export type HospitalFeeItem = z.infer<typeof HospitalFeeItemSchema>
+export type HospitalVisitorStep = z.infer<typeof HospitalVisitorStepSchema>
+export type HospitalDetail = z.infer<typeof HospitalDetailSchema>
+export type HospitalContacts = z.infer<typeof HospitalContactsSchema>
+export type PublicFacilityListItem = z.infer<
+  typeof PublicFacilityListItemSchema
+>
 export type PublicFacilityDetail = z.infer<typeof PublicFacilityDetailSchema>
+export type ClinicDetailWithServices = z.infer<
+  typeof ClinicDetailWithServicesSchema
+>
+export type ClinicChamberItem = z.infer<typeof ClinicChamberItemSchema>
 export type SearchResultItem = z.infer<typeof SearchResultItemSchema>
 export type BloodBankServiceFeeItem = z.infer<
   typeof BloodBankServiceFeeItemSchema

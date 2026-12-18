@@ -9,4 +9,3 @@ const apiRouter = new OpenAPIHono<AppContext>({ defaultHook })
 apiRouter.route("/v1", v1Router)
 
 export default apiRouter
-

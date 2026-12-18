@@ -57,4 +57,3 @@ describe("@arogdisha/api-client", () => {
     } satisfies Partial<ApiClientError>)
   })
 })
-

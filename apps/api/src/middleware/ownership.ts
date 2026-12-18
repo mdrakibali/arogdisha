@@ -18,4 +18,3 @@ export function assertResourceOwnership(options: {
 
   throw ApiError.forbidden("এই রেকর্ডে আপনার প্রবেশের অনুমতি নেই।")
 }
-

@@ -50,7 +50,10 @@ export async function getPrimaryHospital(db: Database) {
     })
     .from(hospitalVisitorSteps)
     .where(eq(hospitalVisitorSteps.facilityId, hospitalRow.id))
-    .orderBy(asc(hospitalVisitorSteps.sortOrder), asc(hospitalVisitorSteps.stepNumber))
+    .orderBy(
+      asc(hospitalVisitorSteps.sortOrder),
+      asc(hospitalVisitorSteps.stepNumber),
+    )
 
   return { ...profile, visitorSteps }
 }

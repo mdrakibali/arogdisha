@@ -50,7 +50,10 @@ export async function getHomeSummary(db: Database): Promise<HomeSummary> {
       .select({ count: sql<number>`cast(count(*) as int)` })
       .from(doctors)
       .where(
-        and(eq(doctors.publicationStatus, "PUBLISHED"), isNull(doctors.deletedAt)),
+        and(
+          eq(doctors.publicationStatus, "PUBLISHED"),
+          isNull(doctors.deletedAt),
+        ),
       )
       .then((rows) => rows[0]?.count ?? 0),
     db

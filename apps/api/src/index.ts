@@ -6,4 +6,3 @@ const worker: ExportedHandler<Bindings> = {
 }
 
 export default worker
-

@@ -33,17 +33,17 @@ export const getPharmacies = catchAsyncWithDb<typeof listPharmaciesRoute>(
   },
 )
 
-export const getPharmacyDetail = catchAsyncWithDb<typeof getPharmacyBySlugRoute>(
-  async (c) => {
-    const { slug } = c.req.valid("param")
-    const data = await getPharmacyBySlug(c.get("db")!, slug)
-    return sendResponse(c, {
-      statusCode: 200,
-      message: "ফার্মেসির তথ্য পাওয়া গেছে।",
-      data,
-    })
-  },
-)
+export const getPharmacyDetail = catchAsyncWithDb<
+  typeof getPharmacyBySlugRoute
+>(async (c) => {
+  const { slug } = c.req.valid("param")
+  const data = await getPharmacyBySlug(c.get("db")!, slug)
+  return sendResponse(c, {
+    statusCode: 200,
+    message: "ফার্মেসির তথ্য পাওয়া গেছে।",
+    data,
+  })
+})
 
 export const getPharmacyServices = catchAsyncWithDb<
   typeof listPharmacyServicesRoute

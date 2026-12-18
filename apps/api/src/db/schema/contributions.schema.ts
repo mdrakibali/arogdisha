@@ -110,4 +110,3 @@ export const emergencyContacts = pgTable("emergency_contacts", {
   }),
   lastVerifiedAt: timestamp("last_verified_at", { withTimezone: true }),
 })
-

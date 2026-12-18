@@ -110,4 +110,3 @@ export async function verifyScopedDelegation(
     await conn.close()
   }
 }
-

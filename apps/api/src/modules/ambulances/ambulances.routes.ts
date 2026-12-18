@@ -11,7 +11,10 @@ import {
   createErrorResponseSchema,
   createPaginatedApiResponseSchema,
 } from "../../utils/apiResponse"
-import { slugParamSchema, uuidParamSchema } from "../../validators/common.validator"
+import {
+  slugParamSchema,
+  uuidParamSchema,
+} from "../../validators/common.validator"
 import * as ambulancesController from "./ambulances.controller"
 import { AmbulanceListQuerySchema } from "./ambulances.validation"
 
@@ -64,7 +67,10 @@ export const listAmbulanceFaresRoute = createRoute({
 
 const ambulancesRouter = new OpenAPIHono<AppContext>({ defaultHook })
 
-ambulancesRouter.openapi(listAmbulancesRoute, ambulancesController.getAmbulances)
+ambulancesRouter.openapi(
+  listAmbulancesRoute,
+  ambulancesController.getAmbulances,
+)
 ambulancesRouter.openapi(
   getAmbulanceBySlugRoute,
   ambulancesController.getAmbulanceDetail,

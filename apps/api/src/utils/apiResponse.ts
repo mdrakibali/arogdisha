@@ -5,10 +5,7 @@ import { StatusCodes } from "http-status-codes"
 
 import type { PaginationMeta } from "./paginate"
 
-export interface ApiResponseOptions<
-  T,
-  S extends ContentfulStatusCode = 200,
-> {
+export interface ApiResponseOptions<T, S extends ContentfulStatusCode = 200> {
   statusCode?: S
   message: string
   data: T
@@ -99,9 +96,7 @@ export function createPaginatedApiResponseSchema<T extends z.ZodTypeAny>(
   }
 }
 
-export function createErrorResponseSchema(
-  description = "অনুরোধে ত্রুটি হয়েছে",
-) {
+export function createErrorResponseSchema(description = "অনুরোধে ত্রুটি হয়েছে") {
   return {
     description,
     content: {
@@ -117,4 +112,3 @@ export function createErrorResponseSchema(
     },
   }
 }
-

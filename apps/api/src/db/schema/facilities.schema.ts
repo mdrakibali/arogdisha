@@ -98,4 +98,3 @@ export const facilityServices = pgTable(
     ),
   ],
 )
-

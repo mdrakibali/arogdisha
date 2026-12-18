@@ -13,7 +13,10 @@ export interface PaginationMeta {
 
 export function getPaginationParams(options: PaginationOptions) {
   const page = Math.max(1, Math.trunc(Number(options.page) || 1))
-  const limit = Math.max(1, Math.min(100, Math.trunc(Number(options.limit) || 20)))
+  const limit = Math.max(
+    1,
+    Math.min(100, Math.trunc(Number(options.limit) || 20)),
+  )
   const offset = (page - 1) * limit
   return { page, limit, offset }
 }
@@ -32,4 +35,3 @@ export function buildPaginationMeta(
     hasMore: page < totalPages,
   }
 }
-

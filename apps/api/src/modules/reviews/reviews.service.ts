@@ -43,7 +43,9 @@ export async function assertReviewTargetPublished(
 ): Promise<void> {
   const exists = await isReviewTargetPublished(db, targetType, targetId)
   if (!exists) {
-    throw ApiError.notFound("সংশ্লিষ্ট প্রোফাইল বা প্রতিষ্ঠানের তথ্য খুঁজে পাওয়া যায়নি।")
+    throw ApiError.notFound(
+      "সংশ্লিষ্ট প্রোফাইল বা প্রতিষ্ঠানের তথ্য খুঁজে পাওয়া যায়নি।",
+    )
   }
 }
 

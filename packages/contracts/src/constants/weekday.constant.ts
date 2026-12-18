@@ -21,4 +21,3 @@ export const WEEKDAY_LABEL_BN: Record<Weekday, string> = {
   THU: "বৃহস্পতিবার",
   FRI: "শুক্রবার",
 }
-

@@ -60,10 +60,7 @@ export async function listMedicalTests(
             healthcareFacilities,
             eq(testPrices.facilityId, healthcareFacilities.id),
           )
-          .innerJoin(
-            upazilas,
-            eq(healthcareFacilities.upazilaId, upazilas.id),
-          )
+          .innerJoin(upazilas, eq(healthcareFacilities.upazilaId, upazilas.id))
           .where(
             and(
               eq(testPrices.testId, medicalTests.id),
