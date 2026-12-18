@@ -17,7 +17,8 @@ Before starting any task, agents **must** read the relevant sections of:
 5. [CONTRIBUTING.md](./CONTRIBUTING.md)
 6. [SECURITY.md](./SECURITY.md)
 7. Relevant phase-specific documentation under [docs/](./docs/README.md)
-8. Applicable rules under `.agents/rules/` (`00-overview.md` through `17-monorepo-boundaries.md`)
+8. Backend architecture & audit documentation under [docs/backend/](./docs/backend/ARCHITECTURE.md) (`ARCHITECTURE.md`, `REFERENCE_REPOSITORY_AUDIT.md`, `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_PROGRESS.md`)
+9. Applicable rules under `.agents/rules/` (`00-overview.md` through `17-monorepo-boundaries.md`)
 
 ---
 
