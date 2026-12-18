@@ -74,14 +74,21 @@ app.all("/api/auth/*", handleAuth)
 app.route("/api", apiRouter)
 
 app.openAPIRegistry.registerComponent("securitySchemes", "cookieSession", {
-  type: "apiKey", in: "cookie", name: "__Secure-better-auth.session_token",
-  description: "Host-only Better Auth session. Local HTTP uses better-auth.session_token.",
+  type: "apiKey",
+  in: "cookie",
+  name: "__Secure-better-auth.session_token",
+  description:
+    "Host-only Better Auth session. Local HTTP uses better-auth.session_token.",
 })
 app.openAPIRegistry.registerComponent("securitySchemes", "bearerSession", {
-  type: "http", scheme: "bearer", bearerFormat: "Signed Better Auth session",
+  type: "http",
+  scheme: "bearer",
+  bearerFormat: "Signed Better Auth session",
 })
 app.openAPIRegistry.registerComponent("securitySchemes", "accessJWT", {
-  type: "http", scheme: "bearer", bearerFormat: "JWT",
+  type: "http",
+  scheme: "bearer",
+  bearerFormat: "JWT",
 })
 
 app.doc("/openapi.json", {
@@ -99,7 +106,10 @@ app.get(
     pageTitle: "Arogdisha API Reference",
     sources: [
       { title: "Application API", url: "/openapi.json" },
-      { title: "Better Auth protocol", url: "/api/auth/open-api/generate-schema" },
+      {
+        title: "Better Auth protocol",
+        url: "/api/auth/open-api/generate-schema",
+      },
     ],
   }),
 )

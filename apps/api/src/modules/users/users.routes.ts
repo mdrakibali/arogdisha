@@ -5,7 +5,10 @@ import { sessionSecurity } from "../../lib/auth/auth.config"
 import { requireAuth } from "../../middleware/authentication"
 import { defaultHook } from "../../middleware/defaultHook"
 import type { AppContext } from "../../types/env"
-import { createApiResponseSchema, createErrorResponseSchema } from "../../utils/apiResponse"
+import {
+  createApiResponseSchema,
+  createErrorResponseSchema,
+} from "../../utils/apiResponse"
 import { getMyContributions } from "../contributions/contributions.controller"
 import { listMyContributionsRoute } from "../contributions/contributions.routes"
 import { getMyReviews } from "../reviews/reviews.controller"
@@ -56,11 +59,19 @@ const usersRouter = new OpenAPIHono<AppContext>({ defaultHook })
 usersRouter.openapi(getMeRoute, usersController.getMe)
 usersRouter.openapi(patchMeRoute, usersController.patchMe)
 usersRouter.openapi(
-  createRoute({ ...listMyReviewsRoute, path: "/reviews", operationId: "listCurrentUserReviews" }),
+  createRoute({
+    ...listMyReviewsRoute,
+    path: "/reviews",
+    operationId: "listCurrentUserReviews",
+  }),
   getMyReviews,
 )
 usersRouter.openapi(
-  createRoute({ ...listMyContributionsRoute, path: "/contributions", operationId: "listCurrentUserContributions" }),
+  createRoute({
+    ...listMyContributionsRoute,
+    path: "/contributions",
+    operationId: "listCurrentUserContributions",
+  }),
   getMyContributions,
 )
 

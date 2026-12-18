@@ -9,6 +9,7 @@ export default tseslint.config(
       "**/.next/**",
       "**/.vinext/**",
       "**/.wrangler/**",
+      "**/.cloudflare/**",
       "**/worker-configuration.d.ts",
       "**/dist/**",
       "**/coverage/**",

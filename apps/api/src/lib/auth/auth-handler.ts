@@ -7,8 +7,12 @@ import { resolveBetterAuthSession } from "./authenticated-session"
 import { getCredential, requireCookieWriteOrigin } from "./credentials"
 
 const sessionPaths = new Set([
-  "/get-session", "/list-sessions", "/revoke-session", "/revoke-other-sessions",
-  "/revoke-sessions", "/token",
+  "/get-session",
+  "/list-sessions",
+  "/revoke-session",
+  "/revoke-other-sessions",
+  "/revoke-sessions",
+  "/token",
 ])
 
 export async function handleAuth(c: Context<AppContext>) {
@@ -18,7 +22,10 @@ export async function handleAuth(c: Context<AppContext>) {
   const credential = getCredential(c)
   if (credential?.type === "cookie") requireCookieWriteOrigin(c)
   if (credential?.type === "jwt") {
-    return c.json({ code: "UNAUTHORIZED", message: "A session is required." }, 401)
+    return c.json(
+      { code: "UNAUTHORIZED", message: "A session is required." },
+      401,
+    )
   }
   const path = c.req.path.slice(AUTH_BASE_PATH.length)
   const conn = await createDatabaseConnection(c.env)
@@ -36,7 +43,11 @@ export async function handleAuth(c: Context<AppContext>) {
     const headers = new Headers(response.headers)
     headers.delete("set-auth-token")
     headers.delete("access-control-expose-headers")
-    return new Response(response.body, { status: response.status, statusText: response.statusText, headers })
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    })
   } finally {
     await conn.close()
   }

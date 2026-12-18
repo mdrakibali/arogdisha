@@ -46,9 +46,12 @@ export const errorHandler: ErrorHandler<AppContext> = (err, c) => {
   }
 
   if (err instanceof HTTPException && err.status >= 400 && err.status < 500) {
-    return c.json({
-      error: { code: "INVALID_REQUEST", message: "অনুরোধটি সঠিক নয়।" },
-    }, err.status)
+    return c.json(
+      {
+        error: { code: "INVALID_REQUEST", message: "অনুরোধটি সঠিক নয়।" },
+      },
+      err.status,
+    )
   }
 
   const pgCode = getPostgresCode(err)
@@ -94,7 +97,12 @@ export const errorHandler: ErrorHandler<AppContext> = (err, c) => {
 
 function getPostgresCode(error: Error): string | undefined {
   const cause = error.cause ?? error
-  if (typeof cause === "object" && cause !== null && "code" in cause && typeof cause.code === "string") {
+  if (
+    typeof cause === "object" &&
+    cause !== null &&
+    "code" in cause &&
+    typeof cause.code === "string"
+  ) {
     return cause.code
   }
 }

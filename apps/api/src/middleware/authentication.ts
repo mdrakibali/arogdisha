@@ -3,12 +3,22 @@ import type { Context, Next } from "hono"
 
 import { createDatabaseConnection } from "../db"
 import { createAuth } from "../lib/auth/auth"
-import { resolveBetterAuthSession, resolveJwtSession } from "../lib/auth/authenticated-session"
-import { getCredential, requireCookieWriteOrigin } from "../lib/auth/credentials"
+import {
+  resolveBetterAuthSession,
+  resolveJwtSession,
+} from "../lib/auth/authenticated-session"
+import {
+  getCredential,
+  requireCookieWriteOrigin,
+} from "../lib/auth/credentials"
 import type { AppContext } from "../types/env"
 import { ApiError } from "../utils/apiError"
 
-async function authenticate(c: Context<AppContext>, next: Next, required: boolean) {
+async function authenticate(
+  c: Context<AppContext>,
+  next: Next,
+  required: boolean,
+) {
   const credential = getCredential(c)
   if (!credential) {
     if (required) throw ApiError.unauthorized()
@@ -23,9 +33,10 @@ async function authenticate(c: Context<AppContext>, next: Next, required: boolea
   if (!db) throw ApiError.internal()
   try {
     const auth = createAuth(c.env, db)
-    const resolved = credential.type === "jwt"
-      ? await resolveJwtSession(auth, db, credential.value)
-      : await resolveBetterAuthSession(auth, c.req.raw.headers)
+    const resolved =
+      credential.type === "jwt"
+        ? await resolveJwtSession(auth, db, credential.value)
+        : await resolveBetterAuthSession(auth, c.req.raw.headers)
 
     if (!resolved) {
       if (required) throw ApiError.unauthorized()

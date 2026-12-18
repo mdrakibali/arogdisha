@@ -13,6 +13,9 @@
   ],
   "scripts": {
     "build": "turbo run build",
+    "deploy:web": "npm run deploy --workspace=@arogdisha/web",
+    "deploy:admin": "npm run deploy --workspace=@arogdisha/admin",
+    "deploy:api": "npm run deploy --workspace=@arogdisha/api",
     "dev": "turbo run dev --parallel",
     "dev:web": "turbo run dev --filter=@arogdisha/web",
     "dev:admin": "turbo run dev --filter=@arogdisha/admin",

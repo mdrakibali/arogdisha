@@ -9,7 +9,12 @@ import { eq } from "drizzle-orm"
 import type { Database } from "../../db"
 import * as schema from "../../db/schema"
 import type { Bindings } from "../../types/env"
-import { isDeployedAuth, isTrustedAuthRedirect, resolveAuthOrigin, resolveTrustedOrigins } from "./auth.config"
+import {
+  isDeployedAuth,
+  isTrustedAuthRedirect,
+  resolveAuthOrigin,
+  resolveTrustedOrigins,
+} from "./auth.config"
 
 export const AUTH_BASE_PATH = "/api/auth"
 export const JWT_LIFETIME_SECONDS = 300
@@ -22,10 +27,14 @@ export function createAuth(env: Bindings, db: Database) {
   const trustedOrigins = resolveTrustedOrigins(env)
 
   if ((deployed || secret) && (!secret || secret.length < 32)) {
-    throw new Error("[Auth] BETTER_AUTH_SECRET must contain at least 32 characters.")
+    throw new Error(
+      "[Auth] BETTER_AUTH_SECRET must contain at least 32 characters.",
+    )
   }
   if (Boolean(env.GOOGLE_CLIENT_ID) !== Boolean(env.GOOGLE_CLIENT_SECRET)) {
-    throw new Error("[Auth] Both Google OAuth credentials are required together.")
+    throw new Error(
+      "[Auth] Both Google OAuth credentials are required together.",
+    )
   }
 
   return betterAuth({
@@ -51,12 +60,23 @@ export function createAuth(env: Bindings, db: Database) {
       before: createAuthMiddleware(async (ctx) => {
         if (ctx.path !== "/sign-in/social") return
         if (ctx.body?.scopes?.length) {
-          throw new APIError("BAD_REQUEST", { message: "Custom OAuth scopes are disabled." })
+          throw new APIError("BAD_REQUEST", {
+            message: "Custom OAuth scopes are disabled.",
+          })
         }
-        for (const name of ["callbackURL", "errorCallbackURL", "newUserCallbackURL"]) {
+        for (const name of [
+          "callbackURL",
+          "errorCallbackURL",
+          "newUserCallbackURL",
+        ]) {
           const target: unknown = ctx.body?.[name]
-          if (typeof target === "string" && !isTrustedAuthRedirect(target, baseURL, trustedOrigins)) {
-            throw new APIError("FORBIDDEN", { message: "Invalid OAuth callback URL." })
+          if (
+            typeof target === "string" &&
+            !isTrustedAuthRedirect(target, baseURL, trustedOrigins)
+          ) {
+            throw new APIError("FORBIDDEN", {
+              message: "Invalid OAuth callback URL.",
+            })
           }
         }
       }),
@@ -66,9 +86,16 @@ export function createAuth(env: Bindings, db: Database) {
       accountLinking: { enabled: false },
     },
     disabledPaths: [
-      "/update-user", "/change-email", "/delete-user", "/delete-user/callback",
-      "/link-social", "/unlink-account", "/get-access-token", "/refresh-token",
-      "/account-info", "/list-accounts",
+      "/update-user",
+      "/change-email",
+      "/delete-user",
+      "/delete-user/callback",
+      "/link-social",
+      "/unlink-account",
+      "/get-access-token",
+      "/refresh-token",
+      "/account-info",
+      "/list-accounts",
     ],
     plugins: [
       bearer({ requireSignature: true }),
@@ -144,8 +171,11 @@ export function createAuth(env: Bindings, db: Database) {
       session: {
         create: {
           before: async (session) => {
-            const [user] = await db.select({ status: schema.users.status })
-              .from(schema.users).where(eq(schema.users.id, session.userId)).limit(1)
+            const [user] = await db
+              .select({ status: schema.users.status })
+              .from(schema.users)
+              .where(eq(schema.users.id, session.userId))
+              .limit(1)
             if (user?.status !== "ACTIVE") throw new APIError("FORBIDDEN")
           },
         },

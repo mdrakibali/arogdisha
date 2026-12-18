@@ -16,7 +16,10 @@ export function getCredential(c: Context<AppContext>) {
     const match = /^Bearer ([^\s,]+)$/i.exec(authorization)
     if (!match) throw ApiError.unauthorized()
     const value = match[1]
-    return { type: value.split(".").length === 3 ? "jwt" : "bearer", value } as const
+    return {
+      type: value.split(".").length === 3 ? "jwt" : "bearer",
+      value,
+    } as const
   }
   if (cookie || secureCookie) return { type: "cookie" } as const
   return null
@@ -25,8 +28,11 @@ export function getCredential(c: Context<AppContext>) {
 export function requireCookieWriteOrigin(c: Context<AppContext>) {
   if (["GET", "HEAD", "OPTIONS"].includes(c.req.method)) return
   const origin = c.req.header("origin")
-  if (!origin || (origin !== resolveAuthOrigin(c.env ?? {}) &&
-    !resolveTrustedOrigins(c.env).includes(origin))) {
+  if (
+    !origin ||
+    (origin !== resolveAuthOrigin(c.env ?? {}) &&
+      !resolveTrustedOrigins(c.env).includes(origin))
+  ) {
     throw ApiError.forbidden()
   }
 }

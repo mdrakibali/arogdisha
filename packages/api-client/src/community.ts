@@ -83,8 +83,13 @@ export function createCommunityClient(config: ApiClientConfig) {
         body,
       }),
 
-    getMyReviews: (params: { page?: number; limit?: number; status?: ReviewStatus } = {}) =>
-      request(activityPath("/api/v1/me/reviews", params), paginatedEnvelopeOf(MyReviewItemSchema)),
+    getMyReviews: (
+      params: { page?: number; limit?: number; status?: ReviewStatus } = {},
+    ) =>
+      request(
+        activityPath("/api/v1/me/reviews", params),
+        paginatedEnvelopeOf(MyReviewItemSchema),
+      ),
 
     updateMyReview: (id: string, body: ReviewUpdate) =>
       request(
@@ -106,7 +111,13 @@ export function createCommunityClient(config: ApiClientConfig) {
         body,
       }),
 
-    getMyContributions: (params: { page?: number; limit?: number; status?: ContributionStatus } = {}) =>
+    getMyContributions: (
+      params: {
+        page?: number
+        limit?: number
+        status?: ContributionStatus
+      } = {},
+    ) =>
       request(
         activityPath("/api/v1/me/contributions", params),
         paginatedEnvelopeOf(ContributionSummarySchema),

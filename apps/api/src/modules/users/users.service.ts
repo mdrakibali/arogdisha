@@ -13,7 +13,9 @@ import { ApiError } from "../../utils/apiError"
 function safeProfileImage(value: string | null | undefined): string | null {
   if (!value) return null
   const url = URL.parse(value)
-  return url?.protocol === "https:" && !url.username && !url.password ? url.href : null
+  return url?.protocol === "https:" && !url.username && !url.password
+    ? url.href
+    : null
 }
 
 export function toMeUserDto(user: AuthUser): MeUserDto {

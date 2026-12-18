@@ -26,7 +26,11 @@ export function isOriginAllowed(
     return true
   }
 
-  if (appEnv !== "production" && appEnv !== "staging" && DEFAULT_DEV_ORIGINS.includes(origin)) {
+  if (
+    appEnv !== "production" &&
+    appEnv !== "staging" &&
+    DEFAULT_DEV_ORIGINS.includes(origin)
+  ) {
     return true
   }
 

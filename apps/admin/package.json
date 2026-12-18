@@ -5,6 +5,10 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 3001 --strictPort",
     "build": "vite build",
+    "check:cf": "vinext check",
+    "deploy": "vinext-cloudflare deploy",
+    "deploy:preview": "vinext-cloudflare deploy --preview",
+    "deploy:dry-run": "vinext-cloudflare deploy --dry-run",
     "start": "vite preview --host 127.0.0.1 --port 3001 --strictPort",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit -p tsconfig.json"
@@ -19,13 +23,17 @@
     "lucide-react": "^1.87.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
+    "react-server-dom-webpack": "^19.3.1",
     "recharts": "^3.11.3",
     "vinext": "^1.4.7",
     "zod": "^4.1.12"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.2.0",
     "@tailwindcss/vite": "^4.1.0",
+    "@vinext/cloudflare": "^1.5.1",
     "@vitejs/plugin-rsc": "^0.5.41",
+    "cf": "^0.15.0",
     "tailwindcss": "^4.1.0",
     "vite": "^8.0.0"
   }

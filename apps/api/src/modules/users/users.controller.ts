@@ -23,7 +23,11 @@ export const patchMe = catchAsyncWithDb<typeof patchMeRoute>(async (c) => {
   if (!user) throw ApiError.unauthorized()
   if (!db) throw ApiError.internal()
 
-  const updated = await updateCurrentUserProfile(db, user.id, c.req.valid("json"))
+  const updated = await updateCurrentUserProfile(
+    db,
+    user.id,
+    c.req.valid("json"),
+  )
   return sendResponse(c, {
     statusCode: 200,
     message: "প্রোফাইল সফলভাবে হালনাগাদ হয়েছে।",
