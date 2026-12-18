@@ -24,15 +24,22 @@ export function resolveTrustedOrigins(env?: Bindings): string[] {
     }
   }
 
-  return [...origins].filter((origin) => {
+  const httpOrigins = [...origins].filter((origin) => {
     try {
       const url = new URL(origin)
-      return url.origin === origin &&
-        (url.protocol === "https:" || (!isDeployedAuth(env) && url.protocol === "http:"))
+      return (
+        url.origin === origin &&
+        (url.protocol === "https:" ||
+          (!isDeployedAuth(env) && url.protocol === "http:"))
+      )
     } catch {
       return false
     }
   })
+  return [
+    ...httpOrigins,
+    ...parseMobileCallbackUrls(env?.MOBILE_AUTH_CALLBACK_URLS),
+  ]
 }
 
 export function isDeployedAuth(env?: Bindings) {
@@ -40,11 +47,15 @@ export function isDeployedAuth(env?: Bindings) {
 }
 
 export function resolveAuthOrigin(env: Bindings): string {
-  const configured = env.BETTER_AUTH_URL ??
-    (isDeployedAuth(env) ? "" : "http://127.0.0.1:8787")
+  const configured =
+    env.BETTER_AUTH_URL ?? (isDeployedAuth(env) ? "" : "http://127.0.0.1:8787")
   const url = URL.parse(configured)
-  if (!url || url.origin !== configured ||
-    (url.protocol !== "https:" && (isDeployedAuth(env) || url.protocol !== "http:"))) {
+  if (
+    !url ||
+    url.origin !== configured ||
+    (url.protocol !== "https:" &&
+      (isDeployedAuth(env) || url.protocol !== "http:"))
+  ) {
     throw new Error("[Auth] BETTER_AUTH_URL must be an explicit API origin.")
   }
   return url.origin
@@ -59,19 +70,101 @@ export function isSafeInternalRedirect(
   }
 
   const trimmed = target.trim()
-  if (!trimmed.startsWith("/") || trimmed.startsWith("//") || /[\\\r\n\t]/.test(trimmed)) {
+  if (
+    !trimmed.startsWith("/") ||
+    trimmed.startsWith("//") ||
+    /[\\\r\n\t]/.test(trimmed)
+  ) {
     return fallback
   }
 
   return trimmed
 }
 
-export function isTrustedAuthRedirect(value: string, apiOrigin: string, origins: string[]) {
-  if (/[\\\r\n\t]/.test(value)) return false
-  if (value.startsWith("/")) return !value.startsWith("//")
-  const url = URL.parse(value)
-  return Boolean(url && !url.username && !url.password &&
-    (url.origin === apiOrigin || origins.includes(url.origin)))
+function hasControlCharacter(value: string) {
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index)
+    if (code <= 31 || code === 127) return true
+  }
+  return false
 }
 
-export const sessionSecurity = [{ cookieSession: [] }, { bearerSession: [] }, { accessJWT: [] }]
+const ENCODED_PATH_SEPARATOR = /%2[fF]|%5[cC]/
+const RELATIVE_REDIRECT_BASE = "https://redirect.invalid"
+const BLOCKED_REDIRECT_PROTOCOLS = new Set([
+  "javascript:",
+  "data:",
+  "blob:",
+  "file:",
+  "vbscript:",
+])
+
+export function parseMobileCallbackUrls(raw?: string): string[] {
+  if (!raw?.trim()) return []
+  return raw.split(",").map((part) => {
+    const value = part.trim()
+    const url = URL.parse(value)
+    const blocked =
+      !url ||
+      url.username ||
+      url.password ||
+      url.search ||
+      url.hash ||
+      url.protocol === "http:" ||
+      url.protocol === "https:" ||
+      BLOCKED_REDIRECT_PROTOCOLS.has(url.protocol) ||
+      hasControlCharacter(value)
+    if (blocked || !url) {
+      throw new Error(
+        "[Auth] MOBILE_AUTH_CALLBACK_URLS entries must be exact app callback URLs.",
+      )
+    }
+    return url.href
+  })
+}
+
+function isSafeRelativeRedirect(value: string) {
+  if (
+    !value.startsWith("/") ||
+    value.startsWith("//") ||
+    value.includes("\\") ||
+    hasControlCharacter(value)
+  ) {
+    return false
+  }
+  const pathEnd = value.search(/[?#]/)
+  const path = pathEnd === -1 ? value : value.slice(0, pathEnd)
+  if (ENCODED_PATH_SEPARATOR.test(path)) return false
+  return (
+    URL.parse(value, RELATIVE_REDIRECT_BASE)?.origin === RELATIVE_REDIRECT_BASE
+  )
+}
+
+export function isTrustedAuthRedirect(
+  value: string,
+  apiOrigin: string,
+  origins: string[],
+) {
+  if (hasControlCharacter(value) || value.includes("\\")) return false
+  if (value.startsWith("/")) return isSafeRelativeRedirect(value)
+  const url = URL.parse(value)
+  if (
+    !url ||
+    url.username ||
+    url.password ||
+    BLOCKED_REDIRECT_PROTOCOLS.has(url.protocol)
+  )
+    return false
+  if (url.protocol === "http:" || url.protocol === "https:") {
+    return url.origin === apiOrigin || origins.includes(url.origin)
+  }
+  return origins.includes(url.href)
+}
+
+const emptySecurityScopes: string[] = []
+
+export const sessionSecurity: Array<Record<string, string[]>> = [
+  { cookieSession: emptySecurityScopes },
+  { bearerSession: emptySecurityScopes },
+  { accessJWT: emptySecurityScopes },
+]

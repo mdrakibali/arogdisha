@@ -37,6 +37,7 @@ export interface Bindings {
   GOOGLE_CLIENT_SECRET?: string
   WEB_APP_URL?: string
   ADMIN_APP_URL?: string
+  MOBILE_AUTH_CALLBACK_URLS?: string
 }
 
 export interface Variables {
