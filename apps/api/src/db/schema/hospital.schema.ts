@@ -13,6 +13,7 @@ import {
 import { facilityTypeEnum } from "./enums"
 import { healthcareFacilities } from "./facilities.schema"
 import { informationSources } from "./geography.schema"
+import { files } from "./storage.schema"
 
 export const hospitalDepartments = pgTable(
   "hospital_departments",
@@ -87,6 +88,10 @@ export const hospitalVisitorSteps = pgTable(
     stepNumber: integer("step_number").notNull(),
     title: text("title").notNull(),
     description: text("description").notNull(),
+    photoFileId: uuid("photo_file_id").references(() => files.id, {
+      onDelete: "set null",
+    }),
+    imageAlt: text("image_alt"),
     sortOrder: integer("sort_order").notNull().default(0),
   },
   (table) => [

@@ -41,11 +41,11 @@ async function runSeed() {
       await tx
         .insert(specialties)
         .values([
-          { slug: "medicine", name: "মেডিসিন" },
-          { slug: "gynecology", name: "গাইনি ও প্রসূতি" },
-          { slug: "pediatrics", name: "শিশু রোগ" },
-          { slug: "cardiology", name: "হৃদরোগ" },
-          { slug: "orthopedics", name: "অর্থোপেডিকস" },
+          { slug: "medicine", name: "মেডিসিন", iconName: "stethoscope" },
+          { slug: "gynecology", name: "গাইনি ও প্রসূতি", iconName: "baby" },
+          { slug: "pediatrics", name: "শিশু রোগ", iconName: "smile" },
+          { slug: "cardiology", name: "হৃদরোগ", iconName: "heart-pulse" },
+          { slug: "orthopedics", name: "অর্থোপেডিকস", iconName: "bone" },
         ])
         .onConflictDoNothing({ target: specialties.slug })
 

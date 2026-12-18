@@ -81,6 +81,23 @@ export const ADMIN_SPECIALTY_OPTIONS = [
   { value: "orthopedics", label: "অর্থোপেডিকস" },
 ] as const
 
+export const ADMIN_SPECIALTY_ICON_OPTIONS = [
+  { value: "stethoscope", label: "স্টেথোস্কোপ (মেডিসিন)" },
+  { value: "heart-pulse", label: "হৃদস্পন্দন (হৃদরোগ)" },
+  { value: "baby", label: "শিশু ও মাতৃসেবা (গাইনি/শিশু)" },
+  { value: "bone", label: "অস্থি ও জোড়া (অর্থোপেডিকস)" },
+  { value: "brain", label: "স্নায়ু ও মস্তিষ্ক (নিউরোলজি)" },
+  { value: "eye", label: "চক্ষু (অপথ্যালমোলজি)" },
+  { value: "activity", label: "জরুরি ও ইনটেনসিভ কেয়ার" },
+  { value: "pill", label: "সাধারণ চিকিৎসা ও ওষুধ" },
+] as const
+
+export const ADMIN_TEST_CATEGORY_OPTIONS = [
+  { value: "blood", label: "রক্ত ও প্যাথলজি (Blood)" },
+  { value: "imaging", label: "ইমেজিং ও রেডিওলজি (Imaging)" },
+  { value: "other", label: "অন্যান্য পরীক্ষা (Other)" },
+] as const
+
 export const ADMIN_MEDICAL_TEST_OPTIONS = [
   { value: "cbc", label: "সম্পূর্ণ রক্ত পরীক্ষা (CBC)" },
   { value: "ecg", label: "ইসিজি (ECG)" },

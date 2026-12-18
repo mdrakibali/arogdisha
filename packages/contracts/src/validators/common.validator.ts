@@ -37,6 +37,8 @@ export const SpecialtyItemSchema = z
     id: z.string().min(1),
     slug: z.string().min(1),
     name: z.string().min(1),
+    iconName: z.string().nullable().optional(),
+    description: z.string().nullable().optional(),
   })
   .strict()
 

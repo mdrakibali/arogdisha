@@ -24,8 +24,15 @@ describe("@arogdisha/api R2 storage utilities", () => {
     })
   })
 
-  it("rejects unsafe MIME types (e.g. SVG/HTML) and oversized files", () => {
+  it("rejects unsafe MIME types (e.g. SVG by default / HTML) and allows SVG only when explicitly enabled", () => {
     expect(() => validateR2Upload("image/svg+xml", 512)).toThrow()
+    expect(
+      validateR2Upload("image/svg+xml", 512, { allowSvg: true }),
+    ).toEqual({
+      mimeType: "image/svg+xml",
+      extension: "svg",
+      sizeBytes: 512,
+    })
     expect(() => validateR2Upload("text/html", 512)).toThrow()
     expect(() =>
       validateR2Upload("image/png", MAX_R2_UPLOAD_BYTES + 1),

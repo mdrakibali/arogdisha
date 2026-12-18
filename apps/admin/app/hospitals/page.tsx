@@ -10,7 +10,7 @@ const ADMIN_HOSPITAL_ROWS: readonly AdminDirectoryRow[] = [
     codeOrMeta: "DGHS-THK-250",
     status: "registry-matched",
     statusLabel: "রেজিস্ট্রি মিলিত",
-    editHref: "/verification",
+    editHref: "/hospitals/hosp-thakurgaon-250",
   },
 ]
 
@@ -33,8 +33,8 @@ export default function AdminHospitalsPage() {
         nameColumnLabel="হাসপাতাল"
         areaColumnLabel="এলাকা"
         codeColumnLabel="রেজিস্ট্রি কোড"
-        addLabel="যাচাইকরণ কিউ"
-        addHref="/verification"
+        addLabel="হাসপাতাল যোগ করুন"
+        addHref="/hospitals/new"
         rows={ADMIN_HOSPITAL_ROWS}
       />
     </div>

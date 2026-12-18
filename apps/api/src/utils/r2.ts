@@ -22,13 +22,20 @@ const ALLOWED_MIME_TO_EXT: Record<string, string> = {
 export function validateR2Upload(
   mimeType: string,
   sizeBytes: number,
+  options?: { allowSvg?: boolean },
 ): UploadValidationResult {
   const normalizedMime = mimeType.toLowerCase().trim()
-  const extension = ALLOWED_MIME_TO_EXT[normalizedMime]
+  const extension =
+    ALLOWED_MIME_TO_EXT[normalizedMime] ??
+    (options?.allowSvg && normalizedMime === "image/svg+xml"
+      ? "svg"
+      : undefined)
 
   if (!extension) {
     throw ApiError.badRequest(
-      "শুধুমাত্র JPG, PNG, WebP ছবি অথবা PDF ফাইল আপলোড করা যাবে।",
+      options?.allowSvg
+        ? "শুধুমাত্র JPG, PNG, WebP, SVG ছবি অথবা PDF ফাইল আপলোড করা যাবে।"
+        : "শুধুমাত্র JPG, PNG, WebP ছবি অথবা PDF ফাইল আপলোড করা যাবে।",
     )
   }
 

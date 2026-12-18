@@ -11,7 +11,7 @@ const MEDICAL_TEST_ROWS: readonly AdminDirectoryRow[] =
     codeOrMeta: item.value,
     status: "verified",
     statusLabel: "সক্রিয়",
-    editHref: "/test-prices/new",
+    editHref: `/medical-tests/${item.value}`,
   }))
 
 export default function AdminMedicalTestsPage() {
@@ -33,8 +33,8 @@ export default function AdminMedicalTestsPage() {
         nameColumnLabel="টেস্টের নাম"
         areaColumnLabel="পরিধি"
         codeColumnLabel="স্লাগ"
-        addLabel="মূল্য যোগ করুন"
-        addHref="/test-prices/new"
+        addLabel="টেস্ট যোগ করুন"
+        addHref="/medical-tests/new"
         rows={MEDICAL_TEST_ROWS}
       />
     </div>

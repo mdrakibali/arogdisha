@@ -1,5 +1,5 @@
 {
-  "id": "4c896502-597f-426f-9deb-24be91cde370",
+  "id": "7dcdf071-5674-482f-8b2c-c5b488df7fe8",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -2467,6 +2467,18 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
+        },
+        "icon_name": {
+          "name": "icon_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {},
@@ -3268,6 +3280,18 @@
           "primaryKey": false,
           "notNull": true
         },
+        "photo_file_id": {
+          "name": "photo_file_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "image_alt": {
+          "name": "image_alt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "sort_order": {
           "name": "sort_order",
           "type": "integer",
@@ -3278,6 +3302,19 @@
       },
       "indexes": {},
       "foreignKeys": {
+        "hospital_visitor_steps_photo_file_id_files_id_fk": {
+          "name": "hospital_visitor_steps_photo_file_id_files_id_fk",
+          "tableFrom": "hospital_visitor_steps",
+          "tableTo": "files",
+          "columnsFrom": [
+            "photo_file_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
         "hospital_visitor_steps_facility_fk": {
           "name": "hospital_visitor_steps_facility_fk",
           "tableFrom": "hospital_visitor_steps",

@@ -29,6 +29,8 @@ export const specialties = pgTable("specialties", {
   id: uuid("id").primaryKey().defaultRandom(),
   slug: text("slug").notNull().unique(),
   name: text("name").notNull(),
+  iconName: text("icon_name"),
+  description: text("description"),
 })
 
 export const doctors = pgTable(

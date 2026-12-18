@@ -272,6 +272,8 @@ CREATE TABLE "specialties" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"slug" text NOT NULL,
 	"name" text NOT NULL,
+	"icon_name" text,
+	"description" text,
 	CONSTRAINT "specialties_slug_unique" UNIQUE("slug")
 );
 --> statement-breakpoint
@@ -370,6 +372,8 @@ CREATE TABLE "hospital_visitor_steps" (
 	"step_number" integer NOT NULL,
 	"title" text NOT NULL,
 	"description" text NOT NULL,
+	"photo_file_id" uuid,
+	"image_alt" text,
 	"sort_order" integer DEFAULT 0 NOT NULL,
 	CONSTRAINT "hospital_visitor_steps_type_chk" CHECK ("hospital_visitor_steps"."facility_type" = 'hospital')
 );
@@ -441,6 +445,7 @@ ALTER TABLE "locations" ADD CONSTRAINT "locations_upazila_id_upazilas_id_fk" FOR
 ALTER TABLE "hospital_departments" ADD CONSTRAINT "hospital_departments_facility_fk" FOREIGN KEY ("facility_id","facility_type") REFERENCES "public"."healthcare_facilities"("id","facility_type") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "hospital_fees" ADD CONSTRAINT "hospital_fees_source_id_information_sources_id_fk" FOREIGN KEY ("source_id") REFERENCES "public"."information_sources"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "hospital_fees" ADD CONSTRAINT "hospital_fees_facility_fk" FOREIGN KEY ("facility_id","facility_type") REFERENCES "public"."healthcare_facilities"("id","facility_type") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "hospital_visitor_steps" ADD CONSTRAINT "hospital_visitor_steps_photo_file_id_files_id_fk" FOREIGN KEY ("photo_file_id") REFERENCES "public"."files"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "hospital_visitor_steps" ADD CONSTRAINT "hospital_visitor_steps_facility_fk" FOREIGN KEY ("facility_id","facility_type") REFERENCES "public"."healthcare_facilities"("id","facility_type") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "moderation_decisions" ADD CONSTRAINT "moderation_decisions_moderator_user_id_users_id_fk" FOREIGN KEY ("moderator_user_id") REFERENCES "public"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "files" ADD CONSTRAINT "files_uploaded_by_user_id_users_id_fk" FOREIGN KEY ("uploaded_by_user_id") REFERENCES "public"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
