@@ -9,6 +9,7 @@ import {
   upazilas,
 } from "./schema"
 import { seedPhase06SampleFixtures } from "./seed-fixtures"
+import { seedPhase07SampleFixtures } from "./seed-phase07-fixtures"
 
 async function runSeed() {
   const appEnv = process.env.APP_ENV ?? process.env.NODE_ENV ?? "development"
@@ -89,6 +90,7 @@ async function runSeed() {
         .onConflictDoNothing()
 
       await seedPhase06SampleFixtures(tx)
+      await seedPhase07SampleFixtures(tx)
     })
 
     console.info("[db:seed] Development reference seed completed.")

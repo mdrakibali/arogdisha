@@ -88,10 +88,96 @@ export const PublicFacilityDetailSchema = z
 export const SearchResultItemSchema = z
   .object({
     id: z.string().min(1),
-    entityType: z.enum(["hospital", "clinic_diagnostic", "doctor", "test"]),
+    entityType: z.enum([
+      "hospital",
+      "clinic_diagnostic",
+      "doctor",
+      "test",
+      "blood_bank",
+      "pharmacy",
+      "ambulance",
+      "emergency",
+    ]),
     title: z.string().min(1),
     subtitle: z.string().nullable(),
     slug: z.string().min(1),
     upazila: z.string().nullable(),
+  })
+  .strict()
+
+export const BloodBankServiceFeeItemSchema = z
+  .object({
+    id: z.string().min(1),
+    serviceName: z.string().min(1),
+    serviceFeeBdt: z.string().nullable(),
+    sourceName: z.string().nullable(),
+    lastVerifiedAt: z.iso.datetime().nullable(),
+    isStale: z.boolean(),
+  })
+  .strict()
+
+export const AmbulanceSummarySchema = z
+  .object({
+    id: z.string().min(1),
+    slug: z.string().min(1),
+    name: z.string().min(1),
+    upazilaSlug: z.string().min(1),
+    upazilaName: z.string().min(1),
+    address: z.string().nullable(),
+    phonePrimary: z.string().nullable(),
+    phoneSecondary: z.string().nullable(),
+    vehicleType: z.string().nullable(),
+    coverageArea: z.string().nullable(),
+    publishedFareBdt: z.string().nullable(),
+    verificationStatus: VerificationStatusSchema,
+    sourceName: z.string().nullable(),
+    lastVerifiedAt: z.iso.datetime().nullable(),
+    isStale: z.boolean(),
+  })
+  .strict()
+
+export const AmbulanceFareItemSchema = z
+  .object({
+    ambulanceId: z.string().min(1),
+    ambulanceName: z.string().min(1),
+    vehicleType: z.string().nullable(),
+    coverageArea: z.string().nullable(),
+    publishedFareBdt: z.string().nullable(),
+    fareNote: z.string(),
+    sourceName: z.string().nullable(),
+    lastVerifiedAt: z.iso.datetime().nullable(),
+    isStale: z.boolean(),
+  })
+  .strict()
+
+export const EmergencyContactItemSchema = z
+  .object({
+    id: z.string().min(1),
+    upazilaSlug: z.string().nullable(),
+    upazilaName: z.string().nullable(),
+    title: z.string().min(1),
+    phone: z.string().min(1),
+    category: z.string().min(1),
+    is247: z.boolean(),
+    sourceName: z.string().nullable(),
+    lastVerifiedAt: z.iso.datetime().nullable(),
+    isStale: z.boolean(),
+  })
+  .strict()
+
+export const HomeSummarySchema = z
+  .object({
+    counts: z.object({
+      hospitals: z.number().int().nonnegative(),
+      clinics: z.number().int().nonnegative(),
+      doctors: z.number().int().nonnegative(),
+      bloodBanks: z.number().int().nonnegative(),
+      pharmacies: z.number().int().nonnegative(),
+      ambulances: z.number().int().nonnegative(),
+      tests: z.number().int().nonnegative(),
+      emergencyContacts: z.number().int().nonnegative(),
+    }),
+    upazilas: z.array(UpazilaItemSchema),
+    featuredEmergencyContacts: z.array(EmergencyContactItemSchema),
   })
   .strict()

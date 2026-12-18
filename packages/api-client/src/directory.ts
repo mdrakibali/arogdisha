@@ -1,8 +1,13 @@
 import {
+  AmbulanceFareItemSchema,
+  AmbulanceSummarySchema,
+  BloodBankServiceFeeItemSchema,
   DoctorChamberSummarySchema,
   DoctorDetailSchema,
   DoctorSummarySchema,
+  EmergencyContactItemSchema,
   FacilityServiceItemSchema,
+  HomeSummarySchema,
   HospitalDepartmentItemSchema,
   HospitalFeeItemSchema,
   MedicalTestCatalogItemSchema,
@@ -187,9 +192,91 @@ export function createDirectoryClient(config: ApiClientConfig) {
         paginatedEnvelopeOf(TestPriceComparisonRowSchema),
       ),
 
+    getBloodBanks: (params?: DirectoryListParams) =>
+      request(
+        `/api/v1/blood-banks${buildQuery({ ...params })}`,
+        paginatedEnvelopeOf(PublicFacilityDetailSchema),
+      ),
+
+    getBloodBankBySlug: (slug: string) =>
+      request(
+        `/api/v1/blood-banks/${encodeURIComponent(slug)}`,
+        envelopeOf(PublicFacilityDetailSchema),
+      ),
+
+    getBloodBankServices: (id: string) =>
+      request(
+        `/api/v1/blood-banks/${encodeURIComponent(id)}/services`,
+        envelopeOf(z.array(FacilityServiceItemSchema)),
+      ),
+
+    getBloodBankFees: (id: string) =>
+      request(
+        `/api/v1/blood-banks/${encodeURIComponent(id)}/fees`,
+        envelopeOf(z.array(BloodBankServiceFeeItemSchema)),
+      ),
+
+    getPharmacies: (params?: DirectoryListParams) =>
+      request(
+        `/api/v1/pharmacies${buildQuery({ ...params })}`,
+        paginatedEnvelopeOf(PublicFacilityDetailSchema),
+      ),
+
+    getPharmacyBySlug: (slug: string) =>
+      request(
+        `/api/v1/pharmacies/${encodeURIComponent(slug)}`,
+        envelopeOf(PublicFacilityDetailSchema),
+      ),
+
+    getPharmacyServices: (id: string) =>
+      request(
+        `/api/v1/pharmacies/${encodeURIComponent(id)}/services`,
+        envelopeOf(z.array(FacilityServiceItemSchema)),
+      ),
+
+    getAmbulances: (
+      params?: DirectoryListParams & {
+        vehicleType?: string
+        coverageArea?: string
+      },
+    ) =>
+      request(
+        `/api/v1/ambulances${buildQuery({ ...params })}`,
+        paginatedEnvelopeOf(AmbulanceSummarySchema),
+      ),
+
+    getAmbulanceBySlug: (slug: string) =>
+      request(
+        `/api/v1/ambulances/${encodeURIComponent(slug)}`,
+        envelopeOf(AmbulanceSummarySchema),
+      ),
+
+    getAmbulanceFares: (id: string) =>
+      request(
+        `/api/v1/ambulances/${encodeURIComponent(id)}/fares`,
+        envelopeOf(z.array(AmbulanceFareItemSchema)),
+      ),
+
+    getEmergencyContacts: (params?: { category?: string; upazila?: string }) =>
+      request(
+        `/api/v1/emergency/contacts${buildQuery(params)}`,
+        envelopeOf(z.array(EmergencyContactItemSchema)),
+      ),
+
+    getHomeSummary: () =>
+      request("/api/v1/home", envelopeOf(HomeSummarySchema)),
+
     search: (params: {
       q: string
-      type?: "hospital" | "clinic_diagnostic" | "doctor" | "test"
+      type?:
+        | "hospital"
+        | "clinic_diagnostic"
+        | "doctor"
+        | "test"
+        | "blood_bank"
+        | "pharmacy"
+        | "ambulance"
+        | "emergency"
       upazila?: string
       limit?: number
     }) =>

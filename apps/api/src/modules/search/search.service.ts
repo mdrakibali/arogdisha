@@ -3,8 +3,10 @@ import { and, asc, eq, exists, ilike, isNull, or, sql } from "drizzle-orm"
 
 import type { Database } from "../../db/client"
 import {
+  ambulanceServices,
   doctorChambers,
   doctors,
+  emergencyContacts,
   healthcareFacilities,
   locations,
   medicalTests,
@@ -30,13 +32,29 @@ export async function searchDirectory(
 
   const shouldSearchHospitals = !query.type || query.type === "hospital"
   const shouldSearchClinics = !query.type || query.type === "clinic_diagnostic"
+  const shouldSearchBloodBanks = !query.type || query.type === "blood_bank"
+  const shouldSearchPharmacies = !query.type || query.type === "pharmacy"
   const shouldSearchDoctors = !query.type || query.type === "doctor"
   const shouldSearchTests = !query.type || query.type === "test"
+  const shouldSearchAmbulances = !query.type || query.type === "ambulance"
+  const shouldSearchEmergency = !query.type || query.type === "emergency"
 
-  if (shouldSearchHospitals || shouldSearchClinics) {
-    const facilityTypes: ("hospital" | "clinic_diagnostic")[] = []
+  if (
+    shouldSearchHospitals ||
+    shouldSearchClinics ||
+    shouldSearchBloodBanks ||
+    shouldSearchPharmacies
+  ) {
+    const facilityTypes: (
+      | "hospital"
+      | "clinic_diagnostic"
+      | "blood_bank"
+      | "pharmacy"
+    )[] = []
     if (shouldSearchHospitals) facilityTypes.push("hospital")
     if (shouldSearchClinics) facilityTypes.push("clinic_diagnostic")
+    if (shouldSearchBloodBanks) facilityTypes.push("blood_bank")
+    if (shouldSearchPharmacies) facilityTypes.push("pharmacy")
 
     const conditions = [
       eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
@@ -53,8 +71,9 @@ export async function searchDirectory(
     } else {
       conditions.push(
         or(
-          eq(healthcareFacilities.facilityType, "hospital"),
-          eq(healthcareFacilities.facilityType, "clinic_diagnostic"),
+          ...facilityTypes.map((ft) =>
+            eq(healthcareFacilities.facilityType, ft),
+          ),
         )!,
       )
     }
@@ -80,16 +99,14 @@ export async function searchDirectory(
       .limit(perGroupLimit)
 
     for (const row of rows) {
-      if (row.entityType === "hospital" || row.entityType === "clinic_diagnostic") {
-        results.push({
-          id: row.id,
-          entityType: row.entityType,
-          title: row.title,
-          subtitle: row.subtitle,
-          slug: row.slug,
-          upazila: row.upazila,
-        })
-      }
+      results.push({
+        id: row.id,
+        entityType: row.entityType,
+        title: row.title,
+        subtitle: row.subtitle,
+        slug: row.slug,
+        upazila: row.upazila,
+      })
     }
   }
 
@@ -177,6 +194,83 @@ export async function searchDirectory(
         subtitle: row.subtitle,
         slug: row.slug,
         upazila: null,
+      })
+    }
+  }
+
+  if (shouldSearchAmbulances) {
+    const ambConditions = [
+      eq(ambulanceServices.publicationStatus, "PUBLISHED"),
+      isNull(ambulanceServices.deletedAt),
+      or(
+        ilike(ambulanceServices.name, pattern),
+        ilike(sql`coalesce(${ambulanceServices.coverageArea}, '')`, pattern),
+        ilike(ambulanceServices.slug, pattern),
+      ),
+    ]
+    if (query.upazila) {
+      ambConditions.push(eq(upazilas.slug, query.upazila))
+    }
+
+    const rows = await db
+      .select({
+        id: ambulanceServices.id,
+        title: ambulanceServices.name,
+        subtitle: ambulanceServices.coverageArea,
+        slug: ambulanceServices.slug,
+        upazila: upazilas.slug,
+      })
+      .from(ambulanceServices)
+      .innerJoin(upazilas, eq(ambulanceServices.upazilaId, upazilas.id))
+      .where(and(...ambConditions))
+      .orderBy(asc(ambulanceServices.name))
+      .limit(perGroupLimit)
+
+    for (const row of rows) {
+      results.push({
+        id: row.id,
+        entityType: "ambulance",
+        title: row.title,
+        subtitle: row.subtitle,
+        slug: row.slug,
+        upazila: row.upazila,
+      })
+    }
+  }
+
+  if (shouldSearchEmergency) {
+    const emConditions = [
+      or(
+        ilike(emergencyContacts.title, pattern),
+        ilike(emergencyContacts.phone, pattern),
+        ilike(emergencyContacts.category, pattern),
+      ),
+    ]
+    if (query.upazila) {
+      emConditions.push(eq(upazilas.slug, query.upazila))
+    }
+
+    const rows = await db
+      .select({
+        id: emergencyContacts.id,
+        title: emergencyContacts.title,
+        subtitle: emergencyContacts.phone,
+        upazila: upazilas.slug,
+      })
+      .from(emergencyContacts)
+      .leftJoin(upazilas, eq(emergencyContacts.upazilaId, upazilas.id))
+      .where(and(...emConditions))
+      .orderBy(asc(emergencyContacts.title))
+      .limit(perGroupLimit)
+
+    for (const row of rows) {
+      results.push({
+        id: row.id,
+        entityType: "emergency",
+        title: row.title,
+        subtitle: row.subtitle,
+        slug: row.id,
+        upazila: row.upazila ?? null,
       })
     }
   }

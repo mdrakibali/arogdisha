@@ -38,7 +38,12 @@ export {
   DoctorSummarySchema,
 } from "./validators/doctor.validator"
 export {
+  AmbulanceFareItemSchema,
+  AmbulanceSummarySchema,
+  BloodBankServiceFeeItemSchema,
+  EmergencyContactItemSchema,
   FacilityServiceItemSchema,
+  HomeSummarySchema,
   HospitalDepartmentItemSchema,
   HospitalFeeItemSchema,
   PublicFacilityDetailSchema,
@@ -88,7 +93,12 @@ export type {
   DoctorSummary,
 } from "./types/doctor.type"
 export type {
+  AmbulanceFareItem,
+  AmbulanceSummary,
+  BloodBankServiceFeeItem,
+  EmergencyContactItem,
   FacilityServiceItem,
+  HomeSummary,
   HospitalDepartmentItem,
   HospitalFeeItem,
   PublicFacilityDetail,

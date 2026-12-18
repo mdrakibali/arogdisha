@@ -4,15 +4,15 @@
 
 | Web Route | Data Source / Planned API | Auth |
 | --- | --- | --- |
-| `/`, `/search` | `GET /api/v1/search`, `GET /api/v1/clinics`, `GET /api/v1/doctors` | Public |
+| `/`, `/search` | `GET /api/v1/home`, `GET /api/v1/search`, `GET /api/v1/clinics`, `GET /api/v1/doctors` | Public |
 | `/hospitals`, `/hospital-guide` | `GET /api/v1/hospital`, `/hospital/departments`, `/hospital/services`, `/hospital/fees`, `/hospital/doctors`, `/hospital/contacts` | Public |
 | `/doctors`, `/doctors/[slug]` | `GET /api/v1/doctors`, `GET /api/v1/doctors/:slug`, `GET /api/v1/doctors/:id/chambers` | Public |
 | `/clinics`, `/clinics/[slug]` | `GET /api/v1/clinics`, `GET /api/v1/clinics/:slug`, `/clinics/:id/doctors`, `/chambers`, `/services`, `/tests` | Public |
 | `/test-prices`, `/test-prices/[slug]` | `GET /api/v1/tests`, `GET /api/v1/tests/:slug`, `/tests/:id/prices`, `/tests/:id/facilities` | Public |
-| `/blood-banks`, `/blood-banks/[slug]` | `GET /api/v1/facilities?type=blood_bank` (fees only) | Public |
-| `/ambulances`, `/ambulances/[slug]` | `GET /api/v1/ambulances`, `/ambulances/:slug` | Public |
-| `/pharmacies`, `/pharmacies/[slug]` | `GET /api/v1/facilities?type=pharmacy` | Public |
-| `/emergency`, `/help` | `GET /api/v1/emergency-contacts` | Public |
+| `/blood-banks`, `/blood-banks/[slug]` | `GET /api/v1/blood-banks`, `/blood-banks/:slug`, `/blood-banks/:id/services`, `/blood-banks/:id/fees` | Public |
+| `/ambulances`, `/ambulances/[slug]` | `GET /api/v1/ambulances`, `/ambulances/:slug`, `/ambulances/:id/fares` | Public |
+| `/pharmacies`, `/pharmacies/[slug]` | `GET /api/v1/pharmacies`, `/pharmacies/:slug`, `/pharmacies/:id/services` *(medicines deferred to R1.5)* | Public |
+| `/emergency`, `/help` | `GET /api/v1/emergency/contacts` | Public |
 | `/contribute/*`, `/corrections` | `POST /api/v1/contributions` | Google Auth |
 | `/account`, `/account/*` | `GET /api/v1/contributions/me`, `GET /api/v1/reviews/me` | Google Auth |
 | `/about`, `/faq`, `/how-it-works`, `/privacy`, `/terms`, `/medical-disclaimer`, `/transparency` | Static editorial content | Public |

@@ -1,13 +1,18 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  AmbulanceFareItemSchema,
+  AmbulanceSummarySchema,
   ApiErrorResponseSchema,
+  BloodBankServiceFeeItemSchema,
   ContributionSummarySchema,
   DoctorSummarySchema,
+  EmergencyContactItemSchema,
   FacilityDirectoryResponseSchema,
   FacilitySummarySchema,
   FacilityTypeSchema,
   HealthResponseSchema,
+  HomeSummarySchema,
   HospitalDepartmentItemSchema,
   HospitalFeeItemSchema,
   PaginationMetaSchema,
@@ -292,6 +297,90 @@ describe("shared API contracts", () => {
         subtitle: "এমবিবিএস",
         slug: "sample-doctor-1",
         upazila: "sadar",
+      }).success,
+    ).toBe(true)
+
+    expect(
+      BloodBankServiceFeeItemSchema.safeParse({
+        id: "bb_fee_1",
+        serviceName: "ব্লাড স্ক্রিনিং ও গ্রুপিং",
+        serviceFeeBdt: null,
+        sourceName: null,
+        lastVerifiedAt: null,
+        isStale: true,
+      }).success,
+    ).toBe(true)
+
+    expect(
+      AmbulanceSummarySchema.safeParse({
+        id: "amb_1",
+        slug: "sample-ambulance-sadar",
+        name: "নমুনা অ্যাম্বুলেন্স সেবা",
+        upazilaSlug: "sadar",
+        upazilaName: "ঠাকুরগাঁও সদর",
+        address: null,
+        phonePrimary: "01700-000012",
+        phoneSecondary: null,
+        vehicleType: "এসি অ্যাম্বুলেন্স",
+        coverageArea: "ঠাকুরগাঁও জেলা",
+        publishedFareBdt: null,
+        verificationStatus: "PENDING",
+        sourceName: null,
+        lastVerifiedAt: null,
+        isStale: true,
+      }).success,
+    ).toBe(true)
+
+    expect(
+      AmbulanceFareItemSchema.safeParse({
+        ambulanceId: "amb_1",
+        ambulanceName: "নমুনা অ্যাম্বুলেন্স সেবা",
+        vehicleType: "এসি অ্যাম্বুলেন্স",
+        coverageArea: "ঠাকুরগাঁও জেলা",
+        publishedFareBdt: "1500.00",
+        fareNote: "প্রকাশিত ভাড়া",
+        sourceName: null,
+        lastVerifiedAt: null,
+        isStale: false,
+      }).success,
+    ).toBe(true)
+
+    expect(
+      EmergencyContactItemSchema.safeParse({
+        id: "em_1",
+        upazilaSlug: null,
+        upazilaName: null,
+        title: "স্বাস্থ্য বাতায়ন",
+        phone: "16263",
+        category: "national_helpline",
+        is247: true,
+        sourceName: null,
+        lastVerifiedAt: null,
+        isStale: true,
+      }).success,
+    ).toBe(true)
+
+    expect(
+      HomeSummarySchema.safeParse({
+        counts: {
+          hospitals: 1,
+          clinics: 2,
+          doctors: 3,
+          bloodBanks: 1,
+          pharmacies: 1,
+          ambulances: 2,
+          tests: 4,
+          emergencyContacts: 2,
+        },
+        upazilas: [
+          {
+            id: "upz_1",
+            slug: "sadar",
+            name: "ঠাকুরগাঁও সদর",
+            district: "ঠাকুরগাঁও",
+          },
+        ],
+        featuredEmergencyContacts: [],
       }).success,
     ).toBe(true)
   })

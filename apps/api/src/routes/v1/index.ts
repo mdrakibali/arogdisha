@@ -1,10 +1,15 @@
 import { OpenAPIHono } from "@hono/zod-openapi"
 
 import { defaultHook } from "../../middleware/defaultHook"
+import ambulancesRouter from "../../modules/ambulances/ambulances.routes"
+import bloodBanksRouter from "../../modules/blood-banks/blood-banks.routes"
 import clinicsRouter from "../../modules/clinics/clinics.routes"
 import doctorsRouter from "../../modules/doctors/doctors.routes"
+import emergencyRouter from "../../modules/emergency/emergency.routes"
 import geographyRouter from "../../modules/geography/geography.routes"
+import homeRouter from "../../modules/home/home.routes"
 import hospitalRouter from "../../modules/hospital/hospital.routes"
+import pharmaciesRouter from "../../modules/pharmacies/pharmacies.routes"
 import searchRouter from "../../modules/search/search.routes"
 import specialtiesRouter from "../../modules/specialties/specialties.routes"
 import testsRouter from "../../modules/tests/tests.routes"
@@ -16,11 +21,16 @@ const v1Router = new OpenAPIHono<AppContext>({ defaultHook })
 
 v1Router.route("/", healthRouter)
 v1Router.route("/me", usersRouter)
+v1Router.route("/home", homeRouter)
 v1Router.route("/upazilas", geographyRouter)
 v1Router.route("/specialties", specialtiesRouter)
 v1Router.route("/hospital", hospitalRouter)
 v1Router.route("/doctors", doctorsRouter)
 v1Router.route("/clinics", clinicsRouter)
+v1Router.route("/blood-banks", bloodBanksRouter)
+v1Router.route("/pharmacies", pharmaciesRouter)
+v1Router.route("/ambulances", ambulancesRouter)
+v1Router.route("/emergency", emergencyRouter)
 v1Router.route("/tests", testsRouter)
 v1Router.route("/search", searchRouter)
 
