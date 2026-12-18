@@ -11,6 +11,7 @@ import {
   EmergencyContactItemSchema,
   FacilityServiceItemSchema,
   HomeSummarySchema,
+  HospitalContactsSchema,
   HospitalDepartmentItemSchema,
   HospitalDetailSchema,
   HospitalFeeItemSchema,
@@ -68,7 +69,8 @@ function buildQuery(
 export interface DirectoryListParams {
   page?: number
   limit?: number
-  search?: string
+  /** Free-text query; the API names this parameter `q`. */
+  q?: string
   sort?: string
   order?: "asc" | "desc"
   upazila?: string
@@ -77,7 +79,8 @@ export interface DirectoryListParams {
 export interface DoctorListParams extends DirectoryListParams {
   specialty?: string
   facilityId?: string
-  weekday?: string
+  /** Weekday filter; the API names this parameter `day`. */
+  day?: string
 }
 
 export interface TestListParams extends DirectoryListParams {
@@ -114,6 +117,9 @@ export function createDirectoryClient(config: ApiClientConfig) {
         "/api/v1/hospital/fees",
         envelopeOf(z.array(HospitalFeeItemSchema)),
       ),
+
+    getHospitalContacts: () =>
+      request("/api/v1/hospital/contacts", envelopeOf(HospitalContactsSchema)),
 
     getHospitalDoctors: (params?: { page?: number; limit?: number }) =>
       request(

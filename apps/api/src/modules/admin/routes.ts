@@ -5,6 +5,9 @@ import { defaultHook } from "../../middleware/defaultHook"
 import type { AppContext } from "../../types/env"
 import adminAuditRouter from "./audit/admin-audit.routes"
 import adminDashboardRouter from "./dashboard/admin-dashboard.routes"
+import adminAmbulancesRouter from "./directory/admin-ambulances.routes"
+import adminCatalogRouter from "./directory/admin-catalog.routes"
+import adminDirectoryDetailRouter from "./directory/admin-directory-detail.routes"
 import adminDoctorsRouter from "./directory/admin-doctors.routes"
 import adminFacilitiesRouter from "./directory/admin-facilities.routes"
 import adminTestsRouter from "./directory/admin-tests.routes"
@@ -23,6 +26,9 @@ adminRouter.route("/audit-events", adminAuditRouter)
 adminRouter.route("/users", adminUsersRouter)
 adminRouter.route("/role-delegations", adminRolesRouter)
 adminRouter.route("/files", adminFilesRouter)
+adminRouter.route("/", adminDirectoryDetailRouter)
+adminRouter.route("/", adminAmbulancesRouter)
+adminRouter.route("/", adminCatalogRouter)
 adminRouter.route("/", adminDoctorsRouter)
 adminRouter.route("/", adminFacilitiesRouter)
 adminRouter.route("/", adminTestsRouter)

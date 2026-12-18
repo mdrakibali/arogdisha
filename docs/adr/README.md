@@ -13,7 +13,7 @@ Records significant architectural and technical decisions made throughout the li
 | `REJECTED` | Evaluated and declined |
 | `SUPERSEDED` | Replaced by a newer ADR |
 
-> Proposed technologies are not marked as `ACCEPTED` until their relevant compatibility validation and formal ADR are completed. ViNext is accepted only for the local Web/Admin build and SSR runtime validated in Phase 04B; Cloudflare deployment remains unverified.
+> Proposed technologies are not marked as `ACCEPTED` until their relevant compatibility validation and formal ADR are completed. ViNext is accepted only for the local Web/Admin build and SSR runtime validated in Phase 04B, and the backend stack (ADR-0002) is accepted as implemented locally; Cloudflare deployment, live Google OAuth, and the external Neon database remain unverified.
 
 ## Index
 
@@ -21,6 +21,7 @@ Records significant architectural and technical decisions made throughout the li
 | --- | --- | --- | --- |
 | [ADR-0000](./ADR-0000-template.md) | ADR Template | `PROPOSED` (Template) | 2026-12-16 |
 | [ADR-0001](./ADR-0001-vinext-web-admin-foundation.md) | Use ViNext for the Web/Admin Foundation | `ACCEPTED` | 2026-12-17 |
+| [ADR-0002](./ADR-0002-backend-stack.md) | Backend Stack for the Arogdisha API | `ACCEPTED` *(implemented locally; deployment unverified)* | 2026-12-18 |
 
 ## Responsible Development Phase
 

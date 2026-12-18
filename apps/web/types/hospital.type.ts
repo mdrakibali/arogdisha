@@ -43,13 +43,6 @@ export interface HospitalContactField {
   readonly href?: string
 }
 
-export interface HospitalExperienceTopic {
-  readonly id: string
-  readonly title: string
-  readonly description: string
-  readonly href: string
-}
-
 export interface HospitalProfileData {
   readonly badge: string
   readonly name: string
@@ -77,5 +70,4 @@ export interface HospitalProfileData {
   readonly visitorSteps: readonly HospitalVisitorStep[]
   readonly buildingFields: readonly HospitalBuildingField[]
   readonly contactFields: readonly HospitalContactField[]
-  readonly experienceTopics: readonly HospitalExperienceTopic[]
 }

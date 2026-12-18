@@ -12,12 +12,18 @@ import {
   upazilas,
 } from "../../../db/schema"
 import { ApiError } from "../../../utils/apiError"
+import {
+  assertNoOverlappingSlots,
+  demoteOtherPrimaryChambers,
+} from "./admin-chamber-rules"
+import { toAdminRecord } from "./admin-response"
 
 export async function createAdminChamber(
   db: Database,
   actorUserId: string,
   input: AdminChamberInput,
 ) {
+  assertNoOverlappingSlots(input.slots)
   return db.transaction(async (tx) => {
     const [upz] = await tx
       .select({ id: upazilas.id })
@@ -80,6 +86,10 @@ export async function createAdminChamber(
 
     if (!created) throw ApiError.internal("চেম্বার তৈরি করা যায়নি।")
 
+    if (created.isPrimary) {
+      await demoteOtherPrimaryChambers(tx, input.doctorId, created.id)
+    }
+
     if (input.slots.length > 0) {
       await tx.insert(doctorChamberSlots).values(
         input.slots.map((slot) => ({
@@ -99,6 +109,6 @@ export async function createAdminChamber(
       entityId: created.id,
     })
 
-    return created
+    return toAdminRecord(created)
   })
 }

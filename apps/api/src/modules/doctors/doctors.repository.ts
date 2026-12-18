@@ -23,6 +23,7 @@ import {
   upazilas,
 } from "../../db/schema"
 import { normalizeSearchQuery, resolveSortColumn } from "../../utils/query"
+import { escapeLikePattern } from "../../utils/like"
 import { publicChamberFacility } from "./chambers.repository"
 import type { DoctorListQuery } from "./doctors.validation"
 
@@ -42,7 +43,7 @@ export function buildPublishedDoctorWhere(
   ]
 
   if (search) {
-    const pattern = `%${search}%`
+    const pattern = `%${escapeLikePattern(search)}%`
     conditions.push(
       or(
         ilike(doctors.fullName, pattern),
@@ -201,6 +202,21 @@ export async function findPublishedDoctorBySlug(db: Database, slug: string) {
     )
     .limit(1)
   return doc
+}
+
+export async function doctorIsPublished(db: Database, doctorId: string) {
+  const [row] = await db
+    .select({ id: doctors.id })
+    .from(doctors)
+    .where(
+      and(
+        eq(doctors.id, doctorId),
+        eq(doctors.publicationStatus, "PUBLISHED"),
+        isNull(doctors.deletedAt),
+      ),
+    )
+    .limit(1)
+  return Boolean(row)
 }
 
 export async function findApprovedDoctorReviews(

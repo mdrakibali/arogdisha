@@ -2,6 +2,8 @@ import {
   AdminAmbulanceInputSchema,
   AdminEmergencyContactInputSchema,
   AdminFacilityInputSchema,
+  AdminFacilityListItemSchema,
+  AdminFacilityListQuerySchema,
   AdminFacilityUpdateSchema,
 } from "@arogdisha/contracts"
 import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi"
@@ -26,9 +28,9 @@ import {
 import {
   archiveAdminFacility,
   createAdminFacility,
-  listAdminFacilities,
   updateAdminFacility,
 } from "./admin-facilities.service"
+import { listAdminFacilities } from "./admin-facilities-read.service"
 
 const adminFacilitiesRouter = new OpenAPIHono<AppContext>({ defaultHook })
 
@@ -41,16 +43,13 @@ const listRoute = createRoute({
   summary: "List healthcare facilities for admin management",
   middleware: [requirePermission("directory:manage")] as const,
   request: {
-    query: z.object({
-      facilityType: z
-        .enum(["hospital", "clinic_diagnostic", "blood_bank", "pharmacy"])
-        .optional(),
-      page: z.coerce.number().int().min(1).default(1),
-      limit: z.coerce.number().int().min(1).max(100).default(20),
-    }),
+    query: AdminFacilityListQuerySchema,
   },
   responses: {
-    200: createPaginatedApiResponseSchema(z.unknown(), "প্রতিষ্ঠান তালিকা"),
+    200: createPaginatedApiResponseSchema(
+      AdminFacilityListItemSchema,
+      "প্রতিষ্ঠান তালিকা",
+    ),
   },
 })
 

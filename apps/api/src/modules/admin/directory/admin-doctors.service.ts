@@ -4,7 +4,7 @@ import type {
   AdminSpecialtyInput,
 } from "@arogdisha/contracts"
 import { generateSlug } from "@arogdisha/utils"
-import { and, asc, desc, eq, isNull, sql } from "drizzle-orm"
+import { and, asc, eq, isNull, sql } from "drizzle-orm"
 
 import type { Database } from "../../../db"
 import {
@@ -14,38 +14,7 @@ import {
   specialties,
 } from "../../../db/schema"
 import { ApiError } from "../../../utils/apiError"
-import {
-  buildPaginationMeta,
-  getPaginationParams,
-} from "../../../utils/paginate"
-
-export async function listAdminDoctors(
-  db: Database,
-  query: { page?: number; limit?: number },
-) {
-  const { page, limit, offset } = getPaginationParams(query)
-  const [countRow] = await db
-    .select({ count: sql<number>`cast(count(*) as int)` })
-    .from(doctors)
-    .where(isNull(doctors.deletedAt))
-
-  const rows = await db
-    .select()
-    .from(doctors)
-    .where(isNull(doctors.deletedAt))
-    .orderBy(desc(doctors.updatedAt))
-    .limit(limit)
-    .offset(offset)
-
-  return {
-    items: rows.map((r) => ({
-      ...r,
-      createdAt: r.createdAt.toISOString(),
-      updatedAt: r.updatedAt.toISOString(),
-    })),
-    meta: buildPaginationMeta(countRow?.count ?? 0, page, limit),
-  }
-}
+import { toAdminRecord } from "./admin-response"
 
 export async function createAdminDoctor(
   db: Database,
@@ -86,7 +55,7 @@ export async function createAdminDoctor(
       entityId: created.id,
     })
 
-    return created
+    return toAdminRecord(created)
   })
 }
 
@@ -151,7 +120,7 @@ export async function updateAdminDoctor(
       entityId: doctorId,
     })
 
-    return updated
+    return toAdminRecord(updated)
   })
 }
 

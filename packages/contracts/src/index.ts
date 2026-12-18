@@ -12,6 +12,27 @@ export {
   AdminTestPriceUpsertSchema,
 } from "./validators/admin-directory.validator"
 export {
+  AdminAmbulanceItemSchema,
+  AdminAmbulanceListQuerySchema,
+  AdminAmbulanceUpdateSchema,
+  AdminArchiveResultSchema,
+  AdminChamberDeactivateResultSchema,
+  AdminChamberItemSchema,
+  AdminChamberSlotItemSchema,
+  AdminChamberUpdateSchema,
+  AdminDoctorDetailSchema,
+  AdminDoctorListItemSchema,
+  AdminDoctorListQuerySchema,
+  AdminFacilityDetailSchema,
+  AdminFacilityListItemSchema,
+  AdminFacilityListQuerySchema,
+  AdminMedicalTestItemSchema,
+  AdminMedicalTestUpdateSchema,
+  AdminSpecialtyItemSchema,
+  AdminSpecialtyRefSchema,
+  AdminSpecialtyUpdateSchema,
+} from "./validators/admin-directory-read.validator"
+export {
   AdminAuditEventItemSchema,
   AdminDashboardSummarySchema,
   AdminFileUploadResponseSchema,
@@ -65,12 +86,14 @@ export {
 } from "./validators/community.validator"
 export {
   ContributeCategorySchema,
+  GoogleMapsUrlSchema,
   MedicalTestCatalogItemSchema,
   PaginationMetaSchema,
   PublicationStatusSchema,
   PublishedReviewItemSchema,
   SpecialtyItemSchema,
   VerificationStatusSchema,
+  isGoogleMapsUrl,
 } from "./validators/common.validator"
 export {
   ContributionStatusSchema,
@@ -120,6 +143,7 @@ export { TestPriceSchema } from "./validators/price.validator"
 export {
   AccountStatusSchema,
   ManagedUserAccountTypeSchema,
+  MeDelegationSchema,
   MeUserDtoSchema,
   PermissionSchema,
   UpdateMeSchema,
@@ -147,8 +171,25 @@ export type {
 } from "./types/doctor.type"
 export type {
   AdminAmbulanceInput,
+  AdminAmbulanceItem,
+  AdminAmbulanceListQuery,
+  AdminAmbulanceUpdate,
+  AdminArchiveResult,
   AdminAuditEventItem,
+  AdminChamberDeactivateResult,
   AdminChamberInput,
+  AdminChamberItem,
+  AdminChamberUpdate,
+  AdminDoctorDetail,
+  AdminDoctorListItem,
+  AdminDoctorListQuery,
+  AdminFacilityDetail,
+  AdminFacilityListItem,
+  AdminFacilityListQuery,
+  AdminMedicalTestItem,
+  AdminMedicalTestUpdate,
+  AdminSpecialtyItem,
+  AdminSpecialtyUpdate,
   AdminDashboardSummary,
   AdminDoctorInput,
   AdminDoctorUpdate,
@@ -211,6 +252,7 @@ export type { HealthResponse, HealthStatus } from "./types/health.type"
 export type { TestPrice } from "./types/price.type"
 export type {
   ManagedUserAccountType,
+  MeDelegation,
   MeUserDto,
   UpdateMeInput,
 } from "./types/user.type"

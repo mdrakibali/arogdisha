@@ -12,7 +12,8 @@ Standardize branching, commits, pull requests, and merge safety across all Arogd
 - **Branches:** `main` is production; `develop` is integration. Branch from synced `origin/develop` (`git fetch origin && git merge --ff-only origin/develop`) using `feature/*`, `fix/*`, `docs/*`, `chore/*`, `refactor/*`, or `test/*` (or the exact requested branch).
 - **Preserve Work:** Inspect `git status` and `git diff` first; preserve all existing unrelated user changes.
 - **Commits & PRs:** Stage only task-related files, use Conventional Commits (`.agents/skills/git-commit/SKILL.md`), push with `-u origin <branch>`, and open/update a PR targeting `develop`.
-- **Merge Gate:** Verify CI checks and approvals via `gh pr view`; merge with `gh pr merge --merge --delete-branch` only when authorized and checks pass; then switch to `develop` and `git pull --ff-only origin develop`.
+- **Task Instructions Win:** An explicit owner instruction for a task (e.g., "do not commit/push/merge without permission") overrides the autonomous branch/commit/push/PR defaults in `AGENTS.md` Section 8.
+- **Merge Gate:** No CI workflow is currently configured (`.github/` was removed in commit `4e703dd`); local `format:check`/`lint`/`typecheck`/`test`/`build` results are the gate. If CI is re-added, verify checks and approvals via `gh pr view`; merge with `gh pr merge --merge --delete-branch` only when authorized and checks pass; then switch to `develop` and `git pull --ff-only origin develop`.
 
 ## Prohibited Practices
 - Working directly on `main` or `develop`.

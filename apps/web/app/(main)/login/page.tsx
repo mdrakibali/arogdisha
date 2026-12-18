@@ -4,8 +4,7 @@ import { LoginCardClient } from "@/components/auth/login-card-client"
 
 export const metadata = {
   title: "আরোগদিশায় প্রবেশ করুন | আরোগদিশা",
-  description:
-    "মতামত, অভিযোগ ও তথ্য সংশোধন জমা দিতে Google অ্যাকাউন্ট দিয়ে প্রবেশ করুন।",
+  description: "মতামত ও তথ্য সংশোধন জমা দিতে Google অ্যাকাউন্ট দিয়ে প্রবেশ করুন।",
 } as const
 
 export default function LoginPage() {

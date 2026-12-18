@@ -9,7 +9,7 @@ description: Arogdisha design tokens and platform-specific presentation boundari
 Preserve visual consistency with Figma Page 1 (`0:1`) and `docs/03-design/DESIGN_SYSTEM.md` using centralized semantic tokens.
 
 ## Mandatory Requirements
-- Define and consume centralized semantic CSS variables (`globals.css` in Phase 04B+):
+- Define and consume centralized semantic CSS variables (`packages/design-tokens/src/globals.css`):
   - `--primary`: `#064E3B` (brand primary, Admin sidebar)
   - `--action`: `#087F5B` (primary CTAs, active accents)
   - `--accent`: `#DDF4E7` (soft emerald highlights/badges)

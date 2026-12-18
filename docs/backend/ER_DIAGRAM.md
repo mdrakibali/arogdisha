@@ -1,7 +1,7 @@
-# Arogdisha Entity-Relationship Diagram (Locked 31-Table MVP)
+# Arogdisha Entity-Relationship Diagram (31 MVP Tables + Better Auth `jwks`)
 
 - **Status:** `LOCKED — Phase 04 Reconciled`
-- **MVP Table Count:** **31 tables** (`medicines`/`medicine_prices` deferred to `R1.5`; `complaints` removed).
+- **MVP Table Count:** **31 MVP tables plus `jwks` (32 in code)** (`medicines`/`medicine_prices` deferred to `R1.5`; `complaints` removed).
 
 ```mermaid
 erDiagram

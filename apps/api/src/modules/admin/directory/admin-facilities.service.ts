@@ -3,7 +3,7 @@ import type {
   AdminFacilityUpdate,
 } from "@arogdisha/contracts"
 import { generateSlug } from "@arogdisha/utils"
-import { and, desc, eq, isNull, sql, type SQL } from "drizzle-orm"
+import { and, eq, isNull, sql } from "drizzle-orm"
 
 import type { Database } from "../../../db"
 import {
@@ -14,49 +14,7 @@ import {
 } from "../../../db/schema"
 import { resolveFacilityLocation } from "./facility-location.service"
 import { ApiError } from "../../../utils/apiError"
-import {
-  buildPaginationMeta,
-  getPaginationParams,
-} from "../../../utils/paginate"
-
-export async function listAdminFacilities(
-  db: Database,
-  query: {
-    facilityType?: "hospital" | "clinic_diagnostic" | "blood_bank" | "pharmacy"
-    page?: number
-    limit?: number
-  },
-) {
-  const { page, limit, offset } = getPaginationParams(query)
-  const conditions: SQL[] = [isNull(healthcareFacilities.deletedAt)]
-  if (query.facilityType) {
-    conditions.push(eq(healthcareFacilities.facilityType, query.facilityType))
-  }
-  const whereClause = and(...conditions)
-
-  const [countRow] = await db
-    .select({ count: sql<number>`cast(count(*) as int)` })
-    .from(healthcareFacilities)
-    .where(whereClause)
-
-  const rows = await db
-    .select()
-    .from(healthcareFacilities)
-    .where(whereClause)
-    .orderBy(desc(healthcareFacilities.updatedAt))
-    .limit(limit)
-    .offset(offset)
-
-  return {
-    items: rows.map((r) => ({
-      ...r,
-      lastVerifiedAt: r.lastVerifiedAt?.toISOString() ?? null,
-      createdAt: r.createdAt.toISOString(),
-      updatedAt: r.updatedAt.toISOString(),
-    })),
-    meta: buildPaginationMeta(countRow?.count ?? 0, page, limit),
-  }
-}
+import { toAdminRecord } from "./admin-response"
 
 export async function createAdminFacility(
   db: Database,
@@ -114,7 +72,7 @@ export async function createAdminFacility(
       entityId: created?.id ?? null,
     })
 
-    return created
+    return toAdminRecord(created)
   })
 }
 
@@ -201,7 +159,7 @@ export async function updateAdminFacility(
       entityId: facilityId,
     })
 
-    return updated
+    return toAdminRecord(updated)
   })
 }
 

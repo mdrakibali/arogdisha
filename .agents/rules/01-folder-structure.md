@@ -1,55 +1,51 @@
 ---
 trigger: always_on
-description: Arogdisha production monorepo layout, workspace ownership, and Phase 04B scaffolding boundaries.
+description: Arogdisha production monorepo layout, workspace ownership, and per-workspace source layout.
 ---
 
 # 01 — Monorepo & Folder Structure
 
-*(Architecture baseline for Phase 04B+; no workspace implementation is authorized in Phase 04A.)*
-
 ## Purpose
 
-Define the repository-level layout without assuming that every proposed application or shared package must exist. Root `AGENTS.md` remains the global governance entry point; this rule defines where implementation belongs after Phase 04B approval.
+Define where code belongs in the existing monorepo. Root `AGENTS.md` remains the global governance entry point; this rule defines workspace ownership and source layout.
 
-## Proposed Repository Layout
+## Current Repository Layout
 
 ```text
 apps/
-	web/                 Public website
-	admin/               Administration and moderation portal
-	api/                 Hono REST API on Cloudflare Workers
-	mobile/              React Native / Expo; deferred until explicitly resumed
+	web/                 Public website (ViNext, mock data until integration)
+	admin/               Administration and moderation portal (ViNext, mock data until integration)
+	api/                 Hono REST API on Cloudflare Workers (Drizzle, Better Auth, R2)
+	mobile/              Not created; React Native / Expo deferred until explicitly resumed
 packages/
-	contracts/           Shared API contracts, Zod schemas, and DTOs
-	design-tokens/       Platform-independent design tokens
-	utils/               Pure, platform-independent utilities
+	api-client/          Typed HTTP/auth client for the API (consumed by Web/Admin at integration)
+	contracts/           Shared API contracts, Zod schemas, and DTOs (runtime-neutral)
+	design-tokens/       Platform-independent design tokens (`src/globals.css`)
+	mock-api/            Contract-validated frontend mock adapters
 	ui/                  Shared web UI primitives only
-	database/            Optional server-only database implementation
-	auth/                Optional server-only auth utilities, if justified
-	typescript-config/   Shared TypeScript configurations
-	eslint-config/       Shared ESLint configurations
+	utils/               Pure, platform-independent utilities
 ```
 
-This is a planning baseline, not a requirement to create every directory. Validate each candidate's ownership, consumers, runtime, and maintenance cost during Phase 04B. Create a workspace/package only when it has a real owner and justified reuse; do not create empty packages or duplicate app-specific abstractions. `apps/mobile` remains deferred per `PROJECT_ROADMAP.md`.
+`packages/database`, `packages/auth`, `packages/typescript-config`, and `packages/eslint-config` do not exist; database and auth live inside `apps/api` (`src/db`, `src/lib/auth`) and shared TypeScript/ESLint configuration lives at the repository root. Create a new workspace only when it has a real owner and justified reuse; do not create empty packages or duplicate app-specific abstractions.
 
 ## Workspace Ownership
 
 - `apps/web` owns public citizen-facing routes and application-specific composition.
 - `apps/admin` owns administration and moderation routes and application-specific composition.
-- `apps/api` owns HTTP handlers, service orchestration, and Cloudflare Worker runtime configuration.
+- `apps/api` owns HTTP routing, service orchestration, persistence, auth, storage, and Cloudflare Worker configuration (see [rule 18](./18-backend-architecture.md) and [rule 19](./19-database-migrations.md)).
 - `apps/mobile`, when authorized, owns native screens and React Native-specific behavior; it does not consume `packages/ui`.
-- `packages/contracts` owns transport-level shared request/response contracts, DTOs, and Zod schemas when multiple clients or API code need them.
+- `packages/contracts` owns transport-level shared request/response contracts, DTOs, and Zod schemas.
+- `packages/api-client` owns the typed HTTP client; it depends on `@arogdisha/contracts` and must not contain app UI or server-only code.
 - `packages/design-tokens` owns platform-independent token values. Web-specific component styling and native component mappings remain platform adapters.
 - `packages/utils` contains small, pure, platform-independent utilities with demonstrated reuse.
 - `packages/ui` may contain shared web primitives only; domain-specific pages and admin workflows stay in their owning app.
-- `packages/database` and `packages/auth` are optional server-only candidates. Add them only when extraction improves ownership or reuse; otherwise keep the implementation inside `apps/api`.
-- `packages/typescript-config` and `packages/eslint-config` are candidates for shared configuration after multiple workspaces need the same maintained configuration.
 
 ## Application Layout
 
-Each application chooses its framework-required route and source layout during Phase 04B PoCs. Keep route/page entry points thin, compose application-owned features, and keep framework-specific code inside that application. Do not prescribe a universal `src/`, `app/`, `components/`, or alias layout before the framework PoCs select the actual application structure.
+- `apps/web` and `apps/admin` use the ViNext App Router layout: `app/` (thin route entry points), `components/`, `constants/`, `lib/`, `mocks/`, `types/`, `validators/`, `actions/`, plus `hooks/` in Web. The `@/*` alias maps to the app root.
+- `apps/api` uses `src/{config,db,lib,middleware,modules,routes,types,utils,validators}` with `tests/` and `drizzle/` beside `src/`.
 
-Keep public static assets with the application that serves them. Keep mock data and mock API adapters out of shared UI components; place them with the owning app or a justified test-support package. Do not place business behavior in route entry files.
+Keep route/page entry points thin, compose application-owned features, and keep framework-specific code inside that application. Keep public static assets with the application that serves them. Keep mock data and mock API adapters out of shared UI components; place them with the owning app or `packages/mock-api`. Do not place business behavior in route entry files.
 
 ## Prohibited Practices
 

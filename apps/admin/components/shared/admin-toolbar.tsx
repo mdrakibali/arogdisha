@@ -54,6 +54,7 @@ export function AdminToolbar({
             value={searchValue}
             onChange={(event) => onSearchChange(event.target.value)}
             placeholder={searchPlaceholder}
+            aria-label={searchPlaceholder}
             className="pl-9"
           />
         </div>
@@ -65,7 +66,10 @@ export function AdminToolbar({
             if (value) onStatusChange(value)
           }}
         >
-          <SelectTrigger className="w-[165px] bg-background">
+          <SelectTrigger
+            aria-label="অবস্থা অনুযায়ী ফিল্টার"
+            className="w-[165px] bg-background"
+          >
             <SelectValue placeholder="সব অবস্থা" />
           </SelectTrigger>
           <SelectContent>
@@ -84,7 +88,10 @@ export function AdminToolbar({
             if (value) onAreaChange(value)
           }}
         >
-          <SelectTrigger className="w-[160px] bg-background">
+          <SelectTrigger
+            aria-label="এলাকা অনুযায়ী ফিল্টার"
+            className="w-[160px] bg-background"
+          >
             <SelectValue placeholder="সব এলাকা" />
           </SelectTrigger>
           <SelectContent>

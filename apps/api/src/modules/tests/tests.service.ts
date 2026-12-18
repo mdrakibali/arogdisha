@@ -22,6 +22,7 @@ import {
 import { ApiError } from "../../utils/apiError"
 import { buildPaginationMeta, getPaginationParams } from "../../utils/paginate"
 import { normalizeSearchQuery, resolveSortColumn } from "../../utils/query"
+import { escapeLikePattern } from "../../utils/like"
 import { isRecordStale } from "../facilities/facilities.service"
 import { publicTestPrice } from "./public-test-price"
 import type { TestListQuery, TestPricesQuery } from "./tests.validation"
@@ -43,7 +44,7 @@ export async function listMedicalTests(
     conditions.push(eq(medicalTests.category, query.category))
   }
   if (search) {
-    const pattern = `%${search}%`
+    const pattern = `%${escapeLikePattern(search)}%`
     conditions.push(
       or(
         ilike(medicalTests.name, pattern),

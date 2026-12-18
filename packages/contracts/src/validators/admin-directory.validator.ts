@@ -2,6 +2,7 @@ import { z } from "zod"
 
 import { WeekdaySchema } from "../constants/weekday.constant"
 import {
+  GoogleMapsUrlSchema,
   PublicationStatusSchema,
   VerificationStatusSchema,
 } from "./common.validator"
@@ -90,11 +91,7 @@ export const AdminFacilityInputSchema = z
     name: z.string().trim().min(2).max(180),
     upazilaSlug: ThakurgaonUpazilaSlugSchema,
     address: z.string().trim().max(250).nullable().optional(),
-    googleMapsUrl: z
-      .url()
-      .refine((v) => /^https?:\/\//i.test(v))
-      .nullable()
-      .optional(),
+    googleMapsUrl: GoogleMapsUrlSchema.nullable().optional(),
     phonePrimary: z.string().trim().max(30).nullable().optional(),
     phoneSecondary: z.string().trim().max(30).nullable().optional(),
     email: z.email().nullable().optional(),

@@ -127,24 +127,4 @@ export const THAKURGAON_HOSPITAL_PROFILE: HospitalProfileData = {
       value: "যোগাযোগ যাচাই বাকি",
     },
   ],
-  experienceTopics: [
-    {
-      id: "harassment",
-      title: "দালাল ও হয়রানি",
-      description: "সেবা নেওয়ার পথে অনাকাঙ্ক্ষিত অভিজ্ঞতা",
-      href: "/complaints?topic=harassment",
-    },
-    {
-      id: "fees",
-      title: "ফি ও অপেক্ষা",
-      description: "মূল্য ও সময়ের স্বচ্ছতা",
-      href: "/complaints?topic=fees",
-    },
-    {
-      id: "behavior",
-      title: "সেবা ও আচরণ",
-      description: "ভালো ও খারাপ অভিজ্ঞতা",
-      href: "/complaints?topic=behavior",
-    },
-  ],
 }

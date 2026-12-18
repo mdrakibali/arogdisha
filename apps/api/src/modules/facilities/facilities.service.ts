@@ -11,6 +11,7 @@ import {
 import { ApiError } from "../../utils/apiError"
 import { buildPaginationMeta, getPaginationParams } from "../../utils/paginate"
 import { normalizeSearchQuery } from "../../utils/query"
+import { escapeLikePattern } from "../../utils/like"
 
 const STALE_THRESHOLD_DAYS = 90
 
@@ -46,7 +47,7 @@ export async function listPublishedFacilities(
   }
 
   if (search) {
-    const pattern = `%${search}%`
+    const pattern = `%${escapeLikePattern(search)}%`
     conditions.push(
       or(
         ilike(healthcareFacilities.name, pattern),

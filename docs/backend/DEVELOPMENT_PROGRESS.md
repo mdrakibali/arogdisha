@@ -19,7 +19,7 @@
 | --- | --- | --- | --- |
 | Phase 01 | Backend Architecture & Repository Audit | `COMPLETED` | Existing repo & `yourcr-backend` audited; architecture docs authored. |
 | Phase 02 | Monorepo & `apps/api` Scaffold + Contracts | `COMPLETED` | `apps/api` & `@arogdisha/contracts` verified locally. |
-| Phase 03 | Database Schema, Neon & Hyperdrive Setup | `COMPLETED` *(Local)* | 31 MVP Drizzle tables implemented; external DB migration deferred until Neon `DATABASE_URL` is configured. |
+| Phase 03 | Database Schema, Neon & Hyperdrive Setup | `COMPLETED` *(Local)* | 32 Drizzle tables implemented (31 MVP + Better Auth `jwks`); external DB migration deferred until Neon `DATABASE_URL` is configured. |
 | Phase 04 | Core API Infrastructure & Foundation | `COMPLETED` | Runtime Zod env config, `bodyLimit`, `dbMiddleware`, `GET /api/v1/ready`, `@arogdisha/api-client`, and Phase 04 tests verified. |
 | Phase 05 | Authentication & Authorization (Better Auth) | `COMPLETED` | `better-auth@1.7.30` Google OAuth + Drizzle adapter, `/api/auth/*`, `optionalAuth`/`requireAuth`/`requireRole`/`requirePermission`/`verifyScopedDelegation`/`assertResourceOwnership`, `GET/PATCH/DELETE /api/v1/me`, `role_delegations.expires_at` migration (`0001_harsh_stature.sql`), `provision-admin.ts`, Web & Admin auth integration, and auth/RBAC tests implemented. Real Google OAuth flow & external DB untested locally. |
 | Phase 06 | Public Healthcare Directory & Search APIs | `COMPLETED` | Implemented `geography`, `specialties`, `facilities`, `hospital`, `doctors`, `clinics`, `tests` (with transaction-safe `updateTestPriceWithHistory`), and `search` modules; `@arogdisha/contracts` directory schemas & `@arogdisha/api-client` `createDirectoryClient`; synthetic `isSample` dev seed fixtures. External Neon PostgreSQL query/EXPLAIN verification deferred until `DATABASE_URL` is configured. |
@@ -100,3 +100,13 @@ flowchart LR
 - **Last test result:** `@arogdisha/api` 94 tests passed, including `tests/auth-transport.test.ts` (8 tests).
 - **Remaining:** Live Google OAuth, external Neon migration, and an approved native session handoff. Do not start Phase 10 until the owner approves.
 - **Next action:** Owner review of `fix/phase-09b-backend-readiness`. No commit was created for the Phase 09C repair.
+
+---
+
+## Pre-integration audit checkpoint (2026-12-18)
+
+- **Report:** [docs/audits/PRE_INTEGRATION_AUDIT.md](../audits/PRE_INTEGRATION_AUDIT.md). Status `CONDITIONALLY_READY`.
+- **Backend changes in the audit (uncommitted, branch `chore/pre-integration-audit`):** published-doctor guard on `GET /doctors/{id}/chambers`; fail-closed `isDeployedAuth`; `GET /me` returns scoped `delegations`; 12 new Admin endpoints (doctor/facility detail reads, ambulance list/detail/update/archive, chamber update/deactivate, specialty and test detail/update); typed Admin lists with `q`/status/upazila/specialty filters; internal columns removed from Admin responses; verification reset on material ambulance/chamber edits; `ILIKE` wildcard escaping; `GoogleMapsUrlSchema`; seed allowlist guard.
+- **Tests:** `@arogdisha/api` 24 files / 158 tests, `@arogdisha/contracts` 11, `@arogdisha/api-client` 13, all passing with the turbo cache bypassed. All database tests mock `pg.Client`; **nothing has run against a real PostgreSQL**, and no new migration was shipped because none could be tested.
+- **Still open (see report Section 22):** rate limiting/Turnstile, review author display, per-environment Hyperdrive/R2 ids, contribution approval scope and payload shape, write APIs for hospital child resources and emergency contacts, verification stamps for chambers/hospital fees/blood-bank services, recommended additive migrations, real-database integration tests.
+- **Next action:** owner review; do not start Phase 10 (Web/Admin integration) until approved.
