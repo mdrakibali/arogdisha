@@ -163,7 +163,9 @@ export function ImageUploadDropzone({
               onClick={() => inputRef.current?.click()}
             >
               <ImagePlus className="size-4" aria-hidden="true" />
-              <span>আরও ছবি যোগ করুন ({previews.length}/{limit})</span>
+              <span>
+                আরও ছবি যোগ করুন ({previews.length}/{limit})
+              </span>
             </Button>
           ) : null}
         </div>

@@ -9,8 +9,8 @@ export default function AdminPharmaciesAmbulancesPage() {
           ফার্মেসি ও অ্যাম্বুলেন্স
         </h1>
         <p className="text-sm text-muted-foreground sm:text-base">
-          স্থানীয় ফার্মেসির লাইসেন্স এবং অ্যাম্বুলেন্স সেবার যোগাযোগ যাচাই ও
-          পরিচালনা করুন।
+          স্থানীয় ফার্মেসির লাইসেন্স এবং অ্যাম্বুলেন্স সেবার যোগাযোগ যাচাই ও পরিচালনা
+          করুন।
         </p>
       </div>
 
