@@ -11,6 +11,7 @@ export type AdminRecordStatus =
 
 export type AdminNavIconId =
   | "overview"
+  | "hospitals"
   | "doctors"
   | "clinics"
   | "blood-banks"

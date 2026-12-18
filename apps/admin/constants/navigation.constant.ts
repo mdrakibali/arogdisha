@@ -10,6 +10,7 @@ export const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = [
     id: "directory",
     label: "ডিরেক্টরি",
     items: [
+      { id: "hospitals", label: "হাসপাতাল ও গাইড", href: "/hospitals" },
       { id: "doctors", label: "ডাক্তার", href: "/doctors" },
       {
         id: "clinics",

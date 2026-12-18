@@ -1,5 +1,4 @@
 CREATE TYPE "public"."account_status" AS ENUM('ACTIVE', 'SUSPENDED');--> statement-breakpoint
-CREATE TYPE "public"."complaint_status" AS ENUM('PENDING', 'IN_REVIEW', 'RESOLVED', 'DISMISSED');--> statement-breakpoint
 CREATE TYPE "public"."contribute_category" AS ENUM('doctor', 'clinic', 'blood_bank', 'pharmacy', 'ambulance', 'correction');--> statement-breakpoint
 CREATE TYPE "public"."contribution_status" AS ENUM('DRAFT', 'PENDING', 'NEEDS_REVISION', 'APPROVED', 'REJECTED', 'WITHDRAWN');--> statement-breakpoint
 CREATE TYPE "public"."facility_type" AS ENUM('hospital', 'clinic_diagnostic', 'blood_bank', 'pharmacy');--> statement-breakpoint
@@ -115,19 +114,6 @@ CREATE TABLE "blood_bank_services" (
 	"last_verified_at" timestamp with time zone,
 	CONSTRAINT "blood_bank_services_type_chk" CHECK ("blood_bank_services"."facility_type" = 'blood_bank'),
 	CONSTRAINT "blood_bank_services_fee_non_neg_chk" CHECK ("blood_bank_services"."service_fee_bdt" IS NULL OR "blood_bank_services"."service_fee_bdt" >= 0)
-);
---> statement-breakpoint
-CREATE TABLE "complaints" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
-	"reporter_user_id" text NOT NULL,
-	"target_type" text NOT NULL,
-	"target_id" uuid,
-	"category" text NOT NULL,
-	"details" text NOT NULL,
-	"status" "complaint_status" DEFAULT 'PENDING' NOT NULL,
-	"assigned_moderator_id" text,
-	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
-	"resolved_at" timestamp with time zone
 );
 --> statement-breakpoint
 CREATE TABLE "contributions" (
@@ -422,8 +408,6 @@ ALTER TABLE "role_delegations" ADD CONSTRAINT "role_delegations_granted_by_user_
 ALTER TABLE "sessions" ADD CONSTRAINT "sessions_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "blood_bank_services" ADD CONSTRAINT "blood_bank_services_source_id_information_sources_id_fk" FOREIGN KEY ("source_id") REFERENCES "public"."information_sources"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "blood_bank_services" ADD CONSTRAINT "blood_bank_services_facility_fk" FOREIGN KEY ("facility_id","facility_type") REFERENCES "public"."healthcare_facilities"("id","facility_type") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "complaints" ADD CONSTRAINT "complaints_reporter_user_id_users_id_fk" FOREIGN KEY ("reporter_user_id") REFERENCES "public"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "complaints" ADD CONSTRAINT "complaints_assigned_moderator_id_users_id_fk" FOREIGN KEY ("assigned_moderator_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "contributions" ADD CONSTRAINT "contributions_submitted_by_user_id_users_id_fk" FOREIGN KEY ("submitted_by_user_id") REFERENCES "public"."users"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "emergency_contacts" ADD CONSTRAINT "emergency_contacts_upazila_id_upazilas_id_fk" FOREIGN KEY ("upazila_id") REFERENCES "public"."upazilas"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "emergency_contacts" ADD CONSTRAINT "emergency_contacts_source_id_information_sources_id_fk" FOREIGN KEY ("source_id") REFERENCES "public"."information_sources"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
@@ -469,7 +453,6 @@ CREATE INDEX "accounts_user_id_idx" ON "accounts" USING btree ("user_id");--> st
 CREATE INDEX "role_delegations_user_active_idx" ON "role_delegations" USING btree ("user_id","is_active");--> statement-breakpoint
 CREATE INDEX "sessions_user_id_idx" ON "sessions" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX "verifications_identifier_idx" ON "verifications" USING btree ("identifier");--> statement-breakpoint
-CREATE INDEX "complaints_status_mod_idx" ON "complaints" USING btree ("status","assigned_moderator_id");--> statement-breakpoint
 CREATE INDEX "contributions_user_status_idx" ON "contributions" USING btree ("submitted_by_user_id","status");--> statement-breakpoint
 CREATE INDEX "contributions_status_idx" ON "contributions" USING btree ("status");--> statement-breakpoint
 CREATE INDEX "reviews_target_status_idx" ON "reviews" USING btree ("target_type","target_id","status","deleted_at");--> statement-breakpoint

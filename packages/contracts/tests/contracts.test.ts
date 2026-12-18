@@ -2,10 +2,16 @@ import { describe, expect, it } from "vitest"
 
 import {
   ApiErrorResponseSchema,
+  ContributionSummarySchema,
+  DoctorSummarySchema,
   FacilityDirectoryResponseSchema,
   FacilitySummarySchema,
   FacilityTypeSchema,
   HealthResponseSchema,
+  PaginationMetaSchema,
+  PublishedReviewItemSchema,
+  SpecialtyItemSchema,
+  TestPriceComparisonRowSchema,
   TestPriceSchema,
   ThakurgaonUpazilaSchema,
 } from "../src/index"
@@ -60,20 +66,19 @@ describe("shared API contracts", () => {
     expect(result.amount).toBeNull()
   })
 
-  it("validates the standard bilingual error envelope", () => {
+  it("validates the standard Bangla error envelope", () => {
     expect(
       ApiErrorResponseSchema.safeParse({
         error: {
           code: "INVALID_QUERY",
-          messageBn: "অনুরোধটি সঠিক নয়",
-          messageEn: "The request is invalid",
+          message: "অনুরোধটি সঠিক নয়",
         },
       }).success,
     ).toBe(true)
 
     expect(
       ApiErrorResponseSchema.safeParse({
-        error: { code: "", messageBn: "অনুরোধটি সঠিক নয়", messageEn: "" },
+        error: { code: "", message: "অনুরোধটি সঠিক নয়" },
       }).success,
     ).toBe(false)
   })
@@ -144,6 +149,74 @@ describe("shared API contracts", () => {
         environment: "development",
         requestId: "req_123",
         timestamp: "2026-12-18T05:00:00.000Z",
+      }).success,
+    ).toBe(true)
+  })
+
+  it("validates shared pagination, specialty, and review contracts", () => {
+    expect(
+      PaginationMetaSchema.safeParse({
+        page: 1,
+        limit: 20,
+        total: 42,
+        totalPages: 3,
+        hasMore: true,
+      }).success,
+    ).toBe(true)
+
+    expect(
+      SpecialtyItemSchema.safeParse({
+        id: "spec_1",
+        slug: "medicine",
+        name: "মেডিসিন",
+      }).success,
+    ).toBe(true)
+
+    expect(
+      PublishedReviewItemSchema.safeParse({
+        id: "rev_1",
+        authorName: "মো. করিম",
+        rating: 5,
+        comment: "খুব ভালো সেবা।",
+        publishedAt: "2026-12-18T05:00:00.000Z",
+      }).success,
+    ).toBe(true)
+
+    expect(
+      DoctorSummarySchema.safeParse({
+        id: "doc_1",
+        slug: "dr-sample",
+        fullName: "ডা. নমুনা",
+        degrees: "এমবিবিএস, এফসিপিএস",
+        specialties: [{ id: "sp_1", slug: "medicine", name: "মেডিসিন" }],
+        publicationStatus: "PUBLISHED",
+        verificationStatus: "VERIFIED",
+      }).success,
+    ).toBe(true)
+
+    expect(
+      TestPriceComparisonRowSchema.safeParse({
+        id: "tp_1",
+        testId: "test_1",
+        testName: "সম্পূর্ণ রক্ত পরীক্ষা (CBC)",
+        facilityId: "fac_1",
+        facilitySlug: "sample-clinic",
+        facilityName: "নমুনা ডায়াগনস্টিক",
+        upazila: "Thakurgaon Sadar",
+        priceBdt: "400.00",
+        verificationStatus: "VERIFIED",
+        lastVerifiedAt: "2026-12-18T05:00:00.000Z",
+      }).success,
+    ).toBe(true)
+
+    expect(
+      ContributionSummarySchema.safeParse({
+        id: "con_1",
+        category: "doctor",
+        status: "PENDING",
+        version: 1,
+        createdAt: "2026-12-18T05:00:00.000Z",
+        updatedAt: "2026-12-18T05:00:00.000Z",
       }).success,
     ).toBe(true)
   })

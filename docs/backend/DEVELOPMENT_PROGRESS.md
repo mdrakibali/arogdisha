@@ -9,7 +9,7 @@
 ---
 
 ## Current Phase
-- **Active Phase:** `Phase 03 — Database Architecture & Persistence` (`IN_REVIEW` — Implementation Complete Locally)
+- **Active Phase:** `Phase 03 — Database Architecture & Persistence` (`COMPLETED` locally — Ready for Phase 04)
 
 ---
 
@@ -18,10 +18,10 @@
 | Phase | Title | Status | Notes |
 | --- | --- | --- | --- |
 | Phase 01 | Backend Architecture & Repository Audit | `COMPLETED` | Existing repo & `yourcr-backend` audited; architecture docs authored. |
-| Phase 02 | Monorepo & `apps/api` Scaffold + Contracts | `COMPLETED` | `apps/api` (Hono + Wrangler + OpenAPI + Scalar + Bangla error envelope) & `@arogdisha/contracts` verified locally. |
-| Phase 03 | Database Schema, Neon & Hyperdrive Setup | `IN_REVIEW` | 31 MVP Drizzle tables implemented, initial SQL migration generated & checked (`0000_tiny_thor_girl.sql`), request-scoped `pg` connection factory + dev-only seed script implemented, `DATABASE_SCHEMA.md` / `ER_DIAGRAM.md` / `ENVIRONMENT_VARIABLES.md` locked. Live PostgreSQL integration tests not run (no local Postgres / external DB untouched per gate). |
-| Phase 04 | Better Auth (Google OAuth) & RBAC | `NOT_STARTED` | Blocked pending Phase 03 approval & external DB migration approval. |
+| Phase 02 | Monorepo & `apps/api` Scaffold + Contracts | `COMPLETED` | `apps/api` (Hono + Wrangler + OpenAPI + Scalar + Bangla error envelope + R2/Turnstile/utils) & `@arogdisha/contracts` verified locally. |
+| Phase 03 | Database Schema, Neon & Hyperdrive Setup | `COMPLETED` *(Local)* | 31 MVP Drizzle tables implemented (Bangla-first un-suffixed columns, `hospital_visitor_steps` added, `complaints` removed), initial SQL migration (`0000_perpetual_preak.sql`) generated & checked, request-scoped `pg` factory & dev seed script implemented, `@arogdisha/contracts` expanded with mutable DTOs & Bangla `ApiErrorResponseSchema`, and `apps/admin` catalog routes (`/hospitals`, `/specialties`, `/medical-tests`) added. External DB migration deferred until Neon `DATABASE_URL` is provided. |
+| Phase 04 | Better Auth (Google OAuth) & RBAC | `NOT_STARTED` | Ready for Phase 04 prompt. |
 | Phase 05 | Public Healthcare Directory & Search APIs | `NOT_STARTED` | — |
-| Phase 06 | Contributions, Reviews, Complaints & R2 | `NOT_STARTED` | — |
+| Phase 06 | Contributions, Reviews & R2 Uploads | `NOT_STARTED` | — |
 | Phase 07 | Admin Moderation, Delegation & Audit APIs | `NOT_STARTED` | — |
 | Phase 08 | Integration, QA, Security Audit & Pilot | `NOT_STARTED` | — |

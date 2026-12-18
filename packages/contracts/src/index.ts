@@ -8,6 +8,26 @@ export {
   WeekdaySchema,
   type Weekday,
 } from "./constants/weekday.constant"
+export {
+  ContributeCategorySchema,
+  MedicalTestCatalogItemSchema,
+  PaginationMetaSchema,
+  PublicationStatusSchema,
+  PublishedReviewItemSchema,
+  SpecialtyItemSchema,
+  VerificationStatusSchema,
+} from "./validators/common.validator"
+export {
+  ContributionStatusSchema,
+  ContributionSummarySchema,
+} from "./validators/contribution.validator"
+export { TestPriceComparisonRowSchema } from "./validators/diagnostic.validator"
+export {
+  DoctorChamberSlotSchema,
+  DoctorChamberSummarySchema,
+  DoctorDetailSchema,
+  DoctorSummarySchema,
+} from "./validators/doctor.validator"
 export { ApiErrorResponseSchema } from "./validators/error.validator"
 export {
   FacilityDirectoryResponseSchema,
@@ -22,6 +42,26 @@ export {
 } from "./validators/health.validator"
 export { TestPriceSchema } from "./validators/price.validator"
 export { ManagedUserAccountTypeSchema } from "./validators/user.validator"
+export type {
+  ContributeCategory,
+  MedicalTestCatalogItem,
+  PaginationMeta,
+  PublicationStatus,
+  PublishedReviewItem,
+  SpecialtyItem,
+  VerificationStatus,
+} from "./types/common.type"
+export type {
+  ContributionStatus,
+  ContributionSummary,
+} from "./types/contribution.type"
+export type { TestPriceComparisonRow } from "./types/diagnostic.type"
+export type {
+  DoctorChamberSlot,
+  DoctorChamberSummary,
+  DoctorDetail,
+  DoctorSummary,
+} from "./types/doctor.type"
 export type { ApiErrorResponse } from "./types/error.type"
 export type {
   FacilityDirectoryResponse,

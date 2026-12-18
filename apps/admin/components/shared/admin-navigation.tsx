@@ -12,6 +12,7 @@ import {
   Droplets,
   FilePlus2,
   FlaskConical,
+  Hospital,
   LayoutGrid,
   type LucideIcon,
   PanelLeft,
@@ -40,6 +41,7 @@ import {
 
 const ADMIN_NAV_ICONS: Record<AdminNavIconId, LucideIcon> = {
   overview: LayoutGrid,
+  hospitals: Hospital,
   doctors: Stethoscope,
   clinics: Building2,
   "blood-banks": Droplets,
