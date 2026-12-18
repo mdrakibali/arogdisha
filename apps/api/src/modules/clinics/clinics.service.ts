@@ -16,6 +16,7 @@ import {
   listFacilityServices,
 } from "../facilities/facilities.service"
 
+import { publicTestPrice } from "../tests/public-test-price"
 export async function getClinicBySlug(db: Database, slug: string) {
   const facility = await getPublishedFacilityBySlugOrId(
     db,
@@ -87,7 +88,7 @@ export async function listClinicTestPrices(db: Database, clinicId: string) {
       category: medicalTests.category,
       method: testPrices.method,
       unit: testPrices.unit,
-      priceBdt: testPrices.priceBdt,
+      priceBdt: publicTestPrice,
       verificationStatus: testPrices.verificationStatus,
       lastVerifiedAt: testPrices.lastVerifiedAt,
       sourceName: informationSources.name,

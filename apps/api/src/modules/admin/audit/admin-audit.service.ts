@@ -3,7 +3,10 @@ import { and, desc, eq, sql, type SQL } from "drizzle-orm"
 
 import type { Database } from "../../../db"
 import { auditEvents } from "../../../db/schema"
-import { buildPaginationMeta, getPaginationParams } from "../../../utils/paginate"
+import {
+  buildPaginationMeta,
+  getPaginationParams,
+} from "../../../utils/paginate"
 
 export async function listAdminAuditEvents(
   db: Database,
@@ -43,7 +46,7 @@ export async function listAdminAuditEvents(
     .select()
     .from(auditEvents)
     .where(whereClause)
-    .orderBy(desc(auditEvents.createdAt))
+    .orderBy(desc(auditEvents.createdAt), desc(auditEvents.id))
     .limit(limit)
     .offset(offset)
 

@@ -9,9 +9,8 @@
   "include": [
     "next-env.d.ts",
     "vinext-env.d.ts",
-    "app/**/*.ts",
-    "app/**/*.tsx",
-    "vite.config.ts"
+    "**/*.ts",
+    "**/*.tsx"
   ],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules", "dist", ".next", ".vinext"]
 }

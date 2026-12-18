@@ -7,6 +7,7 @@ import {
 } from "@arogdisha/contracts"
 import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi"
 
+import { sessionSecurity } from "../../../lib/auth/auth.config"
 import { requirePermission } from "../../../middleware/authorization"
 import { defaultHook } from "../../../middleware/defaultHook"
 import type { AppContext } from "../../../types/env"
@@ -31,6 +32,7 @@ export const listAdminUsersRoute = createRoute({
   method: "get",
   path: "/",
   operationId: "listAdminUsers",
+  security: sessionSecurity,
   tags: ["Admin Users"],
   summary: "List users for administrative management",
   middleware: [requirePermission("user:manage")] as const,
@@ -49,12 +51,15 @@ export const getAdminUserRoute = createRoute({
   method: "get",
   path: "/{id}",
   operationId: "getAdminUserById",
+  security: sessionSecurity,
   tags: ["Admin Users"],
   summary: "Get administrative user details",
   middleware: [requirePermission("user:manage")] as const,
   request: { params: UserIdParamSchema },
   responses: {
     200: createApiResponseSchema(AdminUserSummarySchema, "ব্যবহারকারীর তথ্য"),
+    401: createErrorResponseSchema("লগইন প্রয়োজন।"),
+    403: createErrorResponseSchema("অনুমতি নেই।"),
     404: createErrorResponseSchema("ব্যবহারকারী খুঁজে পাওয়া যায়নি।"),
   },
 })
@@ -63,12 +68,14 @@ export const patchAdminUserStatusRoute = createRoute({
   method: "patch",
   path: "/{id}/status",
   operationId: "updateAdminUserStatus",
+  security: sessionSecurity,
   tags: ["Admin Users"],
-  summary: "Suspend or reactivate a user account (revokes sessions on suspend)",
+  summary: "Suspend or reactivate a user account and revoke prior sessions",
   middleware: [requirePermission("user:manage")] as const,
   request: {
     params: UserIdParamSchema,
     body: {
+      required: true,
       content: { "application/json": { schema: AdminUserStatusUpdateSchema } },
     },
   },
@@ -77,7 +84,10 @@ export const patchAdminUserStatusRoute = createRoute({
       AdminUserSummarySchema,
       "অবস্থা হালনাগাদ হয়েছে",
     ),
+    400: createErrorResponseSchema("প্রদত্ত তথ্য সঠিক নয়।"),
+    401: createErrorResponseSchema("লগইন প্রয়োজন।"),
     403: createErrorResponseSchema("অনুমতি নেই।"),
+    404: createErrorResponseSchema("ব্যবহারকারী খুঁজে পাওয়া যায়নি।"),
     409: createErrorResponseSchema("সর্বশেষ অ্যাডমিন পরিবর্তন করা যাবে না।"),
   },
 })
@@ -86,18 +96,24 @@ export const patchAdminUserRoleRoute = createRoute({
   method: "patch",
   path: "/{id}/role",
   operationId: "updateAdminUserRole",
+  security: sessionSecurity,
   tags: ["Admin Roles and Permissions"],
-  summary: "Assign user role (protected against self-promotion and last-admin removal)",
+  summary:
+    "Assign user role (protected against self-promotion and last-admin removal)",
   middleware: [requirePermission("role:delegate")] as const,
   request: {
     params: UserIdParamSchema,
     body: {
+      required: true,
       content: { "application/json": { schema: AdminUserRoleUpdateSchema } },
     },
   },
   responses: {
     200: createApiResponseSchema(AdminUserSummarySchema, "রোল হালনাগাদ হয়েছে"),
+    400: createErrorResponseSchema("প্রদত্ত তথ্য সঠিক নয়।"),
+    401: createErrorResponseSchema("লগইন প্রয়োজন।"),
     403: createErrorResponseSchema("অনুমতি নেই।"),
+    404: createErrorResponseSchema("ব্যবহারকারী খুঁজে পাওয়া যায়নি।"),
     409: createErrorResponseSchema("সর্বশেষ অ্যাডমিন পরিবর্তন করা যাবে না।"),
   },
 })

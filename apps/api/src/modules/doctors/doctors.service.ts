@@ -1,4 +1,4 @@
-import { WEEKDAY_LABEL_BN, type Weekday } from "@arogdisha/contracts"
+import { WEEKDAY_LABEL_BN } from "@arogdisha/contracts"
 
 import type { Database } from "../../db"
 import { ApiError } from "../../utils/apiError"
@@ -6,6 +6,8 @@ import { buildPaginationMeta, getPaginationParams } from "../../utils/paginate"
 import {
   findActiveChambersByDoctorId,
   findActiveSlotsByChamberIds,
+} from "./chambers.repository"
+import {
   findApprovedDoctorReviews,
   findPublishedDoctorBySlug,
   findSpecialtiesByDoctorIds,
@@ -30,7 +32,7 @@ export async function listDoctorChambers(db: Database, doctorId: string) {
     const existing = slotsByChamber.get(slot.chamberId) ?? []
     existing.push({
       ...slot,
-      weekdayLabelBn: WEEKDAY_LABEL_BN[slot.weekday as Weekday],
+      weekdayLabelBn: WEEKDAY_LABEL_BN[slot.weekday],
     })
     slotsByChamber.set(slot.chamberId, existing)
   }

@@ -4,6 +4,7 @@ import {
 } from "@arogdisha/contracts"
 import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi"
 
+import { sessionSecurity } from "../../../lib/auth/auth.config"
 import { requirePermission } from "../../../middleware/authorization"
 import { defaultHook } from "../../../middleware/defaultHook"
 import type { AppContext } from "../../../types/env"
@@ -24,6 +25,7 @@ const listSourcesRoute = createRoute({
   method: "get",
   path: "/sources",
   operationId: "listAdminInformationSources",
+  security: sessionSecurity,
   tags: ["Admin Verification"],
   summary: "List information sources",
   middleware: [requirePermission("verification:execute")] as const,
@@ -36,6 +38,7 @@ const createSourceRoute = createRoute({
   method: "post",
   path: "/sources",
   operationId: "createAdminInformationSource",
+  security: sessionSecurity,
   tags: ["Admin Verification"],
   summary: "Create a data provenance source",
   middleware: [requirePermission("verification:execute")] as const,
@@ -53,8 +56,10 @@ const verifyRecordRoute = createRoute({
   method: "post",
   path: "/verification",
   operationId: "executeAdminVerification",
+  security: sessionSecurity,
   tags: ["Admin Verification"],
-  summary: "Verify or flag a doctor, facility, ambulance, test price, or contact",
+  summary:
+    "Verify or flag a doctor, facility, ambulance, test price, or contact",
   middleware: [requirePermission("verification:execute")] as const,
   request: {
     body: {
@@ -69,7 +74,7 @@ const verifyRecordRoute = createRoute({
 adminVerificationRouter.openapi(
   listSourcesRoute,
   catchAsyncWithDb<typeof listSourcesRoute>(async (c) => {
-    const data = await listInformationSources(c.get("db")!)
+    const data = await listInformationSources(c.get("db")!, c.get("user")!)
     return sendResponse(c, {
       statusCode: 200,
       message: "তথ্যসূত্র তালিকা পাওয়া গেছে।",
@@ -83,7 +88,7 @@ adminVerificationRouter.openapi(
   catchAsyncWithDb<typeof createSourceRoute>(async (c) => {
     const data = await createInformationSource(
       c.get("db")!,
-      c.get("user")!.id,
+      c.get("user")!,
       c.req.valid("json"),
     )
     return sendResponse(c, {
@@ -99,7 +104,7 @@ adminVerificationRouter.openapi(
   catchAsyncWithDb<typeof verifyRecordRoute>(async (c) => {
     const data = await executeVerificationDecision(
       c.get("db")!,
-      c.get("user")!.id,
+      c.get("user")!,
       c.req.valid("json"),
     )
     return sendResponse(c, {

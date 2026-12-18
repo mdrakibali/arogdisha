@@ -12,6 +12,11 @@
 | `HYPERDRIVE` | Cloudflare Binding | Production / Staging | Edge connection pooler (`env.HYPERDRIVE.connectionString`) pointing to Neon direct endpoint. |
 | `APP_ENV` | Var (`development` / `staging` / `production`) | Runtime | Controls CORS dev origins and Hyperdrive vs local DB selection. |
 | `CORS_ALLOWED_ORIGINS` | Var (comma-separated URLs) | Runtime | Explicit browser origin allowlist. |
+| `BETTER_AUTH_SECRET` | Secret | Runtime | Signing secret, minimum 32 characters. Required in deployed environments. |
+| `BETTER_AUTH_URL` | Secret or var | Runtime | Explicit API origin. Local default is `http://127.0.0.1:8787`. Staging and production must be `https`. |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Secrets | Runtime | Both required together. Google callback is `<BETTER_AUTH_URL>/api/auth/callback/google`. |
+| `WEB_APP_URL` / `ADMIN_APP_URL` | Vars | Runtime | Optional exact trusted app origins added to the redirect allowlist. |
+| `MOBILE_AUTH_CALLBACK_URLS` | Var (comma-separated) | Runtime | Optional exact non-HTTP app callbacks, such as `arogdisha://auth/callback`. No query, hash, or credentials. |
 | `DATABASE_URL` | Secret (`.dev.vars` local only) | Local Dev Runtime | Isolated Neon `dev` branch or local Postgres URL. Never used in production Worker runtime. |
 
 ---

@@ -1,46 +1,50 @@
 import "dotenv/config"
-import { eq } from "drizzle-orm"
+import { and, eq } from "drizzle-orm"
 import { drizzle } from "drizzle-orm/node-postgres"
 import { Client } from "pg"
 
-import { auditEvents, users } from "../src/db/schema"
+import { accounts, auditEvents, users } from "../src/db/schema"
+import { serializeAdminGovernance } from "../src/modules/admin/admin-governance"
 
 async function provisionAdmin() {
   const databaseUrl = process.env.DATABASE_URL
   const targetEmail = process.env.PROVISION_ADMIN_EMAIL?.trim().toLowerCase()
 
   if (!databaseUrl || !targetEmail) {
-    throw new Error(
-      "DATABASE_URL and PROVISION_ADMIN_EMAIL environment variables are required.",
-    )
+    console.error("DATABASE_URL and PROVISION_ADMIN_EMAIL are required.")
+    process.exitCode = 1
+    return
   }
 
   const client = new Client({ connectionString: databaseUrl })
-  await client.connect()
 
   try {
+    await client.connect()
     const db = drizzle(client)
-    await db.transaction(async (tx) => {
+    const result = await db.transaction(async (tx) => {
+      await serializeAdminGovernance(tx)
       const [existing] = await tx
-        .select({ id: users.id, role: users.role, status: users.status })
+        .select({ id: users.id, role: users.role })
         .from(users)
-        .where(eq(users.email, targetEmail))
+        .innerJoin(
+          accounts,
+          and(eq(accounts.userId, users.id), eq(accounts.providerId, "google")),
+        )
+        .where(
+          and(
+            eq(users.email, targetEmail),
+            eq(users.emailVerified, true),
+            eq(users.status, "ACTIVE"),
+          ),
+        )
         .limit(1)
 
-      if (!existing) {
-        throw new Error(
-          `No verified user found for ${targetEmail}. User must sign in with Google OAuth first.`,
-        )
-      }
-
-      if (existing.role === "ADMIN") {
-        console.info("[provision-admin] User is already ADMIN (idempotent).")
-        return
-      }
+      if (!existing) return "ineligible"
+      if (existing.role === "ADMIN") return "already-admin"
 
       await tx
         .update(users)
-        .set({ role: "ADMIN", status: "ACTIVE", updatedAt: new Date() })
+        .set({ role: "ADMIN", updatedAt: new Date() })
         .where(eq(users.id, existing.id))
 
       await tx.insert(auditEvents).values({
@@ -50,17 +54,27 @@ async function provisionAdmin() {
         entityId: existing.id,
       })
 
-      console.info("[provision-admin] Promoted verified user to ADMIN.")
+      return "promoted"
     })
+
+    if (result === "ineligible") {
+      console.error(
+        "[provision-admin] An active account with a verified Google sign-in is required.",
+      )
+      process.exitCode = 1
+    } else if (result === "already-admin") {
+      console.info(
+        "[provision-admin] The selected user already has the ADMIN role.",
+      )
+    } else {
+      console.info("[provision-admin] Promoted the selected user to ADMIN.")
+    }
   } finally {
     await client.end()
   }
 }
 
-provisionAdmin().catch((error: unknown) => {
-  console.error(
-    "[provision-admin] Failed:",
-    error instanceof Error ? error.message : "Unknown error",
-  )
-  process.exit(1)
+provisionAdmin().catch(() => {
+  console.error("[provision-admin] Database operation failed.")
+  process.exitCode = 1
 })

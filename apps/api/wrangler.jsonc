@@ -19,6 +19,7 @@
       "bucket_name": "arogdisha-media"
     }
   ],
+  "secrets": { "required": ["BETTER_AUTH_SECRET", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"] },
   "vars": {
     "APP_ENV": "development",
     "APP_NAME": "arogdisha-api",
@@ -40,6 +41,7 @@
           "bucket_name": "arogdisha-media"
         }
       ],
+      "secrets": { "required": ["BETTER_AUTH_SECRET", "BETTER_AUTH_URL", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"] },
       "vars": {
         "APP_ENV": "staging",
         "APP_NAME": "arogdisha-api",
@@ -61,6 +63,7 @@
           "bucket_name": "arogdisha-media"
         }
       ],
+      "secrets": { "required": ["BETTER_AUTH_SECRET", "BETTER_AUTH_URL", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"] },
       "vars": {
         "APP_ENV": "production",
         "APP_NAME": "arogdisha-api",

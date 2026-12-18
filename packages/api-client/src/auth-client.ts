@@ -17,7 +17,7 @@ export function getSafeRedirectPath(
     return fallback
   }
   const trimmed = target.trim()
-  if (!trimmed.startsWith("/") || trimmed.startsWith("//")) {
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//") || /[\\\r\n\t]/.test(trimmed)) {
     return fallback
   }
   return trimmed

@@ -1,22 +1,21 @@
 import type {
   ContributionDetail,
-  ContributionSubmission,
   ContributionSummary,
   ContributionUpdate,
   UserRole,
 } from "@arogdisha/contracts"
-import { and, eq } from "drizzle-orm"
+import { and, eq, isNull } from "drizzle-orm"
 
 import type { Database } from "../../db"
-import {
-  auditEvents,
-  contributions,
-  moderationDecisions,
-  stagedRevisions,
-} from "../../db/schema"
+import { contributions, stagedRevisions } from "../../db/schema"
 import { assertResourceOwnership } from "../../middleware/ownership"
 import { ApiError } from "../../utils/apiError"
 import { buildPaginationMeta, getPaginationParams } from "../../utils/paginate"
+import { currentContributionTargetVersion } from "./contribution-target.service"
+import {
+  toContributionDetail,
+  toContributionSummary,
+} from "./contributions.dto"
 import {
   findContributionAndRevision,
   queryMyContributionsPage,
@@ -27,66 +26,6 @@ import {
 } from "./contributions.validation"
 
 const EDITABLE_STATUSES = new Set(["DRAFT", "PENDING", "NEEDS_REVISION"])
-
-function toContributionSummary(
-  row: typeof contributions.$inferSelect,
-): ContributionSummary {
-  return {
-    id: row.id,
-    category: row.category,
-    targetEntityType: row.targetEntityType ?? null,
-    targetEntityId: row.targetEntityId ?? null,
-    status: row.status,
-    sourceNote: row.sourceNote ?? null,
-    version: row.version,
-    createdAt: row.createdAt.toISOString(),
-    updatedAt: row.updatedAt.toISOString(),
-  }
-}
-
-export async function createContribution(
-  db: Database,
-  actorUserId: string,
-  input: ContributionSubmission,
-): Promise<ContributionDetail> {
-  assertSafeProposedPayload(input.proposedPayload)
-
-  return db.transaction(async (tx) => {
-    const [created] = await tx
-      .insert(contributions)
-      .values({
-        submittedByUserId: actorUserId,
-        category: input.category,
-        targetEntityType: input.targetEntityType ?? null,
-        targetEntityId: input.targetEntityId ?? null,
-        status: "PENDING",
-        sourceNote: input.sourceNote ?? null,
-        version: 1,
-      })
-      .returning()
-
-    if (!created) throw ApiError.internal("অবদান সংরক্ষণ করা যায়নি।")
-
-    const [revision] = await tx
-      .insert(stagedRevisions)
-      .values({
-        contributionId: created.id,
-        baseVersion: input.baseVersion,
-        proposedPayload: input.proposedPayload,
-        diffSummary: { changedFields: Object.keys(input.proposedPayload) },
-      })
-      .returning()
-
-    return {
-      ...toContributionSummary(created),
-      baseVersion: revision?.baseVersion ?? input.baseVersion,
-      proposedPayload: input.proposedPayload,
-      diffSummary:
-        (revision?.diffSummary as Record<string, unknown> | null) ?? null,
-      appliedAt: revision?.appliedAt?.toISOString() ?? null,
-    }
-  })
-}
 
 export async function listMyContributions(
   db: Database,
@@ -108,7 +47,7 @@ export async function listMyContributions(
 }
 
 export async function getMyContributionById(
-  db: Database,
+  db: Pick<Database, "select">,
   contributionId: string,
   actorUserId: string,
   actorRole: UserRole,
@@ -122,17 +61,12 @@ export async function getMyContributionById(
     actorRole,
   })
 
-  return {
-    ...toContributionSummary(found.row),
-    baseVersion: found.revision?.baseVersion ?? 1,
-    proposedPayload:
-      (found.revision?.proposedPayload as
-        Record<string, unknown> | undefined) ?? {},
-    diffSummary:
-      (found.revision?.diffSummary as
-        Record<string, unknown> | null | undefined) ?? null,
-    appliedAt: found.revision?.appliedAt?.toISOString() ?? null,
-  }
+  const { row, revision } = found
+  return toContributionDetail(
+    row,
+    revision,
+    await currentContributionTargetVersion(db, row),
+  )
 }
 
 export async function updateMyContribution(
@@ -165,6 +99,18 @@ export async function updateMyContribution(
       )
     }
 
+    if (
+      input.expectedVersion !== undefined &&
+      input.expectedVersion !== existing.version
+    )
+      throw ApiError.conflict("অবদানটি ইতিমধ্যে পরিবর্তিত হয়েছে।")
+    if (
+      input.baseVersion !== undefined &&
+      input.baseVersion !==
+        (await currentContributionTargetVersion(tx, existing))
+    )
+      throw ApiError.conflict("সংশ্লিষ্ট রেকর্ড ইতিমধ্যে পরিবর্তিত হয়েছে।")
+
     const [updated] = await tx
       .update(contributions)
       .set({
@@ -187,21 +133,25 @@ export async function updateMyContribution(
     if (!updated) throw ApiError.conflict("অবদানটি ইতিমধ্যে পরিবর্তিত হয়েছে।")
 
     if (input.proposedPayload) {
-      await tx
+      const [revision] = await tx
         .update(stagedRevisions)
         .set({
+          baseVersion: input.baseVersion,
           proposedPayload: input.proposedPayload,
           diffSummary: { changedFields: Object.keys(input.proposedPayload) },
         })
-        .where(eq(stagedRevisions.contributionId, contributionId))
+        .where(
+          and(
+            eq(stagedRevisions.contributionId, contributionId),
+            isNull(stagedRevisions.appliedAt),
+          ),
+        )
+        .returning({ id: stagedRevisions.id })
+      if (!revision)
+        throw ApiError.conflict("সম্পাদনার জন্য প্রস্তাবিত সংশোধন খুঁজে পাওয়া যায়নি।")
     }
 
-    return getMyContributionById(
-      tx as unknown as Database,
-      contributionId,
-      actorUserId,
-      actorRole,
-    )
+    return getMyContributionById(tx, contributionId, actorUserId, actorRole)
   })
 }
 
@@ -246,74 +196,4 @@ export async function withdrawMyContribution(
 
   if (!updated) throw ApiError.conflict("অবদানটি ইতিমধ্যে পরিবর্তিত হয়েছে।")
   return toContributionSummary(updated)
-}
-
-export async function moderateContribution(
-  db: Database,
-  options: {
-    contributionId: string
-    expectedVersion: number
-    moderatorUserId: string
-    decision: "APPROVED" | "REJECTED" | "NEEDS_REVISION"
-    reason: string
-  },
-) {
-  return db.transaction(async (tx) => {
-    const [existing] = await tx
-      .select()
-      .from(contributions)
-      .where(eq(contributions.id, options.contributionId))
-      .limit(1)
-
-    if (!existing) throw ApiError.notFound("অবদানের তথ্য খুঁজে পাওয়া যায়নি।")
-    if (existing.submittedByUserId === options.moderatorUserId) {
-      throw ApiError.forbidden("নিজের জমা দেওয়া অবদান অনুমোদন করা যাবে না।")
-    }
-    if (existing.status === "WITHDRAWN" || existing.status === "APPROVED") {
-      throw ApiError.conflict("এই অবদানের অবস্থা আর পরিবর্তন করা যাবে না।")
-    }
-
-    const [updated] = await tx
-      .update(contributions)
-      .set({
-        status: options.decision,
-        version: existing.version + 1,
-        updatedAt: new Date(),
-      })
-      .where(
-        and(
-          eq(contributions.id, options.contributionId),
-          eq(contributions.version, options.expectedVersion),
-        ),
-      )
-      .returning()
-
-    if (!updated) {
-      throw ApiError.conflict("অবদানটি ইতিমধ্যে হালনাগাদ হয়েছে (সংস্করণ দ্বন্দ্ব)।")
-    }
-
-    if (options.decision === "APPROVED") {
-      await tx
-        .update(stagedRevisions)
-        .set({ appliedAt: new Date() })
-        .where(eq(stagedRevisions.contributionId, options.contributionId))
-    }
-
-    await tx.insert(moderationDecisions).values({
-      entityType: "contribution",
-      entityId: options.contributionId,
-      moderatorUserId: options.moderatorUserId,
-      decision: options.decision,
-      reason: options.reason,
-    })
-
-    await tx.insert(auditEvents).values({
-      actorUserId: options.moderatorUserId,
-      action: `CONTRIBUTION_${options.decision}`,
-      entityType: "contribution",
-      entityId: options.contributionId,
-    })
-
-    return updated
-  })
 }

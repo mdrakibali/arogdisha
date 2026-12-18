@@ -1,4 +1,8 @@
 import {
+  type AccountStatus,
+  ContributionSummarySchema,
+  type ContributionStatus,
+  type ReviewStatus,
   AdminAuditEventItemSchema,
   type AdminChamberInput,
   AdminDashboardSummarySchema,
@@ -8,7 +12,6 @@ import {
   type AdminFacilityInput,
   type AdminFacilityUpdate,
   type AdminMedicalTestInput,
-  type AdminModerationReason,
   type AdminRoleDelegationInput,
   type AdminSourceInput,
   type AdminSpecialtyInput,
@@ -18,7 +21,25 @@ import {
   AdminUserSummarySchema,
   type AdminVerificationInput,
   PaginationMetaSchema,
+  type UserRole,
 } from "@arogdisha/contracts"
+import {
+  AdminTestPriceItemSchema,
+  AdminTestPriceRecordSchema,
+} from "@arogdisha/contracts/validators/admin-directory"
+import {
+  AdminDelegationDtoSchema,
+  AdminDelegationListItemSchema,
+} from "@arogdisha/contracts/validators/admin-governance"
+import {
+  AdminContributionQueueItemSchema,
+  AdminReviewQueueItemSchema,
+  ContributionApprovalInputSchema,
+  ContributionDecisionInputSchema,
+  ReviewApprovalInputSchema,
+  ReviewDecisionInputSchema,
+  ReviewDecisionResultSchema,
+} from "@arogdisha/contracts/validators/community"
 import { z } from "zod"
 
 import { createApiClient, type ApiClientConfig } from "./client"
@@ -41,23 +62,60 @@ function paginatedEnvelopeOf<T extends z.ZodTypeAny>(itemSchema: T) {
   })
 }
 
+function paginatedQuery(
+  page: number,
+  limit: number,
+  filters: Record<string, string | undefined>,
+) {
+  const query = new URLSearchParams({
+    page: String(page),
+    limit: String(limit),
+  })
+  for (const [key, value] of Object.entries(filters)) {
+    if (value !== undefined) query.set(key, value)
+  }
+  return query
+}
+
 export function createAdminClient(config: ApiClientConfig) {
   const { request } = createApiClient(config)
 
   return {
     getDashboard: () =>
-      request("/api/v1/admin/dashboard", envelopeOf(AdminDashboardSummarySchema)),
-
-    getAuditEvents: (page = 1, limit = 20) =>
       request(
-        `/api/v1/admin/audit-events?page=${page}&limit=${limit}`,
+        "/api/v1/admin/dashboard",
+        envelopeOf(AdminDashboardSummarySchema),
+      ),
+
+    getAuditEvents: (
+      page = 1,
+      limit = 20,
+      filters: {
+        actorUserId?: string
+        action?: string
+        entityType?: string
+        entityId?: string
+      } = {},
+    ) =>
+      request(
+        `/api/v1/admin/audit-events?${paginatedQuery(page, limit, filters)}`,
         paginatedEnvelopeOf(AdminAuditEventItemSchema),
       ),
 
-    getUsers: (page = 1, limit = 20) =>
+    getUsers: (
+      page = 1,
+      limit = 20,
+      filters: { q?: string; role?: UserRole; status?: AccountStatus } = {},
+    ) =>
       request(
-        `/api/v1/admin/users?page=${page}&limit=${limit}`,
+        `/api/v1/admin/users?${paginatedQuery(page, limit, filters)}`,
         paginatedEnvelopeOf(AdminUserSummarySchema),
+      ),
+
+    getUserById: (id: string) =>
+      request(
+        `/api/v1/admin/users/${encodeURIComponent(id)}`,
+        envelopeOf(AdminUserSummarySchema),
       ),
 
     updateUserStatus: (id: string, body: AdminUserStatusUpdate) =>
@@ -74,11 +132,28 @@ export function createAdminClient(config: ApiClientConfig) {
         { method: "PATCH", body },
       ),
 
+    getRoleDelegations: () =>
+      request(
+        "/api/v1/admin/role-delegations",
+        envelopeOf(z.array(AdminDelegationListItemSchema)),
+      ),
+
     createRoleDelegation: (body: AdminRoleDelegationInput) =>
-      request("/api/v1/admin/role-delegations", envelopeOf(z.unknown()), {
-        method: "POST",
-        body,
-      }),
+      request(
+        "/api/v1/admin/role-delegations",
+        envelopeOf(AdminDelegationDtoSchema),
+        {
+          method: "POST",
+          body,
+        },
+      ),
+
+    revokeRoleDelegation: (id: string) =>
+      request(
+        `/api/v1/admin/role-delegations/${encodeURIComponent(id)}`,
+        envelopeOf(z.object({ id: z.uuid(), revoked: z.literal(true) })),
+        { method: "DELETE" },
+      ),
 
     createDoctor: (body: AdminDoctorInput) =>
       request("/api/v1/admin/doctors", envelopeOf(z.unknown()), {
@@ -124,11 +199,38 @@ export function createAdminClient(config: ApiClientConfig) {
         body,
       }),
 
+    listTestPrices: (
+      options: {
+        page?: number
+        limit?: number
+        testId?: string
+        facilityId?: string
+        upazila?: string
+        q?: string
+      } = {},
+    ) => {
+      const { page = 1, limit = 20, ...filters } = options
+      return request(
+        `/api/v1/admin/test-prices?${paginatedQuery(page, limit, filters)}`,
+        paginatedEnvelopeOf(AdminTestPriceItemSchema),
+      )
+    },
+
+    getTestPrice: (id: string) =>
+      request(
+        `/api/v1/admin/test-prices/${encodeURIComponent(id)}`,
+        envelopeOf(AdminTestPriceItemSchema),
+      ),
+
     upsertTestPrice: (body: AdminTestPriceUpsert) =>
-      request("/api/v1/admin/test-prices", envelopeOf(z.unknown()), {
-        method: "POST",
-        body,
-      }),
+      request(
+        "/api/v1/admin/test-prices",
+        envelopeOf(AdminTestPriceRecordSchema),
+        {
+          method: "POST",
+          body,
+        },
+      ),
 
     createEmergencyContact: (body: AdminEmergencyContactInput) =>
       request("/api/v1/admin/emergency", envelopeOf(z.unknown()), {
@@ -148,31 +250,76 @@ export function createAdminClient(config: ApiClientConfig) {
         body,
       }),
 
-    approveReview: (id: string, body: AdminModerationReason) =>
+    getReviews: (page = 1, limit = 20, status?: ReviewStatus) =>
+      request(
+        `/api/v1/admin/reviews?${paginatedQuery(page, limit, { status })}`,
+        paginatedEnvelopeOf(AdminReviewQueueItemSchema),
+      ),
+
+    getContributions: (page = 1, limit = 20, status?: ContributionStatus) =>
+      request(
+        `/api/v1/admin/contributions?${paginatedQuery(page, limit, { status })}`,
+        paginatedEnvelopeOf(AdminContributionQueueItemSchema),
+      ),
+
+    getReviewById: (id: string) =>
+      request(
+        `/api/v1/admin/reviews/${encodeURIComponent(id)}`,
+        envelopeOf(AdminReviewQueueItemSchema),
+      ),
+
+    getContributionById: (id: string) =>
+      request(
+        `/api/v1/admin/contributions/${encodeURIComponent(id)}`,
+        envelopeOf(AdminContributionQueueItemSchema),
+      ),
+
+    approveReview: (
+      id: string,
+      body: z.input<typeof ReviewApprovalInputSchema>,
+    ) =>
       request(
         `/api/v1/admin/reviews/${encodeURIComponent(id)}/approve`,
-        envelopeOf(z.unknown()),
+        envelopeOf(ReviewDecisionResultSchema),
         { method: "POST", body },
       ),
 
-    rejectReview: (id: string, body: AdminModerationReason) =>
+    rejectReview: (
+      id: string,
+      body: z.input<typeof ReviewDecisionInputSchema>,
+    ) =>
       request(
         `/api/v1/admin/reviews/${encodeURIComponent(id)}/reject`,
-        envelopeOf(z.unknown()),
+        envelopeOf(ReviewDecisionResultSchema),
         { method: "POST", body },
       ),
 
-    approveContribution: (id: string, body: AdminModerationReason) =>
+    approveContribution: (
+      id: string,
+      body: z.input<typeof ContributionApprovalInputSchema>,
+    ) =>
       request(
         `/api/v1/admin/contributions/${encodeURIComponent(id)}/approve`,
-        envelopeOf(z.unknown()),
+        envelopeOf(ContributionSummarySchema),
         { method: "POST", body },
       ),
 
-    rejectContribution: (id: string, body: AdminModerationReason) =>
+    rejectContribution: (
+      id: string,
+      body: z.input<typeof ContributionDecisionInputSchema>,
+    ) =>
       request(
         `/api/v1/admin/contributions/${encodeURIComponent(id)}/reject`,
-        envelopeOf(z.unknown()),
+        envelopeOf(ContributionSummarySchema),
+        { method: "POST", body },
+      ),
+    requestContributionRevision: (
+      id: string,
+      body: z.input<typeof ContributionDecisionInputSchema>,
+    ) =>
+      request(
+        `/api/v1/admin/contributions/${encodeURIComponent(id)}/request-revision`,
+        envelopeOf(ContributionSummarySchema),
         { method: "POST", body },
       ),
   }

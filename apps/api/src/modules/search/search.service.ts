@@ -26,7 +26,7 @@ export async function searchDirectory(
   if (!normalized) return []
 
   const pattern = `%${escapeLike(normalized)}%`
-  const perGroupLimit = Math.min(query.limit, 10)
+  const perGroupLimit = query.type ? query.limit : Math.min(query.limit, 10)
   const results: SearchResultItem[] = []
 
   const facilityTypes: (
@@ -62,7 +62,11 @@ export async function searchDirectory(
 
   if (!query.type || query.type === "test") {
     results.push(
-      ...(await queryTestSearch(db, { pattern, limit: perGroupLimit })),
+      ...(await queryTestSearch(db, {
+        pattern,
+        upazila: query.upazila,
+        limit: perGroupLimit,
+      })),
     )
   }
 

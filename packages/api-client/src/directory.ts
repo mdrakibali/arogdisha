@@ -151,9 +151,12 @@ export function createDirectoryClient(config: ApiClientConfig) {
         envelopeOf(ClinicDetailWithServicesSchema),
       ),
 
-    getClinicDoctors: (id: string) =>
+    getClinicDoctors: (
+      id: string,
+      params?: { page?: number; limit?: number },
+    ) =>
       request(
-        `/api/v1/clinics/${encodeURIComponent(id)}/doctors`,
+        `/api/v1/clinics/${encodeURIComponent(id)}/doctors${buildQuery({ ...params })}`,
         paginatedEnvelopeOf(DoctorSummarySchema),
       ),
 

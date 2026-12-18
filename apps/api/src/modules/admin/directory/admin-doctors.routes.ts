@@ -1,11 +1,11 @@
 import {
-  AdminChamberInputSchema,
   AdminDoctorInputSchema,
   AdminDoctorUpdateSchema,
   AdminSpecialtyInputSchema,
 } from "@arogdisha/contracts"
 import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi"
 
+import { sessionSecurity } from "../../../lib/auth/auth.config"
 import { requirePermission } from "../../../middleware/authorization"
 import { defaultHook } from "../../../middleware/defaultHook"
 import type { AppContext } from "../../../types/env"
@@ -18,9 +18,9 @@ import {
 } from "../../../utils/apiResponse"
 import { catchAsyncWithDb } from "../../../utils/catchAsync"
 import { uuidParamSchema } from "../../../validators/common.validator"
+import adminChambersRouter from "./admin-chambers.routes"
 import {
   archiveAdminDoctor,
-  createAdminChamber,
   createAdminDoctor,
   createAdminSpecialty,
   listAdminDoctors,
@@ -34,6 +34,7 @@ const listRoute = createRoute({
   method: "get",
   path: "/doctors",
   operationId: "listAdminDoctors",
+  security: sessionSecurity,
   tags: ["Admin Doctors"],
   summary: "List doctors for administrative management",
   middleware: [requirePermission("doctor:manage")] as const,
@@ -52,11 +53,14 @@ const createDoctorRoute = createRoute({
   method: "post",
   path: "/doctors",
   operationId: "createAdminDoctor",
+  security: sessionSecurity,
   tags: ["Admin Doctors"],
   summary: "Create a new doctor profile with auto-generated slug",
   middleware: [requirePermission("doctor:manage")] as const,
   request: {
-    body: { content: { "application/json": { schema: AdminDoctorInputSchema } } },
+    body: {
+      content: { "application/json": { schema: AdminDoctorInputSchema } },
+    },
   },
   responses: {
     201: createApiResponseSchema(z.unknown(), "ডাক্তার তৈরি হয়েছে"),
@@ -68,6 +72,7 @@ const updateDoctorRoute = createRoute({
   method: "patch",
   path: "/doctors/{id}",
   operationId: "updateAdminDoctor",
+  security: sessionSecurity,
   tags: ["Admin Doctors"],
   summary: "Update a doctor profile",
   middleware: [requirePermission("doctor:manage")] as const,
@@ -87,6 +92,7 @@ const archiveDoctorRoute = createRoute({
   method: "delete",
   path: "/doctors/{id}",
   operationId: "archiveAdminDoctor",
+  security: sessionSecurity,
   tags: ["Admin Doctors"],
   summary: "Soft-archive a doctor profile",
   middleware: [requirePermission("doctor:manage")] as const,
@@ -103,6 +109,7 @@ const listSpecialtiesRoute = createRoute({
   method: "get",
   path: "/specialties",
   operationId: "listAdminSpecialties",
+  security: sessionSecurity,
   tags: ["Admin Doctors"],
   summary: "List specialties for admin forms",
   middleware: [requirePermission("doctor:manage")] as const,
@@ -115,6 +122,7 @@ const createSpecialtyRoute = createRoute({
   method: "post",
   path: "/specialties",
   operationId: "createAdminSpecialty",
+  security: sessionSecurity,
   tags: ["Admin Doctors"],
   summary: "Create a new medical specialty",
   middleware: [requirePermission("doctor:manage")] as const,
@@ -125,23 +133,6 @@ const createSpecialtyRoute = createRoute({
   },
   responses: {
     201: createApiResponseSchema(z.unknown(), "বিশেষজ্ঞতা তৈরি হয়েছে"),
-  },
-})
-
-const createChamberRoute = createRoute({
-  method: "post",
-  path: "/chambers",
-  operationId: "createAdminChamber",
-  tags: ["Admin Chambers"],
-  summary: "Create a doctor chamber with Asia/Dhaka schedule slots",
-  middleware: [requirePermission("doctor:manage")] as const,
-  request: {
-    body: {
-      content: { "application/json": { schema: AdminChamberInputSchema } },
-    },
-  },
-  responses: {
-    201: createApiResponseSchema(z.unknown(), "চেম্বার তৈরি হয়েছে"),
   },
 })
 
@@ -166,7 +157,11 @@ adminDoctorsRouter.openapi(
       c.get("user")!.id,
       c.req.valid("json"),
     )
-    return sendResponse(c, { statusCode: 201, message: "ডাক্তার যুক্ত হয়েছে।", data })
+    return sendResponse(c, {
+      statusCode: 201,
+      message: "ডাক্তার যুক্ত হয়েছে।",
+      data,
+    })
   }),
 )
 
@@ -180,7 +175,11 @@ adminDoctorsRouter.openapi(
       c.get("user")!.id,
       c.req.valid("json"),
     )
-    return sendResponse(c, { statusCode: 200, message: "ডাক্তার হালনাগাদ হয়েছে।", data })
+    return sendResponse(c, {
+      statusCode: 200,
+      message: "ডাক্তার হালনাগাদ হয়েছে।",
+      data,
+    })
   }),
 )
 
@@ -189,7 +188,11 @@ adminDoctorsRouter.openapi(
   catchAsyncWithDb<typeof archiveDoctorRoute>(async (c) => {
     const { id } = c.req.valid("param")
     const data = await archiveAdminDoctor(c.get("db")!, id, c.get("user")!.id)
-    return sendResponse(c, { statusCode: 200, message: "ডাক্তার আর্কাইভ হয়েছে।", data })
+    return sendResponse(c, {
+      statusCode: 200,
+      message: "ডাক্তার আর্কাইভ হয়েছে।",
+      data,
+    })
   }),
 )
 
@@ -221,16 +224,6 @@ adminDoctorsRouter.openapi(
   }),
 )
 
-adminDoctorsRouter.openapi(
-  createChamberRoute,
-  catchAsyncWithDb<typeof createChamberRoute>(async (c) => {
-    const data = await createAdminChamber(
-      c.get("db")!,
-      c.get("user")!.id,
-      c.req.valid("json"),
-    )
-    return sendResponse(c, { statusCode: 201, message: "চেম্বার যুক্ত হয়েছে।", data })
-  }),
-)
+adminDoctorsRouter.route("/", adminChambersRouter)
 
 export default adminDoctorsRouter

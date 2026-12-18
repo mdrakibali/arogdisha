@@ -1,4 +1,5 @@
 import type { ErrorHandler } from "hono"
+import { HTTPException } from "hono/http-exception"
 import type { ContentfulStatusCode } from "hono/utils/http-status"
 import { StatusCodes } from "http-status-codes"
 import { ZodError } from "zod"
@@ -6,10 +7,6 @@ import { ZodError } from "zod"
 import type { AppContext } from "../types/env"
 import { ApiError } from "../utils/apiError"
 import { logger } from "../utils/logger"
-
-interface PgErrorShape {
-  code?: string
-}
 
 export const errorHandler: ErrorHandler<AppContext> = (err, c) => {
   const requestId = c.get("requestId")
@@ -48,8 +45,14 @@ export const errorHandler: ErrorHandler<AppContext> = (err, c) => {
     )
   }
 
-  const pgErr = err as PgErrorShape
-  if (pgErr.code === "23505") {
+  if (err instanceof HTTPException && err.status >= 400 && err.status < 500) {
+    return c.json({
+      error: { code: "INVALID_REQUEST", message: "অনুরোধটি সঠিক নয়।" },
+    }, err.status)
+  }
+
+  const pgCode = getPostgresCode(err)
+  if (pgCode === "23505") {
     return c.json(
       {
         error: {
@@ -61,7 +64,7 @@ export const errorHandler: ErrorHandler<AppContext> = (err, c) => {
     )
   }
 
-  if (pgErr.code === "23503" || pgErr.code === "23514") {
+  if (pgCode === "23503" || pgCode === "23514") {
     return c.json(
       {
         error: {
@@ -75,7 +78,7 @@ export const errorHandler: ErrorHandler<AppContext> = (err, c) => {
 
   logger.error("Unhandled error", {
     requestId,
-    message: err instanceof Error ? err.message : "Unknown error",
+    name: err.name === "Error" ? "Error" : "UnexpectedError",
   })
 
   return c.json(
@@ -87,4 +90,11 @@ export const errorHandler: ErrorHandler<AppContext> = (err, c) => {
     },
     StatusCodes.INTERNAL_SERVER_ERROR,
   )
+}
+
+function getPostgresCode(error: Error): string | undefined {
+  const cause = error.cause ?? error
+  if (typeof cause === "object" && cause !== null && "code" in cause && typeof cause.code === "string") {
+    return cause.code
+  }
 }

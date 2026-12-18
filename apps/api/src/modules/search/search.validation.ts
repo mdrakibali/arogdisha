@@ -1,4 +1,7 @@
-import { ThakurgaonUpazilaSchema } from "@arogdisha/contracts"
+import {
+  ThakurgaonUpazilaSchema,
+  ThakurgaonUpazilaSlugSchema,
+} from "@arogdisha/contracts"
 import { z } from "zod"
 
 export const SearchQuerySchema = z.object({
@@ -19,7 +22,23 @@ export const SearchQuerySchema = z.object({
       "emergency",
     ])
     .optional(),
-  upazila: ThakurgaonUpazilaSchema.optional(),
+  upazila: z
+    .union([
+      ThakurgaonUpazilaSlugSchema,
+      ThakurgaonUpazilaSchema.transform(
+        (name) =>
+          (
+            ({
+              "Thakurgaon Sadar": "sadar",
+              Pirganj: "pirganj",
+              Ranisankail: "ranisankail",
+              Baliadangi: "baliadangi",
+              Haripur: "haripur",
+            }) as const
+          )[name],
+      ),
+    ])
+    .optional(),
   limit: z.coerce.number().int().min(1).max(30).default(10),
 })
 

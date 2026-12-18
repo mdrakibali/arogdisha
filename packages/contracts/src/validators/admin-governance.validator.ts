@@ -1,7 +1,10 @@
 import { z } from "zod"
 
 import { ACCOUNT_STATUSES, USER_ROLES } from "../constants/auth.constant"
-import { ContributeCategorySchema, VerificationStatusSchema } from "./common.validator"
+import {
+  ContributeCategorySchema,
+  VerificationStatusSchema,
+} from "./common.validator"
 import { ThakurgaonUpazilaSlugSchema } from "./facility.validator"
 
 export const AdminAuditEventItemSchema = z
@@ -114,6 +117,35 @@ export const AdminRoleDelegationInputSchema = z
     expiresAt: z.iso.datetime().nullable().optional(),
   })
   .strict()
+  .refine(
+    (input) =>
+      input.delegatedRole !== "MODERATOR" ||
+      input.upazilaSlug ||
+      input.category,
+    {
+      message: "মডারেটর ডেলিগেশনের জন্য উপজেলা অথবা বিভাগ নির্বাচন করুন।",
+      path: ["category"],
+    },
+  )
+
+const AdminDelegationDtoFields = z.object({
+  id: z.uuid(),
+  userId: z.string().min(1),
+  upazilaId: z.uuid().nullable(),
+  delegatedRole: z.enum(USER_ROLES),
+  categoryScope: z.string().nullable(),
+  isActive: z.boolean(),
+  expiresAt: z.iso.datetime().nullable(),
+  createdAt: z.iso.datetime(),
+})
+
+export const AdminDelegationDtoSchema = AdminDelegationDtoFields.strict()
+
+export const AdminDelegationListItemSchema = AdminDelegationDtoFields.extend({
+  userName: z.string(),
+  upazilaSlug: z.string().nullable(),
+  upazilaName: z.string().nullable(),
+}).strict()
 
 export const AdminFileUploadResponseSchema = z
   .object({

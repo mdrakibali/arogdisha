@@ -7,6 +7,7 @@ import {
 } from "@arogdisha/contracts"
 import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi"
 
+import { sessionSecurity } from "../../lib/auth/auth.config"
 import { requireAuth } from "../../middleware/authentication"
 import { defaultHook } from "../../middleware/defaultHook"
 import type { AppContext } from "../../types/env"
@@ -27,6 +28,7 @@ export const submitReviewRoute = createRoute({
   method: "post",
   path: "/",
   operationId: "submitReview",
+  security: sessionSecurity,
   tags: ["Reviews"],
   summary:
     "Submit a new healthcare review (requires authentication, starts PENDING)",
@@ -77,6 +79,7 @@ export const listMyReviewsRoute = createRoute({
   method: "get",
   path: "/me",
   operationId: "listMyReviews",
+  security: sessionSecurity,
   tags: ["Account Activity"],
   summary: "List current authenticated user's own reviews",
   middleware: [requireAuth] as const,
@@ -107,15 +110,20 @@ export const updateMyReviewRoute = createRoute({
   method: "patch",
   path: "/{id}",
   operationId: "updateMyReview",
+  security: sessionSecurity,
   tags: ["Reviews"],
   summary: "Edit own review (resets status to PENDING for re-moderation)",
   middleware: [requireAuth] as const,
   request: {
     params: uuidParamSchema,
-    body: { content: { "application/json": { schema: ReviewUpdateSchema } } },
+    body: {
+      required: true,
+      content: { "application/json": { schema: ReviewUpdateSchema } },
+    },
   },
   responses: {
     200: createApiResponseSchema(MyReviewItemSchema, "রিভিউ হালনাগাদ হয়েছে"),
+    400: createErrorResponseSchema("রিভিউর তথ্য সঠিক নয়।"),
     401: createErrorResponseSchema("লগইন প্রয়োজন।"),
     403: createErrorResponseSchema("অনুমতি নেই।"),
     404: createErrorResponseSchema("রিভিউ খুঁজে পাওয়া যায়নি।"),
@@ -126,6 +134,7 @@ export const deleteMyReviewRoute = createRoute({
   method: "delete",
   path: "/{id}",
   operationId: "deleteMyReview",
+  security: sessionSecurity,
   tags: ["Reviews"],
   summary: "Soft-delete own review",
   middleware: [requireAuth] as const,

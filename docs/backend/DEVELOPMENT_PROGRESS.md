@@ -9,7 +9,7 @@
 ---
 
 ## Current Phase
-- **Active Phase:** `Phase 09 — Admin CRUD, Moderation, Data Verification, R2 Uploads & Audit Management` (`IN_REVIEW` — Awaiting Approval Before Phase 10)
+- **Active Phase:** `Phase 09C — Backend repair and integration readiness` (`IN_REVIEW` — local verification complete; awaiting owner approval before Phase 10)
 
 ---
 
@@ -26,7 +26,8 @@
 | Phase 07 | Blood Banks, Pharmacies, Ambulances, Emergency Services & Directory Completion | `COMPLETED` | Implemented `blood-banks` (reusing `facilities.service` + `blood_bank_services` fee queries; no blood sales), `pharmacies` (reusing `facilities.service`; medicines deferred to R1.5), `ambulances` (`ambulance_services` + `/fares`), `emergency` (`GET /api/v1/emergency/contacts`), `home` (`GET /api/v1/home`), and extended `search`; updated `@arogdisha/contracts`, `@arogdisha/api-client`, and synthetic `seed-phase07-fixtures.ts`. |
 | Phase 08 | Reviews, Contributions & Data Correction | `COMPLETED` | Confirmed zero active `complaints` references (removed scope). Implemented `reviews` (submit, duplicate check, public `APPROVED`-only list, rating aggregation, owner edit/soft-delete, `moderateReview` foundation) and `contributions` (allowlist validation, `staged_revisions`, optimistic concurrency `version`, owner edit/withdraw, `moderateContribution` foundation). Review reporting & community experiences deferred (no tables in current schema). |
 | Phase 09 | Admin Moderation, Delegation, R2 Uploads & Audit APIs | `IN_REVIEW` | Implemented `/api/v1/admin/*`: `dashboard`, `audit-events` (append-only), `users` (suspend/reactivate + session revocation + last-admin guard), `role-delegations` (scoped upazila/category), `doctors`/`specialties`/`chambers`, `facilities`/`ambulances`/`emergency`, `tests`/`test-prices` (with `updateTestPriceWithHistory`), `sources`/`verification`, `reviews` & `contributions` moderation queues, and `files/upload` (R2); extended `@arogdisha/contracts` & `@arogdisha/api-client`. |
-| Phase 10 | Complete Web & Admin API Integration | `NOT_STARTED` | — |
+| Phase 09B/09C | Backend repair, account APIs, and auth readiness | `IN_REVIEW` | Owner commit `1991c25` preserved. Phase 09C fixed API TypeScript, route-handler typing, and OAuth redirect checks. Local tests, lint, typecheck, builds, migration check, and Worker dry run passed. Live Google OAuth and external database checks remain unrun. |
+| Phase 10 | Complete Web & Admin API Integration | `NOT_STARTED` | Mapping is in `FRONTEND_API_MAPPING.md`. Do not start until this phase is approved. |
 
 ---
 
@@ -88,3 +89,14 @@ flowchart LR
   Facilities --> TestPrices["test_prices (numeric 12,2, NULL=unknown)"]
   MedicalTests["medical_tests"] --> TestPrices --> PriceHistory["test_price_history"]
 ```
+
+---
+
+## Phase 09C handover checkpoint
+
+- **Completed:** API TypeScript repair, `catchAsyncWithDb` route typing, OAuth redirect allowlist tests, local auth/JWT/account regression tests, lint, Web build, Admin build, migration check, Worker dry run.
+- **Modified in this repair:** `apps/api/src/lib/auth/auth.config.ts`, `apps/api/src/types/env.ts`, `apps/api/src/utils/catchAsync.ts`, `apps/api/tests/auth-transport.test.ts`, and the backend docs listed in the Phase 09C report.
+- **Last command:** `npm run build --workspace=@arogdisha/web && npm run build --workspace=@arogdisha/admin` (exit 0). Earlier `npm test`, `npm run typecheck`, `npm run lint`, `npm run db:check --workspace=@arogdisha/api`, and `npm run build --workspace=@arogdisha/api` also exited 0 after the lint fix.
+- **Last test result:** `@arogdisha/api` 94 tests passed, including `tests/auth-transport.test.ts` (8 tests).
+- **Remaining:** Live Google OAuth, external Neon migration, and an approved native session handoff. Do not start Phase 10 until the owner approves.
+- **Next action:** Owner review of `fix/phase-09b-backend-readiness`. No commit was created for the Phase 09C repair.

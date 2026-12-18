@@ -3,7 +3,7 @@ import type {
   AdminTestPriceUpsert,
 } from "@arogdisha/contracts"
 import { generateSlug } from "@arogdisha/utils"
-import { and, asc, desc, eq } from "drizzle-orm"
+import { and, asc, desc, eq, isNull } from "drizzle-orm"
 
 import type { Database } from "../../../db"
 import {
@@ -15,13 +15,19 @@ import {
 } from "../../../db/schema"
 import { ApiError } from "../../../utils/apiError"
 import { updateTestPriceWithHistory } from "../../tests/price-history.service"
+import {
+  assertDirectoryScope,
+  facilityScopeCategory,
+  type DirectoryActor,
+} from "./directory-scope"
 
 export async function createAdminMedicalTest(
   db: Database,
-  actorUserId: string,
+  actor: DirectoryActor,
   input: AdminMedicalTestInput,
 ) {
   return db.transaction(async (tx) => {
+    await assertDirectoryScope(tx, actor)
     const [created] = await tx
       .insert(medicalTests)
       .values({
@@ -34,7 +40,7 @@ export async function createAdminMedicalTest(
       .returning()
 
     await tx.insert(auditEvents).values({
-      actorUserId,
+      actorUserId: actor.id,
       action: "MEDICAL_TEST_CREATED",
       entityType: "medical_test",
       entityId: created?.id ?? null,
@@ -46,46 +52,73 @@ export async function createAdminMedicalTest(
 
 export async function upsertAdminTestPrice(
   db: Database,
-  actorUserId: string,
+  actor: DirectoryActor,
   input: AdminTestPriceUpsert,
 ) {
-  const [fac] = await db
-    .select({ id: healthcareFacilities.id, facilityType: healthcareFacilities.facilityType })
-    .from(healthcareFacilities)
-    .where(eq(healthcareFacilities.id, input.facilityId))
-    .limit(1)
-  if (!fac) throw ApiError.notFound("প্রতিষ্ঠান খুঁজে পাওয়া যায়নি।")
-  if (fac.facilityType !== "hospital" && fac.facilityType !== "clinic_diagnostic") {
-    throw ApiError.badRequest("শুধুমাত্র হাসপাতাল বা ক্লিনিকের পরীক্ষার মূল্য যুক্ত করা যাবে।")
-  }
-
-  const [existing] = await db
-    .select({ id: testPrices.id, version: testPrices.version })
-    .from(testPrices)
-    .where(
-      and(
-        eq(testPrices.facilityId, input.facilityId),
-        eq(testPrices.testId, input.testId),
-      ),
-    )
-    .limit(1)
-
-  if (existing) {
-    return updateTestPriceWithHistory(db, {
-      testPriceId: existing.id,
-      expectedVersion: input.expectedVersion ?? existing.version,
-      newPriceBdt: input.priceBdt ?? null,
-      sourceId: input.sourceId,
-      actorUserId,
-    })
-  }
-
   return db.transaction(async (tx) => {
+    const [facility] = await tx
+      .select({
+        facilityType: healthcareFacilities.facilityType,
+        upazilaId: healthcareFacilities.upazilaId,
+      })
+      .from(healthcareFacilities)
+      .where(
+        and(
+          eq(healthcareFacilities.id, input.facilityId),
+          isNull(healthcareFacilities.deletedAt),
+        ),
+      )
+      .limit(1)
+      .for("share")
+    if (!facility) throw ApiError.notFound("প্রতিষ্ঠান খুঁজে পাওয়া যায়নি।")
+    if (
+      facility.facilityType !== "hospital" &&
+      facility.facilityType !== "clinic_diagnostic"
+    ) {
+      throw ApiError.badRequest(
+        "শুধুমাত্র হাসপাতাল বা ক্লিনিকের পরীক্ষার মূল্য যুক্ত করা যাবে।",
+      )
+    }
+
+    await assertDirectoryScope(tx, actor, {
+      upazilaId: facility.upazilaId,
+      category: facilityScopeCategory(facility.facilityType),
+    })
+
+    const [existing] = await tx
+      .select({ id: testPrices.id })
+      .from(testPrices)
+      .where(
+        and(
+          eq(testPrices.facilityId, input.facilityId),
+          eq(testPrices.testId, input.testId),
+        ),
+      )
+      .limit(1)
+
+    if (existing) {
+      if (input.expectedVersion === undefined) {
+        throw ApiError.conflict("মূল্যের সর্বশেষ সংস্করণ প্রদান করুন।")
+      }
+      return updateTestPriceWithHistory(tx, {
+        testPriceId: existing.id,
+        expectedVersion: input.expectedVersion,
+        newPriceBdt: input.priceBdt,
+        method: input.method,
+        unit: input.unit,
+        sourceId: input.sourceId,
+        actorUserId: actor.id,
+      })
+    }
+    if (input.expectedVersion !== undefined) {
+      throw ApiError.conflict("পরীক্ষার মূল্য রেকর্ডটি খুঁজে পাওয়া যায়নি।")
+    }
+
     const [created] = await tx
       .insert(testPrices)
       .values({
         facilityId: input.facilityId,
-        facilityType: fac.facilityType,
+        facilityType: facility.facilityType,
         testId: input.testId,
         method: input.method ?? null,
         unit: input.unit ?? null,
@@ -93,13 +126,17 @@ export async function upsertAdminTestPrice(
         sourceId: input.sourceId,
         verificationStatus: "PENDING",
       })
+      .onConflictDoNothing({
+        target: [testPrices.facilityId, testPrices.testId],
+      })
       .returning()
+    if (!created) throw ApiError.conflict("পরীক্ষার মূল্য ইতিমধ্যে সংরক্ষিত হয়েছে।")
 
     await tx.insert(auditEvents).values({
-      actorUserId,
+      actorUserId: actor.id,
       action: "TEST_PRICE_CREATED",
       entityType: "test_price",
-      entityId: created?.id ?? null,
+      entityId: created.id,
     })
 
     return created
@@ -109,7 +146,26 @@ export async function upsertAdminTestPrice(
 export async function listAdminTestPriceHistory(
   db: Database,
   testPriceId: string,
+  actor: DirectoryActor,
 ) {
+  const [facility] = await db
+    .select({
+      facilityType: healthcareFacilities.facilityType,
+      upazilaId: healthcareFacilities.upazilaId,
+    })
+    .from(testPrices)
+    .innerJoin(
+      healthcareFacilities,
+      eq(testPrices.facilityId, healthcareFacilities.id),
+    )
+    .where(eq(testPrices.id, testPriceId))
+    .limit(1)
+  if (!facility) throw ApiError.notFound("পরীক্ষার মূল্য রেকর্ডটি খুঁজে পাওয়া যায়নি।")
+  await assertDirectoryScope(db, actor, {
+    upazilaId: facility.upazilaId,
+    category: facilityScopeCategory(facility.facilityType),
+  })
+
   const rows = await db
     .select()
     .from(testPriceHistory)

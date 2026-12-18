@@ -23,6 +23,7 @@ import { ApiError } from "../../utils/apiError"
 import { buildPaginationMeta, getPaginationParams } from "../../utils/paginate"
 import { normalizeSearchQuery, resolveSortColumn } from "../../utils/query"
 import { isRecordStale } from "../facilities/facilities.service"
+import { publicTestPrice } from "./public-test-price"
 import type { TestListQuery, TestPricesQuery } from "./tests.validation"
 
 const TEST_SORT_COLUMNS = {
@@ -159,8 +160,8 @@ export async function listTestPricesByTestId(
         ? desc(healthcareFacilities.name)
         : asc(healthcareFacilities.name)
       : query.order === "desc"
-        ? sql`${testPrices.priceBdt} DESC NULLS LAST`
-        : sql`${testPrices.priceBdt} ASC NULLS LAST`
+        ? sql`${publicTestPrice} DESC NULLS LAST`
+        : sql`${publicTestPrice} ASC NULLS LAST`
 
   const rows = await db
     .select({
@@ -173,7 +174,7 @@ export async function listTestPricesByTestId(
       upazila: upazilas.name,
       method: testPrices.method,
       unit: testPrices.unit,
-      priceBdt: testPrices.priceBdt,
+      priceBdt: publicTestPrice,
       verificationStatus: testPrices.verificationStatus,
       lastVerifiedAt: testPrices.lastVerifiedAt,
       sourceName: informationSources.name,
@@ -190,7 +191,7 @@ export async function listTestPricesByTestId(
       eq(testPrices.sourceId, informationSources.id),
     )
     .where(whereClause)
-    .orderBy(orderClause, asc(healthcareFacilities.name))
+    .orderBy(orderClause, asc(healthcareFacilities.name), asc(testPrices.id))
     .limit(limit)
     .offset(offset)
 

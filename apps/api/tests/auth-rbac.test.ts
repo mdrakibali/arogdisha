@@ -45,7 +45,7 @@ describe("@arogdisha/api Phase 05 Auth, RBAC & Ownership", () => {
     expect(patchRes.status).toBe(401)
 
     const delRes = await app.request("/api/v1/me", { method: "DELETE" })
-    expect(delRes.status).toBe(401)
+    expect(delRes.status).toBe(404)
   })
 
   it("enforces role and permission guards and blocks suspended accounts", async () => {

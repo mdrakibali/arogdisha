@@ -83,6 +83,7 @@ export const reviews = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }),
     publishedAt: timestamp("published_at", { withTimezone: true }),
   },
   (table) => [

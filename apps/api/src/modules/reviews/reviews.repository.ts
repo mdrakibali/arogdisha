@@ -6,7 +6,7 @@ import { doctors, healthcareFacilities, reviews, users } from "../../db/schema"
 import type { MyReviewsQuery, PublicReviewsQuery } from "./reviews.validation"
 
 export async function isReviewTargetPublished(
-  db: Database,
+  db: Pick<Database, "select">,
   targetType: ReviewTargetType,
   targetId: string,
 ): Promise<boolean> {
@@ -164,7 +164,7 @@ export async function queryMyReviewsPage(
     .select()
     .from(reviews)
     .where(whereClause)
-    .orderBy(desc(reviews.createdAt))
+    .orderBy(desc(reviews.createdAt), asc(reviews.id))
     .limit(limit)
     .offset(offset)
 

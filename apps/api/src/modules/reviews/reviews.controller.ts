@@ -1,5 +1,6 @@
 import { sendPaginatedResponse, sendResponse } from "../../utils/apiResponse"
 import { catchAsyncWithDb } from "../../utils/catchAsync"
+import { createReview } from "./review-submission.service"
 import type {
   deleteMyReviewRoute,
   getPublicReviewByIdRoute,
@@ -10,7 +11,6 @@ import type {
   updateMyReviewRoute,
 } from "./reviews.routes"
 import {
-  createReview,
   deleteMyReview,
   getPublishedReviewById,
   getTargetRatingSummary,
@@ -111,7 +111,7 @@ export const removeMyReview = catchAsyncWithDb<typeof deleteMyReviewRoute>(
   async (c) => {
     const user = c.get("user")!
     const { id } = c.req.valid("param")
-    const data = await deleteMyReview(c.get("db")!, id, user.id, user.role)
+    const data = await deleteMyReview(c.get("db")!, id, user.id)
     return sendResponse(c, {
       statusCode: 200,
       message: "রিভিউ মুছে ফেলা হয়েছে।",

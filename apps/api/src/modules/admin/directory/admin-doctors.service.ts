@@ -1,5 +1,4 @@
 import type {
-  AdminChamberInput,
   AdminDoctorInput,
   AdminDoctorUpdate,
   AdminSpecialtyInput,
@@ -10,16 +9,15 @@ import { and, asc, desc, eq, isNull, sql } from "drizzle-orm"
 import type { Database } from "../../../db"
 import {
   auditEvents,
-  doctorChamberSlots,
-  doctorChambers,
   doctors,
   doctorSpecialties,
-  locations,
   specialties,
-  upazilas,
 } from "../../../db/schema"
 import { ApiError } from "../../../utils/apiError"
-import { buildPaginationMeta, getPaginationParams } from "../../../utils/paginate"
+import {
+  buildPaginationMeta,
+  getPaginationParams,
+} from "../../../utils/paginate"
 
 export async function listAdminDoctors(
   db: Database,
@@ -104,6 +102,7 @@ export async function updateAdminDoctor(
       .from(doctors)
       .where(and(eq(doctors.id, doctorId), isNull(doctors.deletedAt)))
       .limit(1)
+      .for("update")
     if (!existing) throw ApiError.notFound("ডাক্তারের তথ্য খুঁজে পাওয়া যায়নি।")
 
     const [updated] = await tx
@@ -117,7 +116,8 @@ export async function updateAdminDoctor(
             : existing.bmdcRegistration,
         workplace:
           input.workplace !== undefined ? input.workplace : existing.workplace,
-        publicationStatus: input.publicationStatus ?? existing.publicationStatus,
+        publicationStatus:
+          input.publicationStatus ?? existing.publicationStatus,
         photoFileId:
           input.photoFileId !== undefined
             ? input.photoFileId
@@ -167,6 +167,7 @@ export async function archiveAdminDoctor(
         publicationStatus: "ARCHIVED",
         deletedAt: new Date(),
         deletedBy: actorUserId,
+        version: sql`${doctors.version} + 1`,
         updatedAt: new Date(),
       })
       .where(and(eq(doctors.id, doctorId), isNull(doctors.deletedAt)))
@@ -206,69 +207,6 @@ export async function createAdminSpecialty(
       action: "SPECIALTY_CREATED",
       entityType: "specialty",
       entityId: created?.id ?? null,
-    })
-
-    return created
-  })
-}
-
-export async function createAdminChamber(
-  db: Database,
-  actorUserId: string,
-  input: AdminChamberInput,
-) {
-  return db.transaction(async (tx) => {
-    const [upz] = await tx
-      .select({ id: upazilas.id })
-      .from(upazilas)
-      .where(eq(upazilas.slug, input.upazilaSlug))
-      .limit(1)
-    if (!upz) throw ApiError.badRequest("অবৈধ উপজেলা।")
-
-    let locationId: string | null = null
-    if (input.address) {
-      const [loc] = await tx
-        .insert(locations)
-        .values({ upazilaId: upz.id, address: input.address })
-        .returning({ id: locations.id })
-      locationId = loc?.id ?? null
-    }
-
-    const [created] = await tx
-      .insert(doctorChambers)
-      .values({
-        doctorId: input.doctorId,
-        facilityId: input.facilityId ?? null,
-        chamberName: input.chamberName,
-        upazilaId: upz.id,
-        locationId,
-        serialPhone: input.serialPhone ?? null,
-        visitFeeBdt: input.visitFeeBdt ?? null,
-        isPrimary: input.isPrimary,
-        isActive: input.isActive,
-        sourceId: input.sourceId ?? null,
-      })
-      .returning()
-
-    if (!created) throw ApiError.internal("চেম্বার তৈরি করা যায়নি।")
-
-    if (input.slots.length > 0) {
-      await tx.insert(doctorChamberSlots).values(
-        input.slots.map((slot) => ({
-          chamberId: created.id,
-          weekday: slot.weekday,
-          startTimeDhaka: slot.startTimeDhaka,
-          endTimeDhaka: slot.endTimeDhaka,
-          isActive: slot.isActive,
-        })),
-      )
-    }
-
-    await tx.insert(auditEvents).values({
-      actorUserId,
-      action: "CHAMBER_CREATED",
-      entityType: "doctor_chamber",
-      entityId: created.id,
     })
 
     return created

@@ -5,3 +5,7 @@
 - **Validation & Security:** Tests cover `validateRuntimeConfig`, `bodyLimitMiddleware`, `resolveSortColumn`, `corsMiddleware` (including `OPTIONS` preflight), `errorHandler` redaction, and `OpenAPI` 3.1.0 spec generation.
 - **Verification Gate:** `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, and `npm run db:check --workspace=@arogdisha/api`.
 
+
+## Directory and diagnostic regressions
+
+`directory-regression.test.ts` and `admin-directory-regression.test.ts` exercise Hono validation, shared schemas, generated PostgreSQL statements, version conflicts, transaction rollback on a simulated audit failure, and delegation decisions. The fixtures replace the PostgreSQL driver connection while preserving Drizzle query construction. PostgreSQL constraints, concurrent transactions across separate connections, and Hyperdrive still require isolated integration verification.

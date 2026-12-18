@@ -8,6 +8,7 @@ import {
   MAX_R2_UPLOAD_BYTES,
   putR2Object,
   validateR2Upload,
+  validateR2UploadContent,
 } from "../src/utils/r2"
 
 describe("@arogdisha/api R2 storage utilities", () => {
@@ -24,18 +25,29 @@ describe("@arogdisha/api R2 storage utilities", () => {
     })
   })
 
-  it("rejects unsafe MIME types (e.g. SVG by default / HTML) and allows SVG only when explicitly enabled", () => {
+  it("rejects active MIME types and names inherited from plain objects", () => {
     expect(() => validateR2Upload("image/svg+xml", 512)).toThrow()
-    expect(validateR2Upload("image/svg+xml", 512, { allowSvg: true })).toEqual({
-      mimeType: "image/svg+xml",
-      extension: "svg",
-      sizeBytes: 512,
-    })
     expect(() => validateR2Upload("text/html", 512)).toThrow()
+    expect(() => validateR2Upload("constructor", 512)).toThrow()
     expect(() =>
       validateR2Upload("image/png", MAX_R2_UPLOAD_BYTES + 1),
     ).toThrow()
     expect(() => validateR2Upload("image/png", 0)).toThrow()
+  })
+
+  it("rejects empty or mismatched signatures and accepts PNG and WebP signatures", () => {
+    expect(() =>
+      validateR2UploadContent("image/png", new ArrayBuffer(0)),
+    ).toThrow()
+    const png = Uint8Array.from([
+      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+    ])
+    expect(() => validateR2UploadContent("image/png", png.buffer)).not.toThrow()
+    expect(() => validateR2UploadContent("image/jpeg", png.buffer)).toThrow()
+    const webp = new TextEncoder().encode("RIFF\0\0\0\0WEBP")
+    expect(() =>
+      validateR2UploadContent("image/webp", webp.buffer),
+    ).not.toThrow()
   })
 
   it("generates scoped non-traversable object keys", () => {

@@ -1,7 +1,6 @@
 import type {
   MyReviewItem,
   RatingSummary,
-  ReviewSubmission,
   ReviewTargetType,
   ReviewUpdate,
   UserRole,
@@ -9,10 +8,11 @@ import type {
 import { and, eq, isNull } from "drizzle-orm"
 
 import type { Database } from "../../db"
-import { auditEvents, moderationDecisions, reviews } from "../../db/schema"
+import { reviews } from "../../db/schema"
 import { assertResourceOwnership } from "../../middleware/ownership"
 import { ApiError } from "../../utils/apiError"
 import { buildPaginationMeta, getPaginationParams } from "../../utils/paginate"
+import { toMyReviewItem } from "./reviews.dto"
 import {
   findPublishedReviewById,
   isReviewTargetPublished,
@@ -22,22 +22,8 @@ import {
 } from "./reviews.repository"
 import type { MyReviewsQuery, PublicReviewsQuery } from "./reviews.validation"
 
-function toMyReviewItem(row: typeof reviews.$inferSelect): MyReviewItem {
-  return {
-    id: row.id,
-    targetType: row.targetType,
-    targetId: row.targetId,
-    rating: row.rating,
-    visitContext: row.visitContext ?? null,
-    comment: row.comment,
-    status: row.status,
-    createdAt: row.createdAt.toISOString(),
-    publishedAt: row.publishedAt?.toISOString() ?? null,
-  }
-}
-
 export async function assertReviewTargetPublished(
-  db: Database,
+  db: Pick<Database, "select">,
   targetType: ReviewTargetType,
   targetId: string,
 ): Promise<void> {
@@ -47,56 +33,6 @@ export async function assertReviewTargetPublished(
       "সংশ্লিষ্ট প্রোফাইল বা প্রতিষ্ঠানের তথ্য খুঁজে পাওয়া যায়নি।",
     )
   }
-}
-
-export async function createReview(
-  db: Database,
-  actorUserId: string,
-  input: ReviewSubmission,
-): Promise<MyReviewItem> {
-  return db.transaction(async (tx) => {
-    await assertReviewTargetPublished(
-      tx as unknown as Database,
-      input.targetType,
-      input.targetId,
-    )
-
-    const [existing] = await tx
-      .select({ id: reviews.id })
-      .from(reviews)
-      .where(
-        and(
-          eq(reviews.authorUserId, actorUserId),
-          eq(reviews.targetType, input.targetType),
-          eq(reviews.targetId, input.targetId),
-          isNull(reviews.deletedAt),
-        ),
-      )
-      .limit(1)
-
-    if (existing) {
-      throw ApiError.conflict(
-        "আপনি ইতিমধ্যে এই প্রোফাইলে একটি রিভিউ জমা দিয়েছেন।",
-      )
-    }
-
-    const [created] = await tx
-      .insert(reviews)
-      .values({
-        authorUserId: actorUserId,
-        targetType: input.targetType,
-        targetId: input.targetId,
-        rating: input.rating,
-        visitContext: input.visitContext ?? null,
-        comment: input.comment,
-        status: "PENDING",
-        publishedAt: null,
-      })
-      .returning()
-
-    if (!created) throw ApiError.internal("রিভিউ সংরক্ষণ করা যায়নি।")
-    return toMyReviewItem(created)
-  })
 }
 
 export async function listPublishedReviews(
@@ -153,9 +89,14 @@ export async function getTargetRatingSummary(
   let weightedSum = 0
 
   for (const row of rows) {
-    const key = String(row.rating) as keyof typeof distribution
-    if (key in distribution) {
-      distribution[key] = row.count
+    if (
+      row.rating === 1 ||
+      row.rating === 2 ||
+      row.rating === 3 ||
+      row.rating === 4 ||
+      row.rating === 5
+    ) {
+      distribution[row.rating] = row.count
       totalReviews += row.count
       weightedSum += row.rating * row.count
     }
@@ -193,115 +134,75 @@ export async function updateMyReview(
   actorRole: UserRole,
   input: ReviewUpdate,
 ): Promise<MyReviewItem> {
-  const [existing] = await db
-    .select()
-    .from(reviews)
-    .where(and(eq(reviews.id, reviewId), isNull(reviews.deletedAt)))
-    .limit(1)
+  return db.transaction(async (tx) => {
+    const [existing] = await tx
+      .select()
+      .from(reviews)
+      .where(and(eq(reviews.id, reviewId), isNull(reviews.deletedAt)))
+      .for("update")
+    if (!existing) throw ApiError.notFound("রিভিউ খুঁজে পাওয়া যায়নি।")
 
-  if (!existing) throw ApiError.notFound("রিভিউ খুঁজে পাওয়া যায়নি।")
-
-  assertResourceOwnership({
-    ownerUserId: existing.authorUserId,
-    actorUserId,
-    actorRole,
-  })
-
-  const [updated] = await db
-    .update(reviews)
-    .set({
-      rating: input.rating ?? existing.rating,
-      visitContext:
-        input.visitContext !== undefined
-          ? input.visitContext
-          : existing.visitContext,
-      comment: input.comment ?? existing.comment,
-      status: "PENDING",
-      publishedAt: null,
+    assertResourceOwnership({
+      ownerUserId: existing.authorUserId,
+      actorUserId,
+      actorRole,
     })
-    .where(eq(reviews.id, reviewId))
-    .returning()
+    await assertReviewTargetPublished(
+      tx,
+      existing.targetType,
+      existing.targetId,
+    )
 
-  if (!updated) throw ApiError.internal("রিভিউ হালনাগাদ করা যায়নি।")
-  return toMyReviewItem(updated)
+    const [updated] = await tx
+      .update(reviews)
+      .set({
+        rating: input.rating,
+        visitContext: input.visitContext,
+        comment: input.comment,
+        redactedComment:
+          input.comment !== undefined && input.comment !== existing.comment
+            ? null
+            : existing.redactedComment,
+        status: "PENDING",
+        publishedAt: null,
+        updatedAt: new Date(
+          Math.max(
+            Date.now(),
+            (
+              existing.updatedAt ??
+              existing.publishedAt ??
+              existing.createdAt
+            ).getTime() + 1,
+          ),
+        ),
+      })
+      .where(eq(reviews.id, reviewId))
+      .returning()
+    if (!updated) throw ApiError.internal("রিভিউ হালনাগাদ করা যায়নি।")
+    return toMyReviewItem(updated)
+  })
 }
 
 export async function deleteMyReview(
   db: Database,
   reviewId: string,
   actorUserId: string,
-  actorRole: UserRole,
 ) {
-  const [existing] = await db
-    .select()
-    .from(reviews)
-    .where(and(eq(reviews.id, reviewId), isNull(reviews.deletedAt)))
-    .limit(1)
-
-  if (!existing) throw ApiError.notFound("রিভিউ খুঁজে পাওয়া যায়নি।")
-
-  assertResourceOwnership({
-    ownerUserId: existing.authorUserId,
-    actorUserId,
-    actorRole,
-  })
-
-  await db
+  const [deleted] = await db
     .update(reviews)
-    .set({ deletedAt: new Date(), deletedBy: actorUserId })
-    .where(eq(reviews.id, reviewId))
-
-  return { id: reviewId, deleted: true }
-}
-
-export async function moderateReview(
-  db: Database,
-  options: {
-    reviewId: string
-    moderatorUserId: string
-    decision: "APPROVED" | "REJECTED"
-    reason: string
-  },
-) {
-  return db.transaction(async (tx) => {
-    const [existing] = await tx
-      .select()
-      .from(reviews)
-      .where(and(eq(reviews.id, options.reviewId), isNull(reviews.deletedAt)))
-      .limit(1)
-
-    if (!existing) throw ApiError.notFound("রিভিউ খুঁজে পাওয়া যায়নি।")
-    if (existing.authorUserId === options.moderatorUserId) {
-      throw ApiError.forbidden("নিজের রিভিউ অনুমোদন করা যাবে না।")
-    }
-    if (existing.status === options.decision) {
-      throw ApiError.conflict("রিভিউটি ইতিমধ্যে এই অবস্থায় রয়েছে।")
-    }
-
-    const [updated] = await tx
-      .update(reviews)
-      .set({
-        status: options.decision,
-        publishedAt: options.decision === "APPROVED" ? new Date() : null,
-      })
-      .where(eq(reviews.id, options.reviewId))
-      .returning()
-
-    await tx.insert(moderationDecisions).values({
-      entityType: "review",
-      entityId: options.reviewId,
-      moderatorUserId: options.moderatorUserId,
-      decision: options.decision,
-      reason: options.reason,
+    .set({
+      deletedAt: new Date(),
+      deletedBy: actorUserId,
+      updatedAt: new Date(),
     })
-
-    await tx.insert(auditEvents).values({
-      actorUserId: options.moderatorUserId,
-      action: `REVIEW_${options.decision}`,
-      entityType: "review",
-      entityId: options.reviewId,
-    })
-
-    return updated
-  })
+    .where(
+      and(
+        eq(reviews.id, reviewId),
+        eq(reviews.authorUserId, actorUserId),
+        isNull(reviews.deletedAt),
+      ),
+    )
+    .returning({ id: reviews.id })
+  if (!deleted) throw ApiError.notFound("রিভিউ খুঁজে পাওয়া যায়নি।")
+  return { id: deleted.id, deleted: true }
 }
