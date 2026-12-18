@@ -8,4 +8,10 @@ export {
   type ApiClientConfig,
   type ApiRequestOptions,
 } from "./client"
+export {
+  createDirectoryClient,
+  type DirectoryListParams,
+  type DoctorListParams,
+  type TestListParams,
+} from "./directory"
 

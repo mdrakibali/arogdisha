@@ -8,12 +8,17 @@ import {
   FacilitySummarySchema,
   FacilityTypeSchema,
   HealthResponseSchema,
+  HospitalDepartmentItemSchema,
+  HospitalFeeItemSchema,
   PaginationMetaSchema,
+  PublicFacilityDetailSchema,
   PublishedReviewItemSchema,
+  SearchResultItemSchema,
   SpecialtyItemSchema,
   TestPriceComparisonRowSchema,
   TestPriceSchema,
   ThakurgaonUpazilaSchema,
+  UpazilaItemSchema,
 } from "../src/index"
 
 describe("shared API contracts", () => {
@@ -217,6 +222,76 @@ describe("shared API contracts", () => {
         version: 1,
         createdAt: "2026-12-18T05:00:00.000Z",
         updatedAt: "2026-12-18T05:00:00.000Z",
+      }).success,
+    ).toBe(true)
+
+    expect(
+      UpazilaItemSchema.safeParse({
+        id: "upz_1",
+        slug: "sadar",
+        name: "ঠাকুরগাঁও সদর",
+        district: "ঠাকুরগাঁও",
+      }).success,
+    ).toBe(true)
+
+    expect(
+      PublicFacilityDetailSchema.safeParse({
+        id: "fac_1",
+        slug: "sample-clinic",
+        facilityType: "clinic_diagnostic",
+        name: "নমুনা ডায়াগনস্টিক",
+        overview: null,
+        upazila: "Thakurgaon Sadar",
+        location: {
+          address: "বঙ্গবন্ধু সড়ক",
+          latitude: null,
+          longitude: null,
+          googleMapsUrl: null,
+        },
+        phonePrimary: "01700-000000",
+        phoneSecondary: null,
+        email: null,
+        openingHours: "সকাল ৮:০০ – রাত ১০:০০",
+        dghsCode: null,
+        licenseNo: null,
+        publicationStatus: "PUBLISHED",
+        verificationStatus: "PENDING",
+        sourceName: null,
+        sourceUrl: null,
+        lastVerifiedAt: null,
+        isStale: true,
+      }).success,
+    ).toBe(true)
+
+    expect(
+      HospitalDepartmentItemSchema.safeParse({
+        id: "dept_1",
+        name: "মেডিসিন বিভাগ",
+        floorOrBuilding: "দ্বিতীয় তলা",
+        opdHours: null,
+        sortOrder: 0,
+      }).success,
+    ).toBe(true)
+
+    expect(
+      HospitalFeeItemSchema.safeParse({
+        id: "fee_1",
+        serviceName: "বহির্বিভাগ টিকিট",
+        feeBdt: "10.00",
+        counterLocation: "বহির্বিভাগ কাউন্টার",
+        sourceName: null,
+        lastVerifiedAt: null,
+      }).success,
+    ).toBe(true)
+
+    expect(
+      SearchResultItemSchema.safeParse({
+        id: "doc_1",
+        entityType: "doctor",
+        title: "ডা. নমুনা চিকিৎসক",
+        subtitle: "এমবিবিএস",
+        slug: "sample-doctor-1",
+        upazila: "sadar",
       }).success,
     ).toBe(true)
   })

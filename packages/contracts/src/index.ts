@@ -37,6 +37,15 @@ export {
   DoctorDetailSchema,
   DoctorSummarySchema,
 } from "./validators/doctor.validator"
+export {
+  FacilityServiceItemSchema,
+  HospitalDepartmentItemSchema,
+  HospitalFeeItemSchema,
+  PublicFacilityDetailSchema,
+  PublicLocationSchema,
+  SearchResultItemSchema,
+  UpazilaItemSchema,
+} from "./validators/directory.validator"
 export { ApiErrorResponseSchema } from "./validators/error.validator"
 export {
   FacilityDirectoryResponseSchema,
@@ -78,6 +87,15 @@ export type {
   DoctorDetail,
   DoctorSummary,
 } from "./types/doctor.type"
+export type {
+  FacilityServiceItem,
+  HospitalDepartmentItem,
+  HospitalFeeItem,
+  PublicFacilityDetail,
+  PublicLocation,
+  SearchResultItem,
+  UpazilaItem,
+} from "./types/directory.type"
 export type { ApiErrorResponse } from "./types/error.type"
 export type {
   FacilityDirectoryResponse,

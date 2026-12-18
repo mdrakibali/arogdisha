@@ -1,6 +1,5 @@
 import { MeUserDtoSchema, UpdateMeSchema } from "@arogdisha/contracts"
 import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi"
-
 import { requireAuth } from "../../middleware/authentication"
 import { defaultHook } from "../../middleware/defaultHook"
 import type { AppContext } from "../../types/env"

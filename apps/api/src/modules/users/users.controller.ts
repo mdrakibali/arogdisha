@@ -1,5 +1,3 @@
-import { StatusCodes } from "http-status-codes"
-
 import { createDatabaseConnection } from "../../db"
 import type { AppContext } from "../../types/env"
 import { ApiError } from "../../utils/apiError"
@@ -19,7 +17,7 @@ export const getMe = catchAsync<typeof getMeRoute, AppContext>(async (c) => {
   }
 
   return sendResponse(c, {
-    statusCode: StatusCodes.OK,
+    statusCode: 200,
     message: "প্রোফাইল তথ্য পাওয়া গেছে।",
     data: toMeUserDto(user),
   })
@@ -37,7 +35,7 @@ export const patchMe = catchAsync<typeof patchMeRoute, AppContext>(
     try {
       const updated = await updateCurrentUserProfile(conn.db, user.id, body)
       return sendResponse(c, {
-        statusCode: StatusCodes.OK,
+        statusCode: 200,
         message: "প্রোফাইল সফলভাবে হালনাগাদ হয়েছে।",
         data: updated,
       })
@@ -58,7 +56,7 @@ export const deleteMe = catchAsync<typeof deleteMeRoute, AppContext>(
     try {
       await deleteCurrentUserAccount(conn.db, user.id)
       return sendResponse(c, {
-        statusCode: StatusCodes.OK,
+        statusCode: 200,
         message: "অ্যাকাউন্ট সফলভাবে নিষ্ক্রিয় ও ব্যক্তিগত তথ্য মুছে ফেলা হয়েছে।",
         data: null,
       })

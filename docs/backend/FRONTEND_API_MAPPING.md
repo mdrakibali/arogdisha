@@ -4,11 +4,11 @@
 
 | Web Route | Data Source / Planned API | Auth |
 | --- | --- | --- |
-| `/`, `/search` | `GET /api/v1/search`, `GET /api/v1/facilities`, `GET /api/v1/doctors` | Public |
-| `/hospitals`, `/hospital-guide` | `GET /api/v1/facilities?type=hospital`, `/hospitals/:slug/guide` | Public |
-| `/doctors`, `/doctors/[slug]` | `GET /api/v1/doctors`, `GET /api/v1/doctors/:slug` | Public |
-| `/clinics`, `/clinics/[slug]` | `GET /api/v1/facilities?type=clinic_diagnostic`, `/facilities/:slug` | Public |
-| `/test-prices`, `/test-prices/[slug]` | `GET /api/v1/catalog/tests`, `GET /api/v1/test-prices/:slug` | Public |
+| `/`, `/search` | `GET /api/v1/search`, `GET /api/v1/clinics`, `GET /api/v1/doctors` | Public |
+| `/hospitals`, `/hospital-guide` | `GET /api/v1/hospital`, `/hospital/departments`, `/hospital/services`, `/hospital/fees`, `/hospital/doctors`, `/hospital/contacts` | Public |
+| `/doctors`, `/doctors/[slug]` | `GET /api/v1/doctors`, `GET /api/v1/doctors/:slug`, `GET /api/v1/doctors/:id/chambers` | Public |
+| `/clinics`, `/clinics/[slug]` | `GET /api/v1/clinics`, `GET /api/v1/clinics/:slug`, `/clinics/:id/doctors`, `/chambers`, `/services`, `/tests` | Public |
+| `/test-prices`, `/test-prices/[slug]` | `GET /api/v1/tests`, `GET /api/v1/tests/:slug`, `/tests/:id/prices`, `/tests/:id/facilities` | Public |
 | `/blood-banks`, `/blood-banks/[slug]` | `GET /api/v1/facilities?type=blood_bank` (fees only) | Public |
 | `/ambulances`, `/ambulances/[slug]` | `GET /api/v1/ambulances`, `/ambulances/:slug` | Public |
 | `/pharmacies`, `/pharmacies/[slug]` | `GET /api/v1/facilities?type=pharmacy` | Public |

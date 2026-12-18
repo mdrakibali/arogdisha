@@ -5,21 +5,49 @@ import { StatusCodes } from "http-status-codes"
 
 import type { PaginationMeta } from "./paginate"
 
-export interface ApiResponseOptions<T> {
-  statusCode?: ContentfulStatusCode
+export interface ApiResponseOptions<
+  T,
+  S extends ContentfulStatusCode = 200,
+> {
+  statusCode?: S
   message: string
   data: T
   meta?: PaginationMeta
 }
 
-export function sendResponse<T>(c: Context, options: ApiResponseOptions<T>) {
-  const statusCode = options.statusCode ?? (StatusCodes.OK as ContentfulStatusCode)
+export function sendResponse<T, S extends ContentfulStatusCode = 200>(
+  c: Context,
+  options: ApiResponseOptions<T, S>,
+) {
+  const statusCode = (options.statusCode ?? StatusCodes.OK) as S
   return c.json(
     {
-      success: true,
+      success: true as const,
       message: options.message,
       data: options.data,
       ...(options.meta !== undefined ? { meta: options.meta } : {}),
+      timestamp: new Date().toISOString(),
+    },
+    statusCode,
+  )
+}
+
+export function sendPaginatedResponse<T, S extends ContentfulStatusCode = 200>(
+  c: Context,
+  options: {
+    statusCode?: S
+    message: string
+    data: T[]
+    meta: PaginationMeta
+  },
+) {
+  const statusCode = (options.statusCode ?? StatusCodes.OK) as S
+  return c.json(
+    {
+      success: true as const,
+      message: options.message,
+      data: options.data,
+      meta: options.meta,
       timestamp: new Date().toISOString(),
     },
     statusCode,

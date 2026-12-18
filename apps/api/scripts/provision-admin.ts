@@ -64,3 +64,4 @@ provisionAdmin().catch((error: unknown) => {
   )
   process.exit(1)
 })
+

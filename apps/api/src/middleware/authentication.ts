@@ -62,3 +62,4 @@ export const requireAuth = createMiddleware<AppContext>(async (c, next) => {
 })
 
 export const requireActiveUser = requireAuth
+

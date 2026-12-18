@@ -97,3 +97,4 @@ export function createAuth(env: Bindings, db: Database) {
     },
   })
 }
+
