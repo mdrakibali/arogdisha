@@ -6,10 +6,8 @@ import type { AppContext } from "../../types/env"
 import {
   createApiResponseSchema,
   createErrorResponseSchema,
-  sendResponse,
 } from "../../utils/apiResponse"
-import { catchAsyncWithDb } from "../../utils/catchAsync"
-import { searchDirectory } from "./search.service"
+import * as searchController from "./search.controller"
 import { SearchQuerySchema } from "./search.validation"
 
 export const searchDirectoryRoute = createRoute({
@@ -17,7 +15,8 @@ export const searchDirectoryRoute = createRoute({
   path: "/",
   operationId: "searchDirectory",
   tags: ["Search"],
-  summary: "Search published hospitals, clinics, doctors, and diagnostic tests",
+  summary:
+    "Search published hospitals, clinics, blood banks, pharmacies, doctors, tests, ambulances, and emergency contacts",
   request: {
     query: SearchQuerySchema,
   },
@@ -32,18 +31,6 @@ export const searchDirectoryRoute = createRoute({
 
 const searchRouter = new OpenAPIHono<AppContext>({ defaultHook })
 
-searchRouter.openapi(
-  searchDirectoryRoute,
-  catchAsyncWithDb<typeof searchDirectoryRoute, AppContext>(async (c) => {
-    const db = c.get("db")!
-    const query = c.req.valid("query")
-    const items = await searchDirectory(db, query)
-    return sendResponse(c, {
-      statusCode: 200,
-      message: "অনুসন্ধানের ফলাফল পাওয়া গেছে।",
-      data: items,
-    })
-  }),
-)
+searchRouter.openapi(searchDirectoryRoute, searchController.searchAll)
 
 export default searchRouter

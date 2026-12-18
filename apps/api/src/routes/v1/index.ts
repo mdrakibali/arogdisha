@@ -4,12 +4,14 @@ import { defaultHook } from "../../middleware/defaultHook"
 import ambulancesRouter from "../../modules/ambulances/ambulances.routes"
 import bloodBanksRouter from "../../modules/blood-banks/blood-banks.routes"
 import clinicsRouter from "../../modules/clinics/clinics.routes"
+import contributionsRouter from "../../modules/contributions/contributions.routes"
 import doctorsRouter from "../../modules/doctors/doctors.routes"
 import emergencyRouter from "../../modules/emergency/emergency.routes"
 import geographyRouter from "../../modules/geography/geography.routes"
 import homeRouter from "../../modules/home/home.routes"
 import hospitalRouter from "../../modules/hospital/hospital.routes"
 import pharmaciesRouter from "../../modules/pharmacies/pharmacies.routes"
+import reviewsRouter from "../../modules/reviews/reviews.routes"
 import searchRouter from "../../modules/search/search.routes"
 import specialtiesRouter from "../../modules/specialties/specialties.routes"
 import testsRouter from "../../modules/tests/tests.routes"
@@ -33,6 +35,8 @@ v1Router.route("/ambulances", ambulancesRouter)
 v1Router.route("/emergency", emergencyRouter)
 v1Router.route("/tests", testsRouter)
 v1Router.route("/search", searchRouter)
+v1Router.route("/reviews", reviewsRouter)
+v1Router.route("/contributions", contributionsRouter)
 
 export default v1Router
 

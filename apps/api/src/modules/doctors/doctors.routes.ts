@@ -6,21 +6,12 @@ import {
   createApiResponseSchema,
   createErrorResponseSchema,
   createPaginatedApiResponseSchema,
-  sendPaginatedResponse,
-  sendResponse,
 } from "../../utils/apiResponse"
-import { catchAsyncWithDb } from "../../utils/catchAsync"
 import { slugParamSchema, uuidParamSchema } from "../../validators/common.validator"
-import {
-  getPublishedDoctorBySlug,
-  listDoctorChambers,
-  listPublishedDoctors,
-} from "./doctors.service"
+import * as doctorsController from "./doctors.controller"
 import { doctorListQuerySchema } from "./doctors.validation"
 
-const doctorsRouter = new OpenAPIHono<AppContext>({ defaultHook })
-
-const listDoctorsRoute = createRoute({
+export const listDoctorsRoute = createRoute({
   method: "get",
   path: "/",
   operationId: "listDoctors",
@@ -32,7 +23,7 @@ const listDoctorsRoute = createRoute({
   },
 })
 
-const getDoctorBySlugRoute = createRoute({
+export const getDoctorBySlugRoute = createRoute({
   method: "get",
   path: "/{slug}",
   operationId: "getDoctorBySlug",
@@ -45,7 +36,7 @@ const getDoctorBySlugRoute = createRoute({
   },
 })
 
-const getDoctorChambersRoute = createRoute({
+export const getDoctorChambersRoute = createRoute({
   method: "get",
   path: "/{id}/chambers",
   operationId: "listDoctorChambers",
@@ -57,44 +48,13 @@ const getDoctorChambersRoute = createRoute({
   },
 })
 
-doctorsRouter.openapi(
-  listDoctorsRoute,
-  catchAsyncWithDb<typeof listDoctorsRoute, AppContext>(async (c) => {
-    const query = c.req.valid("query")
-    const result = await listPublishedDoctors(c.get("db")!, query)
-    return sendPaginatedResponse(c, {
-      statusCode: 200,
-      message: "ডাক্তার তালিকা পাওয়া গেছে।",
-      data: result.items,
-      meta: result.meta,
-    })
-  }),
-)
+const doctorsRouter = new OpenAPIHono<AppContext>({ defaultHook })
 
-doctorsRouter.openapi(
-  getDoctorBySlugRoute,
-  catchAsyncWithDb<typeof getDoctorBySlugRoute, AppContext>(async (c) => {
-    const { slug } = c.req.valid("param")
-    const data = await getPublishedDoctorBySlug(c.get("db")!, slug)
-    return sendResponse(c, {
-      statusCode: 200,
-      message: "ডাক্তারের বিস্তারিত তথ্য পাওয়া গেছে।",
-      data,
-    })
-  }),
-)
-
+doctorsRouter.openapi(listDoctorsRoute, doctorsController.getDoctors)
+doctorsRouter.openapi(getDoctorBySlugRoute, doctorsController.getDoctorDetail)
 doctorsRouter.openapi(
   getDoctorChambersRoute,
-  catchAsyncWithDb<typeof getDoctorChambersRoute, AppContext>(async (c) => {
-    const { id } = c.req.valid("param")
-    const data = await listDoctorChambers(c.get("db")!, id)
-    return sendResponse(c, {
-      statusCode: 200,
-      message: "চেম্বার তালিকা পাওয়া গেছে।",
-      data,
-    })
-  }),
+  doctorsController.getDoctorChambers,
 )
 
 export default doctorsRouter

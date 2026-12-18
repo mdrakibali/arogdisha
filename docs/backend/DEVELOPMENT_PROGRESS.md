@@ -9,7 +9,7 @@
 ---
 
 ## Current Phase
-- **Active Phase:** `Phase 07 — Blood Banks, Pharmacies, Ambulances, Emergency Services & Directory Completion` (`IN_REVIEW` — Awaiting Approval Before Phase 08)
+- **Active Phase:** `Phase 08 — Reviews, Contributions & Data Correction` (`IN_REVIEW` — Awaiting Approval Before Phase 09)
 
 ---
 
@@ -23,9 +23,34 @@
 | Phase 04 | Core API Infrastructure & Foundation | `COMPLETED` | Runtime Zod env config, `bodyLimit`, `dbMiddleware`, `GET /api/v1/ready`, `@arogdisha/api-client`, and Phase 04 tests verified. |
 | Phase 05 | Authentication & Authorization (Better Auth) | `COMPLETED` | `better-auth@1.7.30` Google OAuth + Drizzle adapter, `/api/auth/*`, `optionalAuth`/`requireAuth`/`requireRole`/`requirePermission`/`verifyScopedDelegation`/`assertResourceOwnership`, `GET/PATCH/DELETE /api/v1/me`, `role_delegations.expires_at` migration (`0001_harsh_stature.sql`), `provision-admin.ts`, Web & Admin auth integration, and auth/RBAC tests implemented. Real Google OAuth flow & external DB untested locally. |
 | Phase 06 | Public Healthcare Directory & Search APIs | `COMPLETED` | Implemented `geography`, `specialties`, `facilities`, `hospital`, `doctors`, `clinics`, `tests` (with transaction-safe `updateTestPriceWithHistory`), and `search` modules; `@arogdisha/contracts` directory schemas & `@arogdisha/api-client` `createDirectoryClient`; synthetic `isSample` dev seed fixtures. External Neon PostgreSQL query/EXPLAIN verification deferred until `DATABASE_URL` is configured. |
-| Phase 07 | Blood Banks, Pharmacies, Ambulances, Emergency Services & Directory Completion | `IN_REVIEW` | Implemented `blood-banks` (reusing `facilities.service` + `blood_bank_services` fee queries; no blood sales), `pharmacies` (reusing `facilities.service`; medicines deferred to R1.5), `ambulances` (`ambulance_services` + `/fares`), `emergency` (`GET /api/v1/emergency/contacts`), `home` (`GET /api/v1/home`), and extended `search`; updated `@arogdisha/contracts`, `@arogdisha/api-client`, and synthetic `seed-phase07-fixtures.ts`. |
-| Phase 08 | Contributions, Reviews & R2 Uploads | `NOT_STARTED` | — |
-| Phase 09 | Admin Moderation, Delegation & Audit APIs | `NOT_STARTED` | — |
+| Phase 07 | Blood Banks, Pharmacies, Ambulances, Emergency Services & Directory Completion | `COMPLETED` | Implemented `blood-banks` (reusing `facilities.service` + `blood_bank_services` fee queries; no blood sales), `pharmacies` (reusing `facilities.service`; medicines deferred to R1.5), `ambulances` (`ambulance_services` + `/fares`), `emergency` (`GET /api/v1/emergency/contacts`), `home` (`GET /api/v1/home`), and extended `search`; updated `@arogdisha/contracts`, `@arogdisha/api-client`, and synthetic `seed-phase07-fixtures.ts`. |
+| Phase 08 | Reviews, Contributions & Data Correction | `IN_REVIEW` | Confirmed zero active `complaints` references (removed scope). Implemented `reviews` (submit, duplicate check, public `APPROVED`-only list, rating aggregation, owner edit/soft-delete, `moderateReview` foundation) and `contributions` (allowlist validation, `staged_revisions`, optimistic concurrency `version`, owner edit/withdraw, `moderateContribution` foundation). Review reporting & community experiences deferred (no tables in current schema). |
+| Phase 09 | Admin Moderation, Delegation, R2 Uploads & Audit APIs | `NOT_STARTED` | — |
+
+---
+
+## Phase 08 Review & Contribution Lifecycles
+
+```mermaid
+stateDiagram-v2
+  [*] --> PENDING: POST /api/v1/reviews
+  PENDING --> APPROVED: moderateReview()
+  PENDING --> REJECTED: moderateReview()
+  APPROVED --> PENDING: PATCH /api/v1/reviews/:id
+  PENDING --> [*]: DELETE (soft-delete)
+  APPROVED --> [*]: DELETE (soft-delete)
+```
+
+```mermaid
+stateDiagram-v2
+  [*] --> PENDING: POST /api/v1/contributions + staged_revisions
+  PENDING --> NEEDS_REVISION: moderateContribution()
+  NEEDS_REVISION --> PENDING: PATCH /api/v1/contributions/:id
+  PENDING --> WITHDRAWN: POST /withdraw
+  NEEDS_REVISION --> WITHDRAWN: POST /withdraw
+  PENDING --> APPROVED: moderateContribution() + appliedAt
+  PENDING --> REJECTED: moderateContribution()
+```
 
 ---
 

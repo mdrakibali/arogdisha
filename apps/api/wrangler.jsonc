@@ -7,6 +7,18 @@
   "observability": {
     "enabled": true
   },
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "43a3e43f73a74fd7a4854838314d4fc7"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "R2_BUCKET",
+      "bucket_name": "arogdisha-media"
+    }
+  ],
   "vars": {
     "APP_ENV": "development",
     "APP_NAME": "arogdisha-api",
@@ -16,6 +28,18 @@
   },
   "env": {
     "staging": {
+      "hyperdrive": [
+        {
+          "binding": "HYPERDRIVE",
+          "id": "43a3e43f73a74fd7a4854838314d4fc7"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "R2_BUCKET",
+          "bucket_name": "arogdisha-media"
+        }
+      ],
       "vars": {
         "APP_ENV": "staging",
         "APP_NAME": "arogdisha-api",
@@ -25,6 +49,18 @@
       }
     },
     "production": {
+      "hyperdrive": [
+        {
+          "binding": "HYPERDRIVE",
+          "id": "43a3e43f73a74fd7a4854838314d4fc7"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "R2_BUCKET",
+          "bucket_name": "arogdisha-media"
+        }
+      ],
       "vars": {
         "APP_ENV": "production",
         "APP_NAME": "arogdisha-api",

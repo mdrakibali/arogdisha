@@ -3,7 +3,7 @@
 - **Prefix:** `/api/v1`
 - **Documentation:** `/openapi.json` (OpenAPI 3.1.0), `/reference` (Scalar UI)
 
-## 1. Implemented Endpoints (Phase 04–07)
+## 1. Implemented Endpoints (Phase 04–08)
 
 | Method | Path | Access | DB | Purpose |
 | --- | --- | --- | --- | --- |
@@ -48,16 +48,28 @@
 | `GET` | `/api/v1/tests/:id/prices` | Public | Yes | Facility-wise test prices (`NULLS LAST` explicit ordering) |
 | `GET` | `/api/v1/tests/:id/facilities` | Public | Yes | Published facilities offering test UUID with price |
 | `GET` | `/api/v1/search` | Public | Yes | Cross-entity public search (`hospital`, `clinic_diagnostic`, `doctor`, `test`, `blood_bank`, `pharmacy`, `ambulance`, `emergency`) |
+| `POST` | `/api/v1/reviews` | Authenticated | Yes | Submit review (`PENDING` initial status, 1 active per user/target) |
+| `GET` | `/api/v1/reviews` | Public | Yes | List `APPROVED` reviews (`targetType`, `targetId`, `rating`, `sort`) |
+| `GET` | `/api/v1/reviews/summary` | Public | Yes | Approved-only rating average & 1–5 distribution |
+| `GET` | `/api/v1/reviews/me` | Authenticated | Yes | List own non-deleted reviews |
+| `GET` | `/api/v1/reviews/:id` | Public | Yes | Single `APPROVED` review detail |
+| `PATCH` | `/api/v1/reviews/:id` | Authenticated (Owner) | Yes | Edit own review (resets to `PENDING`) |
+| `DELETE` | `/api/v1/reviews/:id` | Authenticated (Owner) | Yes | Soft-delete own review |
+| `POST` | `/api/v1/contributions` | Authenticated | Yes | Submit new entity or correction (`staged_revisions`, `PENDING`) |
+| `GET` | `/api/v1/contributions/me` | Authenticated | Yes | List own contributions |
+| `GET` | `/api/v1/contributions/:id` | Authenticated (Owner) | Yes | Get own contribution & staged revision |
+| `PATCH` | `/api/v1/contributions/:id` | Authenticated (Owner) | Yes | Edit own `DRAFT`/`PENDING`/`NEEDS_REVISION` contribution |
+| `POST` | `/api/v1/contributions/:id/withdraw` | Authenticated (Owner) | Yes | Withdraw own editable contribution |
 | `GET` | `/openapi.json` | Public | No | Generated OpenAPI 3.1 spec |
 | `GET` | `/reference` | Public | No | Scalar interactive API docs |
 
-## 2. Proposed & Deferred Endpoints (Phases 08+ / R1.5 — Not Yet Implemented)
+## 2. Proposed, Deferred & Removed Endpoints
 
-| Domain | Planned Endpoints | Access / RBAC |
+| Domain | Planned Endpoints | Access / Status |
 | --- | --- | --- |
-| **Medicines (R1.5 Deferred)** | `GET /api/v1/medicines`, `/medicines/:slug`, `/medicines/:id/prices`, `/pharmacies/:id/medicines` | Deferred (no schema in MVP) |
-| **Contributions (Phase 08)** | `POST /api/v1/contributions`, `GET/PATCH /api/v1/contributions/me/:id` | `User` (Google Auth) |
-| **Reviews (Phase 08)** | `GET /api/v1/reviews`, `POST /api/v1/reviews` | Read: Public (`APPROVED`); Write: `User` |
-| **Storage (Phase 08)** | `POST /api/v1/files/upload` | Authenticated / Admin |
+| **Complaints (Removed)** | — | **Removed** per owner decision (no tables, routes, or permissions) |
+| **Review Content Reporting & Experiences (Deferred)** | `POST /api/v1/reviews/:id/report`, `/api/v1/experiences*` | **Deferred** (no tables in current schema) |
+| **Medicines (R1.5 Deferred)** | `GET /api/v1/medicines*`, `/pharmacies/:id/medicines` | **Deferred** (no schema in MVP) |
+| **Storage (Phase 09)** | `POST /api/v1/files/upload` | Authenticated / Admin |
 | **Admin & Moderation (Phase 09)** | `/api/v1/admin/*` (specialties, tests, hospitals, doctors, facilities, test-prices, submissions, reviews, verification, contributors, audit-log) | `Verifier` (scoped), `Moderator`, `Admin` |
 

@@ -7,21 +7,12 @@ import {
   createApiResponseSchema,
   createErrorResponseSchema,
   createPaginatedApiResponseSchema,
-  sendPaginatedResponse,
-  sendResponse,
 } from "../../utils/apiResponse"
-import { catchAsyncWithDb } from "../../utils/catchAsync"
 import { slugParamSchema, uuidParamSchema } from "../../validators/common.validator"
-import {
-  getMedicalTestBySlug,
-  listMedicalTests,
-  listTestPricesByTestId,
-} from "./tests.service"
+import * as testsController from "./tests.controller"
 import { testListQuerySchema, testPricesQuerySchema } from "./tests.validation"
 
-const testsRouter = new OpenAPIHono<AppContext>({ defaultHook })
-
-const listTestsRoute = createRoute({
+export const listTestsRoute = createRoute({
   method: "get",
   path: "/",
   operationId: "listMedicalTests",
@@ -36,7 +27,7 @@ const listTestsRoute = createRoute({
   },
 })
 
-const getTestBySlugRoute = createRoute({
+export const getTestBySlugRoute = createRoute({
   method: "get",
   path: "/{slug}",
   operationId: "getMedicalTestBySlug",
@@ -49,7 +40,7 @@ const getTestBySlugRoute = createRoute({
   },
 })
 
-const listTestPricesRoute = createRoute({
+export const listTestPricesRoute = createRoute({
   method: "get",
   path: "/{id}/prices",
   operationId: "listTestPrices",
@@ -61,7 +52,7 @@ const listTestPricesRoute = createRoute({
   },
 })
 
-const listTestFacilitiesRoute = createRoute({
+export const listTestFacilitiesRoute = createRoute({
   method: "get",
   path: "/{id}/facilities",
   operationId: "listTestFacilities",
@@ -73,57 +64,11 @@ const listTestFacilitiesRoute = createRoute({
   },
 })
 
-testsRouter.openapi(
-  listTestsRoute,
-  catchAsyncWithDb<typeof listTestsRoute, AppContext>(async (c) => {
-    const query = c.req.valid("query")
-    const result = await listMedicalTests(c.get("db")!, query)
-    return sendPaginatedResponse(c, {
-      statusCode: 200,
-      message: "মেডিকেল টেস্ট তালিকা পাওয়া গেছে।",
-      data: result.items,
-      meta: result.meta,
-    })
-  }),
-)
+const testsRouter = new OpenAPIHono<AppContext>({ defaultHook })
 
-testsRouter.openapi(
-  getTestBySlugRoute,
-  catchAsyncWithDb<typeof getTestBySlugRoute, AppContext>(async (c) => {
-    const { slug } = c.req.valid("param")
-    const data = await getMedicalTestBySlug(c.get("db")!, slug)
-    return sendResponse(c, { statusCode: 200, message: "টেস্টের তথ্য পাওয়া গেছে।", data })
-  }),
-)
-
-testsRouter.openapi(
-  listTestPricesRoute,
-  catchAsyncWithDb<typeof listTestPricesRoute, AppContext>(async (c) => {
-    const { id } = c.req.valid("param")
-    const query = c.req.valid("query")
-    const result = await listTestPricesByTestId(c.get("db")!, id, query)
-    return sendPaginatedResponse(c, {
-      statusCode: 200,
-      message: "পরীক্ষার মূল্য তালিকা পাওয়া গেছে।",
-      data: result.items,
-      meta: result.meta,
-    })
-  }),
-)
-
-testsRouter.openapi(
-  listTestFacilitiesRoute,
-  catchAsyncWithDb<typeof listTestFacilitiesRoute, AppContext>(async (c) => {
-    const { id } = c.req.valid("param")
-    const query = c.req.valid("query")
-    const result = await listTestPricesByTestId(c.get("db")!, id, query)
-    return sendPaginatedResponse(c, {
-      statusCode: 200,
-      message: "প্রতিষ্ঠান তালিকা পাওয়া গেছে।",
-      data: result.items,
-      meta: result.meta,
-    })
-  }),
-)
+testsRouter.openapi(listTestsRoute, testsController.getTests)
+testsRouter.openapi(getTestBySlugRoute, testsController.getTestDetail)
+testsRouter.openapi(listTestPricesRoute, testsController.getTestPrices)
+testsRouter.openapi(listTestFacilitiesRoute, testsController.getTestFacilities)
 
 export default testsRouter

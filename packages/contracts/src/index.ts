@@ -18,6 +18,20 @@ export {
   type Weekday,
 } from "./constants/weekday.constant"
 export {
+  ContributionDetailSchema,
+  ContributionSubmissionSchema,
+  ContributionTargetEntityTypeSchema,
+  ContributionUpdateSchema,
+  MyReviewItemSchema,
+  RatingDistributionSchema,
+  RatingSummarySchema,
+  ReviewStatusSchema,
+  ReviewSubmissionSchema,
+  ReviewTargetTypeSchema,
+  ReviewUpdateSchema,
+  SafeContributionPayloadValueSchema,
+} from "./validators/community.validator"
+export {
   ContributeCategorySchema,
   MedicalTestCatalogItemSchema,
   PaginationMetaSchema,
@@ -92,6 +106,19 @@ export type {
   DoctorDetail,
   DoctorSummary,
 } from "./types/doctor.type"
+export type {
+  ContributionDetail,
+  ContributionSubmission,
+  ContributionTargetEntityType,
+  ContributionUpdate,
+  MyReviewItem,
+  RatingDistribution,
+  RatingSummary,
+  ReviewStatus,
+  ReviewSubmission,
+  ReviewTargetType,
+  ReviewUpdate,
+} from "./types/community.type"
 export type {
   AmbulanceFareItem,
   AmbulanceSummary,

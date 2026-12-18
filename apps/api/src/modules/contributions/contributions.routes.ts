@@ -1,0 +1,140 @@
+import {
+  ContributionDetailSchema,
+  ContributionSubmissionSchema,
+  ContributionSummarySchema,
+  ContributionUpdateSchema,
+} from "@arogdisha/contracts"
+import { OpenAPIHono, createRoute } from "@hono/zod-openapi"
+
+import { requireAuth } from "../../middleware/authentication"
+import { defaultHook } from "../../middleware/defaultHook"
+import type { AppContext } from "../../types/env"
+import {
+  createApiResponseSchema,
+  createErrorResponseSchema,
+  createPaginatedApiResponseSchema,
+} from "../../utils/apiResponse"
+import { uuidParamSchema } from "../../validators/common.validator"
+import * as contributionsController from "./contributions.controller"
+import { MyContributionsQuerySchema } from "./contributions.validation"
+
+export const submitContributionRoute = createRoute({
+  method: "post",
+  path: "/",
+  operationId: "submitContribution",
+  tags: ["Contributions"],
+  summary:
+    "Submit a new entity or correction proposal (staged revision, PENDING)",
+  middleware: [requireAuth] as const,
+  request: {
+    body: {
+      content: { "application/json": { schema: ContributionSubmissionSchema } },
+    },
+  },
+  responses: {
+    201: createApiResponseSchema(ContributionDetailSchema, "অবদান জমা হয়েছে"),
+    400: createErrorResponseSchema("ভুল বা অননুমোদিত তথ্য প্রদান করা হয়েছে।"),
+    401: createErrorResponseSchema("লগইন প্রয়োজন।"),
+  },
+})
+
+export const listMyContributionsRoute = createRoute({
+  method: "get",
+  path: "/me",
+  operationId: "listMyContributions",
+  tags: ["Account Activity"],
+  summary: "List current authenticated user's contributions",
+  middleware: [requireAuth] as const,
+  request: { query: MyContributionsQuerySchema },
+  responses: {
+    200: createPaginatedApiResponseSchema(
+      ContributionSummarySchema,
+      "আমার অবদান তালিকা",
+    ),
+    401: createErrorResponseSchema("লগইন প্রয়োজন।"),
+  },
+})
+
+export const getMyContributionByIdRoute = createRoute({
+  method: "get",
+  path: "/{id}",
+  operationId: "getMyContributionById",
+  tags: ["Contributions"],
+  summary: "Get own contribution and staged revision details",
+  middleware: [requireAuth] as const,
+  request: { params: uuidParamSchema },
+  responses: {
+    200: createApiResponseSchema(ContributionDetailSchema, "অবদানের তথ্য"),
+    401: createErrorResponseSchema("লগইন প্রয়োজন।"),
+    403: createErrorResponseSchema("অনুমতি নেই।"),
+    404: createErrorResponseSchema("অবদান খুঁজে পাওয়া যায়নি।"),
+  },
+})
+
+export const updateMyContributionRoute = createRoute({
+  method: "patch",
+  path: "/{id}",
+  operationId: "updateMyContribution",
+  tags: ["Contributions"],
+  summary: "Edit own pending/draft contribution",
+  middleware: [requireAuth] as const,
+  request: {
+    params: uuidParamSchema,
+    body: {
+      content: { "application/json": { schema: ContributionUpdateSchema } },
+    },
+  },
+  responses: {
+    200: createApiResponseSchema(
+      ContributionDetailSchema,
+      "অবদান হালনাগাদ হয়েছে",
+    ),
+    401: createErrorResponseSchema("লগইন প্রয়োজন।"),
+    403: createErrorResponseSchema("অনুমতি নেই।"),
+    409: createErrorResponseSchema("এই অবস্থায় সম্পাদনা করা যাবে না।"),
+  },
+})
+
+export const withdrawMyContributionRoute = createRoute({
+  method: "post",
+  path: "/{id}/withdraw",
+  operationId: "withdrawMyContribution",
+  tags: ["Contributions"],
+  summary: "Withdraw own pending/draft contribution",
+  middleware: [requireAuth] as const,
+  request: { params: uuidParamSchema },
+  responses: {
+    200: createApiResponseSchema(
+      ContributionSummarySchema,
+      "অবদান প্রত্যাহার হয়েছে",
+    ),
+    401: createErrorResponseSchema("লগইন প্রয়োজন।"),
+    403: createErrorResponseSchema("অনুমতি নেই।"),
+    409: createErrorResponseSchema("এই অবস্থায় প্রত্যাহার করা যাবে না।"),
+  },
+})
+
+const contributionsRouter = new OpenAPIHono<AppContext>({ defaultHook })
+
+contributionsRouter.openapi(
+  submitContributionRoute,
+  contributionsController.postContribution,
+)
+contributionsRouter.openapi(
+  listMyContributionsRoute,
+  contributionsController.getMyContributions,
+)
+contributionsRouter.openapi(
+  getMyContributionByIdRoute,
+  contributionsController.getMyContributionDetail,
+)
+contributionsRouter.openapi(
+  updateMyContributionRoute,
+  contributionsController.patchMyContribution,
+)
+contributionsRouter.openapi(
+  withdrawMyContributionRoute,
+  contributionsController.postWithdrawContribution,
+)
+
+export default contributionsRouter

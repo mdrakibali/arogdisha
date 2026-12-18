@@ -5,6 +5,8 @@ import {
   AmbulanceSummarySchema,
   ApiErrorResponseSchema,
   BloodBankServiceFeeItemSchema,
+  ContributionDetailSchema,
+  ContributionSubmissionSchema,
   ContributionSummarySchema,
   DoctorSummarySchema,
   EmergencyContactItemSchema,
@@ -18,6 +20,8 @@ import {
   PaginationMetaSchema,
   PublicFacilityDetailSchema,
   PublishedReviewItemSchema,
+  RatingSummarySchema,
+  ReviewSubmissionSchema,
   SearchResultItemSchema,
   SpecialtyItemSchema,
   TestPriceComparisonRowSchema,
@@ -381,6 +385,45 @@ describe("shared API contracts", () => {
           },
         ],
         featuredEmergencyContacts: [],
+      }).success,
+    ).toBe(true)
+
+    expect(
+      RatingSummarySchema.safeParse({
+        averageRating: null,
+        totalReviews: 0,
+        distribution: { "1": 0, "2": 0, "3": 0, "4": 0, "5": 0 },
+      }).success,
+    ).toBe(true)
+
+    expect(
+      ReviewSubmissionSchema.safeParse({
+        targetType: "doctor",
+        targetId: "00000000-0000-4000-8000-000000000001",
+        rating: 6,
+        comment: "খুব ভালো ডাক্তার।",
+      }).success,
+    ).toBe(false)
+
+    expect(
+      ContributionSubmissionSchema.safeParse({
+        category: "correction",
+        proposedPayload: { phonePrimary: "01700-000000" },
+      }).success,
+    ).toBe(true)
+
+    expect(
+      ContributionDetailSchema.safeParse({
+        id: "con_1",
+        category: "correction",
+        status: "PENDING",
+        version: 1,
+        createdAt: "2026-12-18T05:00:00.000Z",
+        updatedAt: "2026-12-18T05:00:00.000Z",
+        baseVersion: 1,
+        proposedPayload: { phonePrimary: "01700-000000" },
+        diffSummary: { changedFields: ["phonePrimary"] },
+        appliedAt: null,
       }).success,
     ).toBe(true)
   })

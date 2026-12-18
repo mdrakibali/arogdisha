@@ -10,21 +10,12 @@ import {
   createApiResponseSchema,
   createErrorResponseSchema,
   createPaginatedApiResponseSchema,
-  sendPaginatedResponse,
-  sendResponse,
 } from "../../utils/apiResponse"
-import { catchAsyncWithDb } from "../../utils/catchAsync"
 import { slugParamSchema, uuidParamSchema } from "../../validators/common.validator"
-import {
-  getAmbulanceFaresById,
-  getPublishedAmbulanceBySlug,
-  listPublishedAmbulances,
-} from "./ambulances.service"
+import * as ambulancesController from "./ambulances.controller"
 import { AmbulanceListQuerySchema } from "./ambulances.validation"
 
-const ambulancesRouter = new OpenAPIHono<AppContext>({ defaultHook })
-
-const listAmbulancesRoute = createRoute({
+export const listAmbulancesRoute = createRoute({
   method: "get",
   path: "/",
   operationId: "listAmbulances",
@@ -39,7 +30,7 @@ const listAmbulancesRoute = createRoute({
   },
 })
 
-const getAmbulanceBySlugRoute = createRoute({
+export const getAmbulanceBySlugRoute = createRoute({
   method: "get",
   path: "/{slug}",
   operationId: "getAmbulanceBySlug",
@@ -55,7 +46,7 @@ const getAmbulanceBySlugRoute = createRoute({
   },
 })
 
-const listAmbulanceFaresRoute = createRoute({
+export const listAmbulanceFaresRoute = createRoute({
   method: "get",
   path: "/{id}/fares",
   operationId: "listAmbulanceFares",
@@ -71,44 +62,16 @@ const listAmbulanceFaresRoute = createRoute({
   },
 })
 
-ambulancesRouter.openapi(
-  listAmbulancesRoute,
-  catchAsyncWithDb<typeof listAmbulancesRoute>(async (c) => {
-    const query = c.req.valid("query")
-    const result = await listPublishedAmbulances(c.get("db")!, query)
-    return sendPaginatedResponse(c, {
-      statusCode: 200,
-      message: "অ্যাম্বুলেন্স তালিকা পাওয়া গেছে।",
-      data: result.items,
-      meta: result.meta,
-    })
-  }),
-)
+const ambulancesRouter = new OpenAPIHono<AppContext>({ defaultHook })
 
+ambulancesRouter.openapi(listAmbulancesRoute, ambulancesController.getAmbulances)
 ambulancesRouter.openapi(
   getAmbulanceBySlugRoute,
-  catchAsyncWithDb<typeof getAmbulanceBySlugRoute>(async (c) => {
-    const { slug } = c.req.valid("param")
-    const data = await getPublishedAmbulanceBySlug(c.get("db")!, slug)
-    return sendResponse(c, {
-      statusCode: 200,
-      message: "অ্যাম্বুলেন্সের তথ্য পাওয়া গেছে।",
-      data,
-    })
-  }),
+  ambulancesController.getAmbulanceDetail,
 )
-
 ambulancesRouter.openapi(
   listAmbulanceFaresRoute,
-  catchAsyncWithDb<typeof listAmbulanceFaresRoute>(async (c) => {
-    const { id } = c.req.valid("param")
-    const data = await getAmbulanceFaresById(c.get("db")!, id)
-    return sendResponse(c, {
-      statusCode: 200,
-      message: "অ্যাম্বুলেন্স ভাড়ার তথ্য পাওয়া গেছে।",
-      data,
-    })
-  }),
+  ambulancesController.getAmbulanceFares,
 )
 
 export default ambulancesRouter

@@ -10,6 +10,7 @@ import {
 } from "./schema"
 import { seedPhase06SampleFixtures } from "./seed-fixtures"
 import { seedPhase07SampleFixtures } from "./seed-phase07-fixtures"
+import { seedPhase08SampleFixtures } from "./seed-phase08-fixtures"
 
 async function runSeed() {
   const appEnv = process.env.APP_ENV ?? process.env.NODE_ENV ?? "development"
@@ -91,6 +92,7 @@ async function runSeed() {
 
       await seedPhase06SampleFixtures(tx)
       await seedPhase07SampleFixtures(tx)
+      await seedPhase08SampleFixtures(tx)
     })
 
     console.info("[db:seed] Development reference seed completed.")

@@ -8,6 +8,7 @@ export {
   type ApiClientConfig,
   type ApiRequestOptions,
 } from "./client"
+export { createCommunityClient } from "./community"
 export {
   createDirectoryClient,
   type DirectoryListParams,

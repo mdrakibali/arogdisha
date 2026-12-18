@@ -1,7 +1,6 @@
 import {
   BloodBankServiceFeeItemSchema,
   FacilityServiceItemSchema,
-  ThakurgaonUpazilaSlugSchema,
 } from "@arogdisha/contracts"
 import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi"
 
@@ -11,31 +10,12 @@ import {
   createApiResponseSchema,
   createErrorResponseSchema,
   createPaginatedApiResponseSchema,
-  sendPaginatedResponse,
-  sendResponse,
 } from "../../utils/apiResponse"
-import { catchAsyncWithDb } from "../../utils/catchAsync"
 import { slugParamSchema, uuidParamSchema } from "../../validators/common.validator"
-import {
-  listFacilityServices,
-  listPublishedFacilities,
-} from "../facilities/facilities.service"
-import {
-  assertPublishedBloodBankExists,
-  getBloodBankBySlug,
-  listBloodBankFees,
-} from "./blood-banks.service"
+import * as bloodBanksController from "./blood-banks.controller"
+import { listBloodBanksQuerySchema } from "./blood-banks.validation"
 
-const bloodBanksRouter = new OpenAPIHono<AppContext>({ defaultHook })
-
-const listBloodBanksQuerySchema = z.object({
-  upazila: ThakurgaonUpazilaSlugSchema.optional(),
-  q: z.string().trim().max(120).optional(),
-  page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(100).default(20),
-})
-
-const listBloodBanksRoute = createRoute({
+export const listBloodBanksRoute = createRoute({
   method: "get",
   path: "/",
   operationId: "listBloodBanks",
@@ -47,7 +27,7 @@ const listBloodBanksRoute = createRoute({
   },
 })
 
-const getBloodBankBySlugRoute = createRoute({
+export const getBloodBankBySlugRoute = createRoute({
   method: "get",
   path: "/{slug}",
   operationId: "getBloodBankBySlug",
@@ -60,7 +40,7 @@ const getBloodBankBySlugRoute = createRoute({
   },
 })
 
-const listBloodBankServicesRoute = createRoute({
+export const listBloodBankServicesRoute = createRoute({
   method: "get",
   path: "/{id}/services",
   operationId: "listBloodBankServices",
@@ -76,12 +56,13 @@ const listBloodBankServicesRoute = createRoute({
   },
 })
 
-const listBloodBankFeesRoute = createRoute({
+export const listBloodBankFeesRoute = createRoute({
   method: "get",
   path: "/{id}/fees",
   operationId: "listBloodBankFees",
   tags: ["Blood Bank Services"],
-  summary: "List published blood screening and processing service fees (no blood sales)",
+  summary:
+    "List published blood screening and processing service fees (no blood sales)",
   request: { params: uuidParamSchema },
   responses: {
     200: createApiResponseSchema(
@@ -92,65 +73,20 @@ const listBloodBankFeesRoute = createRoute({
   },
 })
 
-bloodBanksRouter.openapi(
-  listBloodBanksRoute,
-  catchAsyncWithDb<typeof listBloodBanksRoute>(async (c) => {
-    const query = c.req.valid("query")
-    const result = await listPublishedFacilities(c.get("db")!, {
-      facilityType: "blood_bank",
-      upazilaSlug: query.upazila,
-      q: query.q,
-      page: query.page,
-      limit: query.limit,
-    })
-    return sendPaginatedResponse(c, {
-      statusCode: 200,
-      message: "ব্লাড ব্যাংক তালিকা পাওয়া গেছে।",
-      data: result.items,
-      meta: result.meta,
-    })
-  }),
-)
+const bloodBanksRouter = new OpenAPIHono<AppContext>({ defaultHook })
 
+bloodBanksRouter.openapi(listBloodBanksRoute, bloodBanksController.getBloodBanks)
 bloodBanksRouter.openapi(
   getBloodBankBySlugRoute,
-  catchAsyncWithDb<typeof getBloodBankBySlugRoute>(async (c) => {
-    const { slug } = c.req.valid("param")
-    const data = await getBloodBankBySlug(c.get("db")!, slug)
-    return sendResponse(c, {
-      statusCode: 200,
-      message: "ব্লাড ব্যাংকের তথ্য পাওয়া গেছে।",
-      data,
-    })
-  }),
+  bloodBanksController.getBloodBankDetail,
 )
-
 bloodBanksRouter.openapi(
   listBloodBankServicesRoute,
-  catchAsyncWithDb<typeof listBloodBankServicesRoute>(async (c) => {
-    const { id } = c.req.valid("param")
-    const db = c.get("db")!
-    await assertPublishedBloodBankExists(db, id)
-    const data = await listFacilityServices(db, id)
-    return sendResponse(c, {
-      statusCode: 200,
-      message: "ব্লাড ব্যাংকের সেবাসমূহ পাওয়া গেছে।",
-      data,
-    })
-  }),
+  bloodBanksController.getBloodBankServices,
 )
-
 bloodBanksRouter.openapi(
   listBloodBankFeesRoute,
-  catchAsyncWithDb<typeof listBloodBankFeesRoute>(async (c) => {
-    const { id } = c.req.valid("param")
-    const data = await listBloodBankFees(c.get("db")!, id)
-    return sendResponse(c, {
-      statusCode: 200,
-      message: "রক্ত স্ক্রিনিং ও প্রসেসিং ফি তালিকা পাওয়া গেছে।",
-      data,
-    })
-  }),
+  bloodBanksController.getBloodBankFees,
 )
 
 export default bloodBanksRouter
