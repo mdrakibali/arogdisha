@@ -21,7 +21,7 @@ export default async function AdminEditSpecialtyPage({
       backLabel="বিশেষজ্ঞতা ক্যাটালগ"
       title="বিশেষজ্ঞতা সম্পাদনা"
       description="নিয়ন্ত্রিত বিশেষজ্ঞতার নাম বা স্লাগ হালনাগাদ করুন।"
-      initialValues={{ name: item.label, slug: item.value }}
+      initialValues={{ name: item.label }}
     />
   )
 }

@@ -109,31 +109,25 @@ export function CatalogItemForm({
           />
         ) : null}
 
-        <div className="grid gap-5 sm:grid-cols-2">
-          <FormInput
-            id="cat-name"
-            name="name"
-            label={kind === "specialty" ? "বিশেষজ্ঞতার নাম" : "টেস্টের নাম"}
-            required
-            defaultValue={initialValues?.name ?? ""}
-            placeholder={
-              kind === "specialty"
-                ? "যেমন: মেডিসিন ও হৃদরোগ"
-                : "যেমন: সম্পূর্ণ রক্ত পরীক্ষা (CBC)"
-            }
-            error={state.errors?.name}
-          />
+        <FormInput
+          id="cat-name"
+          name="name"
+          label={kind === "specialty" ? "বিশেষজ্ঞতার নাম" : "টেস্টের নাম"}
+          required
+          defaultValue={initialValues?.name ?? ""}
+          placeholder={
+            kind === "specialty"
+              ? "যেমন: মেডিসিন ও হৃদরোগ"
+              : "যেমন: সম্পূর্ণ রক্ত পরীক্ষা (CBC)"
+          }
+          error={state.errors?.name}
+        />
 
-          <FormInput
-            id="cat-slug"
-            name="address"
-            label="স্লাগ (ইংরেজি ছোট হাতের অক্ষর ও হাইফেন)"
-            required
-            defaultValue={initialValues?.slug ?? ""}
-            placeholder={kind === "specialty" ? "medicine" : "cbc"}
-            error={state.errors?.address}
-          />
-        </div>
+        <input
+          type="hidden"
+          name="address"
+          value={kind === "specialty" ? "specialty" : "medical-test"}
+        />
 
         {kind === "specialty" ? (
           <div className="grid gap-5 sm:grid-cols-2">

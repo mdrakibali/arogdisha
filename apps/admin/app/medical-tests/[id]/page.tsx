@@ -21,7 +21,7 @@ export default async function AdminEditMedicalTestPage({
       backLabel="টেস্ট ক্যাটালগ"
       title="মেডিকেল টেস্ট সম্পাদনা"
       description="অনুমোদিত ডায়াগনস্টিক টেস্টের তথ্য হালনাগাদ করুন।"
-      initialValues={{ name: item.label, slug: item.value, category: "blood" }}
+      initialValues={{ name: item.label, category: "blood" }}
     />
   )
 }

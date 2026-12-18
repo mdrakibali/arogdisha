@@ -250,7 +250,6 @@ export type CatalogItemFormProps = {
   readonly description: string
   readonly initialValues?: {
     readonly name: string
-    readonly slug: string
     readonly category?: string
     readonly shortName?: string
     readonly iconName?: SpecialtyIconKey
