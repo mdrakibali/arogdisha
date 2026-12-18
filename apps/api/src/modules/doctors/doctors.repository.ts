@@ -18,88 +18,18 @@ import {
   doctorChambers,
   doctors,
   doctorSpecialties,
-  healthcareFacilities,
-  informationSources,
-  locations,
   reviews,
   specialties,
   upazilas,
 } from "../../db/schema"
 import { normalizeSearchQuery, resolveSortColumn } from "../../utils/query"
+import { publicChamberFacility } from "./chambers.repository"
 import type { DoctorListQuery } from "./doctors.validation"
 
 const DOCTOR_SORT_COLUMNS = {
   name: doctors.fullName,
   createdAt: doctors.createdAt,
 } as const
-
-export async function findActiveChambersByDoctorId(
-  db: Database,
-  doctorId: string,
-) {
-  return db
-    .select({
-      id: doctorChambers.id,
-      chamberName: doctorChambers.chamberName,
-      facilityId: doctorChambers.facilityId,
-      facilitySlug: healthcareFacilities.slug,
-      facilityName: healthcareFacilities.name,
-      facilityType: healthcareFacilities.facilityType,
-      serialPhone: doctorChambers.serialPhone,
-      visitFeeBdt: doctorChambers.visitFeeBdt,
-      isPrimary: doctorChambers.isPrimary,
-      lastVerifiedAt: doctorChambers.lastVerifiedAt,
-      upazilaName: upazilas.name,
-      upazilaSlug: upazilas.slug,
-      address: locations.address,
-      googleMapsUrl: locations.googleMapsUrl,
-      sourceName: informationSources.name,
-    })
-    .from(doctorChambers)
-    .innerJoin(upazilas, eq(doctorChambers.upazilaId, upazilas.id))
-    .leftJoin(
-      healthcareFacilities,
-      and(
-        eq(doctorChambers.facilityId, healthcareFacilities.id),
-        eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
-        isNull(healthcareFacilities.deletedAt),
-      ),
-    )
-    .leftJoin(locations, eq(doctorChambers.locationId, locations.id))
-    .leftJoin(
-      informationSources,
-      eq(doctorChambers.sourceId, informationSources.id),
-    )
-    .where(
-      and(
-        eq(doctorChambers.doctorId, doctorId),
-        eq(doctorChambers.isActive, true),
-      ),
-    )
-    .orderBy(desc(doctorChambers.isPrimary), asc(doctorChambers.chamberName))
-}
-
-export async function findActiveSlotsByChamberIds(
-  db: Database,
-  chamberIds: string[],
-) {
-  return db
-    .select({
-      id: doctorChamberSlots.id,
-      chamberId: doctorChamberSlots.chamberId,
-      weekday: doctorChamberSlots.weekday,
-      startTimeDhaka: doctorChamberSlots.startTimeDhaka,
-      endTimeDhaka: doctorChamberSlots.endTimeDhaka,
-      isActive: doctorChamberSlots.isActive,
-    })
-    .from(doctorChamberSlots)
-    .where(
-      and(
-        inArray(doctorChamberSlots.chamberId, chamberIds),
-        eq(doctorChamberSlots.isActive, true),
-      ),
-    )
-}
 
 export function buildPublishedDoctorWhere(
   db: Database,
@@ -146,6 +76,7 @@ export function buildPublishedDoctorWhere(
     const chamberConds: SQL[] = [
       eq(doctorChambers.doctorId, doctors.id),
       eq(doctorChambers.isActive, true),
+      publicChamberFacility(db),
     ]
     if (query.facilityId) {
       chamberConds.push(eq(doctorChambers.facilityId, query.facilityId))

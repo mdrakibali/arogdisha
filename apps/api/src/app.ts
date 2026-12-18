@@ -9,8 +9,8 @@ import { requestId } from "hono/request-id"
 import { secureHeaders } from "hono/secure-headers"
 import { StatusCodes } from "http-status-codes"
 
-import { createDatabaseConnection } from "./db"
-import { createAuth } from "./lib/auth/auth"
+import { handleAuth } from "./lib/auth/auth-handler"
+import { validateRuntimeConfig } from "./config/env.config"
 import { bodyLimitMiddleware } from "./middleware/bodyLimit.middleware"
 import { corsMiddleware } from "./middleware/cors.middleware"
 import { defaultHook } from "./middleware/defaultHook"
@@ -26,6 +26,10 @@ app.use("*", requestId())
 app.use("*", requestLogger)
 app.use("*", secureHeaders())
 app.use("*", corsMiddleware)
+app.use("*", async (c, next) => {
+  validateRuntimeConfig(c.env)
+  await next()
+})
 app.use("/api/*", bodyLimitMiddleware)
 
 app.onError(errorHandler)
@@ -45,6 +49,7 @@ app.notFound((c) => {
 const rootHealthRoute = createRoute({
   method: "get",
   path: "/health",
+  operationId: "getRootHealth",
   tags: ["System"],
   summary: "Root health check",
   description: "Returns service status for edge health probes.",
@@ -64,17 +69,20 @@ app.openapi(rootHealthRoute, (c) => {
   return c.json(buildHealthPayload(c), StatusCodes.OK)
 })
 
-app.all("/api/auth/*", async (c) => {
-  const conn = await createDatabaseConnection(c.env)
-  try {
-    const auth = createAuth(c.env, conn.db)
-    return await auth.handler(c.req.raw)
-  } finally {
-    await conn.close()
-  }
-})
+app.all("/api/auth/*", handleAuth)
 
 app.route("/api", apiRouter)
+
+app.openAPIRegistry.registerComponent("securitySchemes", "cookieSession", {
+  type: "apiKey", in: "cookie", name: "__Secure-better-auth.session_token",
+  description: "Host-only Better Auth session. Local HTTP uses better-auth.session_token.",
+})
+app.openAPIRegistry.registerComponent("securitySchemes", "bearerSession", {
+  type: "http", scheme: "bearer", bearerFormat: "Signed Better Auth session",
+})
+app.openAPIRegistry.registerComponent("securitySchemes", "accessJWT", {
+  type: "http", scheme: "bearer", bearerFormat: "JWT",
+})
 
 app.doc("/openapi.json", {
   openapi: "3.1.0",
@@ -89,7 +97,10 @@ app.get(
   "/reference",
   apiReference({
     pageTitle: "Arogdisha API Reference",
-    url: "/openapi.json",
+    sources: [
+      { title: "Application API", url: "/openapi.json" },
+      { title: "Better Auth protocol", url: "/api/auth/open-api/generate-schema" },
+    ],
   }),
 )
 

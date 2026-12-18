@@ -59,6 +59,9 @@ export const ReviewUpdateSchema = z
       .optional(),
   })
   .strict()
+  .refine((input) => Object.keys(input).length > 0, {
+    message: "অন্তত একটি রিভিউ ফিল্ড হালনাগাদ করুন।",
+  })
 
 export const MyReviewItemSchema = z
   .object({
@@ -70,6 +73,7 @@ export const MyReviewItemSchema = z
     comment: z.string().min(1),
     status: ReviewStatusSchema,
     createdAt: z.iso.datetime(),
+    updatedAt: z.iso.datetime(),
     publishedAt: z.iso.datetime().nullable(),
   })
   .strict()
@@ -98,7 +102,7 @@ export const ContributionSubmissionSchema = z
     category: ContributeCategorySchema,
     targetEntityType: ContributionTargetEntityTypeSchema.optional(),
     targetEntityId: z.uuid("সঠিক টার্গেট আইডি দিন।").optional(),
-    baseVersion: z.coerce.number().int().positive().default(1),
+    baseVersion: z.coerce.number().int().positive().optional(),
     sourceNote: z.string().trim().max(300).optional(),
     proposedPayload: z
       .record(z.string().min(1).max(60), SafeContributionPayloadValueSchema)
@@ -110,22 +114,106 @@ export const ContributionSubmissionSchema = z
       }),
   })
   .strict()
+  .superRefine((input, context) => {
+    if (input.targetEntityType && input.targetEntityId) return
+    if (
+      input.category === "correction" ||
+      input.targetEntityType ||
+      input.targetEntityId
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: [input.targetEntityType ? "targetEntityId" : "targetEntityType"],
+        message: "সংশোধনের জন্য সংশ্লিষ্ট রেকর্ডের ধরন ও আইডি দিন।",
+      })
+    }
+  })
 
 export const ContributionUpdateSchema = z
   .object({
+    baseVersion: z.number().int().positive().optional(),
+    expectedVersion: z.number().int().positive().optional(),
     sourceNote: z.string().trim().max(300).nullable().optional(),
     proposedPayload: z
       .record(z.string().min(1).max(60), SafeContributionPayloadValueSchema)
       .refine((obj) => Object.keys(obj).length >= 1, {
         message: "অন্তত একটি প্রস্তাবিত তথ্য প্রদান করুন।",
       })
+      .refine((obj) => Object.keys(obj).length <= 25, {
+        message: "সর্বাধিক ২৫টি ফিল্ড একসাথে জমা দেওয়া যাবে।",
+      })
       .optional(),
   })
   .strict()
+  .refine(
+    (input) =>
+      input.sourceNote !== undefined || input.proposedPayload !== undefined,
+    {
+      message: "অন্তত একটি অবদান ফিল্ড হালনাগাদ করুন।",
+    },
+  )
+  .refine(
+    (input) =>
+      input.baseVersion === undefined || input.proposedPayload !== undefined,
+    {
+      message: "মূল রেকর্ডের সাথে মেলাতে সংশোধিত তথ্য পুনরায় দিন।",
+      path: ["baseVersion"],
+    },
+  )
 
 export const ContributionDetailSchema = ContributionSummarySchema.extend({
   baseVersion: z.number().int().positive(),
   proposedPayload: z.record(z.string(), z.unknown()),
   diffSummary: z.record(z.string(), z.unknown()).nullable(),
   appliedAt: z.iso.datetime().nullable(),
+  conflict: z.boolean(),
+  currentTargetVersion: z.number().int().positive().nullable(),
 }).strict()
+
+const moderationReason = z
+  .string()
+  .trim()
+  .min(3, "সিদ্ধান্তের কারণ লিখুন।")
+  .max(400)
+
+export const ReviewDecisionInputSchema = z
+  .object({
+    reason: moderationReason,
+    expectedUpdatedAt: z.iso.datetime(),
+  })
+  .strict()
+
+export const ReviewApprovalInputSchema = ReviewDecisionInputSchema.extend({
+  redactedComment: z.string().trim().min(1).max(1000).optional(),
+  removeVisitContext: z.boolean().optional(),
+})
+
+export const ContributionDecisionInputSchema = z
+  .object({
+    reason: moderationReason,
+    expectedVersion: z.number().int().positive(),
+  })
+  .strict()
+
+export const ContributionApprovalInputSchema =
+  ContributionDecisionInputSchema.extend({
+    sourceId: z.uuid().optional(),
+  })
+
+export const ReviewDecisionResultSchema = MyReviewItemSchema.pick({
+  id: true,
+  status: true,
+  updatedAt: true,
+})
+
+export const AdminReviewQueueItemSchema = MyReviewItemSchema.extend({
+  authorName: z.string(),
+  redactedComment: z.string().nullable(),
+})
+
+export const AdminContributionQueueItemSchema =
+  ContributionSummarySchema.extend({
+    submittedByName: z.string(),
+    proposedPayload: z.record(z.string(), z.unknown()).nullable(),
+    baseVersion: z.number().int().positive().nullable(),
+  })

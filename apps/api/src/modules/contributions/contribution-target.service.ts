@@ -1,0 +1,107 @@
+import {
+  ContributionTargetEntityTypeSchema,
+  type ContributionSubmission,
+} from "@arogdisha/contracts"
+import { and, eq, isNull } from "drizzle-orm"
+
+import type { Database } from "../../db"
+import {
+  ambulanceServices,
+  doctors,
+  emergencyContacts,
+  healthcareFacilities,
+  testPrices,
+  type contributions,
+} from "../../db/schema"
+
+export type ContributionTarget = NonNullable<
+  ContributionSubmission["targetEntityType"]
+>
+
+export async function getPublishedTargetVersion(
+  db: Pick<Database, "select">,
+  target: ContributionTarget,
+  id: string,
+): Promise<number | undefined> {
+  if (target === "doctor") {
+    const [row] = await db
+      .select({ version: doctors.version })
+      .from(doctors)
+      .where(
+        and(
+          eq(doctors.id, id),
+          isNull(doctors.deletedAt),
+          eq(doctors.publicationStatus, "PUBLISHED"),
+        ),
+      )
+    return row?.version
+  }
+  if (target === "ambulance") {
+    const [row] = await db
+      .select({ id: ambulanceServices.id })
+      .from(ambulanceServices)
+      .where(
+        and(
+          eq(ambulanceServices.id, id),
+          isNull(ambulanceServices.deletedAt),
+          eq(ambulanceServices.publicationStatus, "PUBLISHED"),
+        ),
+      )
+    return row ? 1 : undefined
+  }
+  if (target === "emergency_contact") {
+    const [row] = await db
+      .select({ id: emergencyContacts.id })
+      .from(emergencyContacts)
+      .where(eq(emergencyContacts.id, id))
+    return row ? 1 : undefined
+  }
+  if (target === "test_price") {
+    const [row] = await db
+      .select({ version: testPrices.version })
+      .from(testPrices)
+      .innerJoin(
+        healthcareFacilities,
+        eq(healthcareFacilities.id, testPrices.facilityId),
+      )
+      .where(
+        and(
+          eq(testPrices.id, id),
+          isNull(healthcareFacilities.deletedAt),
+          eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
+        ),
+      )
+    return row?.version
+  }
+  const [row] = await db
+    .select({ version: healthcareFacilities.version })
+    .from(healthcareFacilities)
+    .where(
+      and(
+        eq(healthcareFacilities.id, id),
+        eq(healthcareFacilities.facilityType, target),
+        isNull(healthcareFacilities.deletedAt),
+        eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
+      ),
+    )
+  return row?.version
+}
+
+export async function currentContributionTargetVersion(
+  db: Pick<Database, "select">,
+  row: typeof contributions.$inferSelect,
+): Promise<number | null> {
+  const target = ContributionTargetEntityTypeSchema.safeParse(
+    row.targetEntityType,
+  )
+  if (
+    !target.success ||
+    !row.targetEntityId ||
+    !["DRAFT", "PENDING", "NEEDS_REVISION"].includes(row.status)
+  )
+    return null
+  return (
+    (await getPublishedTargetVersion(db, target.data, row.targetEntityId)) ??
+    null
+  )
+}

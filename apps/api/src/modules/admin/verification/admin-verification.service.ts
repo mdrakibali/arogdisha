@@ -2,7 +2,7 @@ import type {
   AdminSourceInput,
   AdminVerificationInput,
 } from "@arogdisha/contracts"
-import { desc, eq } from "drizzle-orm"
+import { and, desc, eq, isNull, sql } from "drizzle-orm"
 
 import type { Database } from "../../../db"
 import {
@@ -16,8 +16,17 @@ import {
   testPrices,
 } from "../../../db/schema"
 import { ApiError } from "../../../utils/apiError"
+import {
+  assertDirectoryScope,
+  facilityScopeCategory,
+  type DirectoryActor,
+} from "../directory/directory-scope"
 
-export async function listInformationSources(db: Database) {
+export async function listInformationSources(
+  db: Database,
+  actor: DirectoryActor,
+) {
+  await assertDirectoryScope(db, actor)
   const rows = await db
     .select()
     .from(informationSources)
@@ -32,10 +41,11 @@ export async function listInformationSources(db: Database) {
 
 export async function createInformationSource(
   db: Database,
-  actorUserId: string,
+  actor: DirectoryActor,
   input: AdminSourceInput,
 ) {
   return db.transaction(async (tx) => {
+    await assertDirectoryScope(tx, actor)
     const [created] = await tx
       .insert(informationSources)
       .values({
@@ -47,7 +57,7 @@ export async function createInformationSource(
       .returning()
 
     await tx.insert(auditEvents).values({
-      actorUserId,
+      actorUserId: actor.id,
       action: "SOURCE_CREATED",
       entityType: "information_source",
       entityId: created?.id ?? null,
@@ -57,65 +67,145 @@ export async function createInformationSource(
   })
 }
 
+function assertVerificationSource(
+  verifiedAt: Date | null,
+  suppliedSource: string | null | undefined,
+  existingSource: string | null,
+) {
+  const source = suppliedSource === undefined ? existingSource : suppliedSource
+  if (verifiedAt && !source) {
+    throw ApiError.badRequest("যাচাইকরণের জন্য তথ্যসূত্র নির্বাচন করুন।")
+  }
+}
+
 export async function executeVerificationDecision(
   db: Database,
-  actorUserId: string,
+  actor: DirectoryActor,
   input: AdminVerificationInput,
 ) {
   return db.transaction(async (tx) => {
     const now = new Date()
     let updatedId: string | undefined
 
+    const lastVerifiedAt = input.verificationStatus === "VERIFIED" ? now : null
+    const sourceId = input.sourceId
+    const update = {
+      verificationStatus: input.verificationStatus,
+      sourceId,
+      lastVerifiedAt,
+      updatedAt: now,
+    }
     if (input.entityType === "doctor") {
+      await assertDirectoryScope(tx, actor, { category: "doctor" })
       const [row] = await tx
         .update(doctors)
-        .set({ verificationStatus: input.verificationStatus, updatedAt: now })
-        .where(eq(doctors.id, input.entityId))
+        .set({
+          verificationStatus: input.verificationStatus,
+          version: sql`${doctors.version} + 1`,
+          updatedAt: now,
+        })
+        .where(and(eq(doctors.id, input.entityId), isNull(doctors.deletedAt)))
         .returning({ id: doctors.id })
       updatedId = row?.id
     } else if (input.entityType === "facility") {
+      const [facility] = await tx
+        .select({
+          upazilaId: healthcareFacilities.upazilaId,
+          type: healthcareFacilities.facilityType,
+          sourceId: healthcareFacilities.sourceId,
+        })
+        .from(healthcareFacilities)
+        .where(
+          and(
+            eq(healthcareFacilities.id, input.entityId),
+            isNull(healthcareFacilities.deletedAt),
+          ),
+        )
+        .for("update")
+      if (!facility) throw ApiError.notFound()
+      await assertDirectoryScope(tx, actor, {
+        upazilaId: facility.upazilaId,
+        category: facilityScopeCategory(facility.type),
+      })
+      assertVerificationSource(lastVerifiedAt, sourceId, facility.sourceId)
       const [row] = await tx
         .update(healthcareFacilities)
-        .set({
-          verificationStatus: input.verificationStatus,
-          sourceId: input.sourceId ?? undefined,
-          lastVerifiedAt: now,
-          updatedAt: now,
-        })
+        .set({ ...update, version: sql`${healthcareFacilities.version} + 1` })
         .where(eq(healthcareFacilities.id, input.entityId))
         .returning({ id: healthcareFacilities.id })
       updatedId = row?.id
     } else if (input.entityType === "ambulance") {
+      const [ambulance] = await tx
+        .select({
+          upazilaId: ambulanceServices.upazilaId,
+          sourceId: ambulanceServices.sourceId,
+        })
+        .from(ambulanceServices)
+        .where(
+          and(
+            eq(ambulanceServices.id, input.entityId),
+            isNull(ambulanceServices.deletedAt),
+          ),
+        )
+        .for("update")
+      if (!ambulance) throw ApiError.notFound()
+      await assertDirectoryScope(tx, actor, {
+        upazilaId: ambulance.upazilaId,
+        category: "ambulance",
+      })
+      assertVerificationSource(lastVerifiedAt, sourceId, ambulance.sourceId)
       const [row] = await tx
         .update(ambulanceServices)
-        .set({
-          verificationStatus: input.verificationStatus,
-          sourceId: input.sourceId ?? undefined,
-          lastVerifiedAt: now,
-          updatedAt: now,
-        })
+        .set(update)
         .where(eq(ambulanceServices.id, input.entityId))
         .returning({ id: ambulanceServices.id })
       updatedId = row?.id
     } else if (input.entityType === "test_price") {
+      const [price] = await tx
+        .select({
+          upazilaId: healthcareFacilities.upazilaId,
+          type: testPrices.facilityType,
+          sourceId: testPrices.sourceId,
+        })
+        .from(testPrices)
+        .innerJoin(
+          healthcareFacilities,
+          eq(testPrices.facilityId, healthcareFacilities.id),
+        )
+        .where(
+          and(
+            eq(testPrices.id, input.entityId),
+            isNull(healthcareFacilities.deletedAt),
+          ),
+        )
+        .for("update")
+      if (!price) throw ApiError.notFound()
+      await assertDirectoryScope(tx, actor, {
+        upazilaId: price.upazilaId,
+        category: facilityScopeCategory(price.type),
+      })
+      assertVerificationSource(lastVerifiedAt, sourceId, price.sourceId)
       const [row] = await tx
         .update(testPrices)
-        .set({
-          verificationStatus: input.verificationStatus,
-          sourceId: input.sourceId ?? undefined,
-          lastVerifiedAt: now,
-          updatedAt: now,
-        })
+        .set({ ...update, version: sql`${testPrices.version} + 1` })
         .where(eq(testPrices.id, input.entityId))
         .returning({ id: testPrices.id })
       updatedId = row?.id
     } else if (input.entityType === "emergency_contact") {
+      const [contact] = await tx
+        .select({
+          upazilaId: emergencyContacts.upazilaId,
+          sourceId: emergencyContacts.sourceId,
+        })
+        .from(emergencyContacts)
+        .where(eq(emergencyContacts.id, input.entityId))
+        .for("update")
+      if (!contact) throw ApiError.notFound()
+      await assertDirectoryScope(tx, actor, { upazilaId: contact.upazilaId })
+      assertVerificationSource(lastVerifiedAt, sourceId, contact.sourceId)
       const [row] = await tx
         .update(emergencyContacts)
-        .set({
-          sourceId: input.sourceId ?? undefined,
-          lastVerifiedAt: now,
-        })
+        .set({ sourceId, lastVerifiedAt })
         .where(eq(emergencyContacts.id, input.entityId))
         .returning({ id: emergencyContacts.id })
       updatedId = row?.id
@@ -126,13 +216,13 @@ export async function executeVerificationDecision(
     await tx.insert(moderationDecisions).values({
       entityType: input.entityType,
       entityId: input.entityId,
-      moderatorUserId: actorUserId,
+      moderatorUserId: actor.id,
       decision: input.verificationStatus,
       reason: input.reason,
     })
 
     await tx.insert(auditEvents).values({
-      actorUserId,
+      actorUserId: actor.id,
       action: `VERIFY_${input.verificationStatus}`,
       entityType: input.entityType,
       entityId: input.entityId,

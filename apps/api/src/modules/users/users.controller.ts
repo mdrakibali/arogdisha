@@ -1,67 +1,32 @@
-import { createDatabaseConnection } from "../../db"
+import type { RouteHandler } from "@hono/zod-openapi"
+
 import type { AppContext } from "../../types/env"
 import { ApiError } from "../../utils/apiError"
 import { sendResponse } from "../../utils/apiResponse"
-import { catchAsync } from "../../utils/catchAsync"
-import type { deleteMeRoute, getMeRoute, patchMeRoute } from "./users.routes"
-import {
-  deleteCurrentUserAccount,
-  toMeUserDto,
-  updateCurrentUserProfile,
-} from "./users.service"
+import { catchAsyncWithDb } from "../../utils/catchAsync"
+import type { getMeRoute, patchMeRoute } from "./users.routes"
+import { toMeUserDto, updateCurrentUserProfile } from "./users.service"
 
-export const getMe = catchAsync<typeof getMeRoute, AppContext>(async (c) => {
+export const getMe: RouteHandler<typeof getMeRoute, AppContext> = (c) => {
   const user = c.get("user")
-  if (!user) {
-    throw ApiError.unauthorized()
-  }
-
+  if (!user) throw ApiError.unauthorized()
   return sendResponse(c, {
     statusCode: 200,
     message: "প্রোফাইল তথ্য পাওয়া গেছে।",
     data: toMeUserDto(user),
   })
+}
+
+export const patchMe = catchAsyncWithDb<typeof patchMeRoute>(async (c) => {
+  const user = c.get("user")
+  const db = c.get("db")
+  if (!user) throw ApiError.unauthorized()
+  if (!db) throw ApiError.internal()
+
+  const updated = await updateCurrentUserProfile(db, user.id, c.req.valid("json"))
+  return sendResponse(c, {
+    statusCode: 200,
+    message: "প্রোফাইল সফলভাবে হালনাগাদ হয়েছে।",
+    data: updated,
+  })
 })
-
-export const patchMe = catchAsync<typeof patchMeRoute, AppContext>(
-  async (c) => {
-    const user = c.get("user")
-    if (!user) {
-      throw ApiError.unauthorized()
-    }
-
-    const body = c.req.valid("json")
-    const conn = await createDatabaseConnection(c.env)
-    try {
-      const updated = await updateCurrentUserProfile(conn.db, user.id, body)
-      return sendResponse(c, {
-        statusCode: 200,
-        message: "প্রোফাইল সফলভাবে হালনাগাদ হয়েছে।",
-        data: updated,
-      })
-    } finally {
-      await conn.close()
-    }
-  },
-)
-
-export const deleteMe = catchAsync<typeof deleteMeRoute, AppContext>(
-  async (c) => {
-    const user = c.get("user")
-    if (!user) {
-      throw ApiError.unauthorized()
-    }
-
-    const conn = await createDatabaseConnection(c.env)
-    try {
-      await deleteCurrentUserAccount(conn.db, user.id)
-      return sendResponse(c, {
-        statusCode: 200,
-        message: "অ্যাকাউন্ট সফলভাবে নিষ্ক্রিয় ও ব্যক্তিগত তথ্য মুছে ফেলা হয়েছে।",
-        data: null,
-      })
-    } finally {
-      await conn.close()
-    }
-  },
-)

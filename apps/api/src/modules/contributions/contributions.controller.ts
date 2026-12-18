@@ -1,5 +1,6 @@
 import { sendPaginatedResponse, sendResponse } from "../../utils/apiResponse"
 import { catchAsyncWithDb } from "../../utils/catchAsync"
+import { createContribution } from "./contribution-submission.service"
 import type {
   getMyContributionByIdRoute,
   listMyContributionsRoute,
@@ -8,7 +9,6 @@ import type {
   withdrawMyContributionRoute,
 } from "./contributions.routes"
 import {
-  createContribution,
   getMyContributionById,
   listMyContributions,
   updateMyContribution,

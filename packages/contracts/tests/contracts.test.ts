@@ -410,7 +410,7 @@ describe("shared API contracts", () => {
         category: "correction",
         proposedPayload: { phonePrimary: "01700-000000" },
       }).success,
-    ).toBe(true)
+    ).toBe(false)
 
     expect(
       ContributionDetailSchema.safeParse({
@@ -424,6 +424,8 @@ describe("shared API contracts", () => {
         proposedPayload: { phonePrimary: "01700-000000" },
         diffSummary: { changedFields: ["phonePrimary"] },
         appliedAt: null,
+        conflict: false,
+        currentTargetVersion: null,
       }).success,
     ).toBe(true)
   })

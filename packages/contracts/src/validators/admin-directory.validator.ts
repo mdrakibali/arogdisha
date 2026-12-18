@@ -1,7 +1,10 @@
 import { z } from "zod"
 
 import { WeekdaySchema } from "../constants/weekday.constant"
-import { PublicationStatusSchema } from "./common.validator"
+import {
+  PublicationStatusSchema,
+  VerificationStatusSchema,
+} from "./common.validator"
 import { ThakurgaonUpazilaSlugSchema } from "./facility.validator"
 
 const AdminFacilityTypeSchema = z.enum([
@@ -13,7 +16,7 @@ const AdminFacilityTypeSchema = z.enum([
 
 const bdtNumericStringSchema = z
   .string()
-  .regex(/^\d+(\.\d{1,2})?$/, "সঠিক টাকা পরিমাণ দিন (ঋণাত্মক নয়)।")
+  .regex(/^0*\d{1,10}(\.\d{1,2})?$/, "সঠিক টাকা পরিমাণ দিন (ঋণাত্মক নয়)।")
   .nullable()
   .optional()
 
@@ -25,29 +28,45 @@ export const AdminSpecialtyInputSchema = z
   })
   .strict()
 
+const specialtyIdsSchema = z.array(z.uuid()).max(10)
+
 export const AdminDoctorInputSchema = z
   .object({
     fullName: z.string().trim().min(2).max(160),
     degrees: z.string().trim().min(2).max(200),
     bmdcRegistration: z.string().trim().max(60).nullable().optional(),
     workplace: z.string().trim().max(200).nullable().optional(),
-    specialtyIds: z.array(z.uuid()).max(10).default([]),
+    specialtyIds: specialtyIdsSchema.default([]),
     publicationStatus: PublicationStatusSchema.default("DRAFT"),
     photoFileId: z.uuid().nullable().optional(),
     imageAlt: z.string().trim().max(160).nullable().optional(),
   })
   .strict()
 
-export const AdminDoctorUpdateSchema = AdminDoctorInputSchema.partial().strict()
+export const AdminDoctorUpdateSchema = AdminDoctorInputSchema.partial()
+  .extend({
+    specialtyIds: specialtyIdsSchema.optional(),
+    publicationStatus: PublicationStatusSchema.optional(),
+  })
+  .strict()
+
+const chamberTimeSchema = z
+  .string()
+  .regex(/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/)
 
 export const AdminChamberSlotInputSchema = z
   .object({
     weekday: WeekdaySchema,
-    startTimeDhaka: z.string().regex(/^\d{2}:\d{2}(:\d{2})?$/),
-    endTimeDhaka: z.string().regex(/^\d{2}:\d{2}(:\d{2})?$/),
+    startTimeDhaka: chamberTimeSchema,
+    endTimeDhaka: chamberTimeSchema,
     isActive: z.boolean().default(true),
   })
   .strict()
+  .refine(
+    ({ startTimeDhaka, endTimeDhaka }) =>
+      endTimeDhaka.padEnd(8, ":00") > startTimeDhaka.padEnd(8, ":00"),
+    { path: ["endTimeDhaka"], message: "শেষ সময় শুরুর সময়ের পরে হতে হবে।" },
+  )
 
 export const AdminChamberInputSchema = z
   .object({
@@ -88,8 +107,12 @@ export const AdminFacilityInputSchema = z
   })
   .strict()
 
-export const AdminFacilityUpdateSchema =
-  AdminFacilityInputSchema.omit({ facilityType: true }).partial().strict()
+export const AdminFacilityUpdateSchema = AdminFacilityInputSchema.omit({
+  facilityType: true,
+})
+  .partial()
+  .extend({ publicationStatus: PublicationStatusSchema.optional() })
+  .strict()
 
 export const AdminMedicalTestInputSchema = z
   .object({
@@ -111,6 +134,28 @@ export const AdminTestPriceUpsertSchema = z
     expectedVersion: z.coerce.number().int().positive().optional(),
   })
   .strict()
+
+export const AdminTestPriceRecordSchema = z
+  .object({
+    id: z.uuid(),
+    facilityId: z.uuid(),
+    testId: z.uuid(),
+    method: z.string().nullable(),
+    unit: z.string().nullable(),
+    priceBdt: z.string().nullable(),
+    sourceId: z.uuid().nullable(),
+    version: z.number().int().positive(),
+    verificationStatus: VerificationStatusSchema,
+    lastVerifiedAt: z.iso.datetime().nullable(),
+    updatedAt: z.iso.datetime(),
+  })
+  .strict()
+
+export const AdminTestPriceItemSchema = AdminTestPriceRecordSchema.extend({
+  facilityName: z.string(),
+  testName: z.string(),
+  upazila: z.string(),
+})
 
 export const AdminAmbulanceInputSchema = z
   .object({

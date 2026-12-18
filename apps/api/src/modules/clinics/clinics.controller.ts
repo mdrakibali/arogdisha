@@ -56,7 +56,10 @@ export const getClinicDoctors = catchAsyncWithDb<typeof listClinicDoctorsRoute>(
     const { id } = c.req.valid("param")
     const db = c.get("db")!
     await assertPublishedClinicExists(db, id)
-    const result = await listPublishedDoctors(db, { facilityId: id })
+    const result = await listPublishedDoctors(db, {
+      ...c.req.valid("query"),
+      facilityId: id,
+    })
     return sendPaginatedResponse(c, {
       statusCode: 200,
       message: "প্রতিষ্ঠানের ডাক্তার তালিকা পাওয়া গেছে।",

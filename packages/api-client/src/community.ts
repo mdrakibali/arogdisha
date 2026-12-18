@@ -1,5 +1,6 @@
 import {
   ContributionDetailSchema,
+  type ContributionStatus,
   type ContributionSubmission,
   ContributionSummarySchema,
   type ContributionUpdate,
@@ -8,6 +9,7 @@ import {
   PublishedReviewItemSchema,
   RatingSummarySchema,
   type ReviewSubmission,
+  type ReviewStatus,
   type ReviewTargetType,
   type ReviewUpdate,
 } from "@arogdisha/contracts"
@@ -31,6 +33,17 @@ function paginatedEnvelopeOf<T extends z.ZodTypeAny>(itemSchema: T) {
     data: z.array(itemSchema),
     meta: PaginationMetaSchema.extend({ requestId: z.string().optional() }),
   })
+}
+
+function activityPath(
+  path: string,
+  params: { page?: number; limit?: number; status?: string },
+) {
+  const query = new URLSearchParams()
+  if (params.page !== undefined) query.set("page", String(params.page))
+  if (params.limit !== undefined) query.set("limit", String(params.limit))
+  if (params.status !== undefined) query.set("status", params.status)
+  return query.size ? `${path}?${query}` : path
 }
 
 export function createCommunityClient(config: ApiClientConfig) {
@@ -70,8 +83,8 @@ export function createCommunityClient(config: ApiClientConfig) {
         body,
       }),
 
-    getMyReviews: () =>
-      request("/api/v1/reviews/me", paginatedEnvelopeOf(MyReviewItemSchema)),
+    getMyReviews: (params: { page?: number; limit?: number; status?: ReviewStatus } = {}) =>
+      request(activityPath("/api/v1/me/reviews", params), paginatedEnvelopeOf(MyReviewItemSchema)),
 
     updateMyReview: (id: string, body: ReviewUpdate) =>
       request(
@@ -93,9 +106,9 @@ export function createCommunityClient(config: ApiClientConfig) {
         body,
       }),
 
-    getMyContributions: () =>
+    getMyContributions: (params: { page?: number; limit?: number; status?: ContributionStatus } = {}) =>
       request(
-        "/api/v1/contributions/me",
+        activityPath("/api/v1/me/contributions", params),
         paginatedEnvelopeOf(ContributionSummarySchema),
       ),
 

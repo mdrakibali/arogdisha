@@ -70,6 +70,20 @@ describe("@arogdisha/api Phase 04 core infrastructure", () => {
     expect(body.error.code).toBe("PAYLOAD_TOO_LARGE")
   })
 
+  it("limits bodies without a content length, with a separate media allowance", async () => {
+    const oversized = await app.request("/api/v1/health", {
+      method: "POST",
+      body: new Uint8Array(MAX_JSON_BODY_BYTES + 1),
+    })
+    expect(oversized.status).toBe(413)
+
+    const media = await app.request("/api/v1/admin/files/upload", {
+      method: "POST",
+      body: new Uint8Array(MAX_JSON_BODY_BYTES + 1),
+    })
+    expect(media.status).toBe(401)
+  })
+
   it("returns 503 without leaking connection details when DB is unavailable on /api/v1/ready", async () => {
     const res = await app.request("/api/v1/ready", undefined, {
       APP_ENV: "production",

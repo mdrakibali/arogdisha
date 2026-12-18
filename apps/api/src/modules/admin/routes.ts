@@ -1,5 +1,6 @@
 import { OpenAPIHono } from "@hono/zod-openapi"
 
+import { requireAuth } from "../../middleware/authentication"
 import { defaultHook } from "../../middleware/defaultHook"
 import type { AppContext } from "../../types/env"
 import adminAuditRouter from "./audit/admin-audit.routes"
@@ -14,6 +15,8 @@ import adminUsersRouter from "./users/admin-users.routes"
 import adminVerificationRouter from "./verification/admin-verification.routes"
 
 const adminRouter = new OpenAPIHono<AppContext>({ defaultHook })
+
+adminRouter.use("*", requireAuth)
 
 adminRouter.route("/dashboard", adminDashboardRouter)
 adminRouter.route("/audit-events", adminAuditRouter)

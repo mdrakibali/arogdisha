@@ -17,7 +17,6 @@ export interface AuthUser {
 export interface AuthSession {
   id: string
   userId: string
-  token: string
   expiresAt: Date
 }
 

@@ -1,5 +1,5 @@
 import type { AdminDashboardSummary, UserRole } from "@arogdisha/contracts"
-import { and, desc, eq, isNull, sql } from "drizzle-orm"
+import { and, desc, eq, isNull, ne, sql } from "drizzle-orm"
 
 import type { Database } from "../../../db"
 import {
@@ -138,7 +138,7 @@ export async function getAdminDashboardSummary(
         .from(healthcareFacilities)
         .where(
           and(
-            eq(healthcareFacilities.verificationStatus, "PENDING"),
+            ne(healthcareFacilities.verificationStatus, "VERIFIED"),
             isNull(healthcareFacilities.deletedAt),
           ),
         ),
@@ -147,7 +147,7 @@ export async function getAdminDashboardSummary(
       ? db
           .select()
           .from(auditEvents)
-          .orderBy(desc(auditEvents.createdAt))
+          .orderBy(desc(auditEvents.createdAt), desc(auditEvents.id))
           .limit(10)
       : Promise.resolve([]),
   ])

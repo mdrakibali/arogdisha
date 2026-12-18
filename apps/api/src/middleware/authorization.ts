@@ -3,10 +3,19 @@ import {
   type Permission,
   type UserRole,
 } from "@arogdisha/contracts"
-import { and, eq, gt, isNull, or } from "drizzle-orm"
+import {
+  and,
+  eq,
+  exists,
+  gt,
+  isNotNull,
+  isNull,
+  or,
+  type SQLWrapper,
+} from "drizzle-orm"
 import { createMiddleware } from "hono/factory"
 
-import { createDatabaseConnection } from "../db"
+import type { Database } from "../db"
 import { roleDelegations } from "../db/schema"
 import type { AppContext } from "../types/env"
 import { ApiError } from "../utils/apiError"
@@ -53,60 +62,56 @@ export function requirePermission(permission: Permission) {
   })
 }
 
-export async function verifyScopedDelegation(
-  c: Parameters<Parameters<typeof createMiddleware<AppContext>>[0]>[0],
-  scope: { upazilaId?: string; category?: string },
-): Promise<boolean> {
-  const user = c.get("user")
-  if (!user || user.status !== "ACTIVE") {
-    return false
-  }
+type DelegatedScope = {
+  upazilaId?: SQLWrapper | string | null
+  category?: SQLWrapper | string | null
+}
 
-  if (user.role === "ADMIN" || user.role === "MODERATOR") {
-    return true
-  }
+export function activeDelegationFor(userId: string, delegatedRole: UserRole) {
+  return and(
+    eq(roleDelegations.userId, userId),
+    eq(roleDelegations.delegatedRole, delegatedRole),
+    eq(roleDelegations.isActive, true),
+    isNull(roleDelegations.revokedAt),
+    delegatedRole === "MODERATOR"
+      ? or(
+          isNotNull(roleDelegations.upazilaId),
+          isNotNull(roleDelegations.categoryScope),
+        )
+      : undefined,
+    or(
+      isNull(roleDelegations.expiresAt),
+      gt(roleDelegations.expiresAt, new Date()),
+    ),
+  )
+}
 
-  if (user.role !== "VERIFIER" && user.role !== "TRUSTED_CONTRIBUTOR") {
-    return false
-  }
-
-  const now = new Date()
-  const conn = await createDatabaseConnection(c.env)
-  try {
-    const rows = await conn.db
+export function delegatedScopeFilter(
+  db: Pick<Database, "select">,
+  userId: string,
+  delegatedRole: UserRole,
+  scope: DelegatedScope,
+) {
+  return exists(
+    db
       .select({ id: roleDelegations.id })
       .from(roleDelegations)
       .where(
         and(
-          eq(roleDelegations.userId, user.id),
-          eq(roleDelegations.isActive, true),
-          isNull(roleDelegations.revokedAt),
+          activeDelegationFor(userId, delegatedRole),
           or(
-            isNull(roleDelegations.expiresAt),
-            gt(roleDelegations.expiresAt, now),
+            isNull(roleDelegations.upazilaId),
+            scope.upazilaId == null
+              ? undefined
+              : eq(roleDelegations.upazilaId, scope.upazilaId),
           ),
-          ...(scope.upazilaId
-            ? [
-                or(
-                  isNull(roleDelegations.upazilaId),
-                  eq(roleDelegations.upazilaId, scope.upazilaId),
-                ),
-              ]
-            : []),
-          ...(scope.category
-            ? [
-                or(
-                  isNull(roleDelegations.categoryScope),
-                  eq(roleDelegations.categoryScope, scope.category),
-                ),
-              ]
-            : []),
+          or(
+            isNull(roleDelegations.categoryScope),
+            scope.category == null
+              ? undefined
+              : eq(roleDelegations.categoryScope, scope.category),
+          ),
         ),
-      )
-      .limit(1)
-
-    return rows.length > 0
-  } finally {
-    await conn.close()
-  }
+      ),
+  )
 }

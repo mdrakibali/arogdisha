@@ -23,6 +23,7 @@ export interface ApiClientConfig {
   baseUrl: string
   credentials?: RequestCredentials
   fetcher?: typeof fetch
+  getBearerCredential?: () => string | null | Promise<string | null>
 }
 
 export interface ApiRequestOptions {
@@ -42,17 +43,19 @@ export function createApiClient(config: ApiClientConfig) {
     schema: z.ZodType<T>,
     options: ApiRequestOptions = {},
   ): Promise<T> {
-    const headers: Record<string, string> = {
-      ...(options.body !== undefined
-        ? { "Content-Type": "application/json" }
-        : {}),
-      ...options.headers,
+    const headers = new Headers(options.headers)
+    if (options.body !== undefined && !headers.has("Content-Type")) {
+      headers.set("Content-Type", "application/json")
     }
+    const bearer = await config.getBearerCredential?.()
+    if (bearer) headers.set("Authorization", `Bearer ${bearer}`)
+    const usesAuthorization = headers.has("Authorization")
 
     const response = await fetcher(`${baseUrl}${path}`, {
       method: options.method ?? "GET",
       headers,
-      credentials,
+      credentials: usesAuthorization ? "omit" : credentials,
+      redirect: usesAuthorization ? "error" : "follow",
       signal: options.signal,
       ...(options.body !== undefined
         ? { body: JSON.stringify(options.body) }

@@ -4,14 +4,16 @@ import { and, asc, eq, exists, ilike, isNull, or, sql } from "drizzle-orm"
 import type { Database } from "../../db/client"
 import {
   ambulanceServices,
-  doctorChambers,
   doctors,
   emergencyContacts,
   healthcareFacilities,
   locations,
   medicalTests,
+  testPrices,
   upazilas,
 } from "../../db/schema"
+import { buildPublishedDoctorWhere } from "../doctors/doctors.repository"
+import type { SearchQuery } from "./search.validation"
 
 export async function queryFacilitySearch(
   db: Database,
@@ -70,39 +72,16 @@ export async function queryFacilitySearch(
 
 export async function queryDoctorSearch(
   db: Database,
-  options: { pattern: string; upazila?: string; limit: number },
+  options: { pattern: string; upazila?: SearchQuery["upazila"]; limit: number },
 ): Promise<SearchResultItem[]> {
-  const conditions = [
-    eq(doctors.publicationStatus, "PUBLISHED"),
-    isNull(doctors.deletedAt),
+  const where = and(
+    buildPublishedDoctorWhere(db, { upazila: options.upazila }),
     or(
       ilike(doctors.fullName, options.pattern),
       ilike(doctors.degrees, options.pattern),
       ilike(doctors.slug, options.pattern),
     ),
-  ]
-
-  if (options.upazila) {
-    conditions.push(
-      exists(
-        db
-          .select({ id: doctorChambers.id })
-          .from(doctorChambers)
-          .innerJoin(
-            healthcareFacilities,
-            eq(doctorChambers.facilityId, healthcareFacilities.id),
-          )
-          .innerJoin(upazilas, eq(healthcareFacilities.upazilaId, upazilas.id))
-          .where(
-            and(
-              eq(doctorChambers.doctorId, doctors.id),
-              eq(doctorChambers.isActive, true),
-              eq(upazilas.slug, options.upazila),
-            ),
-          ),
-      ),
-    )
-  }
+  )
 
   const rows = await db
     .select({
@@ -112,7 +91,7 @@ export async function queryDoctorSearch(
       slug: doctors.slug,
     })
     .from(doctors)
-    .where(and(...conditions))
+    .where(where)
     .orderBy(asc(doctors.fullName))
     .limit(options.limit)
 
@@ -128,8 +107,29 @@ export async function queryDoctorSearch(
 
 export async function queryTestSearch(
   db: Database,
-  options: { pattern: string; limit: number },
+  options: { pattern: string; upazila?: string; limit: number },
 ): Promise<SearchResultItem[]> {
+  const upazila = options.upazila
+  const localOffering = upazila
+    ? exists(
+        db
+          .select({ one: sql`1` })
+          .from(testPrices)
+          .innerJoin(
+            healthcareFacilities,
+            eq(testPrices.facilityId, healthcareFacilities.id),
+          )
+          .innerJoin(upazilas, eq(healthcareFacilities.upazilaId, upazilas.id))
+          .where(
+            and(
+              eq(testPrices.testId, medicalTests.id),
+              eq(upazilas.slug, upazila),
+              eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
+              isNull(healthcareFacilities.deletedAt),
+            ),
+          ),
+      )
+    : undefined
   const rows = await db
     .select({
       id: medicalTests.id,
@@ -139,10 +139,13 @@ export async function queryTestSearch(
     })
     .from(medicalTests)
     .where(
-      or(
-        ilike(medicalTests.name, options.pattern),
-        ilike(sql`coalesce(${medicalTests.shortName}, '')`, options.pattern),
-        ilike(medicalTests.slug, options.pattern),
+      and(
+        localOffering,
+        or(
+          ilike(medicalTests.name, options.pattern),
+          ilike(sql`coalesce(${medicalTests.shortName}, '')`, options.pattern),
+          ilike(medicalTests.slug, options.pattern),
+        ),
       ),
     )
     .orderBy(asc(medicalTests.name))
@@ -154,7 +157,7 @@ export async function queryTestSearch(
     title: row.title,
     subtitle: row.subtitle,
     slug: row.slug,
-    upazila: null,
+    upazila: upazila ?? null,
   }))
 }
 

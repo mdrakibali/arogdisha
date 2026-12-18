@@ -1,6 +1,4 @@
 import type {
-  AdminAmbulanceInput,
-  AdminEmergencyContactInput,
   AdminFacilityInput,
   AdminFacilityUpdate,
 } from "@arogdisha/contracts"
@@ -9,15 +7,17 @@ import { and, desc, eq, isNull, sql, type SQL } from "drizzle-orm"
 
 import type { Database } from "../../../db"
 import {
-  ambulanceServices,
   auditEvents,
-  emergencyContacts,
   healthcareFacilities,
   locations,
   upazilas,
 } from "../../../db/schema"
+import { resolveFacilityLocation } from "./facility-location.service"
 import { ApiError } from "../../../utils/apiError"
-import { buildPaginationMeta, getPaginationParams } from "../../../utils/paginate"
+import {
+  buildPaginationMeta,
+  getPaginationParams,
+} from "../../../utils/paginate"
 
 export async function listAdminFacilities(
   db: Database,
@@ -71,6 +71,9 @@ export async function createAdminFacility(
       .limit(1)
     if (!upz) throw ApiError.badRequest("অবৈধ উপজেলা।")
 
+    if (input.googleMapsUrl && !input.address) {
+      throw ApiError.badRequest("মানচিত্রের লিংকের সাথে ঠিকানা প্রদান করুন।")
+    }
     let locationId: string | null = null
     if (input.address) {
       const [loc] = await tx
@@ -115,6 +118,33 @@ export async function createAdminFacility(
   })
 }
 
+function pickFacilityUpdates(input: AdminFacilityUpdate) {
+  const {
+    name,
+    phonePrimary,
+    phoneSecondary,
+    email,
+    overview,
+    openingHours,
+    dghsCode,
+    licenseNo,
+    publicationStatus,
+    sourceId,
+  } = input
+  return {
+    name,
+    phonePrimary,
+    phoneSecondary,
+    email,
+    overview,
+    openingHours,
+    dghsCode,
+    licenseNo,
+    publicationStatus,
+    sourceId,
+  }
+}
+
 export async function updateAdminFacility(
   db: Database,
   facilityId: string,
@@ -132,34 +162,33 @@ export async function updateAdminFacility(
         ),
       )
       .limit(1)
+      .for("update")
     if (!existing) throw ApiError.notFound("প্রতিষ্ঠান খুঁজে পাওয়া যায়নি।")
 
+    let upazilaId = existing.upazilaId
+    if (input.upazilaSlug !== undefined) {
+      const [upazila] = await tx
+        .select({ id: upazilas.id })
+        .from(upazilas)
+        .where(eq(upazilas.slug, input.upazilaSlug))
+        .limit(1)
+      if (!upazila) throw ApiError.badRequest("অবৈধ উপজেলা।")
+      upazilaId = upazila.id
+    }
+
+    const locationId = await resolveFacilityLocation(
+      tx,
+      existing,
+      upazilaId,
+      input,
+    )
     const [updated] = await tx
       .update(healthcareFacilities)
       .set({
-        name: input.name ?? existing.name,
-        phonePrimary:
-          input.phonePrimary !== undefined
-            ? input.phonePrimary
-            : existing.phonePrimary,
-        phoneSecondary:
-          input.phoneSecondary !== undefined
-            ? input.phoneSecondary
-            : existing.phoneSecondary,
-        email: input.email !== undefined ? input.email : existing.email,
-        overview:
-          input.overview !== undefined ? input.overview : existing.overview,
-        openingHours:
-          input.openingHours !== undefined
-            ? input.openingHours
-            : existing.openingHours,
-        dghsCode:
-          input.dghsCode !== undefined ? input.dghsCode : existing.dghsCode,
-        licenseNo:
-          input.licenseNo !== undefined ? input.licenseNo : existing.licenseNo,
-        publicationStatus:
-          input.publicationStatus ?? existing.publicationStatus,
-        version: existing.version + 1,
+        ...pickFacilityUpdates(input),
+        upazilaId,
+        locationId,
+        version: sql`${healthcareFacilities.version} + 1`,
         updatedAt: new Date(),
       })
       .where(eq(healthcareFacilities.id, facilityId))
@@ -188,6 +217,7 @@ export async function archiveAdminFacility(
         publicationStatus: "ARCHIVED",
         deletedAt: new Date(),
         deletedBy: actorUserId,
+        version: sql`${healthcareFacilities.version} + 1`,
         updatedAt: new Date(),
       })
       .where(
@@ -208,85 +238,5 @@ export async function archiveAdminFacility(
     })
 
     return { id: facilityId, archived: true }
-  })
-}
-
-export async function createAdminAmbulance(
-  db: Database,
-  actorUserId: string,
-  input: AdminAmbulanceInput,
-) {
-  return db.transaction(async (tx) => {
-    const [upz] = await tx
-      .select({ id: upazilas.id })
-      .from(upazilas)
-      .where(eq(upazilas.slug, input.upazilaSlug))
-      .limit(1)
-    if (!upz) throw ApiError.badRequest("অবৈধ উপজেলা।")
-
-    const [created] = await tx
-      .insert(ambulanceServices)
-      .values({
-        slug: generateSlug(input.name, "ambulance"),
-        name: input.name,
-        upazilaId: upz.id,
-        phonePrimary: input.phonePrimary ?? null,
-        phoneSecondary: input.phoneSecondary ?? null,
-        vehicleType: input.vehicleType ?? null,
-        coverageArea: input.coverageArea ?? null,
-        publishedFareBdt: input.publishedFareBdt ?? null,
-        publicationStatus: input.publicationStatus,
-        sourceId: input.sourceId ?? null,
-      })
-      .returning()
-
-    await tx.insert(auditEvents).values({
-      actorUserId,
-      action: "AMBULANCE_CREATED",
-      entityType: "ambulance",
-      entityId: created?.id ?? null,
-    })
-
-    return created
-  })
-}
-
-export async function createAdminEmergencyContact(
-  db: Database,
-  actorUserId: string,
-  input: AdminEmergencyContactInput,
-) {
-  return db.transaction(async (tx) => {
-    let upazilaId: string | null = null
-    if (input.upazilaSlug) {
-      const [upz] = await tx
-        .select({ id: upazilas.id })
-        .from(upazilas)
-        .where(eq(upazilas.slug, input.upazilaSlug))
-        .limit(1)
-      if (!upz) throw ApiError.badRequest("অবৈধ উপজেলা।")
-      upazilaId = upz.id
-    }
-
-    const [created] = await tx
-      .insert(emergencyContacts)
-      .values({
-        upazilaId,
-        title: input.title,
-        phone: input.phone,
-        category: input.category,
-        is247: input.is247,
-        sourceId: input.sourceId ?? null,
-      })
-      .returning()
-
-    await tx.insert(auditEvents).values({
-      actorUserId,
-      action: "EMERGENCY_CONTACT_CREATED",
-      entityType: "emergency_contact",
-      entityId: created?.id ?? null,
-    })
-
-    return created
   })
 }

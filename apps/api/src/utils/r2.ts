@@ -22,20 +22,15 @@ const ALLOWED_MIME_TO_EXT: Record<string, string> = {
 export function validateR2Upload(
   mimeType: string,
   sizeBytes: number,
-  options?: { allowSvg?: boolean },
 ): UploadValidationResult {
   const normalizedMime = mimeType.toLowerCase().trim()
-  const extension =
-    ALLOWED_MIME_TO_EXT[normalizedMime] ??
-    (options?.allowSvg && normalizedMime === "image/svg+xml"
-      ? "svg"
-      : undefined)
+  const extension = Object.hasOwn(ALLOWED_MIME_TO_EXT, normalizedMime)
+    ? ALLOWED_MIME_TO_EXT[normalizedMime]
+    : undefined
 
   if (!extension) {
     throw ApiError.badRequest(
-      options?.allowSvg
-        ? "শুধুমাত্র JPG, PNG, WebP, SVG ছবি অথবা PDF ফাইল আপলোড করা যাবে।"
-        : "শুধুমাত্র JPG, PNG, WebP ছবি অথবা PDF ফাইল আপলোড করা যাবে।",
+      "শুধুমাত্র JPG, PNG, WebP ছবি অথবা PDF ফাইল আপলোড করা যাবে।",
     )
   }
 
@@ -44,6 +39,30 @@ export function validateR2Upload(
   }
 
   return { mimeType: normalizedMime, extension, sizeBytes }
+}
+
+export function validateR2UploadContent(
+  mimeType: string,
+  buffer: ArrayBuffer,
+): void {
+  const prefix = new Uint8Array(buffer, 0, Math.min(buffer.byteLength, 12))
+  const ascii = new TextDecoder().decode(prefix)
+  const matches =
+    (mimeType === "image/jpeg" &&
+      [0xff, 0xd8, 0xff].every((byte, i) => prefix[i] === byte)) ||
+    (mimeType === "image/png" &&
+      [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a].every(
+        (byte, i) => prefix[i] === byte,
+      )) ||
+    (mimeType === "image/webp" &&
+      ascii.startsWith("RIFF") &&
+      new TextDecoder().decode(prefix.subarray(8)) === "WEBP") ||
+    (mimeType === "application/pdf" && ascii.startsWith("%PDF-"))
+
+  if (!matches)
+    throw ApiError.badRequest(
+      "ফাইলের বিষয়বস্তু নির্বাচিত ফাইল ধরনের সাথে মেলে না।",
+    )
 }
 
 export function buildR2ObjectKey(
@@ -66,7 +85,12 @@ export async function putR2Object(
   }
 
   await env.R2_BUCKET.put(key, data, {
-    httpMetadata: { contentType },
+    httpMetadata: {
+      contentType,
+      ...(contentType === "application/pdf"
+        ? { contentDisposition: "attachment" }
+        : {}),
+    },
   })
 }
 
@@ -88,7 +112,7 @@ export async function deleteR2Object(
 }
 
 export async function registerFileRecord(
-  db: Database,
+  db: Pick<Database, "insert">,
   input: {
     uploadedByUserId: string
     objectKey: string

@@ -1,4 +1,4 @@
-import { and, desc, eq, sql, type SQL } from "drizzle-orm"
+import { and, asc, desc, eq, sql, type SQL } from "drizzle-orm"
 
 import type { Database } from "../../db"
 import { contributions, stagedRevisions } from "../../db/schema"
@@ -26,7 +26,7 @@ export async function queryMyContributionsPage(
     .select()
     .from(contributions)
     .where(whereClause)
-    .orderBy(desc(contributions.createdAt))
+    .orderBy(desc(contributions.createdAt), asc(contributions.id))
     .limit(limit)
     .offset(offset)
 
@@ -34,7 +34,7 @@ export async function queryMyContributionsPage(
 }
 
 export async function findContributionAndRevision(
-  db: Database,
+  db: Pick<Database, "select">,
   contributionId: string,
 ) {
   const [row] = await db

@@ -8,8 +8,12 @@ import { and, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm"
 import type { Database } from "../../../db"
 import { auditEvents, sessions, users } from "../../../db/schema"
 import { ApiError } from "../../../utils/apiError"
-import { buildPaginationMeta, getPaginationParams } from "../../../utils/paginate"
+import {
+  buildPaginationMeta,
+  getPaginationParams,
+} from "../../../utils/paginate"
 import { normalizeSearchQuery } from "../../../utils/query"
+import { lockAdminGovernance } from "../admin-governance"
 
 function toAdminUserSummary(row: typeof users.$inferSelect): AdminUserSummary {
   return {
@@ -41,7 +45,9 @@ export async function listAdminUsers(
   if (query.status) conditions.push(eq(users.status, query.status))
   if (search) {
     const pattern = `%${search}%`
-    conditions.push(or(ilike(users.name, pattern), ilike(users.email, pattern))!)
+    conditions.push(
+      or(ilike(users.name, pattern), ilike(users.email, pattern))!,
+    )
   }
 
   const whereClause = conditions.length > 0 ? and(...conditions) : undefined
@@ -54,7 +60,7 @@ export async function listAdminUsers(
     .select()
     .from(users)
     .where(whereClause)
-    .orderBy(desc(users.createdAt))
+    .orderBy(desc(users.createdAt), desc(users.id))
     .limit(limit)
     .offset(offset)
 
@@ -78,7 +84,7 @@ export async function getAdminUserById(
 }
 
 async function assertNotLastActiveAdmin(
-  db: Database,
+  db: Pick<Database, "select">,
   targetUser: typeof users.$inferSelect,
 ): Promise<void> {
   if (targetUser.role !== "ADMIN" || targetUser.status !== "ACTIVE") return
@@ -93,20 +99,28 @@ async function assertNotLastActiveAdmin(
   }
 }
 
-export async function updateAdminUserStatus(
+type UserUpdate = {
+  targetUserId: string
+  actorUserId: string
+  reason: string
+}
+
+type GovernanceChange =
+  { field: "status"; value: AccountStatus } | { field: "role"; value: UserRole }
+
+async function updateGovernedUser(
   db: Database,
-  options: {
-    targetUserId: string
-    actorUserId: string
-    status: AccountStatus
-    reason: string
-  },
+  options: UserUpdate,
+  change: GovernanceChange,
 ): Promise<AdminUserSummary> {
   if (options.targetUserId === options.actorUserId) {
-    throw ApiError.forbidden("নিজের অ্যাকাউন্টের অবস্থা পরিবর্তন করা যাবে না।")
+    throw ApiError.forbidden(
+      "নিজের অ্যাকাউন্টের অবস্থা বা রোল পরিবর্তন করা যাবে না।",
+    )
   }
 
   return db.transaction(async (tx) => {
+    await lockAdminGovernance(tx, options.actorUserId)
     const [target] = await tx
       .select()
       .from(users)
@@ -114,68 +128,50 @@ export async function updateAdminUserStatus(
       .limit(1)
     if (!target) throw ApiError.notFound("ব্যবহারকারী খুঁজে পাওয়া যায়নি।")
 
-    if (options.status === "SUSPENDED") {
-      await assertNotLastActiveAdmin(tx as unknown as Database, target)
-      await tx.delete(sessions).where(eq(sessions.userId, target.id))
+    const previous = target[change.field]
+    if (previous === change.value) return toAdminUserSummary(target)
+    if (
+      (change.field === "role" && change.value !== "ADMIN") ||
+      (change.field === "status" && change.value !== "ACTIVE")
+    ) {
+      await assertNotLastActiveAdmin(tx, target)
     }
-
     const [updated] = await tx
       .update(users)
-      .set({ status: options.status, updatedAt: new Date() })
+      .set({ [change.field]: change.value, updatedAt: new Date() })
       .where(eq(users.id, target.id))
       .returning()
 
+    if (!updated) throw ApiError.internal("ব্যবহারকারীর তথ্য হালনাগাদ করা যায়নি।")
+    if (change.field === "status") {
+      await tx.delete(sessions).where(eq(sessions.userId, target.id))
+    }
+
     await tx.insert(auditEvents).values({
       actorUserId: options.actorUserId,
-      action: `USER_STATUS_${options.status}`,
+      action: `USER_${change.field.toUpperCase()}_${change.value}`,
       entityType: "user",
       entityId: target.id,
+      metadata: { previous, current: change.value, reason: options.reason },
     })
 
-    if (!updated) throw ApiError.internal("ব্যবহারকারীর অবস্থা হালনাগাদ করা যায়নি।")
     return toAdminUserSummary(updated)
+  })
+}
+
+export async function updateAdminUserStatus(
+  db: Database,
+  options: UserUpdate & { status: AccountStatus },
+): Promise<AdminUserSummary> {
+  return updateGovernedUser(db, options, {
+    field: "status",
+    value: options.status,
   })
 }
 
 export async function updateAdminUserRole(
   db: Database,
-  options: {
-    targetUserId: string
-    actorUserId: string
-    role: UserRole
-    reason: string
-  },
+  options: UserUpdate & { role: UserRole },
 ): Promise<AdminUserSummary> {
-  if (options.targetUserId === options.actorUserId) {
-    throw ApiError.forbidden("নিজের রোল পরিবর্তন করা যাবে না।")
-  }
-
-  return db.transaction(async (tx) => {
-    const [target] = await tx
-      .select()
-      .from(users)
-      .where(eq(users.id, options.targetUserId))
-      .limit(1)
-    if (!target) throw ApiError.notFound("ব্যবহারকারী খুঁজে পাওয়া যায়নি।")
-
-    if (options.role !== "ADMIN") {
-      await assertNotLastActiveAdmin(tx as unknown as Database, target)
-    }
-
-    const [updated] = await tx
-      .update(users)
-      .set({ role: options.role, updatedAt: new Date() })
-      .where(eq(users.id, target.id))
-      .returning()
-
-    await tx.insert(auditEvents).values({
-      actorUserId: options.actorUserId,
-      action: `USER_ROLE_${options.role}`,
-      entityType: "user",
-      entityId: target.id,
-    })
-
-    if (!updated) throw ApiError.internal("ব্যবহারকারীর রোল হালনাগাদ করা যায়নি।")
-    return toAdminUserSummary(updated)
-  })
+  return updateGovernedUser(db, options, { field: "role", value: options.role })
 }

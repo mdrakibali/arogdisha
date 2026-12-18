@@ -20,6 +20,8 @@ describe("@arogdisha/api Phase 08 reviews & contributions", () => {
       "/api/v1/contributions/me",
       "/api/v1/contributions/{id}",
       "/api/v1/contributions/{id}/withdraw",
+      "/api/v1/me/reviews",
+      "/api/v1/me/contributions",
     ]
 
     for (const expected of expectedPaths) {
@@ -39,6 +41,8 @@ describe("@arogdisha/api Phase 08 reviews & contributions", () => {
       ["DELETE", `/api/v1/reviews/${sampleId}`],
       ["POST", "/api/v1/contributions"],
       ["GET", "/api/v1/contributions/me"],
+      ["GET", "/api/v1/me/reviews"],
+      ["GET", "/api/v1/me/contributions"],
       ["GET", `/api/v1/contributions/${sampleId}`],
       ["PATCH", `/api/v1/contributions/${sampleId}`],
       ["POST", `/api/v1/contributions/${sampleId}/withdraw`],

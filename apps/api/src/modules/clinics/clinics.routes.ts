@@ -16,6 +16,7 @@ import {
   createPaginatedApiResponseSchema,
 } from "../../utils/apiResponse"
 import {
+  paginationQuerySchema,
   slugParamSchema,
   uuidParamSchema,
 } from "../../validators/common.validator"
@@ -59,7 +60,7 @@ export const listClinicDoctorsRoute = createRoute({
   operationId: "listClinicDoctors",
   tags: ["Clinics"],
   summary: "List published doctors practicing at a clinic",
-  request: { params: uuidParamSchema },
+  request: { params: uuidParamSchema, query: paginationQuerySchema },
   responses: {
     200: createPaginatedApiResponseSchema(
       DoctorSummarySchema,

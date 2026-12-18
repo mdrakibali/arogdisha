@@ -1,64 +1,53 @@
 import { createMiddleware } from "hono/factory"
+import type { Context, Next } from "hono"
 
 import { createDatabaseConnection } from "../db"
 import { createAuth } from "../lib/auth/auth"
-import type { AppContext, AuthSession, AuthUser } from "../types/env"
+import { resolveBetterAuthSession, resolveJwtSession } from "../lib/auth/authenticated-session"
+import { getCredential, requireCookieWriteOrigin } from "../lib/auth/credentials"
+import type { AppContext } from "../types/env"
 import { ApiError } from "../utils/apiError"
 
-async function resolveVerifiedSession(
-  c: Parameters<Parameters<typeof createMiddleware<AppContext>>[0]>[0],
-) {
-  const cookie = c.req.header("cookie")
-  if (!cookie) {
-    return null
+async function authenticate(c: Context<AppContext>, next: Next, required: boolean) {
+  const credential = getCredential(c)
+  if (!credential) {
+    if (required) throw ApiError.unauthorized()
+    return next()
   }
+  c.header("Cache-Control", "private, no-store")
+  if (credential.type === "cookie") requireCookieWriteOrigin(c)
 
-  const conn = await createDatabaseConnection(c.env)
+  const existing = c.get("db")
+  const conn = existing ? undefined : await createDatabaseConnection(c.env)
+  const db = existing ?? conn?.db
+  if (!db) throw ApiError.internal()
   try {
-    const auth = createAuth(c.env, conn.db)
-    const result = await auth.api.getSession({
-      headers: c.req.raw.headers,
-    })
+    const auth = createAuth(c.env, db)
+    const resolved = credential.type === "jwt"
+      ? await resolveJwtSession(auth, db, credential.value)
+      : await resolveBetterAuthSession(auth, c.req.raw.headers)
 
-    if (!result?.user || !result?.session) {
-      return null
+    if (!resolved) {
+      if (required) throw ApiError.unauthorized()
+      return await next()
+    }
+    if (resolved.user.status !== "ACTIVE") {
+      throw ApiError.forbidden("আপনার অ্যাকাউন্টটি স্থগিত করা হয়েছে।")
     }
 
-    return {
-      user: result.user as unknown as AuthUser,
-      session: result.session as unknown as AuthSession,
-    }
+    c.set("user", resolved.user)
+    c.set("session", resolved.session)
+    c.set("db", db)
+    await next()
   } finally {
-    await conn.close()
+    await conn?.close()
   }
 }
 
-export const optionalAuth = createMiddleware<AppContext>(async (c, next) => {
-  try {
-    const resolved = await resolveVerifiedSession(c)
-    if (resolved && resolved.user.status === "ACTIVE") {
-      c.set("user", resolved.user)
-      c.set("session", resolved.session)
-    }
-  } catch {
-    // Non-blocking for optional auth routes
-  }
-  await next()
-})
-
-export const requireAuth = createMiddleware<AppContext>(async (c, next) => {
-  const resolved = await resolveVerifiedSession(c)
-  if (!resolved) {
-    throw ApiError.unauthorized()
-  }
-
-  if (resolved.user.status !== "ACTIVE") {
-    throw ApiError.forbidden("আপনার অ্যাকাউন্টটি স্থগিত করা হয়েছে।")
-  }
-
-  c.set("user", resolved.user)
-  c.set("session", resolved.session)
-  await next()
-})
-
+export const optionalAuth = createMiddleware<AppContext>((c, next) =>
+  authenticate(c, next, false),
+)
+export const requireAuth = createMiddleware<AppContext>((c, next) =>
+  authenticate(c, next, true),
+)
 export const requireActiveUser = requireAuth
