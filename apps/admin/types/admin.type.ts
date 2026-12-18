@@ -15,6 +15,8 @@ export type AdminNavIconId =
   | "clinics"
   | "blood-banks"
   | "pharmacies-ambulances"
+  | "specialties"
+  | "medical-tests"
   | "test-prices"
   | "submissions"
   | "reviews"

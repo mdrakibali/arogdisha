@@ -14,7 +14,6 @@ import {
 
 import { users } from "./auth.schema"
 import {
-  complaintStatusEnum,
   contributeCategoryEnum,
   contributionStatusEnum,
   reviewStatusEnum,
@@ -93,35 +92,6 @@ export const reviews = pgTable(
       table.targetId,
       table.status,
       table.deletedAt,
-    ),
-  ],
-)
-
-export const complaints = pgTable(
-  "complaints",
-  {
-    id: uuid("id").primaryKey().defaultRandom(),
-    reporterUserId: text("reporter_user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "restrict" }),
-    targetType: text("target_type").notNull(),
-    targetId: uuid("target_id"),
-    category: text("category").notNull(),
-    details: text("details").notNull(),
-    status: complaintStatusEnum("status").notNull().default("PENDING"),
-    assignedModeratorId: text("assigned_moderator_id").references(
-      () => users.id,
-      { onDelete: "set null" },
-    ),
-    createdAt: timestamp("created_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
-    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
-  },
-  (table) => [
-    index("complaints_status_mod_idx").on(
-      table.status,
-      table.assignedModeratorId,
     ),
   ],
 )

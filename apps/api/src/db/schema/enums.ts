@@ -87,10 +87,3 @@ export const reviewStatusEnum = pgEnum("review_status", [
   "REJECTED",
 ])
 
-export const complaintStatusEnum = pgEnum("complaint_status", [
-  "PENDING",
-  "IN_REVIEW",
-  "RESOLVED",
-  "DISMISSED",
-])
-

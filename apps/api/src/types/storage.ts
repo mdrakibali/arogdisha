@@ -2,7 +2,6 @@ export type FilePurpose =
   | "FACILITY_PHOTO"
   | "DOCTOR_PHOTO"
   | "VERIFICATION_EVIDENCE"
-  | "COMPLAINT_EVIDENCE"
 
 export interface UploadValidationResult {
   mimeType: string

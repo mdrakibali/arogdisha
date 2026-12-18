@@ -23,6 +23,8 @@ export const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = [
         href: "/pharmacies-ambulances",
       },
       { id: "test-prices", label: "পরীক্ষার মূল্য", href: "/test-prices" },
+      { id: "specialties", label: "বিশেষজ্ঞতা ক্যাটালগ", href: "/specialties" },
+      { id: "medical-tests", label: "টেস্ট ক্যাটালগ", href: "/medical-tests" },
     ],
   },
   {
@@ -66,4 +68,26 @@ export const ADMIN_AREA_FILTER_OPTIONS = [
   { value: "sadar", label: "ঠাকুরগাঁও সদর" },
   { value: "pirganj", label: "পীরগঞ্জ" },
   { value: "ranisankail", label: "রাণীশংকৈল" },
+  { value: "baliadangi", label: "বালিয়াডাঙ্গী" },
+  { value: "haripur", label: "হরিপুর" },
+] as const
+
+export const ADMIN_SPECIALTY_OPTIONS = [
+  { value: "medicine", label: "মেডিসিন" },
+  { value: "gynecology", label: "গাইনি ও প্রসূতি" },
+  { value: "pediatrics", label: "শিশু রোগ" },
+  { value: "cardiology", label: "হৃদরোগ" },
+  { value: "orthopedics", label: "অর্থোপেডিকস" },
+] as const
+
+export const ADMIN_MEDICAL_TEST_OPTIONS = [
+  { value: "cbc", label: "সম্পূর্ণ রক্ত পরীক্ষা (CBC)" },
+  { value: "ecg", label: "ইসিজি (ECG)" },
+  { value: "blood-sugar", label: "রক্তের শর্করা (Blood Sugar)" },
+  { value: "ultrasonography", label: "আল্ট্রাসনোগ্রাফি (USG)" },
+] as const
+
+export const ADMIN_FACILITY_SELECT_OPTIONS = [
+  { value: "sample-clinic-1", label: "নমুনা ডায়াগনস্টিক সেন্টার (কাল্পনিক)" },
+  { value: "sample-hospital-1", label: "২৫০ শয্যা বিশিষ্ট জেনারেল হাসপাতাল, ঠাকুরগাঁও" },
 ] as const
