@@ -9,7 +9,7 @@
 ---
 
 ## Current Phase
-- **Active Phase:** `Phase 03 — Database Architecture & Persistence` (`COMPLETED` locally — Ready for Phase 04)
+- **Active Phase:** `Phase 04 — Core API Infrastructure, Schema Reconciliation & Backend Foundation` (`IN_REVIEW` — Awaiting Approval Before Phase 05)
 
 ---
 
@@ -18,10 +18,10 @@
 | Phase | Title | Status | Notes |
 | --- | --- | --- | --- |
 | Phase 01 | Backend Architecture & Repository Audit | `COMPLETED` | Existing repo & `yourcr-backend` audited; architecture docs authored. |
-| Phase 02 | Monorepo & `apps/api` Scaffold + Contracts | `COMPLETED` | `apps/api` (Hono + Wrangler + OpenAPI + Scalar + Bangla error envelope + R2/Turnstile/utils) & `@arogdisha/contracts` verified locally. |
-| Phase 03 | Database Schema, Neon & Hyperdrive Setup | `COMPLETED` *(Local)* | 31 MVP Drizzle tables implemented (Bangla-first un-suffixed columns, `hospital_visitor_steps` added, `complaints` removed), initial SQL migration (`0000_perpetual_preak.sql`) generated & checked, request-scoped `pg` factory & dev seed script implemented, `@arogdisha/contracts` expanded with mutable DTOs & Bangla `ApiErrorResponseSchema`, and `apps/admin` catalog routes (`/hospitals`, `/specialties`, `/medical-tests`) added. External DB migration deferred until Neon `DATABASE_URL` is provided. |
-| Phase 04 | Better Auth (Google OAuth) & RBAC | `NOT_STARTED` | Ready for Phase 04 prompt. |
-| Phase 05 | Public Healthcare Directory & Search APIs | `NOT_STARTED` | — |
-| Phase 06 | Contributions, Reviews & R2 Uploads | `NOT_STARTED` | — |
-| Phase 07 | Admin Moderation, Delegation & Audit APIs | `NOT_STARTED` | — |
-| Phase 08 | Integration, QA, Security Audit & Pilot | `NOT_STARTED` | — |
+| Phase 02 | Monorepo & `apps/api` Scaffold + Contracts | `COMPLETED` | `apps/api` & `@arogdisha/contracts` verified locally. |
+| Phase 03 | Database Schema, Neon & Hyperdrive Setup | `COMPLETED` *(Local)* | 31 MVP Drizzle tables implemented, initial SQL migration (`0000_overjoyed_swordsman.sql`) generated & checked; external DB migration deferred until Neon `DATABASE_URL` is configured. |
+| Phase 04 | Core API Infrastructure & Foundation | `IN_REVIEW` | Runtime Zod env config, `bodyLimit`, `dbMiddleware`, `GET /api/v1/ready`, safe sort/search utils, `wrangler.jsonc` staging/prod/observability, `@arogdisha/api-client` foundation, synchronized `docs/backend/*`, and Phase 04 tests implemented & verified. |
+| Phase 05 | Authentication & Authorization (Better Auth) | `NOT_STARTED` | Blocked pending Phase 04 approval. |
+| Phase 06 | Public Healthcare Directory & Search APIs | `NOT_STARTED` | — |
+| Phase 07 | Contributions, Reviews & R2 Uploads | `NOT_STARTED` | — |
+| Phase 08 | Admin Moderation, Delegation & Audit APIs | `NOT_STARTED` | — |

@@ -9,6 +9,7 @@ import { requestId } from "hono/request-id"
 import { secureHeaders } from "hono/secure-headers"
 import { StatusCodes } from "http-status-codes"
 
+import { bodyLimitMiddleware } from "./middleware/bodyLimit.middleware"
 import { corsMiddleware } from "./middleware/cors.middleware"
 import { defaultHook } from "./middleware/defaultHook"
 import { errorHandler } from "./middleware/errorHandler.middleware"
@@ -23,6 +24,7 @@ app.use("*", requestId())
 app.use("*", requestLogger)
 app.use("*", secureHeaders())
 app.use("*", corsMiddleware)
+app.use("/api/*", bodyLimitMiddleware)
 
 app.onError(errorHandler)
 

@@ -1,7 +1,7 @@
-# Arogdisha Entity-Relationship Diagram (Locked MVP Schema)
+# Arogdisha Entity-Relationship Diagram (Locked 31-Table MVP)
 
-- **Status:** `LOCKED — Phase 03 MVP`
-- **MVP Table Count:** **31 tables** (`medicines` and `medicine_prices` deferred to `R1.5`).
+- **Status:** `LOCKED — Phase 04 Reconciled`
+- **MVP Table Count:** **31 tables** (`medicines`/`medicine_prices` deferred to `R1.5`; `complaints` removed).
 
 ```mermaid
 erDiagram
@@ -18,10 +18,15 @@ erDiagram
     information_sources ||--o{ test_prices : verifies
     information_sources ||--o{ emergency_contacts : verifies
 
+    files ||--o{ healthcare_facilities : illustrates
+    files ||--o{ doctors : portraits
+    files ||--o{ hospital_visitor_steps : guides
+
     healthcare_facilities }o--|| upazilas : located_in
     healthcare_facilities }o--o| locations : has_geo
     healthcare_facilities ||--o{ hospital_departments : "has (hospital)"
     healthcare_facilities ||--o{ hospital_fees : "has (hospital)"
+    healthcare_facilities ||--o{ hospital_visitor_steps : "has (hospital)"
     healthcare_facilities ||--o{ facility_services : offers
     healthcare_facilities ||--o{ blood_bank_services : "offers (blood_bank)"
     healthcare_facilities ||--o{ doctor_chambers : hosts
@@ -45,9 +50,7 @@ erDiagram
     users ||--o{ contributions : submits
     contributions ||--o| staged_revisions : proposes
     users ||--o{ reviews : writes
-    users ||--o{ complaints : files
     users ||--o{ moderation_decisions : decides
     users ||--o{ audit_events : triggers
     users ||--o{ files : uploads
 ```
-

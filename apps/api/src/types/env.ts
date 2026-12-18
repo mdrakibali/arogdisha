@@ -1,5 +1,10 @@
+import type { Database } from "../db"
+
 export interface Bindings {
   APP_ENV?: string
+  APP_NAME?: string
+  API_VERSION?: string
+  LOG_LEVEL?: string
   CORS_ALLOWED_ORIGINS?: string
   DATABASE_URL?: string
   HYPERDRIVE?: Hyperdrive
@@ -10,6 +15,7 @@ export interface Bindings {
 
 export interface Variables {
   requestId: string
+  db?: Database
 }
 
 export interface AppContext {
