@@ -1,6 +1,5 @@
 import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi"
 
-import { dbMiddleware } from "../../middleware/db.middleware"
 import { defaultHook } from "../../middleware/defaultHook"
 import type { AppContext } from "../../types/env"
 import {
@@ -10,7 +9,7 @@ import {
   sendPaginatedResponse,
   sendResponse,
 } from "../../utils/apiResponse"
-import { catchAsync } from "../../utils/catchAsync"
+import { catchAsyncWithDb } from "../../utils/catchAsync"
 import { slugParamSchema, uuidParamSchema } from "../../validators/common.validator"
 import {
   getPublishedDoctorBySlug,
@@ -27,7 +26,6 @@ const listDoctorsRoute = createRoute({
   operationId: "listDoctors",
   tags: ["Doctors"],
   summary: "List and filter published doctors",
-  middleware: [dbMiddleware] as const,
   request: { query: doctorListQuerySchema },
   responses: {
     200: createPaginatedApiResponseSchema(z.unknown(), "ডাক্তার তালিকা"),
@@ -40,7 +38,6 @@ const getDoctorBySlugRoute = createRoute({
   operationId: "getDoctorBySlug",
   tags: ["Doctors"],
   summary: "Get doctor profile, chambers, schedules, and approved reviews",
-  middleware: [dbMiddleware] as const,
   request: { params: slugParamSchema },
   responses: {
     200: createApiResponseSchema(z.unknown(), "ডাক্তারের বিস্তারিত তথ্য"),
@@ -54,7 +51,6 @@ const getDoctorChambersRoute = createRoute({
   operationId: "listDoctorChambers",
   tags: ["Chambers"],
   summary: "List independent chambers and weekly schedules for a doctor",
-  middleware: [dbMiddleware] as const,
   request: { params: uuidParamSchema },
   responses: {
     200: createApiResponseSchema(z.array(z.unknown()), "চেম্বার ও সময়সূচি"),
@@ -63,7 +59,7 @@ const getDoctorChambersRoute = createRoute({
 
 doctorsRouter.openapi(
   listDoctorsRoute,
-  catchAsync<typeof listDoctorsRoute, AppContext>(async (c) => {
+  catchAsyncWithDb<typeof listDoctorsRoute, AppContext>(async (c) => {
     const query = c.req.valid("query")
     const result = await listPublishedDoctors(c.get("db")!, query)
     return sendPaginatedResponse(c, {
@@ -77,7 +73,7 @@ doctorsRouter.openapi(
 
 doctorsRouter.openapi(
   getDoctorBySlugRoute,
-  catchAsync<typeof getDoctorBySlugRoute, AppContext>(async (c) => {
+  catchAsyncWithDb<typeof getDoctorBySlugRoute, AppContext>(async (c) => {
     const { slug } = c.req.valid("param")
     const data = await getPublishedDoctorBySlug(c.get("db")!, slug)
     return sendResponse(c, {
@@ -90,7 +86,7 @@ doctorsRouter.openapi(
 
 doctorsRouter.openapi(
   getDoctorChambersRoute,
-  catchAsync<typeof getDoctorChambersRoute, AppContext>(async (c) => {
+  catchAsyncWithDb<typeof getDoctorChambersRoute, AppContext>(async (c) => {
     const { id } = c.req.valid("param")
     const data = await listDoctorChambers(c.get("db")!, id)
     return sendResponse(c, {

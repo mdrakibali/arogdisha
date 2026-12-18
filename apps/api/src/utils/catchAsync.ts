@@ -23,17 +23,17 @@ export function catchAsync<R extends RouteConfig, E extends Env = AppContext>(
   }) as RouteHandler<R, E>
 }
 
-export function catchAsyncWithDb<R extends RouteConfig>(
-  fn: RouteHandler<R, AppContext>,
-): RouteHandler<R, AppContext> {
-  return (async (
-    c: Parameters<RouteHandler<R, AppContext>>[0],
-    next: Next,
-  ) => {
+export function catchAsyncWithDb<
+  R extends RouteConfig,
+  E extends Env = AppContext,
+>(fn: RouteHandler<R, E>): RouteHandler<R, E> {
+  return (async (c: Parameters<RouteHandler<R, E>>[0], next: Next) => {
     let conn: Awaited<ReturnType<typeof createDatabaseConnection>> | undefined
     try {
-      conn = await createDatabaseConnection(c.env)
-      c.set("db", conn.db)
+      conn = await createDatabaseConnection(
+        (c as unknown as Context<AppContext>).env,
+      )
+      ;(c as unknown as Context<AppContext>).set("db", conn.db)
       return await fn(c, next)
     } catch (error) {
       return errorHandler(
@@ -45,5 +45,5 @@ export function catchAsyncWithDb<R extends RouteConfig>(
         await conn.close()
       }
     }
-  }) as RouteHandler<R, AppContext>
+  }) as RouteHandler<R, E>
 }

@@ -1,7 +1,6 @@
 import { SearchResultItemSchema } from "@arogdisha/contracts"
 import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi"
 
-import { dbMiddleware } from "../../middleware/db.middleware"
 import { defaultHook } from "../../middleware/defaultHook"
 import type { AppContext } from "../../types/env"
 import {
@@ -9,7 +8,7 @@ import {
   createErrorResponseSchema,
   sendResponse,
 } from "../../utils/apiResponse"
-import { catchAsync } from "../../utils/catchAsync"
+import { catchAsyncWithDb } from "../../utils/catchAsync"
 import { searchDirectory } from "./search.service"
 import { SearchQuerySchema } from "./search.validation"
 
@@ -19,7 +18,6 @@ export const searchDirectoryRoute = createRoute({
   operationId: "searchDirectory",
   tags: ["Search"],
   summary: "Search published hospitals, clinics, doctors, and diagnostic tests",
-  middleware: [dbMiddleware] as const,
   request: {
     query: SearchQuerySchema,
   },
@@ -36,7 +34,7 @@ const searchRouter = new OpenAPIHono<AppContext>({ defaultHook })
 
 searchRouter.openapi(
   searchDirectoryRoute,
-  catchAsync<typeof searchDirectoryRoute, AppContext>(async (c) => {
+  catchAsyncWithDb<typeof searchDirectoryRoute, AppContext>(async (c) => {
     const db = c.get("db")!
     const query = c.req.valid("query")
     const items = await searchDirectory(db, query)

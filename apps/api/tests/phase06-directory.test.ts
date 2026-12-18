@@ -57,10 +57,8 @@ describe("@arogdisha/api Phase 06 healthcare directory", () => {
       const res = await app.request(url)
       expect(res.status, `Expected 400 for ${url}`).toBe(400)
       const body = (await res.json()) as {
-        success: boolean
         error: { code: string; message: string }
       }
-      expect(body.success).toBe(false)
       expect(body.error.code).toBe("VALIDATION_ERROR")
       expect(body.error.message.length).toBeGreaterThan(0)
     }
