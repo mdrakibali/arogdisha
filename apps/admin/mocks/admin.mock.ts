@@ -310,29 +310,6 @@ export const ADMIN_PHARMACY_AMBULANCE_ROWS: readonly AdminDirectoryRow[] = [
   },
 ] as const
 
-export const ADMIN_COMPLAINTS_LIST = [
-  {
-    id: "comp-1",
-    title: "ব্লাড ব্যাংক সার্ভিস চার্জ সংক্রান্ত অভিযোগ",
-    facilityType: "ব্লাড ব্যাংক",
-    facilityName: "ঠাকুরগাঁও ব্লাড ব্যাংক এন্ড ট্রান্সফিউশন সেন্টার",
-    dateLabel: "১৬ ডিসেম্বর ২০২৬",
-    summary: "সার্ভিস চার্জ সম্পর্কে আগে থেকে পরিষ্কার তথ্য জানানো হয়নি।",
-    status: "private" as const,
-    statusLabel: "ব্যক্তিগত পর্যালোচনা",
-  },
-  {
-    id: "comp-2",
-    title: "হাসপাতাল কাউন্টারে দীর্ঘ অপেক্ষা",
-    facilityType: "হাসপাতাল",
-    facilityName: "ঠাকুরগাঁও ২৫০ শয্যাবিশিষ্ট জেনারেল হাসপাতাল",
-    dateLabel: "১৪ ডিসেম্বর ২০২৬",
-    summary: "টিকিট কাউন্টারে সিরিয়াল ব্যবস্থাপনা আরও স্পষ্ট হওয়া প্রয়োজন।",
-    status: "pending" as const,
-    statusLabel: "পর্যালোচনাধীন",
-  },
-] as const
-
 export const ADMIN_AUDIT_LOGS: readonly AdminAuditLogRow[] = [
   {
     id: "aud-1",

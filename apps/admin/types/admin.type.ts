@@ -18,7 +18,6 @@ export type AdminNavIconId =
   | "test-prices"
   | "submissions"
   | "reviews"
-  | "complaints"
   | "verification"
   | "audit-log"
   | "contributors"
@@ -229,5 +228,3 @@ export type DoctorChamberEditorCardProps = {
 export type DoctorEditorClientProps = {
   readonly initialData?: AdminDoctorEditorData
 }
-
-export type InternalComplaintStatus = "under-review" | "resolved" | "dismissed"

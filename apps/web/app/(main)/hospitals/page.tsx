@@ -1,5 +1,4 @@
 import { HospitalContactSection } from "@/components/hospitals/hospital-contact-section"
-import { HospitalExperiencesSection } from "@/components/hospitals/hospital-experiences-section"
 import { HospitalFeedbackSection } from "@/components/hospitals/hospital-feedback-section"
 import { HospitalFeesSection } from "@/components/hospitals/hospital-fees-section"
 import { HospitalIdentitySection } from "@/components/hospitals/hospital-identity-section"
@@ -26,7 +25,6 @@ export default function HospitalsPage() {
       <HospitalVisitorGuideSection hospital={hospital} />
       <HospitalContactSection hospital={hospital} />
       <HospitalFeedbackSection hospital={hospital} />
-      <HospitalExperiencesSection hospital={hospital} />
     </>
   )
 }

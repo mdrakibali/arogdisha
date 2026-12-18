@@ -1,5 +1,5 @@
 export type AccountNavId =
-  "profile" | "reviews" | "contributions" | "complaints" | "settings"
+  "profile" | "reviews" | "contributions" | "settings"
 
 export type ContributionStatus = "needs-revision" | "pending" | "approved"
 
@@ -16,17 +16,6 @@ export interface AccountContributionItem {
   readonly proposedValue?: string
   readonly note?: string
   readonly editHref?: string
-}
-
-export type ComplaintTrackStatus = "pending" | "completed"
-
-export interface AccountComplaintItem {
-  readonly id: string
-  readonly title: string
-  readonly status: ComplaintTrackStatus
-  readonly statusLabel: string
-  readonly note: string
-  readonly visibilityNote: string
 }
 
 export interface AccountReviewItem {

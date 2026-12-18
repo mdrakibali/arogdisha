@@ -35,7 +35,6 @@ export const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = [
         href: "/submissions",
       },
       { id: "reviews", label: "রেটিং ও রিভিউ", href: "/reviews" },
-      { id: "complaints", label: "অভিযোগ ও রিপোর্ট", href: "/complaints" },
     ],
   },
   {

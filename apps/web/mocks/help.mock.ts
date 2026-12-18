@@ -20,15 +20,6 @@ export const HELP_TOPIC_ITEMS: readonly HelpTopicCardItem[] = [
     keywords: ["হাসপাতাল", "গাইড", "টিকিট", "বিভাগ", "কাউন্টার", "hospital"],
   },
   {
-    id: "complaint-guidance",
-    title: "অভিযোগের নির্দেশনা",
-    description: "সরকারি অভিযোগের মাধ্যম",
-    buttonLabel: "নির্দেশনা দেখুন",
-    href: "/complaint-guidance",
-    icon: "guidance",
-    keywords: ["অভিযোগ", "নির্দেশনা", "grs", "complaint"],
-  },
-  {
     id: "corrections",
     title: "তথ্য সংশোধন",
     description: "ভুল বা অসম্পূর্ণ তথ্য জানান",
