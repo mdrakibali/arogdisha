@@ -9,6 +9,8 @@ import { requestId } from "hono/request-id"
 import { secureHeaders } from "hono/secure-headers"
 import { StatusCodes } from "http-status-codes"
 
+import { createDatabaseConnection } from "./db"
+import { createAuth } from "./lib/auth/auth"
 import { bodyLimitMiddleware } from "./middleware/bodyLimit.middleware"
 import { corsMiddleware } from "./middleware/cors.middleware"
 import { defaultHook } from "./middleware/defaultHook"
@@ -60,6 +62,16 @@ const rootHealthRoute = createRoute({
 
 app.openapi(rootHealthRoute, (c) => {
   return c.json(buildHealthPayload(c), StatusCodes.OK)
+})
+
+app.all("/api/auth/*", async (c) => {
+  const conn = await createDatabaseConnection(c.env)
+  try {
+    const auth = createAuth(c.env, conn.db)
+    return await auth.handler(c.req.raw)
+  } finally {
+    await conn.close()
+  }
 })
 
 app.route("/api", apiRouter)

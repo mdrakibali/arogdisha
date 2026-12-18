@@ -9,7 +9,7 @@
 ---
 
 ## Current Phase
-- **Active Phase:** `Phase 04 — Core API Infrastructure, Schema Reconciliation & Backend Foundation` (`IN_REVIEW` — Awaiting Approval Before Phase 05)
+- **Active Phase:** `Phase 05 — Authentication, Authorization, RBAC & User Management` (`IN_REVIEW` — Awaiting Approval Before Phase 06)
 
 ---
 
@@ -19,9 +19,9 @@
 | --- | --- | --- | --- |
 | Phase 01 | Backend Architecture & Repository Audit | `COMPLETED` | Existing repo & `yourcr-backend` audited; architecture docs authored. |
 | Phase 02 | Monorepo & `apps/api` Scaffold + Contracts | `COMPLETED` | `apps/api` & `@arogdisha/contracts` verified locally. |
-| Phase 03 | Database Schema, Neon & Hyperdrive Setup | `COMPLETED` *(Local)* | 31 MVP Drizzle tables implemented, initial SQL migration (`0000_overjoyed_swordsman.sql`) generated & checked; external DB migration deferred until Neon `DATABASE_URL` is configured. |
-| Phase 04 | Core API Infrastructure & Foundation | `IN_REVIEW` | Runtime Zod env config, `bodyLimit`, `dbMiddleware`, `GET /api/v1/ready`, safe sort/search utils, `wrangler.jsonc` staging/prod/observability, `@arogdisha/api-client` foundation, synchronized `docs/backend/*`, and Phase 04 tests implemented & verified. |
-| Phase 05 | Authentication & Authorization (Better Auth) | `NOT_STARTED` | Blocked pending Phase 04 approval. |
-| Phase 06 | Public Healthcare Directory & Search APIs | `NOT_STARTED` | — |
+| Phase 03 | Database Schema, Neon & Hyperdrive Setup | `COMPLETED` *(Local)* | 31 MVP Drizzle tables implemented; external DB migration deferred until Neon `DATABASE_URL` is configured. |
+| Phase 04 | Core API Infrastructure & Foundation | `COMPLETED` | Runtime Zod env config, `bodyLimit`, `dbMiddleware`, `GET /api/v1/ready`, `@arogdisha/api-client`, and Phase 04 tests verified. |
+| Phase 05 | Authentication & Authorization (Better Auth) | `IN_REVIEW` | `better-auth@1.7.30` Google OAuth + Drizzle adapter, `/api/auth/*`, `optionalAuth`/`requireAuth`/`requireRole`/`requirePermission`/`verifyScopedDelegation`/`assertResourceOwnership`, `GET/PATCH/DELETE /api/v1/me`, `role_delegations.expires_at` migration (`0001_harsh_stature.sql`), `provision-admin.ts`, Web & Admin auth integration, and auth/RBAC tests implemented. Real Google OAuth flow & external DB untested locally. |
+| Phase 06 | Public Healthcare Directory & Search APIs | `NOT_STARTED` | Blocked pending Phase 05 approval. |
 | Phase 07 | Contributions, Reviews & R2 Uploads | `NOT_STARTED` | — |
 | Phase 08 | Admin Moderation, Delegation & Audit APIs | `NOT_STARTED` | — |

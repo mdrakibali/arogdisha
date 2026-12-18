@@ -1,4 +1,13 @@
 export {
+  ACCOUNT_STATUSES,
+  PERMISSIONS,
+  ROLE_PERMISSIONS,
+  USER_ROLES,
+  type AccountStatus,
+  type Permission,
+  type UserRole,
+} from "./constants/auth.constant"
+export {
   API_SERVICE_NAME,
   API_SERVICE_VERSION,
   API_VERSION_PREFIX,
@@ -41,7 +50,14 @@ export {
   HealthStatusSchema,
 } from "./validators/health.validator"
 export { TestPriceSchema } from "./validators/price.validator"
-export { ManagedUserAccountTypeSchema } from "./validators/user.validator"
+export {
+  AccountStatusSchema,
+  ManagedUserAccountTypeSchema,
+  MeUserDtoSchema,
+  PermissionSchema,
+  UpdateMeSchema,
+  UserRoleSchema,
+} from "./validators/user.validator"
 export type {
   ContributeCategory,
   MedicalTestCatalogItem,
@@ -71,4 +87,8 @@ export type {
 } from "./types/facility.type"
 export type { HealthResponse, HealthStatus } from "./types/health.type"
 export type { TestPrice } from "./types/price.type"
-export type { ManagedUserAccountType } from "./types/user.type"
+export type {
+  ManagedUserAccountType,
+  MeUserDto,
+  UpdateMeInput,
+} from "./types/user.type"

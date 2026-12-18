@@ -1,0 +1,1 @@
+ALTER TABLE "role_delegations" ADD COLUMN "expires_at" timestamp with time zone;

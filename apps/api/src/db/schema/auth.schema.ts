@@ -117,6 +117,7 @@ export const roleDelegations = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: "restrict" }),
     isActive: boolean("is_active").notNull().default(true),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

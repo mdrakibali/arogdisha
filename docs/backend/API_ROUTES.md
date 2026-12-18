@@ -3,13 +3,17 @@
 - **Prefix:** `/api/v1`
 - **Documentation:** `/openapi.json` (OpenAPI 3.1.0), `/reference` (Scalar UI)
 
-## 1. Implemented Endpoints (Phase 04)
+## 1. Implemented Endpoints (Phase 04–05)
 
 | Method | Path | Access | DB | Purpose |
 | --- | --- | --- | --- | --- |
 | `GET` | `/health` | Public | No | Edge liveness probe |
 | `GET` | `/api/v1/health` | Public | No | Versioned liveness probe |
 | `GET` | `/api/v1/ready` | Public | Yes (`SELECT 1`) | Bounded readiness check |
+| `ALL` | `/api/auth/*` | Public / Session | Yes | Better Auth Google OAuth, session, sign-out |
+| `GET` | `/api/v1/me` | Authenticated | No (session) | Safe current user DTO + permissions |
+| `PATCH` | `/api/v1/me` | Authenticated | Yes | Update display name (strict allowlist) |
+| `DELETE` | `/api/v1/me` | Authenticated | Yes | Anonymize & deactivate own account |
 | `GET` | `/openapi.json` | Public | No | Generated OpenAPI 3.1 spec |
 | `GET` | `/reference` | Public | No | Scalar interactive API docs |
 
