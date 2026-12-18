@@ -8,7 +8,11 @@ import {
   type AdminFormState,
   submitFacilityEditorAction,
 } from "@/actions/admin.action"
-import { ADMIN_AREA_FILTER_OPTIONS } from "@/constants/navigation.constant"
+import {
+  ADMIN_AREA_FILTER_OPTIONS,
+  ADMIN_FACILITY_SELECT_OPTIONS,
+  ADMIN_MEDICAL_TEST_OPTIONS,
+} from "@/constants/navigation.constant"
 import type { AdminTestPriceFormProps } from "@/types/admin.type"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
@@ -33,6 +37,12 @@ export function AdminTestPriceForm({
     initialState,
   )
   const [area, setArea] = useState(initialData?.areaKey ?? "sadar")
+  const [testSlug, setTestSlug] = useState<string>(
+    ADMIN_MEDICAL_TEST_OPTIONS[0].value,
+  )
+  const [facilityId, setFacilityId] = useState<string>(
+    ADMIN_FACILITY_SELECT_OPTIONS[0].value,
+  )
 
   return (
     <div className="space-y-6">
@@ -78,31 +88,38 @@ export function AdminTestPriceForm({
         ) : null}
 
         <div className="grid gap-5 sm:grid-cols-2">
-          <FormInput
-            id="tp-name"
+          <FormSelect
+            id="tp-test"
             name="name"
-            label="পরীক্ষা ও প্রতিষ্ঠানের নাম"
+            label="মেডিকেল টেস্ট"
             required
-            defaultValue={
-              initialData
-                ? `${initialData.testName} — ${initialData.facilityName}`
-                : ""
-            }
-            placeholder="যেমন: CBC (Complete Blood Count) — আলফা ডায়াগনস্টিক"
+            value={testSlug}
+            onValueChange={setTestSlug}
+            options={ADMIN_MEDICAL_TEST_OPTIONS}
             error={state.errors?.name}
           />
 
           <FormSelect
-            id="tp-area"
-            name="area"
-            label="এলাকা / উপজেলা"
+            id="tp-facility"
+            name="facilityId"
+            label="প্রতিষ্ঠান"
             required
-            value={area}
-            onValueChange={setArea}
-            options={AREA_OPTIONS}
-            error={state.errors?.area}
+            value={facilityId}
+            onValueChange={setFacilityId}
+            options={ADMIN_FACILITY_SELECT_OPTIONS}
           />
         </div>
+
+        <FormSelect
+          id="tp-area"
+          name="area"
+          label="এলাকা / উপজেলা"
+          required
+          value={area}
+          onValueChange={setArea}
+          options={AREA_OPTIONS}
+          error={state.errors?.area}
+        />
 
         <div className="grid gap-5 sm:grid-cols-2">
           <FormInput

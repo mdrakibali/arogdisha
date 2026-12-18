@@ -1,0 +1,160 @@
+import { z } from "zod"
+
+import { ACCOUNT_STATUSES, USER_ROLES } from "../constants/auth.constant"
+import {
+  ContributeCategorySchema,
+  VerificationStatusSchema,
+} from "./common.validator"
+import { ThakurgaonUpazilaSlugSchema } from "./facility.validator"
+
+export const AdminAuditEventItemSchema = z
+  .object({
+    id: z.string().min(1),
+    actorUserId: z.string().nullable(),
+    action: z.string().min(1),
+    entityType: z.string().min(1),
+    entityId: z.string().nullable(),
+    createdAt: z.iso.datetime(),
+  })
+  .strict()
+
+export const AdminDashboardSummarySchema = z
+  .object({
+    counts: z.object({
+      doctors: z.number().int().nonnegative(),
+      publishedDoctors: z.number().int().nonnegative(),
+      facilities: z.number().int().nonnegative(),
+      publishedClinics: z.number().int().nonnegative(),
+      bloodBanks: z.number().int().nonnegative(),
+      pharmacies: z.number().int().nonnegative(),
+      ambulances: z.number().int().nonnegative(),
+      medicalTests: z.number().int().nonnegative(),
+      pendingReviews: z.number().int().nonnegative(),
+      pendingContributions: z.number().int().nonnegative(),
+      verifiedFacilities: z.number().int().nonnegative(),
+      unverifiedFacilities: z.number().int().nonnegative(),
+    }),
+    recentAuditEvents: z.array(AdminAuditEventItemSchema),
+  })
+  .strict()
+
+export const AdminSourceInputSchema = z
+  .object({
+    sourceType: z.enum([
+      "DGHS_REGISTRY",
+      "DGDA_MRP",
+      "PROVIDER_RATE_CARD",
+      "FIELD_VERIFICATION",
+      "OFFICIAL_WEBSITE",
+    ]),
+    name: z.string().trim().min(2).max(160),
+    sourceUrl: z
+      .url()
+      .refine((v) => /^https?:\/\//i.test(v))
+      .nullable()
+      .optional(),
+    notes: z.string().trim().max(500).nullable().optional(),
+  })
+  .strict()
+
+export const AdminVerificationInputSchema = z
+  .object({
+    entityType: z.enum([
+      "doctor",
+      "facility",
+      "ambulance",
+      "test_price",
+      "emergency_contact",
+    ]),
+    entityId: z.uuid(),
+    verificationStatus: VerificationStatusSchema,
+    sourceId: z.uuid().nullable().optional(),
+    reason: z.string().trim().min(3).max(400),
+  })
+  .strict()
+
+export const AdminModerationReasonSchema = z
+  .object({
+    reason: z.string().trim().min(3, "সিদ্ধান্তের কারণ লিখুন।").max(400),
+    expectedVersion: z.coerce.number().int().positive().optional(),
+  })
+  .strict()
+
+export const AdminUserSummarySchema = z
+  .object({
+    id: z.string().min(1),
+    name: z.string().min(1),
+    email: z.string().email(),
+    role: z.enum(USER_ROLES),
+    status: z.enum(ACCOUNT_STATUSES),
+    createdAt: z.iso.datetime(),
+    updatedAt: z.iso.datetime(),
+  })
+  .strict()
+
+export const AdminUserStatusUpdateSchema = z
+  .object({
+    status: z.enum(ACCOUNT_STATUSES),
+    reason: z.string().trim().min(3).max(300),
+  })
+  .strict()
+
+export const AdminUserRoleUpdateSchema = z
+  .object({
+    role: z.enum(USER_ROLES),
+    reason: z.string().trim().min(3).max(300),
+  })
+  .strict()
+
+export const AdminRoleDelegationInputSchema = z
+  .object({
+    userId: z.string().min(1),
+    delegatedRole: z
+      .enum(["TRUSTED_CONTRIBUTOR", "VERIFIER", "MODERATOR"])
+      .default("VERIFIER"),
+    upazilaSlug: ThakurgaonUpazilaSlugSchema.nullable().optional(),
+    category: ContributeCategorySchema.nullable().optional(),
+    expiresAt: z.iso.datetime().nullable().optional(),
+  })
+  .strict()
+  .refine(
+    (input) =>
+      input.delegatedRole !== "MODERATOR" ||
+      input.upazilaSlug ||
+      input.category,
+    {
+      message: "মডারেটর ডেলিগেশনের জন্য উপজেলা অথবা বিভাগ নির্বাচন করুন।",
+      path: ["category"],
+    },
+  )
+
+const AdminDelegationDtoFields = z.object({
+  id: z.uuid(),
+  userId: z.string().min(1),
+  upazilaId: z.uuid().nullable(),
+  delegatedRole: z.enum(USER_ROLES),
+  categoryScope: z.string().nullable(),
+  isActive: z.boolean(),
+  expiresAt: z.iso.datetime().nullable(),
+  createdAt: z.iso.datetime(),
+})
+
+export const AdminDelegationDtoSchema = AdminDelegationDtoFields.strict()
+
+export const AdminDelegationListItemSchema = AdminDelegationDtoFields.extend({
+  userName: z.string(),
+  upazilaSlug: z.string().nullable(),
+  upazilaName: z.string().nullable(),
+}).strict()
+
+export const AdminFileUploadResponseSchema = z
+  .object({
+    id: z.string().min(1),
+    objectKey: z.string().min(1),
+    originalName: z.string().min(1),
+    mimeType: z.string().min(1),
+    sizeBytes: z.number().int().positive(),
+    purpose: z.string().min(1),
+    createdAt: z.iso.datetime(),
+  })
+  .strict()

@@ -47,7 +47,8 @@ export function DoctorDiscoverySection() {
                       <Image
                         src={doctor.imageSrc}
                         alt={
-                          doctor.imageAlt ?? `${doctor.name} এর চিকিৎসাসেবার প্রতীকী ছবি`
+                          doctor.imageAlt ??
+                          `${doctor.name} এর চিকিৎসাসেবার প্রতীকী ছবি`
                         }
                         fill
                         sizes="(max-width: 768px) 100vw, 357px"
@@ -67,12 +68,17 @@ export function DoctorDiscoverySection() {
                     </div>
                   )}
                   <p className="text-xs text-muted-foreground">
-                    {doctor.imageSrc ? "চিকিৎসাসেবার প্রতীকী ছবি" : "ছবি প্রকাশিত নয়"}
+                    {doctor.imageSrc
+                      ? "চিকিৎসাসেবার প্রতীকী ছবি"
+                      : "ছবি প্রকাশিত নয়"}
                   </p>
                 </div>
 
                 <div className="space-y-1">
-                  <Badge variant="secondary" className="rounded-md px-2.5 py-0.5 text-xs">
+                  <Badge
+                    variant="secondary"
+                    className="rounded-md px-2.5 py-0.5 text-xs"
+                  >
                     {doctor.specialty}
                   </Badge>
                   <h3 className="text-lg font-semibold text-primary sm:text-xl">

@@ -26,6 +26,7 @@ ios/build/
 
 # Wrangler & Cloudflare local state
 .wrangler/
+.cloudflare/
 .dev.vars
 
 # Environment & secret files

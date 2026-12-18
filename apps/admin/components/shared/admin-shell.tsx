@@ -18,14 +18,22 @@ export function AdminShell({ children }: { readonly children: ReactNode }) {
   const pathname = usePathname()
   const activeItem = findActiveAdminNavItem(pathname)
 
+  if (pathname === "/login" || pathname === "/forbidden") {
+    return (
+      <main id="main-content" className="min-h-screen bg-muted/40 px-4 py-8">
+        {children}
+      </main>
+    )
+  }
+
   return (
     <SidebarProvider defaultOpen>
-      <a
+      <Link
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
       >
         মূল বিষয়বস্তুতে যান
-      </a>
+      </Link>
       <AdminNavigation pathname={pathname} />
       <SidebarInset className="min-w-0 bg-muted/40">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border bg-background px-4 sm:px-7">

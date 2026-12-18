@@ -1,0 +1,32 @@
+import { OpenAPIHono } from "@hono/zod-openapi"
+
+import { requireAuth } from "../../middleware/authentication"
+import { defaultHook } from "../../middleware/defaultHook"
+import type { AppContext } from "../../types/env"
+import adminAuditRouter from "./audit/admin-audit.routes"
+import adminDashboardRouter from "./dashboard/admin-dashboard.routes"
+import adminDoctorsRouter from "./directory/admin-doctors.routes"
+import adminFacilitiesRouter from "./directory/admin-facilities.routes"
+import adminTestsRouter from "./directory/admin-tests.routes"
+import adminFilesRouter from "./files/admin-files.routes"
+import adminModerationRouter from "./moderation/admin-moderation.routes"
+import adminRolesRouter from "./roles/admin-roles.routes"
+import adminUsersRouter from "./users/admin-users.routes"
+import adminVerificationRouter from "./verification/admin-verification.routes"
+
+const adminRouter = new OpenAPIHono<AppContext>({ defaultHook })
+
+adminRouter.use("*", requireAuth)
+
+adminRouter.route("/dashboard", adminDashboardRouter)
+adminRouter.route("/audit-events", adminAuditRouter)
+adminRouter.route("/users", adminUsersRouter)
+adminRouter.route("/role-delegations", adminRolesRouter)
+adminRouter.route("/files", adminFilesRouter)
+adminRouter.route("/", adminDoctorsRouter)
+adminRouter.route("/", adminFacilitiesRouter)
+adminRouter.route("/", adminTestsRouter)
+adminRouter.route("/", adminVerificationRouter)
+adminRouter.route("/", adminModerationRouter)
+
+export default adminRouter

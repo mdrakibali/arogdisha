@@ -1,0 +1,19 @@
+{
+  "name": "@arogdisha/api-client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@arogdisha/contracts": "*",
+    "better-auth": "^1.7.30",
+    "zod": "^4.1.12"
+  }
+}

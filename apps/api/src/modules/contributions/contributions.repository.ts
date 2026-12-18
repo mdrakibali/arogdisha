@@ -1,0 +1,55 @@
+import { and, asc, desc, eq, sql, type SQL } from "drizzle-orm"
+
+import type { Database } from "../../db"
+import { contributions, stagedRevisions } from "../../db/schema"
+import type { MyContributionsQuery } from "./contributions.validation"
+
+export async function queryMyContributionsPage(
+  db: Database,
+  actorUserId: string,
+  query: MyContributionsQuery,
+  limit: number,
+  offset: number,
+) {
+  const conditions: SQL[] = [eq(contributions.submittedByUserId, actorUserId)]
+  if (query.status) conditions.push(eq(contributions.status, query.status))
+  if (query.category)
+    conditions.push(eq(contributions.category, query.category))
+
+  const whereClause = and(...conditions)
+  const [countRow] = await db
+    .select({ count: sql<number>`cast(count(*) as int)` })
+    .from(contributions)
+    .where(whereClause)
+
+  const rows = await db
+    .select()
+    .from(contributions)
+    .where(whereClause)
+    .orderBy(desc(contributions.createdAt), asc(contributions.id))
+    .limit(limit)
+    .offset(offset)
+
+  return { total: countRow?.count ?? 0, rows }
+}
+
+export async function findContributionAndRevision(
+  db: Pick<Database, "select">,
+  contributionId: string,
+) {
+  const [row] = await db
+    .select()
+    .from(contributions)
+    .where(eq(contributions.id, contributionId))
+    .limit(1)
+
+  if (!row) return null
+
+  const [revision] = await db
+    .select()
+    .from(stagedRevisions)
+    .where(eq(stagedRevisions.contributionId, row.id))
+    .limit(1)
+
+  return { row, revision: revision ?? null }
+}
