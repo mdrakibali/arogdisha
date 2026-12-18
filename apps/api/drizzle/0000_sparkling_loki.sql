@@ -14,13 +14,12 @@ CREATE TYPE "public"."weekday" AS ENUM('SAT', 'SUN', 'MON', 'TUE', 'WED', 'THU',
 CREATE TABLE "ambulance_services" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"slug" text NOT NULL,
-	"name_bn" text NOT NULL,
-	"name_en" text,
+	"name" text NOT NULL,
 	"upazila_id" uuid NOT NULL,
 	"location_id" uuid,
 	"phone_primary" text,
-	"vehicle_type_bn" text,
-	"coverage_area_bn" text,
+	"vehicle_type" text,
+	"coverage_area" text,
 	"published_fare_bdt" numeric(12, 2),
 	"publication_status" "publication_status" DEFAULT 'DRAFT' NOT NULL,
 	"verification_status" "verification_status" DEFAULT 'PENDING' NOT NULL,
@@ -109,7 +108,7 @@ CREATE TABLE "blood_bank_services" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"facility_id" uuid NOT NULL,
 	"facility_type" "facility_type" DEFAULT 'blood_bank' NOT NULL,
-	"service_name_bn" text NOT NULL,
+	"service_name" text NOT NULL,
 	"service_fee_bdt" numeric(12, 2),
 	"source_id" uuid,
 	"last_verified_at" timestamp with time zone,
@@ -146,7 +145,7 @@ CREATE TABLE "contributions" (
 CREATE TABLE "emergency_contacts" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"upazila_id" uuid,
-	"title_bn" text NOT NULL,
+	"title" text NOT NULL,
 	"phone" text NOT NULL,
 	"category" text NOT NULL,
 	"is_24_7" boolean DEFAULT true NOT NULL,
@@ -172,9 +171,9 @@ CREATE TABLE "reviews" (
 	"target_type" "review_target" NOT NULL,
 	"target_id" uuid NOT NULL,
 	"rating" smallint NOT NULL,
-	"visit_context_bn" text,
-	"comment_bn" text NOT NULL,
-	"redacted_comment_bn" text,
+	"visit_context" text,
+	"comment" text NOT NULL,
+	"redacted_comment" text,
 	"status" "review_status" DEFAULT 'PENDING' NOT NULL,
 	"deleted_at" timestamp with time zone,
 	"deleted_by" text,
@@ -197,8 +196,7 @@ CREATE TABLE "medical_tests" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"slug" text NOT NULL,
 	"category" "test_category" NOT NULL,
-	"name_bn" text NOT NULL,
-	"name_en" text NOT NULL,
+	"name" text NOT NULL,
 	"short_name" text,
 	"keywords" text[],
 	CONSTRAINT "medical_tests_slug_unique" UNIQUE("slug")
@@ -219,9 +217,9 @@ CREATE TABLE "test_prices" (
 	"facility_id" uuid NOT NULL,
 	"facility_type" "facility_type" DEFAULT 'clinic_diagnostic' NOT NULL,
 	"test_id" uuid NOT NULL,
-	"method_bn" text,
+	"method" text,
 	"price_bdt" numeric(12, 2),
-	"unit_bn" text,
+	"unit" text,
 	"verification_status" "verification_status" DEFAULT 'PENDING' NOT NULL,
 	"source_id" uuid,
 	"last_verified_at" timestamp with time zone,
@@ -238,7 +236,7 @@ CREATE TABLE "doctor_chamber_exceptions" (
 	"is_closed" boolean DEFAULT true NOT NULL,
 	"override_start_time" time,
 	"override_end_time" time,
-	"note_bn" text,
+	"note" text,
 	CONSTRAINT "doctor_chamber_exceptions_override_chk" CHECK ("doctor_chamber_exceptions"."is_closed" = true OR ("doctor_chamber_exceptions"."override_start_time" IS NOT NULL AND "doctor_chamber_exceptions"."override_end_time" > "doctor_chamber_exceptions"."override_start_time"))
 );
 --> statement-breakpoint
@@ -256,7 +254,7 @@ CREATE TABLE "doctor_chambers" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"doctor_id" uuid NOT NULL,
 	"facility_id" uuid,
-	"chamber_name_bn" text NOT NULL,
+	"chamber_name" text NOT NULL,
 	"upazila_id" uuid NOT NULL,
 	"location_id" uuid,
 	"serial_phone" text,
@@ -280,11 +278,10 @@ CREATE TABLE "doctor_specialties" (
 CREATE TABLE "doctors" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"slug" text NOT NULL,
-	"full_name_bn" text NOT NULL,
-	"full_name_en" text NOT NULL,
-	"degrees_bn" text NOT NULL,
+	"full_name" text NOT NULL,
+	"degrees" text NOT NULL,
 	"bmdc_registration" text,
-	"workplace_bn" text,
+	"workplace" text,
 	"publication_status" "publication_status" DEFAULT 'DRAFT' NOT NULL,
 	"verification_status" "verification_status" DEFAULT 'PENDING' NOT NULL,
 	"version" integer DEFAULT 1 NOT NULL,
@@ -297,8 +294,7 @@ CREATE TABLE "doctors" (
 CREATE TABLE "specialties" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"slug" text NOT NULL,
-	"name_bn" text NOT NULL,
-	"name_en" text NOT NULL,
+	"name" text NOT NULL,
 	CONSTRAINT "specialties_slug_unique" UNIQUE("slug")
 );
 --> statement-breakpoint
@@ -306,20 +302,19 @@ CREATE TABLE "facility_services" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"facility_id" uuid NOT NULL,
 	"service_key" text NOT NULL,
-	"label_bn" text NOT NULL
+	"label" text NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "healthcare_facilities" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"slug" text NOT NULL,
 	"facility_type" "facility_type" NOT NULL,
-	"name_bn" text NOT NULL,
-	"name_en" text NOT NULL,
+	"name" text NOT NULL,
 	"upazila_id" uuid NOT NULL,
 	"location_id" uuid,
 	"phone_primary" text,
 	"email" text,
-	"opening_hours_bn" text,
+	"opening_hours" text,
 	"dghs_code" text,
 	"license_no" text,
 	"publication_status" "publication_status" DEFAULT 'DRAFT' NOT NULL,
@@ -337,8 +332,7 @@ CREATE TABLE "healthcare_facilities" (
 --> statement-breakpoint
 CREATE TABLE "information_sources" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
-	"name_bn" text NOT NULL,
-	"name_en" text NOT NULL,
+	"name" text NOT NULL,
 	"source_type" "source_type" NOT NULL,
 	"source_url" text,
 	"notes" text,
@@ -348,8 +342,7 @@ CREATE TABLE "information_sources" (
 CREATE TABLE "locations" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"upazila_id" uuid NOT NULL,
-	"address_bn" text NOT NULL,
-	"address_en" text,
+	"address" text NOT NULL,
 	"latitude" numeric(9, 6),
 	"longitude" numeric(9, 6),
 	"google_maps_url" text,
@@ -360,9 +353,8 @@ CREATE TABLE "locations" (
 CREATE TABLE "upazilas" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"slug" text NOT NULL,
-	"name_bn" text NOT NULL,
-	"name_en" text NOT NULL,
-	"district_en" text DEFAULT 'Thakurgaon' NOT NULL,
+	"name" text NOT NULL,
+	"district" text DEFAULT 'ঠাকুরগাঁও' NOT NULL,
 	CONSTRAINT "upazilas_slug_unique" UNIQUE("slug")
 );
 --> statement-breakpoint
@@ -370,10 +362,9 @@ CREATE TABLE "hospital_departments" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"facility_id" uuid NOT NULL,
 	"facility_type" "facility_type" DEFAULT 'hospital' NOT NULL,
-	"name_bn" text NOT NULL,
-	"name_en" text,
+	"name" text NOT NULL,
 	"floor_or_building" text,
-	"opd_hours_bn" text,
+	"opd_hours" text,
 	"sort_order" integer DEFAULT 0 NOT NULL,
 	CONSTRAINT "hospital_departments_type_chk" CHECK ("hospital_departments"."facility_type" = 'hospital')
 );
@@ -382,9 +373,9 @@ CREATE TABLE "hospital_fees" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"facility_id" uuid NOT NULL,
 	"facility_type" "facility_type" DEFAULT 'hospital' NOT NULL,
-	"service_name_bn" text NOT NULL,
+	"service_name" text NOT NULL,
 	"fee_bdt" numeric(12, 2),
-	"counter_location_bn" text,
+	"counter_location" text,
 	"source_id" uuid,
 	"last_verified_at" timestamp with time zone,
 	CONSTRAINT "hospital_fees_type_chk" CHECK ("hospital_fees"."facility_type" = 'hospital'),

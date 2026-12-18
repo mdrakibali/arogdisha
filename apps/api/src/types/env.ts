@@ -3,6 +3,8 @@ export interface Bindings {
   CORS_ALLOWED_ORIGINS?: string
   DATABASE_URL?: string
   HYPERDRIVE?: Hyperdrive
+  R2_BUCKET?: R2Bucket
+  R2_PUBLIC_URL?: string
   TURNSTILE_SECRET_KEY?: string
 }
 

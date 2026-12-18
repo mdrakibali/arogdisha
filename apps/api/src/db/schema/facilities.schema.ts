@@ -25,8 +25,7 @@ export const healthcareFacilities = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     slug: text("slug").notNull(),
     facilityType: facilityTypeEnum("facility_type").notNull(),
-    nameBn: text("name_bn").notNull(),
-    nameEn: text("name_en").notNull(),
+    name: text("name").notNull(),
     upazilaId: uuid("upazila_id")
       .notNull()
       .references(() => upazilas.id, { onDelete: "restrict" }),
@@ -35,7 +34,7 @@ export const healthcareFacilities = pgTable(
     }),
     phonePrimary: text("phone_primary"),
     email: text("email"),
-    openingHoursBn: text("opening_hours_bn"),
+    openingHours: text("opening_hours"),
     dghsCode: text("dghs_code"),
     licenseNo: text("license_no"),
     publicationStatus: publicationStatusEnum("publication_status")
@@ -83,7 +82,7 @@ export const facilityServices = pgTable(
       .notNull()
       .references(() => healthcareFacilities.id, { onDelete: "cascade" }),
     serviceKey: text("service_key").notNull(),
-    labelBn: text("label_bn").notNull(),
+    label: text("label").notNull(),
   },
   (table) => [
     uniqueIndex("facility_services_fac_key_uidx").on(

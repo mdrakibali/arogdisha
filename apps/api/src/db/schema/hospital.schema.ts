@@ -22,10 +22,9 @@ export const hospitalDepartments = pgTable(
     facilityType: facilityTypeEnum("facility_type")
       .notNull()
       .default("hospital"),
-    nameBn: text("name_bn").notNull(),
-    nameEn: text("name_en"),
+    name: text("name").notNull(),
     floorOrBuilding: text("floor_or_building"),
-    opdHoursBn: text("opd_hours_bn"),
+    opdHours: text("opd_hours"),
     sortOrder: integer("sort_order").notNull().default(0),
   },
   (table) => [
@@ -52,9 +51,9 @@ export const hospitalFees = pgTable(
     facilityType: facilityTypeEnum("facility_type")
       .notNull()
       .default("hospital"),
-    serviceNameBn: text("service_name_bn").notNull(),
+    serviceName: text("service_name").notNull(),
     feeBdt: numeric("fee_bdt", { precision: 12, scale: 2 }),
-    counterLocationBn: text("counter_location_bn"),
+    counterLocation: text("counter_location"),
     sourceId: uuid("source_id").references(() => informationSources.id, {
       onDelete: "restrict",
     }),

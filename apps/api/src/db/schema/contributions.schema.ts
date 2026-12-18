@@ -73,9 +73,9 @@ export const reviews = pgTable(
     targetType: reviewTargetEnum("target_type").notNull(),
     targetId: uuid("target_id").notNull(),
     rating: smallint("rating").notNull(),
-    visitContextBn: text("visit_context_bn"),
-    commentBn: text("comment_bn").notNull(),
-    redactedCommentBn: text("redacted_comment_bn"),
+    visitContext: text("visit_context"),
+    comment: text("comment").notNull(),
+    redactedComment: text("redacted_comment"),
     status: reviewStatusEnum("status").notNull().default("PENDING"),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
     deletedBy: text("deleted_by").references(() => users.id, {
@@ -131,7 +131,7 @@ export const emergencyContacts = pgTable("emergency_contacts", {
   upazilaId: uuid("upazila_id").references(() => upazilas.id, {
     onDelete: "restrict",
   }),
-  titleBn: text("title_bn").notNull(),
+  title: text("title").notNull(),
   phone: text("phone").notNull(),
   category: text("category").notNull(),
   is247: boolean("is_24_7").notNull().default(true),

@@ -11,9 +11,8 @@ import { sourceTypeEnum } from "./enums"
 export const upazilas = pgTable("upazilas", {
   id: uuid("id").primaryKey().defaultRandom(),
   slug: text("slug").notNull().unique(),
-  nameBn: text("name_bn").notNull(),
-  nameEn: text("name_en").notNull(),
-  districtEn: text("district_en").notNull().default("Thakurgaon"),
+  name: text("name").notNull(),
+  district: text("district").notNull().default("ঠাকুরগাঁও"),
 })
 
 export const locations = pgTable("locations", {
@@ -21,8 +20,7 @@ export const locations = pgTable("locations", {
   upazilaId: uuid("upazila_id")
     .notNull()
     .references(() => upazilas.id, { onDelete: "restrict" }),
-  addressBn: text("address_bn").notNull(),
-  addressEn: text("address_en"),
+  address: text("address").notNull(),
   latitude: numeric("latitude", { precision: 9, scale: 6 }),
   longitude: numeric("longitude", { precision: 9, scale: 6 }),
   googleMapsUrl: text("google_maps_url"),
@@ -36,8 +34,7 @@ export const locations = pgTable("locations", {
 
 export const informationSources = pgTable("information_sources", {
   id: uuid("id").primaryKey().defaultRandom(),
-  nameBn: text("name_bn").notNull(),
-  nameEn: text("name_en").notNull(),
+  name: text("name").notNull(),
   sourceType: sourceTypeEnum("source_type").notNull(),
   sourceUrl: text("source_url"),
   notes: text("notes"),
@@ -45,4 +42,3 @@ export const informationSources = pgTable("information_sources", {
     .notNull()
     .defaultNow(),
 })
-

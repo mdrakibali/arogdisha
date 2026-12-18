@@ -19,8 +19,7 @@ export const ambulanceServices = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     slug: text("slug").notNull(),
-    nameBn: text("name_bn").notNull(),
-    nameEn: text("name_en"),
+    name: text("name").notNull(),
     upazilaId: uuid("upazila_id")
       .notNull()
       .references(() => upazilas.id, { onDelete: "restrict" }),
@@ -28,8 +27,8 @@ export const ambulanceServices = pgTable(
       onDelete: "set null",
     }),
     phonePrimary: text("phone_primary"),
-    vehicleTypeBn: text("vehicle_type_bn"),
-    coverageAreaBn: text("coverage_area_bn"),
+    vehicleType: text("vehicle_type"),
+    coverageArea: text("coverage_area"),
     publishedFareBdt: numeric("published_fare_bdt", { precision: 12, scale: 2 }),
     publicationStatus: publicationStatusEnum("publication_status")
       .notNull()

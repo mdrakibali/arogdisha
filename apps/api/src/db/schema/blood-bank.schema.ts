@@ -21,7 +21,7 @@ export const bloodBankServices = pgTable(
     facilityType: facilityTypeEnum("facility_type")
       .notNull()
       .default("blood_bank"),
-    serviceNameBn: text("service_name_bn").notNull(),
+    serviceName: text("service_name").notNull(),
     serviceFeeBdt: numeric("service_fee_bdt", { precision: 12, scale: 2 }),
     sourceId: uuid("source_id").references(() => informationSources.id, {
       onDelete: "restrict",

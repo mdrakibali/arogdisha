@@ -1,5 +1,5 @@
 import type { RouteConfig, RouteHandler } from "@hono/zod-openapi"
-import type { Context, Env } from "hono"
+import type { Context, Env, Next } from "hono"
 
 import { errorHandler } from "../middleware/errorHandler.middleware"
 import type { AppContext } from "../types/env"
@@ -9,9 +9,10 @@ export function catchAsync<R extends RouteConfig, E extends Env = AppContext>(
 ): RouteHandler<R, E> {
   return (async (
     c: Parameters<RouteHandler<R, E>>[0],
-  ): Promise<Response> => {
+    next: Next,
+  ) => {
     try {
-      return await fn(c)
+      return await fn(c, next)
     } catch (error) {
       return errorHandler(
         error instanceof Error ? error : new Error(String(error)),

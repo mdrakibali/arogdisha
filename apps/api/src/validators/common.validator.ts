@@ -22,3 +22,4 @@ export const upazilaQuerySchema = z.object({
   upazila: ThakurgaonUpazilaSlugSchema.optional(),
   q: z.string().trim().max(120).optional(),
 })
+

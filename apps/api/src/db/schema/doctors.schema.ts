@@ -27,8 +27,7 @@ import { informationSources, locations, upazilas } from "./geography.schema"
 export const specialties = pgTable("specialties", {
   id: uuid("id").primaryKey().defaultRandom(),
   slug: text("slug").notNull().unique(),
-  nameBn: text("name_bn").notNull(),
-  nameEn: text("name_en").notNull(),
+  name: text("name").notNull(),
 })
 
 export const doctors = pgTable(
@@ -36,11 +35,10 @@ export const doctors = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     slug: text("slug").notNull(),
-    fullNameBn: text("full_name_bn").notNull(),
-    fullNameEn: text("full_name_en").notNull(),
-    degreesBn: text("degrees_bn").notNull(),
+    fullName: text("full_name").notNull(),
+    degrees: text("degrees").notNull(),
     bmdcRegistration: text("bmdc_registration"),
-    workplaceBn: text("workplace_bn"),
+    workplace: text("workplace"),
     publicationStatus: publicationStatusEnum("publication_status")
       .notNull()
       .default("DRAFT"),
@@ -95,7 +93,7 @@ export const doctorChambers = pgTable(
     facilityId: uuid("facility_id").references(() => healthcareFacilities.id, {
       onDelete: "set null",
     }),
-    chamberNameBn: text("chamber_name_bn").notNull(),
+    chamberName: text("chamber_name").notNull(),
     upazilaId: uuid("upazila_id")
       .notNull()
       .references(() => upazilas.id, { onDelete: "restrict" }),
@@ -166,7 +164,7 @@ export const doctorChamberExceptions = pgTable(
     isClosed: boolean("is_closed").notNull().default(true),
     overrideStartTime: time("override_start_time"),
     overrideEndTime: time("override_end_time"),
-    noteBn: text("note_bn"),
+    note: text("note"),
   },
   (table) => [
     uniqueIndex("doctor_chamber_exceptions_date_uidx").on(

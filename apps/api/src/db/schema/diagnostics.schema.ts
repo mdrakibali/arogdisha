@@ -25,8 +25,7 @@ export const medicalTests = pgTable("medical_tests", {
   id: uuid("id").primaryKey().defaultRandom(),
   slug: text("slug").notNull().unique(),
   category: testCategoryEnum("category").notNull(),
-  nameBn: text("name_bn").notNull(),
-  nameEn: text("name_en").notNull(),
+  name: text("name").notNull(),
   shortName: text("short_name"),
   keywords: text("keywords").array(),
 })
@@ -42,9 +41,9 @@ export const testPrices = pgTable(
     testId: uuid("test_id")
       .notNull()
       .references(() => medicalTests.id, { onDelete: "restrict" }),
-    methodBn: text("method_bn"),
+    method: text("method"),
     priceBdt: numeric("price_bdt", { precision: 12, scale: 2 }),
-    unitBn: text("unit_bn"),
+    unit: text("unit"),
     verificationStatus: verificationStatusEnum("verification_status")
       .notNull()
       .default("PENDING"),

@@ -30,22 +30,22 @@ async function runSeed() {
       await tx
         .insert(upazilas)
         .values([
-          { slug: "sadar", nameBn: "ঠাকুরগাঁও সদর", nameEn: "Thakurgaon Sadar" },
-          { slug: "pirganj", nameBn: "পীরগঞ্জ", nameEn: "Pirganj" },
-          { slug: "ranisankail", nameBn: "রাণীশংকৈল", nameEn: "Ranisankail" },
-          { slug: "baliadangi", nameBn: "বালিয়াডাঙ্গী", nameEn: "Baliadangi" },
-          { slug: "haripur", nameBn: "হরিপুর", nameEn: "Haripur" },
+          { slug: "sadar", name: "ঠাকুরগাঁও সদর" },
+          { slug: "pirganj", name: "পীরগঞ্জ" },
+          { slug: "ranisankail", name: "রাণীশংকৈল" },
+          { slug: "baliadangi", name: "বালিয়াডাঙ্গী" },
+          { slug: "haripur", name: "হরিপুর" },
         ])
         .onConflictDoNothing({ target: upazilas.slug })
 
       await tx
         .insert(specialties)
         .values([
-          { slug: "medicine", nameBn: "মেডিসিন", nameEn: "Medicine" },
-          { slug: "gynecology", nameBn: "গাইনি ও প্রসূতি", nameEn: "Gynecology & Obstetrics" },
-          { slug: "pediatrics", nameBn: "শিশু রোগ", nameEn: "Pediatrics" },
-          { slug: "cardiology", nameBn: "হৃদরোগ", nameEn: "Cardiology" },
-          { slug: "orthopedics", nameBn: "অর্থোপেডিকস", nameEn: "Orthopedics" },
+          { slug: "medicine", name: "মেডিসিন" },
+          { slug: "gynecology", name: "গাইনি ও প্রসূতি" },
+          { slug: "pediatrics", name: "শিশু রোগ" },
+          { slug: "cardiology", name: "হৃদরোগ" },
+          { slug: "orthopedics", name: "অর্থোপেডিকস" },
         ])
         .onConflictDoNothing({ target: specialties.slug })
 
@@ -55,16 +55,14 @@ async function runSeed() {
           {
             slug: "cbc",
             category: "blood",
-            nameBn: "সম্পূর্ণ রক্ত পরীক্ষা (CBC)",
-            nameEn: "Complete Blood Count (CBC)",
+            name: "সম্পূর্ণ রক্ত পরীক্ষা (CBC)",
             shortName: "CBC",
             keywords: ["cbc", "blood", "রক্ত"],
           },
           {
             slug: "ecg",
             category: "imaging",
-            nameBn: "ইসিজি (ECG)",
-            nameEn: "Electrocardiogram (ECG)",
+            name: "ইসিজি (ECG)",
             shortName: "ECG",
             keywords: ["ecg", "heart", "ইসিজি"],
           },
@@ -75,13 +73,13 @@ async function runSeed() {
         .insert(emergencyContacts)
         .values([
           {
-            titleBn: "স্বাস্থ্য বাতায়ন (সরকারি হেল্পলাইন)",
+            title: "স্বাস্থ্য বাতায়ন (সরকারি হেল্পলাইন)",
             phone: "16263",
             category: "national_helpline",
             is247: true,
           },
           {
-            titleBn: "জাতীয় জরুরি সেবা",
+            title: "জাতীয় জরুরি সেবা",
             phone: "999",
             category: "national_emergency",
             is247: true,

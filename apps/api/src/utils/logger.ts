@@ -9,3 +9,4 @@ export const logger = {
     console.error(JSON.stringify({ level: "ERROR", message, ...context }))
   },
 }
+

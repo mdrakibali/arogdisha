@@ -1,5 +1,5 @@
 {
-  "id": "378193f3-4f00-4875-b179-700c0f4cfd44",
+  "id": "097e6107-cb87-4794-9853-a12e724b4d78",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -21,17 +21,11 @@
           "primaryKey": false,
           "notNull": true
         },
-        "name_bn": {
-          "name": "name_bn",
+        "name": {
+          "name": "name",
           "type": "text",
           "primaryKey": false,
           "notNull": true
-        },
-        "name_en": {
-          "name": "name_en",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
         },
         "upazila_id": {
           "name": "upazila_id",
@@ -51,14 +45,14 @@
           "primaryKey": false,
           "notNull": false
         },
-        "vehicle_type_bn": {
-          "name": "vehicle_type_bn",
+        "vehicle_type": {
+          "name": "vehicle_type",
           "type": "text",
           "primaryKey": false,
           "notNull": false
         },
-        "coverage_area_bn": {
-          "name": "coverage_area_bn",
+        "coverage_area": {
+          "name": "coverage_area",
           "type": "text",
           "primaryKey": false,
           "notNull": false
@@ -894,8 +888,8 @@
           "notNull": true,
           "default": "'blood_bank'"
         },
-        "service_name_bn": {
-          "name": "service_name_bn",
+        "service_name": {
+          "name": "service_name",
           "type": "text",
           "primaryKey": false,
           "notNull": true
@@ -1239,8 +1233,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "title_bn": {
-          "name": "title_bn",
+        "title": {
+          "name": "title",
           "type": "text",
           "primaryKey": false,
           "notNull": true
@@ -1433,20 +1427,20 @@
           "primaryKey": false,
           "notNull": true
         },
-        "visit_context_bn": {
-          "name": "visit_context_bn",
+        "visit_context": {
+          "name": "visit_context",
           "type": "text",
           "primaryKey": false,
           "notNull": false
         },
-        "comment_bn": {
-          "name": "comment_bn",
+        "comment": {
+          "name": "comment",
           "type": "text",
           "primaryKey": false,
           "notNull": true
         },
-        "redacted_comment_bn": {
-          "name": "redacted_comment_bn",
+        "redacted_comment": {
+          "name": "redacted_comment",
           "type": "text",
           "primaryKey": false,
           "notNull": false
@@ -1656,14 +1650,8 @@
           "primaryKey": false,
           "notNull": true
         },
-        "name_bn": {
-          "name": "name_bn",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "name_en": {
-          "name": "name_en",
+        "name": {
+          "name": "name",
           "type": "text",
           "primaryKey": false,
           "notNull": true
@@ -1847,8 +1835,8 @@
           "primaryKey": false,
           "notNull": true
         },
-        "method_bn": {
-          "name": "method_bn",
+        "method": {
+          "name": "method",
           "type": "text",
           "primaryKey": false,
           "notNull": false
@@ -1859,8 +1847,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "unit_bn": {
-          "name": "unit_bn",
+        "unit": {
+          "name": "unit",
           "type": "text",
           "primaryKey": false,
           "notNull": false
@@ -2044,8 +2032,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "note_bn": {
-          "name": "note_bn",
+        "note": {
+          "name": "note",
           "type": "text",
           "primaryKey": false,
           "notNull": false
@@ -2216,8 +2204,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "chamber_name_bn": {
-          "name": "chamber_name_bn",
+        "chamber_name": {
+          "name": "chamber_name",
           "type": "text",
           "primaryKey": false,
           "notNull": true
@@ -2487,20 +2475,14 @@
           "primaryKey": false,
           "notNull": true
         },
-        "full_name_bn": {
-          "name": "full_name_bn",
+        "full_name": {
+          "name": "full_name",
           "type": "text",
           "primaryKey": false,
           "notNull": true
         },
-        "full_name_en": {
-          "name": "full_name_en",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "degrees_bn": {
-          "name": "degrees_bn",
+        "degrees": {
+          "name": "degrees",
           "type": "text",
           "primaryKey": false,
           "notNull": true
@@ -2511,8 +2493,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "workplace_bn": {
-          "name": "workplace_bn",
+        "workplace": {
+          "name": "workplace",
           "type": "text",
           "primaryKey": false,
           "notNull": false
@@ -2660,14 +2642,8 @@
           "primaryKey": false,
           "notNull": true
         },
-        "name_bn": {
-          "name": "name_bn",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "name_en": {
-          "name": "name_en",
+        "name": {
+          "name": "name",
           "type": "text",
           "primaryKey": false,
           "notNull": true
@@ -2712,8 +2688,8 @@
           "primaryKey": false,
           "notNull": true
         },
-        "label_bn": {
-          "name": "label_bn",
+        "label": {
+          "name": "label",
           "type": "text",
           "primaryKey": false,
           "notNull": true
@@ -2787,14 +2763,8 @@
           "primaryKey": false,
           "notNull": true
         },
-        "name_bn": {
-          "name": "name_bn",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "name_en": {
-          "name": "name_en",
+        "name": {
+          "name": "name",
           "type": "text",
           "primaryKey": false,
           "notNull": true
@@ -2823,8 +2793,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "opening_hours_bn": {
-          "name": "opening_hours_bn",
+        "opening_hours": {
+          "name": "opening_hours",
           "type": "text",
           "primaryKey": false,
           "notNull": false
@@ -3050,14 +3020,8 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
-        "name_bn": {
-          "name": "name_bn",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "name_en": {
-          "name": "name_en",
+        "name": {
+          "name": "name",
           "type": "text",
           "primaryKey": false,
           "notNull": true
@@ -3114,17 +3078,11 @@
           "primaryKey": false,
           "notNull": true
         },
-        "address_bn": {
-          "name": "address_bn",
+        "address": {
+          "name": "address",
           "type": "text",
           "primaryKey": false,
           "notNull": true
-        },
-        "address_en": {
-          "name": "address_en",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
         },
         "latitude": {
           "name": "latitude",
@@ -3198,24 +3156,18 @@
           "primaryKey": false,
           "notNull": true
         },
-        "name_bn": {
-          "name": "name_bn",
+        "name": {
+          "name": "name",
           "type": "text",
           "primaryKey": false,
           "notNull": true
         },
-        "name_en": {
-          "name": "name_en",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "district_en": {
-          "name": "district_en",
+        "district": {
+          "name": "district",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "default": "'Thakurgaon'"
+          "default": "'ঠাকুরগাঁও'"
         }
       },
       "indexes": {},
@@ -3259,17 +3211,11 @@
           "notNull": true,
           "default": "'hospital'"
         },
-        "name_bn": {
-          "name": "name_bn",
+        "name": {
+          "name": "name",
           "type": "text",
           "primaryKey": false,
           "notNull": true
-        },
-        "name_en": {
-          "name": "name_en",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
         },
         "floor_or_building": {
           "name": "floor_or_building",
@@ -3277,8 +3223,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "opd_hours_bn": {
-          "name": "opd_hours_bn",
+        "opd_hours": {
+          "name": "opd_hours",
           "type": "text",
           "primaryKey": false,
           "notNull": false
@@ -3345,8 +3291,8 @@
           "notNull": true,
           "default": "'hospital'"
         },
-        "service_name_bn": {
-          "name": "service_name_bn",
+        "service_name": {
+          "name": "service_name",
           "type": "text",
           "primaryKey": false,
           "notNull": true
@@ -3357,8 +3303,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "counter_location_bn": {
-          "name": "counter_location_bn",
+        "counter_location": {
+          "name": "counter_location",
           "type": "text",
           "primaryKey": false,
           "notNull": false
