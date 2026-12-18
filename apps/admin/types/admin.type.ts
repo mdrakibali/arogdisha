@@ -11,10 +11,13 @@ export type AdminRecordStatus =
 
 export type AdminNavIconId =
   | "overview"
+  | "hospitals"
   | "doctors"
   | "clinics"
   | "blood-banks"
   | "pharmacies-ambulances"
+  | "specialties"
+  | "medical-tests"
   | "test-prices"
   | "submissions"
   | "reviews"
@@ -227,4 +230,43 @@ export type DoctorChamberEditorCardProps = {
 
 export type DoctorEditorClientProps = {
   readonly initialData?: AdminDoctorEditorData
+}
+
+export type SpecialtyIconKey =
+  | "stethoscope"
+  | "heart-pulse"
+  | "baby"
+  | "bone"
+  | "brain"
+  | "eye"
+  | "activity"
+  | "pill"
+
+export type CatalogItemFormProps = {
+  readonly kind: "specialty" | "medical-test"
+  readonly backHref: string
+  readonly backLabel: string
+  readonly title: string
+  readonly description: string
+  readonly initialValues?: {
+    readonly name: string
+    readonly category?: string
+    readonly shortName?: string
+    readonly iconName?: SpecialtyIconKey
+    readonly description?: string
+  }
+}
+
+export type HospitalDepartmentDraft = {
+  id: string
+  name: string
+  floorOrBuilding: string
+  opdHours: string
+}
+
+export type HospitalVisitorStepDraft = {
+  id: string
+  stepNumber: string
+  title: string
+  description: string
 }

@@ -9,6 +9,7 @@ import {
   submitDoctorEditorAction,
 } from "@/actions/admin.action"
 import { DoctorChamberEditorCard } from "@/components/doctors/doctor-chamber-editor-card"
+import { ADMIN_SPECIALTY_OPTIONS } from "@/constants/navigation.constant"
 import { createEmptyChamber } from "@/lib/doctor-editor"
 import type {
   AdminChamberDraft,
@@ -16,6 +17,7 @@ import type {
 } from "@/types/admin.type"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
+import { FormSelect } from "@arogdisha/ui/components/common/form-select"
 import { ImageUploadDropzone } from "@arogdisha/ui/components/common/image-upload-dropzone"
 import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
 import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
@@ -29,6 +31,9 @@ export function DoctorEditorClient({ initialData }: DoctorEditorClientProps) {
   )
   const [chambers, setChambers] = useState<readonly AdminChamberDraft[]>(
     initialData?.chambers ?? [createEmptyChamber(1)],
+  )
+  const [specialty, setSpecialty] = useState(
+    initialData?.specialty ?? ADMIN_SPECIALTY_OPTIONS[0].value,
   )
 
   return (
@@ -114,13 +119,14 @@ export function DoctorEditorClient({ initialData }: DoctorEditorClientProps) {
             placeholder="প্রকাশিত নিবন্ধন নম্বর"
             error={state.errors?.bmdcRegistration}
           />
-          <FormInput
+          <FormSelect
             id="doc-specialty"
             name="specialty"
             label="বিশেষজ্ঞতা"
             required
-            defaultValue={initialData?.specialty ?? ""}
-            placeholder="যেমন: মেডিসিন বিশেষজ্ঞ"
+            value={specialty}
+            onValueChange={setSpecialty}
+            options={ADMIN_SPECIALTY_OPTIONS}
             error={state.errors?.specialty}
           />
           <FormInput

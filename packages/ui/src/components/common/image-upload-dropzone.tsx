@@ -16,6 +16,7 @@ export type ImageUploadDropzoneProps = {
   readonly required?: boolean
   readonly multiple?: boolean
   readonly maxFiles?: number
+  readonly allowSvg?: boolean
 }
 
 interface PreviewEntry {
@@ -31,12 +32,21 @@ export function ImageUploadDropzone({
   id,
   name,
   label,
-  hint = "PNG, JPG বা WebP (প্রতিটি সর্বোচ্চ ৫ MB)",
+  hint,
   error,
   required = false,
   multiple = false,
   maxFiles = 5,
+  allowSvg = false,
 }: ImageUploadDropzoneProps) {
+  const acceptedTypes = allowSvg
+    ? [...ACCEPTED_TYPES, "image/svg+xml"]
+    : ACCEPTED_TYPES
+  const resolvedHint =
+    hint ??
+    (allowSvg
+      ? "PNG, JPG, WebP বা SVG (প্রতিটি সর্বোচ্চ ৫ MB)"
+      : "PNG, JPG বা WebP (প্রতিটি সর্বোচ্চ ৫ MB)")
   const inputRef = useRef<HTMLInputElement>(null)
   const [isDragging, setIsDragging] = useState(false)
   const [previews, setPreviews] = useState<readonly PreviewEntry[]>([])
@@ -51,8 +61,12 @@ export function ImageUploadDropzone({
 
     const nextEntries: PreviewEntry[] = []
     for (const file of Array.from(fileList)) {
-      if (!ACCEPTED_TYPES.includes(file.type)) {
-        setLocalError("শুধুমাত্র JPG, PNG বা WebP ছবি আপলোড করা যাবে।")
+      if (!acceptedTypes.includes(file.type)) {
+        setLocalError(
+          allowSvg
+            ? "শুধুমাত্র JPG, PNG, WebP বা SVG ছবি আপলোড করা যাবে।"
+            : "শুধুমাত্র JPG, PNG বা WebP ছবি আপলোড করা যাবে।",
+        )
         return
       }
       if (file.size > MAX_SIZE_BYTES) {
@@ -117,7 +131,11 @@ export function ImageUploadDropzone({
         name={name}
         type="file"
         multiple={multiple}
-        accept="image/jpeg,image/png,image/webp"
+        accept={
+          allowSvg
+            ? "image/jpeg,image/png,image/webp,image/svg+xml"
+            : "image/jpeg,image/png,image/webp"
+        }
         onChange={(event) => handleFiles(event.target.files)}
         className="sr-only"
       />
@@ -200,13 +218,15 @@ export function ImageUploadDropzone({
                 ? "একাধিক ছবি টেনে এনে ছাড়ুন অথবা ব্রাউজ করুন"
                 : "ছবি টেনে এনে ছাড়ুন অথবা ব্রাউজ করুন"}
             </p>
-            <p className="text-xs text-muted-foreground sm:text-sm">{hint}</p>
+            <p className="text-xs text-muted-foreground sm:text-sm">
+              {resolvedHint}
+            </p>
           </div>
         </div>
       )}
 
-      {hint && !resolvedError && previews.length === 0 ? (
-        <FieldDescription className="sr-only">{hint}</FieldDescription>
+      {resolvedHint && !resolvedError && previews.length === 0 ? (
+        <FieldDescription className="sr-only">{resolvedHint}</FieldDescription>
       ) : null}
       {resolvedError ? (
         <FieldError aria-live="polite">{resolvedError}</FieldError>

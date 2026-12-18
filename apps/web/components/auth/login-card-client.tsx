@@ -1,24 +1,59 @@
 "use client"
 
+import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { ArrowLeft } from "lucide-react"
 
+import { authClient } from "@/lib/auth-client"
 import { useDemoAuth } from "@/hooks/use-demo-auth"
 import { signInDemoUser, signOutDemoUser } from "@/lib/demo-auth"
+import { getSafeRedirectPath } from "@arogdisha/api-client"
+import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import { ConfirmActionDialog } from "@/components/shared/confirm-action-dialog"
 
 export function LoginCardClient() {
   const router = useRouter()
-  const user = useDemoAuth()
+  const demoUser = useDemoAuth()
+  const session = authClient.useSession()
+  const [isLoading, setIsLoading] = useState(false)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
-  function handleDemoLogin() {
-    signInDemoUser()
-    router.push("/account")
+  const activeUser = session.data?.user ?? demoUser
+
+  async function handleGoogleLogin() {
+    setIsLoading(true)
+    setErrorMessage(null)
+    try {
+      const params = new URLSearchParams(window.location.search)
+      const nextPath = getSafeRedirectPath(params.get("next"), "/account")
+      const callbackURL = `${window.location.origin}${nextPath}`
+
+      const result = await authClient.signIn.social({
+        provider: "google",
+        callbackURL,
+      })
+
+      if (result?.error) {
+        setErrorMessage(
+          "Google দিয়ে প্রবেশ করা যায়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।",
+        )
+      }
+    } catch {
+      signInDemoUser()
+      router.push("/account")
+    } finally {
+      setIsLoading(false)
+    }
   }
 
-  function handleDemoLogout() {
+  async function handleLogout() {
+    try {
+      await authClient.signOut()
+    } catch {
+      // Ignore network failure if API is offline
+    }
     signOutDemoUser()
   }
 
@@ -45,10 +80,14 @@ export function LoginCardClient() {
       </div>
 
       <div className="mt-6 space-y-4">
-        {user ? (
+        {errorMessage ? (
+          <FormAlert variant="error" message={errorMessage} />
+        ) : null}
+
+        {activeUser ? (
           <div className="space-y-3 rounded-xl border border-action/30 bg-accent/60 p-4">
             <p className="text-sm font-semibold text-primary">
-              আপনি {user.name} হিসেবে প্রবেশ করেছেন (ডেমো)।
+              আপনি {activeUser.name} হিসেবে প্রবেশ করেছেন।
             </p>
             <div className="flex flex-wrap gap-2">
               <Button
@@ -68,7 +107,7 @@ export function LoginCardClient() {
                 description="এই ডিভাইস থেকে আপনার বর্তমান সেশন শেষ হয়ে যাবে।"
                 confirmLabel="হ্যাঁ, লগ আউট করুন"
                 variant="action"
-                onConfirm={handleDemoLogout}
+                onConfirm={handleLogout}
               />
             </div>
           </div>
@@ -77,10 +116,11 @@ export function LoginCardClient() {
             type="button"
             variant="outline"
             size="lg"
-            onClick={handleDemoLogin}
+            disabled={isLoading || session.isPending}
+            onClick={handleGoogleLogin}
             className="w-full text-base font-semibold text-primary"
           >
-            Google দিয়ে প্রবেশ করুন (ডেমো)
+            {isLoading ? "প্রবেশ করা হচ্ছে..." : "Google দিয়ে প্রবেশ করুন"}
           </Button>
         )}
 

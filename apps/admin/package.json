@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
+    "@arogdisha/api-client": "*",
     "@arogdisha/contracts": "*",
     "@arogdisha/design-tokens": "*",
     "@arogdisha/mock-api": "*",
