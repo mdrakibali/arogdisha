@@ -32,8 +32,13 @@ export type DoctorPreviewItem = Readonly<{
   name: string
   initials: string
   specialty: string
+  degrees: string
   chamberName: string
-  href: string
+  chamberStatusNote: string
+  readonly ratingLabel: string
+  readonly imageSrc?: string
+  readonly imageAlt?: string
+  readonly href: string
 }>
 
 export type DiagnosticPreviewItem = Readonly<{

@@ -11,7 +11,12 @@ export const HOME_DOCTOR_PREVIEWS: readonly DoctorPreviewItem[] =
     name: doctor.name,
     initials: doctor.initials,
     specialty: doctor.specialty,
+    degrees: doctor.degrees,
     chamberName: doctor.chamberName,
+    chamberStatusNote: doctor.chamberStatusNote,
+    ratingLabel: doctor.ratingLabel,
+    imageSrc: doctor.imageSrc,
+    imageAlt: doctor.imageAlt,
     href: `/doctors/${doctor.slug}`,
   }))
 
