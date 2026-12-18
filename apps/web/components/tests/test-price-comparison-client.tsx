@@ -57,7 +57,12 @@ export function TestPriceComparisonClient({
         onTogglePublishedOnly={() => setPublishedOnly((prev) => !prev)}
         onResetFilters={handleResetFilters}
       />
-      <TestPriceTable rows={filteredRows} onResetFilters={handleResetFilters} />
+      <TestPriceTable
+        rows={filteredRows}
+        testSlug={test.slug}
+        testName={test.shortName}
+        onResetFilters={handleResetFilters}
+      />
     </div>
   )
 }

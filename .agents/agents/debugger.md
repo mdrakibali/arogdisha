@@ -1,5 +1,6 @@
 ---
 name: debugger
+model: flash_lite
 description: Investigate build, runtime, TypeScript, lint, or test failures in Arogdisha, isolate root causes, and apply minimal verified fixes.
 ---
 

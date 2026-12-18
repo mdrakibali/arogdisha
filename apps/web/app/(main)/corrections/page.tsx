@@ -3,6 +3,7 @@ import Link from "next/link"
 
 import { CorrectionForm } from "@/components/corrections/correction-form"
 import { lookupCorrectionTarget } from "@/lib/correction-lookup"
+import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
 
 export const metadata: Metadata = {
   title: "তথ্য সংশোধন | আরোগদিশা",
@@ -29,16 +30,11 @@ export default async function CorrectionsPage({
     <>
       <section aria-labelledby="corrections-heading" className="bg-muted py-9">
         <div className="container space-y-3">
-          <nav
-            aria-label="ব্রেডক্রাম্ব"
-            className="flex flex-wrap items-center gap-2 text-sm font-medium text-muted-foreground sm:text-base"
-          >
-            <Link href="/" className="rounded-sm hover:text-primary">
-              হোম
-            </Link>
-            <span aria-hidden="true">/</span>
-            <span className="text-foreground">তথ্য সংশোধন</span>
-          </nav>
+          <PageBreadcrumb
+            items={[{ label: "হোম", href: "/" }, { label: "তথ্য সংশোধন" }]}
+            backHref="/"
+            backLabel="হোমে ফিরুন"
+          />
 
           <h1
             id="corrections-heading"
@@ -47,8 +43,8 @@ export default async function CorrectionsPage({
             তথ্য সংশোধনের অনুরোধ
           </h1>
           <p className="text-base text-muted-foreground sm:text-lg">
-            ভুল বা পুরোনো তথ্য, পরীক্ষার মূল্য, ডাক্তারের চেম্বার বা যোগাযোগের
-            সংশোধন উৎসসহ পাঠান।
+            ভুল বা পুরোনো তথ্য, পরীক্ষার মূল্য, ডাক্তারের চেম্বার বা যোগাযোগের সংশোধন
+            উৎসসহ পাঠান।
           </p>
         </div>
       </section>

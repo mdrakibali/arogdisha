@@ -1,0 +1,160 @@
+"use client"
+
+import { useState } from "react"
+import { ShieldCheck, User } from "lucide-react"
+
+import { AdminStatusBadge } from "@/components/shared/admin-status-badge"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@arogdisha/ui/components/ui/alert-dialog"
+import { Button } from "@arogdisha/ui/components/ui/button"
+
+const ADMIN_PERMISSIONS = [
+  "নতুন প্রতিষ্ঠান ও সংশোধনের অনুরোধ অনুমোদন বা বাতিল",
+  "রেটিং ও রিভিউ মডারেশন (ব্যক্তিগত তথ্য বাদ দিয়ে প্রকাশ)",
+  "অভিযোগ ও রিপোর্ট ব্যক্তিগত কিউতে পর্যালোচনা",
+  "সরকারি উৎস (DGHS/DGDA) যাচাই ও অডিট লগ দেখা",
+] as const
+
+export default function AdminProfilePage() {
+  const [sessionMessage, setSessionMessage] = useState<string | null>(null)
+
+  return (
+    <div className="space-y-6">
+      <div className="space-y-1">
+        <h1 className="text-2xl font-bold text-primary sm:text-3xl">
+          আমার অ্যাডমিন প্রোফাইল
+        </h1>
+        <p className="text-sm text-muted-foreground sm:text-base">
+          লগইন করা মডারেটরের পরিচয়, দায়িত্বের সীমা ও সেশন নিয়ন্ত্রণ।
+        </p>
+      </div>
+
+      {sessionMessage ? (
+        <p
+          role="status"
+          className="rounded-lg border border-action/30 bg-accent px-4 py-3 text-sm font-medium text-primary"
+        >
+          {sessionMessage}
+        </p>
+      ) : null}
+
+      <div className="grid gap-6 lg:grid-cols-12">
+        <section
+          aria-labelledby="admin-identity-heading"
+          className="space-y-5 rounded-xl border border-border bg-card p-6 lg:col-span-7"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="flex size-12 items-center justify-center rounded-full bg-accent text-primary">
+                <User className="size-6" aria-hidden="true" />
+              </div>
+              <div>
+                <h2
+                  id="admin-identity-heading"
+                  className="text-xl font-bold text-primary"
+                >
+                  মো. রাকিব আলী
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  rakib@arogdisha.org
+                </p>
+              </div>
+            </div>
+            <AdminStatusBadge status="verified" label="প্রধান মডারেটর (ডেমো)" />
+          </div>
+
+          <dl className="divide-y divide-border border-t border-border">
+            <div className="flex justify-between gap-4 py-3 text-sm">
+              <dt className="text-muted-foreground">দায়িত্বপ্রাপ্ত এলাকা</dt>
+              <dd className="font-semibold text-primary">ঠাকুরগাঁও জেলা</dd>
+            </div>
+            <div className="flex justify-between gap-4 py-3 text-sm">
+              <dt className="text-muted-foreground">প্রবেশ পদ্ধতি</dt>
+              <dd className="font-semibold text-primary">
+                Google Auth (ডেমো সেশন)
+              </dd>
+            </div>
+            <div className="flex justify-between gap-4 py-3 text-sm">
+              <dt className="text-muted-foreground">সর্বশেষ সক্রিয়</dt>
+              <dd className="font-semibold text-primary">১৭ ডিসেম্বর ২০২৬</dd>
+            </div>
+          </dl>
+
+          <AlertDialog>
+            <AlertDialogTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="text-destructive"
+                />
+              }
+            >
+              অ্যাডমিন সেশন শেষ করুন
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle className="text-lg font-bold text-primary">
+                  অ্যাডমিন সেশন শেষ করতে চান?
+                </AlertDialogTitle>
+                <AlertDialogDescription className="text-sm text-muted-foreground sm:text-base">
+                  সেশন শেষ করলে মডারেশন প্যানেল ব্যবহার করতে পুনরায় অনুমোদিত
+                  অ্যাকাউন্ট দিয়ে প্রবেশ করতে হবে।
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>বাতিল করুন</AlertDialogCancel>
+                <AlertDialogAction
+                  variant="destructive"
+                  onClick={() =>
+                    setSessionMessage(
+                      "ডেমো অ্যাডমিন সেশন শেষ করার অনুরোধ সম্পন্ন হয়েছে।",
+                    )
+                  }
+                >
+                  হ্যাঁ, সেশন শেষ করুন
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </section>
+
+        <aside
+          aria-labelledby="admin-permissions-heading"
+          className="space-y-4 rounded-xl border border-border bg-card p-6 lg:col-span-5"
+        >
+          <div className="flex items-center gap-2 text-primary">
+            <ShieldCheck className="size-5 text-action" aria-hidden="true" />
+            <h2
+              id="admin-permissions-heading"
+              className="text-xl font-bold text-primary"
+            >
+              অনুমোদিত ক্ষমতা
+            </h2>
+          </div>
+
+          <ul className="space-y-2.5 text-sm text-muted-foreground">
+            {ADMIN_PERMISSIONS.map((perm) => (
+              <li key={perm} className="flex items-start gap-2">
+                <span
+                  aria-hidden="true"
+                  className="mt-1.5 size-1.5 shrink-0 rounded-full bg-action"
+                />
+                <span>{perm}</span>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      </div>
+    </div>
+  )
+}

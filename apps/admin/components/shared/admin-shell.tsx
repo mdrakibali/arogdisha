@@ -1,0 +1,74 @@
+"use client"
+
+import type { ReactNode } from "react"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { ArrowUpRight } from "lucide-react"
+
+import { AdminNavigation } from "@/components/shared/admin-navigation"
+import { findActiveAdminNavItem } from "@/lib/navigation"
+import { Button } from "@arogdisha/ui/components/ui/button"
+import {
+  SidebarInset,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@arogdisha/ui/components/ui/sidebar"
+
+export function AdminShell({ children }: { readonly children: ReactNode }) {
+  const pathname = usePathname()
+  const activeItem = findActiveAdminNavItem(pathname)
+
+  return (
+    <SidebarProvider defaultOpen>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground"
+      >
+        মূল বিষয়বস্তুতে যান
+      </a>
+      <AdminNavigation pathname={pathname} />
+      <SidebarInset className="min-w-0 bg-muted/40">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border bg-background px-4 sm:px-7">
+          <div className="flex min-w-0 items-center gap-3">
+            <SidebarTrigger
+              aria-label="নেভিগেশন মেনু খুলুন"
+              className="md:hidden"
+            />
+            <div className="flex min-w-0 items-center gap-2 text-sm">
+              <span className="text-muted-foreground">অ্যাডমিন</span>
+              <span className="text-muted-foreground" aria-hidden="true">
+                /
+              </span>
+              <span className="truncate font-semibold text-primary">
+                {activeItem?.label ?? "ওভারভিউ"}
+              </span>
+            </div>
+          </div>
+
+          <Button
+            variant="outline"
+            size="sm"
+            className="gap-1.5 text-primary"
+            render={
+              <Link
+                href="http://127.0.0.1:3000"
+                target="_blank"
+                rel="noopener noreferrer"
+              />
+            }
+          >
+            <span className="hidden sm:inline">ওয়েবসাইট দেখুন</span>
+            <ArrowUpRight className="size-4" aria-hidden="true" />
+          </Button>
+        </header>
+
+        <main
+          id="main-content"
+          className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-8 sm:py-8"
+        >
+          {children}
+        </main>
+      </SidebarInset>
+    </SidebarProvider>
+  )
+}

@@ -6,7 +6,9 @@ import { ClinicProfileHeader } from "@/components/clinics/profile/clinic-profile
 import { ClinicReviewsSection } from "@/components/clinics/profile/clinic-reviews-section"
 import { ClinicSourceSection } from "@/components/clinics/profile/clinic-source-section"
 import { ClinicTestPricesSection } from "@/components/clinics/profile/clinic-test-prices-section"
+import { EntityImageGallery } from "@/components/shared/entity-image-gallery"
 import { CLINIC_DIRECTORY_ITEMS } from "@/mocks/clinic.mock"
+import { getEntityGalleryImages } from "@/mocks/gallery.mock"
 
 interface ClinicDetailPageProps {
   readonly params: Promise<{ slug: string }>
@@ -52,6 +54,13 @@ export default async function ClinicDetailPage({
   return (
     <>
       <ClinicProfileHeader clinic={clinic} />
+      <EntityImageGallery
+        headingId="clinic-gallery-heading"
+        title="প্রতিষ্ঠানের চিত্র"
+        subtitle="পরীক্ষাগার, নমুনা সংগ্রহ ও সেবার পরিবেশ (প্রতীকী ছবি)"
+        images={getEntityGalleryImages("clinic")}
+        muted
+      />
       <ClinicTestPricesSection
         tests={clinic.testPrices}
         isDemo={clinic.isSample}

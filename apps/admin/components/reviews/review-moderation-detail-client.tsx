@@ -1,0 +1,216 @@
+"use client"
+
+import { useActionState, useState } from "react"
+import Link from "next/link"
+import { ArrowLeft, ExternalLink } from "lucide-react"
+
+import {
+  type AdminFormState,
+  submitReviewModerationAction,
+} from "@/actions/admin.action"
+import type { AdminReviewDetail } from "@/types/admin.type"
+import { AdminStatusBadge } from "@/components/shared/admin-status-badge"
+import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
+import { FormInput } from "@arogdisha/ui/components/common/form-input"
+import { FormTextarea } from "@arogdisha/ui/components/common/form-textarea"
+import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
+import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
+import { Button } from "@arogdisha/ui/components/ui/button"
+import { Checkbox } from "@arogdisha/ui/components/ui/checkbox"
+import { Label } from "@arogdisha/ui/components/ui/label"
+
+type ReviewModerationDetailClientProps = {
+  readonly review: AdminReviewDetail
+}
+
+const MODERATION_CHECKS = [
+  { id: "consent", label: "প্রকাশের সম্মতি নিশ্চিত" },
+  { id: "no-phi", label: "কোনো ব্যক্তিগত স্বাস্থ্য তথ্য নেই" },
+  { id: "no-defamation", label: "ভিত্তিহীন ব্যক্তিগত অভিযোগ নেই" },
+  { id: "service-exp", label: "রিভিউটি সেবার অভিজ্ঞতা সম্পর্কিত" },
+] as const
+
+export function ReviewModerationDetailClient({
+  review,
+}: ReviewModerationDetailClientProps) {
+  const initialState: AdminFormState = { status: "idle" }
+  const [state, formAction] = useActionState(
+    submitReviewModerationAction,
+    initialState,
+  )
+  const [checkedIds, setCheckedIds] = useState<string[]>([])
+
+  function toggleCheck(id: string) {
+    setCheckedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    )
+  }
+
+  return (
+    <div className="space-y-6">
+      <PageBreadcrumb
+        items={[
+          { label: "ওভারভিউ", href: "/" },
+          { label: "রেটিং ও রিভিউ", href: "/reviews" },
+          { label: review.id },
+        ]}
+      />
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-bold text-primary sm:text-3xl">
+            মডারেশন বিস্তারিত
+          </h1>
+          <p className="text-sm text-muted-foreground sm:text-base">
+            রিভিউয়ের প্রসঙ্গ পড়ুন, শনাক্তকারী তথ্য বাদ দিন এবং নথিভুক্ত সিদ্ধান্ত নিন।
+          </p>
+        </div>
+
+        <Button
+          variant="outline"
+          size="default"
+          className="gap-1.5 text-primary"
+          render={<Link href="/reviews" />}
+        >
+          <ArrowLeft className="size-4" aria-hidden="true" />
+          <span>সব রিভিউ</span>
+        </Button>
+      </div>
+
+      <form
+        action={formAction}
+        className="grid items-start gap-6 lg:grid-cols-12"
+        noValidate
+      >
+        <div className="space-y-5 rounded-xl border border-border bg-card p-6 lg:col-span-7">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="space-y-1">
+              <h2 className="text-xl font-bold text-primary">{review.title}</h2>
+              <p className="text-sm text-muted-foreground">{review.notice}</p>
+            </div>
+            <AdminStatusBadge
+              status={review.status}
+              label={review.statusLabel}
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-accent/50 px-4 py-3 text-sm">
+            <div>
+              <span className="text-muted-foreground">
+                সংশ্লিষ্ট {review.entityType}:{" "}
+              </span>
+              <span className="font-bold text-primary">
+                {review.targetName}
+              </span>
+            </div>
+            <Link
+              href={review.targetWebUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 font-semibold text-action underline-offset-4 hover:underline"
+            >
+              <span>ওয়েবসাইটে প্রোফাইল দেখুন</span>
+              <ExternalLink className="size-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="space-y-2 rounded-lg border border-border bg-muted/50 p-4">
+            <p className="text-lg font-bold text-primary">
+              রেটিং: {review.ratingLabel}
+            </p>
+            <p className="text-base text-foreground">{review.rawComment}</p>
+          </div>
+
+          <FormTextarea
+            id="redacted-text"
+            name="redactedText"
+            label="ব্যক্তিগত তথ্য বাদ দিয়ে প্রকাশিতব্য টেক্সট"
+            required
+            rows={3}
+            defaultValue={review.redactedText}
+            placeholder="ব্যক্তিগত শনাক্তকারী তথ্য ছাড়া রিভিউ টেক্সট"
+            error={state.errors?.redactedText}
+          />
+
+          <FormInput
+            id="entity-chamber"
+            name="entityAndChamber"
+            label="নির্বাচিত প্রতিষ্ঠান / ডাক্তার ও চেম্বার"
+            readOnly
+            defaultValue={review.entityAndChamber}
+          />
+        </div>
+
+        <aside className="space-y-4 rounded-xl border border-border bg-card p-6 lg:col-span-5">
+          <div className="space-y-1">
+            <h2 className="text-xl font-bold text-primary">সিদ্ধান্ত</h2>
+            <p className="text-sm text-muted-foreground">
+              প্রকাশ করলে তা মোট রেটিংয়ে প্রভাব ফেলবে।
+            </p>
+          </div>
+
+          {state.status !== "idle" && state.message ? (
+            <FormAlert
+              variant={state.status === "success" ? "success" : "error"}
+              message={state.message}
+            />
+          ) : null}
+
+          <div className="space-y-3 border-y border-border py-4">
+            {MODERATION_CHECKS.map((item) => (
+              <div key={item.id} className="flex items-start gap-2.5">
+                <Checkbox
+                  id={`mod-${item.id}`}
+                  checked={checkedIds.includes(item.id)}
+                  onCheckedChange={() => toggleCheck(item.id)}
+                />
+                <Label
+                  htmlFor={`mod-${item.id}`}
+                  className="cursor-pointer text-sm leading-snug text-foreground"
+                >
+                  {item.label}
+                </Label>
+              </div>
+            ))}
+          </div>
+
+          <FormTextarea
+            id="moderation-reason"
+            name="moderationReason"
+            label="মডারেশনের কারণ (আবশ্যক)"
+            required
+            rows={3}
+            placeholder="সিদ্ধান্তের কারণ লিখুন"
+            error={state.errors?.moderationReason}
+          />
+
+          <div className="flex flex-col gap-2.5">
+            <SubmitButton
+              name="decision"
+              value="approve"
+              className="w-full"
+              label="অনুমোদন ও প্রকাশ করুন"
+              pendingLabel="প্রকাশ হচ্ছে..."
+            />
+            <SubmitButton
+              name="decision"
+              value="changes"
+              variant="outline"
+              className="w-full text-primary"
+              label="সংশোধন চান"
+              pendingLabel="পাঠানো হচ্ছে..."
+            />
+            <SubmitButton
+              name="decision"
+              value="reject"
+              variant="destructive"
+              className="w-full"
+              label="বাতিল / ব্যক্তিগত রাখুন"
+              pendingLabel="সংরক্ষণ হচ্ছে..."
+            />
+          </div>
+        </aside>
+      </form>
+    </div>
+  )
+}

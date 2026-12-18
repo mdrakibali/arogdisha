@@ -38,7 +38,7 @@ export const CONTRIBUTE_CATEGORIES: readonly ContributeCategoryItem[] = [
     id: "correction",
     title: "তথ্য সংশোধন",
     description: "ভুল তথ্যের সংশোধন প্রস্তাব",
-    href: "/complaint-guidance",
+    href: "/corrections",
   },
 ] as const
 

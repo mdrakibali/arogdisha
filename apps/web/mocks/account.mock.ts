@@ -1,5 +1,4 @@
 import type {
-  AccountComplaintItem,
   AccountContributionItem,
   AccountNavId,
   AccountReviewItem,
@@ -17,7 +16,6 @@ export const ACCOUNT_NAV_ITEMS: readonly {
     label: "আমার যোগ করা তথ্য",
     href: "/account/contributions",
   },
-  { id: "complaints", label: "আমার অভিযোগ", href: "/account/complaints" },
   { id: "settings", label: "অ্যাকাউন্ট সেটিংস", href: "/account/settings" },
 ] as const
 
@@ -70,17 +68,6 @@ export const DEMO_ACCOUNT_CONTRIBUTIONS: readonly AccountContributionItem[] = [
     previousValue: "প্রকাশিত নয় (সরাসরি ফোনে নিশ্চিত করুন)",
     proposedValue: "সকাল ৮টা – রাত ১০টা (জরুরি সেবা ২৪ ঘণ্টা)",
     note: "প্রতিষ্ঠানের নোটিশ বোর্ডের তথ্যের ভিত্তিতে পাঠানো হয়েছে।",
-  },
-] as const
-
-export const DEMO_ACCOUNT_COMPLAINTS: readonly AccountComplaintItem[] = [
-  {
-    id: "comp-1",
-    title: "সেবা নেওয়ার সময় অপেক্ষার অভিজ্ঞতা",
-    status: "pending",
-    statusLabel: "পর্যালোচনাধীন",
-    note: "প্রদর্শনী নমুনা · কোনো বাস্তব অভিযোগ নয়",
-    visibilityNote: "প্রকাশের অবস্থা: নাম ছাড়া প্রকাশ · প্রকাশ এখনো হয়নি",
   },
 ] as const
 

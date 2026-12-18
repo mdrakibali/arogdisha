@@ -67,13 +67,25 @@ export function DoctorProfileHeader({ doctor }: DoctorProfileHeaderProps) {
               {doctor.degrees}
             </p>
             <p className="text-base text-foreground">{doctor.workplace}</p>
-            <div className="pt-1">
+            <div className="flex flex-wrap gap-3 pt-1">
               <Button
                 variant="action"
                 size="lg"
                 render={<Link href="#chambers" />}
               >
                 চেম্বারের তথ্য দেখুন
+              </Button>
+              <Button
+                variant="outline"
+                size="lg"
+                className="bg-background text-primary"
+                render={
+                  <Link
+                    href={`/corrections?type=doctor&slug=${encodeURIComponent(doctor.slug)}&name=${encodeURIComponent(doctor.name)}`}
+                  />
+                }
+              >
+                তথ্য সম্পাদনা / সংশোধন প্রস্তাব
               </Button>
             </div>
           </div>

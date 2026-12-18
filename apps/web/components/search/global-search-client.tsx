@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react"
 import Link from "next/link"
-import { cn } from "cn"
 
 import { DirectorySearch } from "@/components/shared/directory-search"
 import { SEARCH_AREA_OPTIONS, SEARCH_CATEGORY_TABS } from "@/mocks/search.mock"
@@ -11,6 +10,7 @@ import type {
   GlobalSearchResultItem,
 } from "@/types/search.type"
 import { Button } from "@arogdisha/ui/components/ui/button"
+import { Tabs, TabsList, TabsTrigger } from "@arogdisha/ui/components/ui/tabs"
 
 type GlobalSearchClientProps = {
   readonly items: readonly GlobalSearchResultItem[]
@@ -84,32 +84,28 @@ export function GlobalSearchClient({
 
       <section aria-labelledby="search-results-heading" className="py-10">
         <div className="container space-y-6">
-          <div
-            role="tablist"
-            aria-label="সেবার ধরন অনুযায়ী ফিল্টার"
-            className="flex flex-wrap items-center gap-3"
+          <Tabs
+            value={activeCategory}
+            onValueChange={(value) => {
+              const matched = SEARCH_CATEGORY_TABS.find((t) => t.id === value)
+              if (matched) setActiveCategory(matched.id)
+            }}
           >
-            {SEARCH_CATEGORY_TABS.map((tab) => {
-              const isSelected = activeCategory === tab.id
-              return (
-                <button
+            <TabsList
+              aria-label="সেবার ধরন অনুযায়ী ফিল্টার"
+              className="flex h-auto flex-wrap gap-1.5 bg-transparent p-0"
+            >
+              {SEARCH_CATEGORY_TABS.map((tab) => (
+                <TabsTrigger
                   key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  onClick={() => setActiveCategory(tab.id)}
-                  className={cn(
-                    "min-h-9 min-w-[110px] cursor-pointer rounded-md px-3 py-1.5 text-center text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring sm:min-w-[136px]",
-                    isSelected
-                      ? "bg-accent text-primary"
-                      : "bg-background text-primary hover:bg-muted",
-                  )}
+                  value={tab.id}
+                  className="min-h-11 min-w-[110px] px-3 sm:min-w-[136px]"
                 >
                   {tab.label}
-                </button>
-              )
-            })}
-          </div>
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
 
           <div className="space-y-1.5">
             <h2

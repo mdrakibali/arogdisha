@@ -5,11 +5,13 @@ import { BloodBankDetailHero } from "@/components/blood-banks/detail/blood-bank-
 import { BloodBankDetailIntro } from "@/components/blood-banks/detail/blood-bank-detail-intro"
 import { BloodBankInfoPanel } from "@/components/blood-banks/detail/blood-bank-info-panel"
 import { BloodBankServicesSection } from "@/components/blood-banks/detail/blood-bank-services-section"
+import { EntityImageGallery } from "@/components/shared/entity-image-gallery"
 import { PublicReviewsSection } from "@/components/shared/public-reviews-section"
 import {
   BLOOD_BANK_DETAIL_PROFILES,
   findBloodBankBySlug,
 } from "@/mocks/blood-bank.mock"
+import { getEntityGalleryImages } from "@/mocks/gallery.mock"
 
 interface BloodBankDetailPageProps {
   readonly params: Promise<{ slug: string }>
@@ -64,6 +66,13 @@ export default async function BloodBankDetailPage({
       <BloodBankDetailIntro name={profile.name} />
       <BloodBankDetailHero />
       <BloodBankInfoPanel profile={profile} />
+      <EntityImageGallery
+        headingId="blood-bank-gallery-heading"
+        title="ব্লাড ব্যাংকের চিত্র"
+        subtitle="রক্ত স্ক্রিনিং ল্যাব, সংরক্ষণ ইউনিট ও দাতা সেবা কক্ষ (প্রতীকী ছবি)"
+        images={getEntityGalleryImages("blood-bank")}
+        muted
+      />
       <BloodBankServicesSection
         services={profile.services}
         termsAndConditions={profile.termsAndConditions}

@@ -1,4 +1,4 @@
-import Link from "next/link"
+import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
 
 type PharmacyDetailIntroProps = {
   readonly name: string
@@ -11,20 +11,15 @@ export function PharmacyDetailIntro({ name }: PharmacyDetailIntroProps) {
       className="bg-muted py-9"
     >
       <div className="container space-y-3">
-        <nav
-          aria-label="ব্রেডক্রাম্ব"
-          className="flex flex-wrap items-center gap-2 text-sm font-medium text-muted-foreground sm:text-base"
-        >
-          <Link href="/" className="rounded-sm hover:text-primary">
-            হোম
-          </Link>
-          <span aria-hidden="true">/</span>
-          <Link href="/pharmacies" className="rounded-sm hover:text-primary">
-            ফার্মেসি
-          </Link>
-          <span aria-hidden="true">/</span>
-          <span className="text-foreground">ফার্মেসির তথ্য</span>
-        </nav>
+        <PageBreadcrumb
+          items={[
+            { label: "হোম", href: "/" },
+            { label: "ফার্মেসি", href: "/pharmacies" },
+            { label: "ফার্মেসির তথ্য" },
+          ]}
+          backHref="/pharmacies"
+          backLabel="সব ফার্মেসি"
+        />
 
         <h1
           id="pharmacy-detail-heading"

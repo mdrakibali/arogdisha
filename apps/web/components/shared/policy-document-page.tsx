@@ -1,5 +1,7 @@
 import Link from "next/link"
 
+import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
+
 export interface PolicySectionItem {
   readonly id: string
   readonly title: string
@@ -27,16 +29,11 @@ export function PolicyDocumentPage({
     <>
       <section aria-labelledby={headingId} className="bg-muted py-9">
         <div className="container space-y-3">
-          <nav
-            aria-label="ব্রেডক্রাম্ব"
-            className="flex flex-wrap items-center gap-2 text-sm font-medium text-muted-foreground sm:text-base"
-          >
-            <Link href="/" className="rounded-sm hover:text-primary">
-              হোম
-            </Link>
-            <span aria-hidden="true">/</span>
-            <span className="text-foreground">{breadcrumbLabel}</span>
-          </nav>
+          <PageBreadcrumb
+            items={[{ label: "হোম", href: "/" }, { label: breadcrumbLabel }]}
+            backHref="/"
+            backLabel="হোমে ফিরুন"
+          />
 
           <h1
             id={headingId}

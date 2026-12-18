@@ -43,7 +43,7 @@ export function NavbarMobileDrawer({
         render={
           <Button
             variant="outline"
-            size="icon-sm"
+            size="icon"
             className="lg:hidden"
             aria-label="নেভিগেশন মেনু খুলুন"
           />
@@ -59,7 +59,7 @@ export function NavbarMobileDrawer({
           </SheetTitle>
           <SheetClose
             render={
-              <Button variant="ghost" size="icon-sm" aria-label="মেনু বন্ধ করুন" />
+              <Button variant="ghost" size="icon" aria-label="মেনু বন্ধ করুন" />
             }
           >
             <X className="size-5" aria-hidden="true" />
@@ -91,19 +91,6 @@ export function NavbarMobileDrawer({
 
           <div className="border-t border-border pt-4">
             <Link
-              href="/complaints"
-              aria-current={isRouteActive(pathname, "/complaints") ? "page" : undefined}
-              onClick={() => onOpenChange(false)}
-              className={cn(
-                "block rounded-lg px-3 py-2.5 text-base font-medium transition-colors",
-                isRouteActive(pathname, "/complaints")
-                  ? "bg-accent font-semibold text-primary"
-                  : "text-foreground hover:bg-muted hover:text-primary",
-              )}
-            >
-              অভিযোগ
-            </Link>
-            <Link
               href="/contribute"
               onClick={() => onOpenChange(false)}
               className="block rounded-lg px-3 py-2.5 text-base font-semibold text-action transition-colors hover:bg-muted"
@@ -119,10 +106,7 @@ export function NavbarMobileDrawer({
                   variant="action"
                   className="w-full"
                   render={
-                    <Link
-                      href="/account"
-                      onClick={() => onOpenChange(false)}
-                    />
+                    <Link href="/account" onClick={() => onOpenChange(false)} />
                   }
                 >
                   আমার অ্যাকাউন্ট ({user.name})

@@ -90,7 +90,7 @@ export function ReviewSubmissionForm({ onClose }: ReviewSubmissionFormProps) {
                     onMouseEnter={() => setHoveredRating(starValue)}
                     onMouseLeave={() => setHoveredRating(0)}
                     onClick={() => setRating(starValue)}
-                    className="rounded-md p-1 text-chart-4 transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md p-1.5 text-chart-4 transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
                   >
                     <Star
                       className={`size-7 ${isFilled ? "fill-current" : ""}`}

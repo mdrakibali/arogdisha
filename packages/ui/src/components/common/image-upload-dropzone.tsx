@@ -1,0 +1,216 @@
+"use client"
+
+import { useRef, useState, type DragEvent } from "react"
+import { ImagePlus, X } from "lucide-react"
+
+import { cn } from "cn"
+import { Button } from "../ui/button"
+import { Field, FieldDescription, FieldError, FieldLabel } from "../ui/field"
+
+export type ImageUploadDropzoneProps = {
+  readonly id: string
+  readonly name: string
+  readonly label: string
+  readonly hint?: string
+  readonly error?: string | readonly string[]
+  readonly required?: boolean
+  readonly multiple?: boolean
+  readonly maxFiles?: number
+}
+
+interface PreviewEntry {
+  readonly id: string
+  readonly name: string
+  readonly url: string
+}
+
+const MAX_SIZE_BYTES = 5 * 1024 * 1024
+const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"]
+
+export function ImageUploadDropzone({
+  id,
+  name,
+  label,
+  hint = "PNG, JPG বা WebP (প্রতিটি সর্বোচ্চ ৫ MB)",
+  error,
+  required = false,
+  multiple = false,
+  maxFiles = 5,
+}: ImageUploadDropzoneProps) {
+  const inputRef = useRef<HTMLInputElement>(null)
+  const [isDragging, setIsDragging] = useState(false)
+  const [previews, setPreviews] = useState<readonly PreviewEntry[]>([])
+  const [localError, setLocalError] = useState<string | null>(null)
+
+  const resolvedError =
+    localError ?? (Array.isArray(error) ? error[0] : error) ?? undefined
+  const limit = multiple ? maxFiles : 1
+
+  function handleFiles(fileList: FileList | null) {
+    if (!fileList || fileList.length === 0) return
+
+    const nextEntries: PreviewEntry[] = []
+    for (const file of Array.from(fileList)) {
+      if (!ACCEPTED_TYPES.includes(file.type)) {
+        setLocalError("শুধুমাত্র JPG, PNG বা WebP ছবি আপলোড করা যাবে।")
+        return
+      }
+      if (file.size > MAX_SIZE_BYTES) {
+        setLocalError("প্রতিটি ছবির আকার সর্বোচ্চ ৫ MB হতে পারবে।")
+        return
+      }
+      nextEntries.push({
+        id: `${file.name}-${file.size}-${Math.random().toString(36).slice(2)}`,
+        name: file.name,
+        url: URL.createObjectURL(file),
+      })
+    }
+
+    setLocalError(null)
+    setPreviews((prev) => {
+      if (!multiple) {
+        for (const old of prev) URL.revokeObjectURL(old.url)
+        return nextEntries.slice(0, 1)
+      }
+      const combined = [...prev, ...nextEntries]
+      if (combined.length > limit) {
+        setLocalError(`সর্বোচ্চ ${limit}টি ছবি সংযুক্ত করা যাবে।`)
+      }
+      return combined.slice(0, limit)
+    })
+  }
+
+  function removeItem(targetId: string) {
+    setLocalError(null)
+    setPreviews((prev) => {
+      const target = prev.find((item) => item.id === targetId)
+      if (target) URL.revokeObjectURL(target.url)
+      return prev.filter((item) => item.id !== targetId)
+    })
+    if (inputRef.current && previews.length <= 1) {
+      inputRef.current.value = ""
+    }
+  }
+
+  function handleDrop(event: DragEvent<HTMLDivElement>) {
+    event.preventDefault()
+    setIsDragging(false)
+    if (event.dataTransfer.files?.length) {
+      handleFiles(event.dataTransfer.files)
+    }
+  }
+
+  return (
+    <Field data-invalid={resolvedError ? "true" : undefined}>
+      <FieldLabel htmlFor={id}>
+        <span>{label}</span>
+        {required ? (
+          <span className="text-destructive" aria-hidden="true">
+            *
+          </span>
+        ) : null}
+      </FieldLabel>
+
+      <input
+        ref={inputRef}
+        id={id}
+        name={name}
+        type="file"
+        multiple={multiple}
+        accept="image/jpeg,image/png,image/webp"
+        onChange={(event) => handleFiles(event.target.files)}
+        className="sr-only"
+      />
+
+      {previews.length > 0 ? (
+        <div className="space-y-3">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {previews.map((item) => (
+              <div
+                key={item.id}
+                className="flex items-center justify-between gap-2.5 rounded-xl border border-border bg-muted/40 p-2.5"
+              >
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <img
+                    src={item.url}
+                    alt={item.name}
+                    className="size-12 shrink-0 rounded-lg border border-border object-cover"
+                  />
+                  <p className="truncate text-xs font-medium text-foreground sm:text-sm">
+                    {item.name}
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={() => removeItem(item.id)}
+                  aria-label={`${item.name} সরান`}
+                  className="shrink-0 text-destructive hover:text-destructive"
+                >
+                  <X className="size-4" aria-hidden="true" />
+                </Button>
+              </div>
+            ))}
+          </div>
+
+          {multiple && previews.length < limit ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="gap-1.5 text-primary"
+              onClick={() => inputRef.current?.click()}
+            >
+              <ImagePlus className="size-4" aria-hidden="true" />
+              <span>
+                আরও ছবি যোগ করুন ({previews.length}/{limit})
+              </span>
+            </Button>
+          ) : null}
+        </div>
+      ) : (
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => inputRef.current?.click()}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault()
+              inputRef.current?.click()
+            }
+          }}
+          onDragOver={(event) => {
+            event.preventDefault()
+            setIsDragging(true)
+          }}
+          onDragLeave={() => setIsDragging(false)}
+          onDrop={handleDrop}
+          className={cn(
+            "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed px-4 py-6 text-center transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring",
+            isDragging
+              ? "border-action bg-accent/60"
+              : "border-border bg-muted/30 hover:border-action/60 hover:bg-muted/60",
+          )}
+        >
+          <ImagePlus className="size-7 text-action" aria-hidden="true" />
+          <div className="space-y-0.5">
+            <p className="text-sm font-semibold text-primary sm:text-base">
+              {multiple
+                ? "একাধিক ছবি টেনে এনে ছাড়ুন অথবা ব্রাউজ করুন"
+                : "ছবি টেনে এনে ছাড়ুন অথবা ব্রাউজ করুন"}
+            </p>
+            <p className="text-xs text-muted-foreground sm:text-sm">{hint}</p>
+          </div>
+        </div>
+      )}
+
+      {hint && !resolvedError && previews.length === 0 ? (
+        <FieldDescription className="sr-only">{hint}</FieldDescription>
+      ) : null}
+      {resolvedError ? (
+        <FieldError aria-live="polite">{resolvedError}</FieldError>
+      ) : null}
+    </Field>
+  )
+}

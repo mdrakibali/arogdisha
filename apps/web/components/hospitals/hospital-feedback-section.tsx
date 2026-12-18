@@ -22,58 +22,36 @@ export function HospitalFeedbackSection({
             id="hospital-feedback-heading"
             className="text-2xl font-bold text-primary sm:text-3xl"
           >
-            মতামত ও তথ্য সংশোধন
+            তথ্য সংশোধন ও উৎস
           </h2>
           <p className="text-base text-muted-foreground sm:text-lg">
-            আপনার অভিজ্ঞতা বা তথ্যের ভুল সম্পর্কে জানাতে Google দিয়ে প্রবেশ করুন।
+            প্রকাশিত তথ্যে কোনো ভুল বা পরিবর্তন থাকলে Google দিয়ে প্রবেশ করে সংশোধনের
+            অনুরোধ জানান।
           </p>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-2">
-          <div className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-background p-5">
-            <div className="space-y-2">
-              <h3 className="text-xl font-semibold text-primary sm:text-2xl">
-                সেবার অভিজ্ঞতা জানান
-              </h3>
-              <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-                ব্যক্তিগত চিকিৎসা তথ্য বা যাচাইহীন অভিযোগ প্রকাশ করবেন না। প্রাথমিক
-                পর্যায়ে মতামত ব্যক্তিগতভাবে পর্যালোচনা করা হবে।
-              </p>
-            </div>
-            <div>
-              <Button
-                variant="action"
-                size="lg"
-                render={<Link href="/complaints" />}
-              >
-                মতামত দিন
-              </Button>
-            </div>
+        <div className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-background p-5 sm:flex-row sm:items-center">
+          <div className="space-y-1.5">
+            <h3 className="text-xl font-semibold text-primary sm:text-2xl">
+              ভুল তথ্য সংশোধন করুন
+            </h3>
+            <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+              প্রকাশিত তথ্যের উৎস বা সংশোধনের প্রমাণসহ অনুরোধ পাঠান।
+            </p>
           </div>
-
-          <div className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-background p-5">
-            <div className="space-y-2">
-              <h3 className="text-xl font-semibold text-primary sm:text-2xl">
-                ভুল তথ্য সংশোধন করুন
-              </h3>
-              <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-                প্রকাশিত তথ্যের উৎস বা সংশোধনের প্রমাণসহ অনুরোধ পাঠান।
-              </p>
-            </div>
-            <div>
-              <Button
-                variant="outline"
-                size="lg"
-                className="text-primary"
-                render={
-                  <Link
-                    href={`/corrections?type=hospital&name=${encodeURIComponent(hospital.name)}`}
-                  />
-                }
-              >
-                সংশোধনের অনুরোধ
-              </Button>
-            </div>
+          <div className="shrink-0">
+            <Button
+              variant="outline"
+              size="lg"
+              className="text-primary"
+              render={
+                <Link
+                  href={`/corrections?type=hospital&name=${encodeURIComponent(hospital.name)}`}
+                />
+              }
+            >
+              সংশোধনের অনুরোধ
+            </Button>
           </div>
         </div>
 

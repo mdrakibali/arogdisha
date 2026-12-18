@@ -5,7 +5,9 @@ import { DoctorChambersSection } from "@/components/doctors/profile/doctor-chamb
 import { DoctorProfileHeader } from "@/components/doctors/profile/doctor-profile-header"
 import { DoctorQualificationsSection } from "@/components/doctors/profile/doctor-qualifications-section"
 import { DoctorReviewsSection } from "@/components/doctors/profile/doctor-reviews-section"
+import { EntityImageGallery } from "@/components/shared/entity-image-gallery"
 import { DOCTOR_PROFILES } from "@/mocks/doctor.mock"
+import { getEntityGalleryImages } from "@/mocks/gallery.mock"
 
 interface DoctorProfilePageProps {
   readonly params: Promise<{ readonly slug: string }>
@@ -37,7 +39,18 @@ export default async function DoctorProfilePage({
     <>
       <DoctorProfileHeader doctor={doctor} />
       <DoctorQualificationsSection doctor={doctor} />
-      <DoctorChambersSection chambers={doctor.chambers} />
+      <DoctorChambersSection
+        chambers={doctor.chambers}
+        doctorSlug={doctor.slug}
+        doctorName={doctor.name}
+      />
+      <EntityImageGallery
+        headingId="doctor-gallery-heading"
+        title="চেম্বার ও পরামর্শ পরিবেশ"
+        subtitle="চিকিৎসকের চেম্বার ও সেবা পরিবেশের প্রতীকী ছবি"
+        images={getEntityGalleryImages("doctor")}
+        muted
+      />
       <DoctorReviewsSection
         defaultReviews={doctor.defaultReviews}
         demoReviews={doctor.demoReviews}

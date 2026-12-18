@@ -97,6 +97,14 @@ export function HospitalIdentitySection({
               >
                 হাসপাতাল গাইড
               </Button>
+              <LinkButton
+                href={`/corrections?type=hospital&name=${encodeURIComponent(hospital.name)}`}
+                variant="outline"
+                size="lg"
+                className="text-primary"
+              >
+                তথ্য সম্পাদনা / সংশোধন প্রস্তাব
+              </LinkButton>
             </div>
           </div>
 

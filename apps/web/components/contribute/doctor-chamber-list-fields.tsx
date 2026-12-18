@@ -1,5 +1,6 @@
 "use client"
 
+import { ImageUploadDropzone } from "@/components/shared/image-upload-dropzone"
 import { toggleFilterValue } from "@/lib/filter-utils"
 import {
   CHAMBER_FACILITY_OPTIONS,
@@ -146,6 +147,15 @@ export function DoctorChamberListFields({
               onUpdate(chamber.id, { effectiveNote: event.target.value })
             }
             placeholder="নোটিশ বা অফিশিয়াল লিংক"
+          />
+
+          <ImageUploadDropzone
+            id={`${chamber.id}-photos`}
+            name={`chambers[${index}].photos`}
+            label="এই চেম্বারের ছবি (ঐচ্ছিক, একাধিক)"
+            hint="চেম্বারের সাইনবোর্ড বা ভেতরের পরিবেশের একাধিক ছবি (সর্বোচ্চ ৪টি)"
+            multiple
+            maxFiles={4}
           />
         </div>
       ))}

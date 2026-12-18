@@ -28,6 +28,8 @@ export interface DoctorDirectoryItem {
   readonly hasChamberInfo: boolean
   readonly hasPublishedSchedule: boolean
   readonly isVerifiedProfile: boolean
+  readonly imageSrc?: string
+  readonly imageAlt?: string
 }
 
 export interface DoctorChamberSchedule {
