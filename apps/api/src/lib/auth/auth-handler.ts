@@ -1,6 +1,7 @@
 import type { Context } from "hono"
 
 import { createDatabaseConnection } from "../../db"
+import { enforceRateLimit } from "../../middleware/rate-limit"
 import type { AppContext } from "../../types/env"
 import { AUTH_BASE_PATH, createAuth } from "./auth"
 import { resolveBetterAuthSession } from "./authenticated-session"
@@ -28,6 +29,11 @@ export async function handleAuth(c: Context<AppContext>) {
     )
   }
   const path = c.req.path.slice(AUTH_BASE_PATH.length)
+  if (c.req.method !== "GET" || sessionPaths.has(path)) {
+    await enforceRateLimit(c, "auth")
+  } else {
+    await enforceRateLimit(c, "directory")
+  }
   const conn = await createDatabaseConnection(c.env)
   try {
     const auth = createAuth(c.env, conn.db)

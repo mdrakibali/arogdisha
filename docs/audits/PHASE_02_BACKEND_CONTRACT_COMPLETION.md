@@ -84,4 +84,41 @@ The implementation and policy follow-up were pushed without force at `63d60f7`. 
 
 **API integration readiness** `READY` for the approved Phase 02 backend scope. The existing hospital editor supports visitor-step media references with purpose validation. Public galleries, generalized restore screens, historical dashboard charts, and UI form mappings remain deferred to their separately approved scope. The owner controls when frontend integration starts.
 
-**Production deployment readiness** `NOT_READY`. The Worker configuration reuses Hyperdrive and R2 bindings across environments. Separate those resources, configure and validate staging Google OAuth, same-site cookies, CORS and edge abuse controls, and verify shared migration rollout, sample exclusion and pilot healthcare provenance before production. No shared infrastructure was accessed or changed.
+**Production deployment readiness at consolidation** `NOT_READY`. At that checkpoint the Worker configuration reused Hyperdrive and R2 bindings across environments. The hardening checkpoint below records the current bindings and remaining deployment gates.
+
+## Pre-integration hardening checkpoint
+
+The baseline was clean `develop` at `fc85be4`. The work is on `fix/pre-integration-backend-hardening`. Existing Better Auth cookie and bearer sessions, JWT key rotation and live-session verification, RBAC, moderation audits, community write limits, full migration history and health endpoints remain in use. Complaints remain outside the approved API scope.
+
+- Added Cloudflare native directory, search, auth, community, upload, Admin and mobile rate policies. Verified identity keys and kept the PostgreSQL community budget for cross-location enforcement. Added request validation, no-store HTTP responses, production HTTPS HSTS, nonce-based documentation CSP, and secret-safe structured metrics.
+- Added KV caching for only bounded public catalog reads, with expiry and Admin catalog invalidation. Directory profiles, prices, schedules, emergency contacts, and homepage statistics remain live reads. Query replay, lookup failures, authenticated requests and private responses are handled as described in [backend security](../backend/SECURITY.md#worker-caching).
+- Added a verified HTTPS native app-link handoff with a fresh Google browser session, an expiring and atomic PKCE exchange, rotating hashed refresh credentials, and live-session revocation. Local PostgreSQL testing covers concurrent redemption and replay. Activation and end-to-end Google and device verification remain separate. [Mobile authentication](../backend/MOBILE_AUTHENTICATION.md).
+- Added server-side Turnstile checks when configured, plus bounded multipart validation, rejection of common private image metadata, private bucket safeguards and database-first file deletion. A deleted orphan object can require manual reconciliation after an R2 failure. The [edge and media guidance](../backend/SECURITY.md#authentication-abuse-and-media) records the limitations.
+- Hospital fees, contacts, departments, services and doctor lists now avoid loading the profile and visitor guide to find the hospital. A regression assertion measures the fee path at two SQL calls instead of four. Database connection and query deadlines are explicit. No speculative index, schema change, queue, Cron or Durable Object was added.
+
+### Cloudflare inventory and actions
+
+Wrangler 4.176.0 accepted `whoami`, `kv namespace list`, `r2 bucket list`, `hyperdrive list`, and `queues list`. The account was authenticated. There was no Arogdisha cache namespace. Created `AROGDISHA_CACHE_DEV` using `wrangler kv namespace create` and wired it as development `CACHE`. Found the existing Arogdisha R2 bucket and Hyperdrive. The original bucket and database binding were shared in configuration. Staging and production no longer point to them implicitly. The local Hyperdrive override was exercised against disposable PostgreSQL. The work created no R2 bucket, Hyperdrive configuration, queue or deployed Worker. Live WAF, zone settings, shared database and deployed secrets were not changed.
+
+Separate staging and production cache, database and media bindings remain approval and provisioning gates. The [environment guide](../backend/ENVIRONMENT_VARIABLES.md#owner-approved-staging-and-production-provisioning) gives the proposed commands. Hyperdrive SQL caching must be disabled for both environments so role, session and emergency reads remain authoritative. Cloudflare plan-dependent edge settings and live observability are unverified.
+
+### Hardening verification
+
+| Check | Observed result |
+|---|---|
+| `npm test -- --force` | All six workspace tasks passed uncached. API 174, contracts 11, typed client 16, UI 5, utilities 3, mock API 1. The 13 opt-in PostgreSQL tests ran separately. Includes OpenAPI, authentication, governance, validation, media, rate-limit, cache and Turnstile regressions. |
+| Isolated `npm test -w @arogdisha/api -- --silent=true tests/postgres-integrity.test.ts` | All 13 passed, including the migration chain, live-session revocation, PKCE binding, concurrent single-use exchange and refresh rotation. |
+| Root lint, typecheck, format and migration validation | Eight uncached lint tasks and eight uncached workspace type checks passed. Root config type check, `npm run format:check`, `npm run db:check -w @arogdisha/api`, and whitespace checks passed. |
+| `npm run build --workspace=apps/web`, `--workspace=apps/admin`, `--workspace=apps/api` and forced root build | Passed. Wrangler bundled the API in dry-run mode. Shared workspaces have no separate build scripts. |
+| Wrangler 4.176.0 types and environment dry runs | `wrangler types` generated binding types to a temporary file. Staging and production dry-run bundles passed. The missing live environment bindings are intentional blockers until isolated resources are available. |
+| Loopback Worker smoke test | A local Hyperdrive connection-string override pointed at disposable PostgreSQL. Liveness, readiness, real KV miss/fill/hit, credentialed CORS preflight, documentation CSP and disabled mobile configuration passed. Direct loopback without the Wrangler override failed readiness. |
+
+The first modified media test used an unavailable Node fixture decoding helper. It was corrected to a supported decoder and the focused and monorepo suites passed with the original validation expectations and the new media controls. No migrations were applied outside isolated PostgreSQL and no Worker was deployed.
+
+### Current readiness
+
+| Gate | Status | Remaining evidence |
+|---|---|---|
+| Frontend API integration | NOT_READY for staging | Isolated staging bindings and credentials, and a real credentialed browser handshake using the approved same-site origins. The local API and contracts are available for validation. |
+| Mobile authentication | NOT_READY end to end | Verified app-link assets and production app identity, live Google OAuth callback, and native device storage and lifecycle checks. |
+| Production deployment | NOT_READY | Separate bindings, cache-disabled Hyperdrive, private R2, secrets, dashboard settings, live monitoring, and the existing migration and healthcare data rollout gates. |

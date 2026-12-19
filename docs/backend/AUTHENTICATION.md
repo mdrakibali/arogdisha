@@ -4,7 +4,7 @@
 - **Installed server:** `better-auth@1.7.30` on Hono / Cloudflare Workers. Protocol responses from `/api/auth/*` stay unwrapped.
 - **Provider:** Better Auth (`better-auth@^1.7.30`) with Drizzle PostgreSQL adapter & **Google OAuth**.
 - **Base Path:** `/api/auth/*` (protocol passthrough — preserves `Set-Cookie` and OAuth redirects).
-- **Google Callback URL:** `<BETTER_AUTH_URL>/api/auth/callback/google` (e.g., `http://127.0.0.1:8787/api/auth/callback/google` locally).
+- **Google Callback URLs:** `http://localhost:8787/api/auth/callback/google`, `http://127.0.0.1:8787/api/auth/callback/google`, and `https://api.arogdisha.app/api/auth/callback/google`. Select one local hostname per flow and use it for all three development origins. Add the staging callback for its owner-confirmed API hostname.
 
 ---
 
@@ -23,7 +23,7 @@ sequenceDiagram
     API->>G: Redirect with OAuth state & minimal scopes (openid email profile)
     G-->>U: Consent & Google Login
     G->>API: GET /api/auth/callback/google?code=...&state=...
-    API->>DB: Create/Link user (databaseHook forces role=USER, status=ACTIVE) & session
+    API->>DB: Create or find verified Google user and issue session
     API-->>FE: Set-Cookie (HttpOnly, SameSite=Lax, Secure in prod) + Safe Redirect
 ```
 
@@ -37,6 +37,7 @@ sequenceDiagram
 - **JWT:** `GET /api/auth/token` issues a 300-second ES256 JWT (`iss` = API origin, `aud` = `<origin>/api/v1`, `sub` = user id, `sid` = session id). `GET /api/auth/jwks` publishes public keys only. Application routes verify the signature, issuer, audience, lifetime, not-before, signing key, and the live session. Logout, revocation, expiry, and suspension reject the token. Role claims are not trusted; the database role is used.
 - **Browser token header:** `set-auth-token` is removed from auth responses so browser JavaScript cannot read the signed session. Web and Admin keep using the HttpOnly cookie.
 - **Same-site deployment:** Web, Admin, and API should stay on one registrable site so `SameSite=Lax` cookies are sent. Do not use wildcard CORS with credentials.
+- **Verified accounts and key lifecycle:** Google profiles without a verified email are rejected. Better Auth rotates signing keys every 30 days and retains a 10-minute public-key grace period. Account linking remains disabled.
 
 ---
 
@@ -50,4 +51,4 @@ sequenceDiagram
 
 `yourcr-backend` at `18e96373` uses Better Auth with the Drizzle PostgreSQL adapter, Google as a social provider, and the official bearer plugin. Its bearer credential is a signed database session, not a JWT. Arogdisha keeps that session model and adds the official JWT plugin for short-lived access tokens.
 
-Patterns that were not copied: parent-domain cookies, `skipStateCookieCheck`, email/password registration, and account linking. Arogdisha keeps host-only cookies, OAuth state checks, Google-only sign-in, and account linking disabled. Native first login still needs an approved handoff; see [MOBILE_AUTHENTICATION.md](./MOBILE_AUTHENTICATION.md).
+Arogdisha keeps host-only cookies, OAuth state checks, Google-only sign-in, and account linking disabled. The native handoff uses the existing Better Auth session and requires a verified app link. See [mobile authentication](./MOBILE_AUTHENTICATION.md).

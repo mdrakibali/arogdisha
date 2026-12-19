@@ -15,3 +15,4 @@ export type {
   TestPricesParams,
 } from "@arogdisha/contracts"
 export { createAccountClient } from "./account"
+export { createMobileAuthClient } from "./mobile-auth"

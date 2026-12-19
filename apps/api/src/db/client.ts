@@ -2,6 +2,7 @@ import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres"
 import { Client } from "pg"
 
 import type { Bindings } from "../types/env"
+import { logger } from "../utils/logger"
 import * as schema from "./schema"
 
 export type Database = NodePgDatabase<typeof schema>
@@ -42,8 +43,30 @@ export async function createDatabaseConnection(
   env?: Bindings,
 ): Promise<DatabaseConnection> {
   const connectionString = resolveConnectionString(env)
-  const client = new Client({ connectionString })
-  await client.connect()
+  const client = new Client({
+    connectionString,
+    connectionTimeoutMillis: 5000,
+    query_timeout: 8000,
+  })
+  try {
+    await client.connect()
+  } catch (error) {
+    const code =
+      error && typeof error === "object" && "code" in error
+        ? error.code
+        : undefined
+    logger.warn("Database connection failed", {
+      code:
+        typeof code === "string" &&
+        /^(?:[0-9A-Z]{5}|ECONNREFUSED|ECONNRESET|ETIMEDOUT|ENOTFOUND)$/.test(
+          code,
+        )
+          ? code
+          : "UNCLASSIFIED",
+    })
+    await client.end().catch(() => undefined)
+    throw error
+  }
 
   const db = drizzle(client, { schema })
   return {

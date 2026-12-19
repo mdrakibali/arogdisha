@@ -14,6 +14,8 @@
 
 The Phase 02 backend and contracts were consolidated into `develop`. Migration 0010 removes production fixture flags after archiving legacy flagged rows. API integration readiness is `READY` for the approved backend scope. Production deployment readiness is `NOT_READY`. See the [completion report](docs/audits/PHASE_02_BACKEND_CONTRACT_COMPLETION.md) for verification and the separate production gates.
 
+The pre-integration hardening pass adds edge controls, bounded caching and the native handoff backend. Live browser integration, native end-to-end login and production deployment still depend on the environment gates in the [hardening checkpoint](docs/audits/PHASE_02_BACKEND_CONTRACT_COMPLETION.md#pre-integration-hardening-checkpoint).
+
 ## Current Snapshot (2026-12-18, pre-integration audit)
 
 > The phase table and narrative below were last maintained at Phase 04B and are **historical**. The verified state of the repository is:

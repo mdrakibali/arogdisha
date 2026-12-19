@@ -1,48 +1,56 @@
-import { createMiddleware } from "hono/factory"
-import { StatusCodes } from "http-status-codes"
+import type { Context } from "hono"
+import { z } from "zod"
 
 import type { AppContext } from "../types/env"
 import { ApiError } from "../utils/apiError"
 
-export const verifyTurnstile = createMiddleware<AppContext>(async (c, next) => {
-  const secretKey = c.env?.TURNSTILE_SECRET_KEY
-  if (!secretKey) {
-    await next()
-    return
-  }
-
-  const token =
-    c.req.header("cf-turnstile-response") ?? c.req.header("x-turnstile-token")
-
-  if (!token) {
-    throw ApiError.badRequest("অ্যান্টি-বট যাচাইকরণ টোকেন পাওয়া যায়নি।")
-  }
-
-  const formData = new FormData()
-  formData.append("secret", secretKey)
-  formData.append("response", token)
-
-  const ip = c.req.header("cf-connecting-ip")
-  if (ip) {
-    formData.append("remoteip", ip)
-  }
-
-  const response = await fetch(
-    "https://challenges.cloudflare.com/turnstile/v0/siteverify",
-    {
-      method: "POST",
-      body: formData,
-    },
-  )
-
-  const outcome = (await response.json()) as { success?: boolean }
-  if (!outcome.success) {
-    throw new ApiError({
-      statusCode: StatusCodes.FORBIDDEN,
-      code: "BOT_VERIFICATION_FAILED",
-      message: "নিরাপত্তা যাচাই ব্যর্থ হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।",
-    })
-  }
-
-  await next()
+const siteverifyResponse = z.object({
+  success: z.literal(true),
+  hostname: z.string(),
+  action: z.string(),
+  challenge_ts: z.iso.datetime({ offset: true }),
 })
+
+export async function verifyTurnstile(c: Context<AppContext>, action: string) {
+  const secret = c.env?.TURNSTILE_SECRET_KEY
+  if (!secret) return
+  const allowed = c.env.TURNSTILE_HOSTNAMES?.split(",").map((value) =>
+    value.trim(),
+  )
+  if (!allowed?.some(Boolean)) throw ApiError.serviceUnavailable()
+
+  const token = c.req.header("X-Turnstile-Token")
+  if (!token || token.length > 2048 || /[,\s]/.test(token))
+    throw ApiError.badRequest("একটি বৈধ অ্যান্টি-বট টোকেন প্রয়োজন।")
+
+  let result: z.ZodSafeParseResult<z.infer<typeof siteverifyResponse>>
+  try {
+    const response = await fetch(
+      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+      {
+        method: "POST",
+        body: new URLSearchParams({ secret, response: token }),
+        redirect: "error",
+        signal: AbortSignal.timeout(3000),
+      },
+    )
+    if (!response.ok) throw ApiError.serviceUnavailable()
+    result = siteverifyResponse.safeParse(await response.json())
+  } catch {
+    throw ApiError.serviceUnavailable()
+  }
+
+  if (
+    result.success &&
+    allowed.includes(result.data.hostname) &&
+    result.data.action === action
+  ) {
+    const elapsed = Date.now() - Date.parse(result.data.challenge_ts)
+    if (elapsed >= -15_000 && elapsed <= 300_000) return
+  }
+  throw new ApiError({
+    statusCode: 403,
+    code: "BOT_VERIFICATION_FAILED",
+    message: "নিরাপত্তা যাচাই ব্যর্থ হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।",
+  })
+}

@@ -141,6 +141,8 @@ Account deletion, medicine catalog/pricing, review-content reporting, Community 
 
 ## Phase 02 backend completion checkpoint
 
+The optional native handoff uses `GET/POST /api/v1/mobile-auth/authorize`, the browser return at `GET /api/v1/mobile-auth/complete`, and `POST /api/v1/mobile-auth/exchange`. `POST /api/v1/mobile-auth/renew` rotates the native refresh credential and `DELETE /api/v1/mobile-auth/session` revokes the live session. The verified HTTPS App Link is required before these routes are enabled. See [mobile authentication](MOBILE_AUTHENTICATION.md).
+
 | Operation | Access and behavior |
 |---|---|
 | `GET /api/v1/admin/verification` | `verification:execute`. Paginated queue scoped by active verifier delegation, with optional entity type, status, and upazila filters. Defaults to records outside `VERIFIED`. Each item includes its source and last verification time when the record type stores them. |

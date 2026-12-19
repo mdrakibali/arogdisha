@@ -69,6 +69,16 @@ import {
   updateMyReview,
 } from "../src/modules/reviews/reviews.service"
 import { moderator } from "./fixtures/community"
+import { createAuth } from "../src/lib/auth/auth"
+import { resolveJwtSession } from "../src/lib/auth/authenticated-session"
+import {
+  completeMobileFlow,
+  consumeMobileCode,
+  issueMobileToken,
+  rotateMobileToken,
+  sha256Base64Url,
+  startMobileFlow,
+} from "../src/modules/mobile-auth/mobile-auth.service"
 
 const pgBin = process.env.AROGDISHA_TEST_PG_BIN
 const migrationsFolder = fileURLToPath(new URL("../drizzle", import.meta.url))
@@ -266,6 +276,78 @@ describe.skipIf(!pgBin)("isolated PostgreSQL migrations and integrity", () => {
       "require a loopback or Unix-socket database",
     )
   }, 15_000)
+
+  it("binds a mobile authorization code to PKCE, consumes it once and revokes its JWT", async () => {
+    const env = {
+      APP_ENV: "test",
+      BETTER_AUTH_URL: "https://api.example.test",
+      MOBILE_AUTH_APP_LINK: "https://app.example.test/mobile-callback",
+    }
+    const verifier = "a".repeat(64)
+    const state = "app-state-with-entropy-123"
+    const flow = await startMobileFlow(db, {
+      callbackURL: env.MOBILE_AUTH_APP_LINK,
+      challenge: await sha256Base64Url(verifier),
+      state,
+    })
+    const userId = "mobile-pg-fixture"
+    const sessionId = "mobile-pg-session"
+    await db.insert(schema.users).values({
+      id: userId,
+      name: "Mobile Fixture",
+      email: "mobile@example.test",
+      emailVerified: true,
+    })
+    await db.insert(schema.sessions).values({
+      id: sessionId,
+      userId,
+      token: "fixture-only",
+      expiresAt: new Date(Date.now() + 60_000),
+    })
+    const callback = await completeMobileFlow(db, env, flow, sessionId)
+    expect(callback.searchParams.get("state")).toBe(state)
+    expect([...callback.searchParams.keys()]).toEqual(["code", "state"])
+    const input = {
+      callbackURL: env.MOBILE_AUTH_APP_LINK,
+      verifier,
+      code: callback.searchParams.get("code")!,
+    }
+    await expect(
+      consumeMobileCode(db, { ...input, verifier: "b".repeat(64) }),
+    ).rejects.toMatchObject({ statusCode: 401 })
+    await expect(
+      consumeMobileCode(db, {
+        ...input,
+        callbackURL: "https://another.example.test/callback",
+      }),
+    ).rejects.toMatchObject({ statusCode: 401 })
+    const attempts = await Promise.allSettled([
+      consumeMobileCode(db, input),
+      consumeMobileCode(concurrentDb, input),
+    ])
+    expect(attempts.filter((result) => result.status === "fulfilled")).toEqual([
+      { status: "fulfilled", value: sessionId },
+    ])
+
+    const token = await issueMobileToken(db, env, sessionId)
+    expect(token.expiresIn).toBeLessThanOrEqual(60)
+    const auth = createAuth(env, db)
+    await expect(
+      resolveJwtSession(auth, db, token.accessToken),
+    ).resolves.toMatchObject({ session: { id: sessionId } })
+    const renewed = await rotateMobileToken(db, env, token.refreshToken)
+    expect(renewed.refreshToken).not.toBe(token.refreshToken)
+    await expect(
+      rotateMobileToken(db, env, token.refreshToken),
+    ).rejects.toMatchObject({ statusCode: 401 })
+    await db.delete(schema.sessions).where(eq(schema.sessions.id, sessionId))
+    await expect(
+      rotateMobileToken(db, env, renewed.refreshToken),
+    ).rejects.toMatchObject({ statusCode: 401 })
+    await expect(
+      resolveJwtSession(auth, db, token.accessToken),
+    ).resolves.toBeNull()
+  })
 
   it("creates a new directory record once across concurrent approvals and stores owner-visible history", async () => {
     const contribution = await createContribution(db, authorId, {

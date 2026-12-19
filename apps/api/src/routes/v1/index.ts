@@ -1,6 +1,8 @@
 import { OpenAPIHono } from "@hono/zod-openapi"
 
 import { defaultHook } from "../../middleware/defaultHook"
+import { limitPublicReads } from "../../middleware/rate-limit"
+import { cachePublicCatalog } from "../../middleware/public-cache"
 import adminRouter from "../../modules/admin/routes"
 import ambulancesRouter from "../../modules/ambulances/ambulances.routes"
 import bloodBanksRouter from "../../modules/blood-banks/blood-banks.routes"
@@ -11,6 +13,7 @@ import emergencyRouter from "../../modules/emergency/emergency.routes"
 import geographyRouter from "../../modules/geography/geography.routes"
 import homeRouter from "../../modules/home/home.routes"
 import hospitalRouter from "../../modules/hospital/hospital.routes"
+import mobileAuthRouter from "../../modules/mobile-auth/mobile-auth.routes"
 import pharmaciesRouter from "../../modules/pharmacies/pharmacies.routes"
 import reviewsRouter from "../../modules/reviews/reviews.routes"
 import searchRouter from "../../modules/search/search.routes"
@@ -21,9 +24,12 @@ import type { AppContext } from "../../types/env"
 import healthRouter from "./health.routes"
 
 const v1Router = new OpenAPIHono<AppContext>({ defaultHook })
+v1Router.use("*", limitPublicReads)
+v1Router.use("*", cachePublicCatalog)
 
 v1Router.route("/", healthRouter)
 v1Router.route("/me", usersRouter)
+v1Router.route("/mobile-auth", mobileAuthRouter)
 v1Router.route("/home", homeRouter)
 v1Router.route("/upazilas", geographyRouter)
 v1Router.route("/specialties", specialtiesRouter)

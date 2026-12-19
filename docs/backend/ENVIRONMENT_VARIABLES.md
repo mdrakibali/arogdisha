@@ -17,6 +17,12 @@
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Secrets | Runtime | Both required together. Google callback is `<BETTER_AUTH_URL>/api/auth/callback/google`. |
 | `WEB_APP_URL` / `ADMIN_APP_URL` | Vars | Runtime | Optional exact trusted app origins added to the redirect allowlist. |
 | `MOBILE_AUTH_CALLBACK_URLS` | Var (comma-separated) | Runtime | Optional exact non-HTTP app callbacks, such as `arogdisha://auth/callback`. No query, hash, or credentials. |
+| `MOBILE_AUTH_APP_LINK` | Var | Runtime | Exact HTTPS native return path. Leave unset until the real Android or iOS app association is verified. |
+| `CACHE` | KV binding | Runtime | Opt-in public catalog cache. Use isolated namespace IDs per environment. |
+| `LIMIT_*` | Native Rate Limiting bindings | Runtime | See policy names and ceilings in [backend security](SECURITY.md#worker-rate-limiting). Configure namespaces separately for each environment. |
+| `R2_BUCKET` | Private R2 binding | Runtime | Separate media bucket per environment. Disable public access. |
+| `TURNSTILE_SECRET_KEY` | Secret | Runtime | Optional Siteverify secret for cookie-authenticated browser community writes. |
+| `TURNSTILE_HOSTNAMES` | Var | Runtime | Comma-separated allowed widget hostnames paired with the Turnstile secret. |
 | `DATABASE_URL` | Secret (`.dev.vars` local only) | Local Dev Runtime | Isolated Neon `dev` branch or local Postgres URL. Never used in production Worker runtime. |
 
 ---
@@ -29,6 +35,25 @@
 | --- | --- | --- |
 | `DATABASE_URL` | Local / CI Migration | Target Postgres connection string for `drizzle-kit generate/check/migrate` and dev-only `db:seed`. |
 | `NODE_ENV` | Local / CI | `db:seed` aborts immediately if `APP_ENV=production` or `NODE_ENV=production`. |
+
+For local Wrangler, export `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE` to an isolated local PostgreSQL connection string. Use the top-level Wrangler environment in local mode with that override. It makes no remote database connection. Keep `DATABASE_URL` for migrations, local seeds and non-Worker tests. Avoid setting two conflicting local connection strings.
+
+Production browser origins are `https://arogdisha.app` and `https://admin.arogdisha.app`, with API origin `https://api.arogdisha.app`. Use `localhost` consistently for HTTP development on ports 3000, 3001 and 8787. Staging defaults are prospective until DNS and OAuth are confirmed. Workers Observability enables structured console logs and disables raw invocation logs in the checked-in configuration.
+
+### Owner-approved staging and production provisioning
+
+The development cache namespace already exists. Recheck listings before provisioning. After explicit environment approval and a plan check, create only missing resources using the following Wrangler commands from `apps/api`. Use isolated database URLs from a private shell. The shared historical bucket and Hyperdrive IDs must not be copied into both environment blocks.
+
+```bash
+npx wrangler kv namespace create AROGDISHA_CACHE_STAGING
+npx wrangler kv namespace create AROGDISHA_CACHE_PROD
+npx wrangler r2 bucket create arogdisha-media-staging
+npx wrangler r2 bucket create arogdisha-media-prod
+npx wrangler hyperdrive create arogdisha-staging --connection-string "$AROGDISHA_STAGING_DATABASE_URL" --caching-disabled
+npx wrangler hyperdrive create arogdisha-production --connection-string "$AROGDISHA_PRODUCTION_DATABASE_URL" --caching-disabled
+```
+
+Set each returned namespace ID under `kv_namespaces` with binding `CACHE`, each Hyperdrive ID under `hyperdrive` with binding `HYPERDRIVE`, and each bucket under `r2_buckets` with binding `R2_BUCKET` in the corresponding environment block. Disable SQL response caching on this shared auth, authorization and directory connection. Keep credentials in Wrangler secrets. On an approved deployed Worker, enter `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and optional `TURNSTILE_SECRET_KEY` using `npx wrangler secret put NAME --env staging` or `--env production`. Set the exact staging `BETTER_AUTH_URL` and matching Web/Admin origins. Follow the [edge security steps](SECURITY.md#cloudflare-dashboard-gates) before enabling traffic.
 
 ---
 
