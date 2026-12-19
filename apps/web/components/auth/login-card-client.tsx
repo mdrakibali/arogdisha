@@ -2,25 +2,23 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
 import { ArrowLeft } from "lucide-react"
 
-import { authClient } from "@/lib/auth-client"
-import { useDemoAuth } from "@/hooks/use-demo-auth"
-import { signInDemoUser, signOutDemoUser } from "@/lib/demo-auth"
+import { authClient, signOutWeb } from "@/lib/auth-client"
 import { getSafeRedirectPath } from "@arogdisha/api-client"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import { ConfirmActionDialog } from "@arogdisha/ui/components/common/confirm-action-dialog"
 
-export function LoginCardClient() {
-  const router = useRouter()
-  const demoUser = useDemoAuth()
-  const session = authClient.useSession()
+export function LoginCardClient({
+  name,
+  unavailable,
+}: {
+  name?: string
+  unavailable: boolean
+}) {
   const [isLoading, setIsLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
-
-  const activeUser = session.data?.user ?? demoUser
 
   async function handleGoogleLogin() {
     setIsLoading(true)
@@ -28,41 +26,28 @@ export function LoginCardClient() {
     try {
       const params = new URLSearchParams(window.location.search)
       const nextPath = getSafeRedirectPath(params.get("next"), "/account")
-      const callbackURL = `${window.location.origin}${nextPath}`
-
+      const callbackURL = new URL(nextPath, window.location.origin)
+      if (callbackURL.origin !== window.location.origin) {
+        throw new Error("Unexpected login redirect")
+      }
       const result = await authClient.signIn.social({
         provider: "google",
-        callbackURL,
+        callbackURL: callbackURL.href,
+        errorCallbackURL: `${window.location.origin}/login?oauthError=1`,
       })
-
-      if (result?.error) {
-        setErrorMessage(
-          "Google দিয়ে প্রবেশ করা যায়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।",
-        )
-      }
+      if (!result?.error) return
     } catch {
-      // The offline demo session exists only for the mock-data prototype.
-      // A production build must never fake a sign-in when real OAuth fails.
-      if (process.env.NODE_ENV === "production") {
-        setErrorMessage(
-          "Google দিয়ে প্রবেশ করা যায়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।",
-        )
-      } else {
-        signInDemoUser()
-        router.push("/account")
-      }
-    } finally {
-      setIsLoading(false)
+      // The browser stays on the login route when OAuth initiation fails.
     }
+    setErrorMessage(
+      "Google দিয়ে প্রবেশ করা যায়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।",
+    )
+    setIsLoading(false)
   }
 
   async function handleLogout() {
-    try {
-      await authClient.signOut()
-    } catch {
-      // Ignore network failure if API is offline
-    }
-    signOutDemoUser()
+    if (!(await signOutWeb("/login")))
+      setErrorMessage("লগ আউট করা যায়নি। আবার চেষ্টা করুন।")
   }
 
   return (
@@ -88,14 +73,20 @@ export function LoginCardClient() {
       </div>
 
       <div className="mt-6 space-y-4">
+        {unavailable ? (
+          <FormAlert
+            variant="error"
+            message="এই পরিবেশে অ্যাকাউন্ট সেবা উপলব্ধ নয়।"
+          />
+        ) : null}
         {errorMessage ? (
           <FormAlert variant="error" message={errorMessage} />
         ) : null}
 
-        {activeUser ? (
+        {name ? (
           <div className="space-y-3 rounded-xl border border-action/30 bg-accent/60 p-4">
             <p className="text-sm font-semibold text-primary">
-              আপনি {activeUser.name} হিসেবে প্রবেশ করেছেন।
+              আপনি {name} হিসেবে প্রবেশ করেছেন।
             </p>
             <div className="flex flex-wrap gap-2">
               <Button
@@ -124,7 +115,7 @@ export function LoginCardClient() {
             type="button"
             variant="outline"
             size="lg"
-            disabled={isLoading || session.isPending}
+            disabled={isLoading || unavailable}
             onClick={handleGoogleLogin}
             className="w-full text-base font-semibold text-primary"
           >

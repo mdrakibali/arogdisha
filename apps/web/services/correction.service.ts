@@ -1,0 +1,113 @@
+import type { ContributionSubmission } from "@arogdisha/contracts"
+
+import { getAmbulance } from "@/services/ambulance.service"
+import {
+  getBloodBank,
+  getBloodBankSections,
+} from "@/services/blood-bank.service"
+import { getClinic, getClinicSections } from "@/services/clinic.service"
+import { getDoctor, getDoctorChambers } from "@/services/doctor.service"
+import { getEmergencyContacts } from "@/services/emergency.service"
+import { getHospital, getHospitalSections } from "@/services/hospital.service"
+import { getPharmacy } from "@/services/pharmacy.service"
+
+type TargetType = NonNullable<ContributionSubmission["targetEntityType"]>
+
+export async function getCorrectionTarget(
+  type: string | undefined,
+  slug: string | undefined,
+  item: string | undefined,
+): Promise<{
+  type: TargetType
+  id: string
+  name: string
+  values: Record<string, unknown>
+} | null> {
+  if (type === "hospital") {
+    const hospital = await getHospital()
+    return {
+      type,
+      id: hospital.id,
+      name: hospital.name,
+      values: { ...hospital, ...hospital.location },
+    }
+  }
+  if (type === "hospital_fee" && item) {
+    const { fees } = await getHospitalSections(1)
+    const fee = fees.find((record) => record.id === item)
+    return fee ? { type, id: fee.id, name: fee.serviceName, values: fee } : null
+  }
+  if (type === "emergency_contact" && item) {
+    const contact = (await getEmergencyContacts()).find(
+      (record) => record.id === item,
+    )
+    return contact
+      ? { type, id: contact.id, name: contact.title, values: contact }
+      : null
+  }
+  if (!slug) return null
+  switch (type) {
+    case "doctor": {
+      const record = await getDoctor(slug)
+      return { type, id: record.id, name: record.fullName, values: record }
+    }
+    case "doctor_chamber": {
+      const doctor = await getDoctor(slug)
+      const chamber = (await getDoctorChambers(doctor.id)).find(
+        (record) => record.id === item,
+      )
+      return chamber
+        ? { type, id: chamber.id, name: chamber.chamberName, values: chamber }
+        : null
+    }
+    case "clinic": {
+      const record = await getClinic(slug)
+      return {
+        type: "clinic_diagnostic",
+        id: record.id,
+        name: record.name,
+        values: { ...record, ...record.location },
+      }
+    }
+    case "test_price": {
+      const clinic = await getClinic(slug)
+      const { tests } = await getClinicSections(clinic.id, 1)
+      const price = tests.find((record) => record.id === item)
+      return price
+        ? { type, id: price.id, name: price.testName, values: price }
+        : null
+    }
+    case "blood-bank": {
+      const record = await getBloodBank(slug)
+      return {
+        type: "blood_bank",
+        id: record.id,
+        name: record.name,
+        values: { ...record, ...record.location },
+      }
+    }
+    case "blood_bank_service": {
+      const bank = await getBloodBank(slug)
+      const { fees } = await getBloodBankSections(bank.id)
+      const fee = fees.find((record) => record.id === item)
+      return fee
+        ? { type, id: fee.id, name: fee.serviceName, values: fee }
+        : null
+    }
+    case "pharmacy": {
+      const record = await getPharmacy(slug)
+      return {
+        type,
+        id: record.id,
+        name: record.name,
+        values: { ...record, ...record.location },
+      }
+    }
+    case "ambulance": {
+      const record = await getAmbulance(slug)
+      return { type, id: record.id, name: record.name, values: record }
+    }
+    default:
+      return null
+  }
+}

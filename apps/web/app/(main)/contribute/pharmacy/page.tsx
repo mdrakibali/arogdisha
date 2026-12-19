@@ -1,6 +1,9 @@
 import { ContributeFormShell } from "@/components/contribute/contribute-form-shell"
-import { PharmacyContributeForm } from "@/components/contribute/pharmacy-contribute-form"
-import { PHARMACY_HOW_IT_WORKS_STEPS } from "@/mocks/contribute.mock"
+import { DirectoryContributeForm } from "@/components/contribute/directory-contribute-form"
+import { AccountAccessNotice } from "@/components/account/account-access-notice"
+import { requireProfile } from "@/services/account.service"
+import { getUpazilas } from "@/services/directory-lookups.service"
+import { PHARMACY_HOW_IT_WORKS_STEPS } from "@/constants/contribute.constant"
 
 export const metadata = {
   title: "ফার্মেসির তথ্য যোগ করুন | আরোগদিশা",
@@ -8,7 +11,11 @@ export const metadata = {
     "ফার্মেসির ঠিকানা, DGDA লাইসেন্স ও সাপ্তাহিক খোলার সময় যোগ করার অনুরোধ পাঠান।",
 } as const
 
-export default function ContributePharmacyPage() {
+export default async function ContributePharmacyPage() {
+  const session = await requireProfile("/contribute/pharmacy")
+  if (session.status !== "active")
+    return <AccountAccessNotice status={session.status} />
+  const upazilas = await getUpazilas()
   return (
     <ContributeFormShell
       breadcrumbLabel="ফার্মেসি"
@@ -16,7 +23,7 @@ export default function ContributePharmacyPage() {
       description="তথ্য যাচাই ও অনুমোদনের পর প্রকাশ হবে।"
       steps={PHARMACY_HOW_IT_WORKS_STEPS}
     >
-      <PharmacyContributeForm />
+      <DirectoryContributeForm category="pharmacy" upazilas={upazilas} />
     </ContributeFormShell>
   )
 }

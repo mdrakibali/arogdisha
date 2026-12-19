@@ -1,5 +1,7 @@
-import { AmbulanceDirectoryClient } from "@/components/ambulances/ambulance-directory-client"
-import { AMBULANCE_PROFILES } from "@/mocks/ambulance.mock"
+import { AmbulanceDirectoryResults } from "@/components/ambulances/ambulance-directory-client"
+import { directoryQuery, queryValue, type RouteQuery } from "@/lib/route-query"
+import { getAmbulances } from "@/services/ambulance.service"
+import { getUpazilas } from "@/services/directory-lookups.service"
 
 export const metadata = {
   title: "অ্যাম্বুলেন্স খুঁজুন | আরোগদিশা",
@@ -7,6 +9,36 @@ export const metadata = {
     "ঠাকুরগাঁও জেলার অ্যাম্বুলেন্স সেবার যোগাযোগ, এলাকা ও প্রকাশিত তথ্য দেখুন।",
 } as const
 
-export default function AmbulancesPage() {
-  return <AmbulanceDirectoryClient items={AMBULANCE_PROFILES} />
+export default async function DirectoryPage({
+  searchParams,
+}: {
+  searchParams: Promise<RouteQuery>
+}) {
+  const query = await searchParams
+  const filters = directoryQuery(query)
+
+  const vehicleType = queryValue(query.vehicleType)?.slice(0, 60) || undefined
+  const coverageArea =
+    queryValue(query.coverageArea)?.slice(0, 120) || undefined
+  const orderValue = queryValue(query.order)
+  const order =
+    orderValue === "desc" || orderValue === "asc" ? orderValue : undefined
+  const sortValue = queryValue(query.sort)
+  const sort =
+    sortValue === "fare" || sortValue === "verified" || sortValue === "name"
+      ? sortValue
+      : undefined
+  const [result, upazilas] = await Promise.all([
+    getAmbulances({ ...filters, vehicleType, coverageArea, sort, order }),
+    getUpazilas(),
+  ])
+  return (
+    <AmbulanceDirectoryResults
+      key={JSON.stringify(query)}
+      items={result.data}
+      meta={result.meta}
+      query={query}
+      upazilas={upazilas}
+    />
+  )
 }

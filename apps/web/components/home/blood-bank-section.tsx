@@ -2,10 +2,14 @@ import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight, Droplets } from "lucide-react"
 
-import { HOME_BLOOD_BANK_PREVIEWS } from "@/mocks/home.mock"
+import type { PublicFacilityListItem } from "@arogdisha/contracts"
 import { LinkButton } from "@arogdisha/ui/components/ui/button"
 
-export function BloodBankSection() {
+export function BloodBankSection({
+  banks,
+}: {
+  banks: PublicFacilityListItem[]
+}) {
   return (
     <section
       aria-labelledby="blood-bank-heading"
@@ -63,7 +67,7 @@ export function BloodBankSection() {
 
           <div className="flex flex-col justify-between rounded-2xl border border-border bg-background p-4 sm:p-6 lg:col-span-8">
             <div className="divide-y divide-border">
-              {HOME_BLOOD_BANK_PREVIEWS.map((bank) => (
+              {banks.map((bank) => (
                 <div
                   key={bank.id}
                   className="flex flex-col gap-3 py-4 first:pt-1 last:pb-1 sm:flex-row sm:items-center sm:justify-between"
@@ -77,12 +81,12 @@ export function BloodBankSection() {
                         {bank.name}
                       </h3>
                       <p className="text-sm text-muted-foreground">
-                        {bank.location}
+                        {bank.upazilaName}
                       </p>
                     </div>
                   </div>
                   <Link
-                    href={bank.href}
+                    href={`/blood-banks/${encodeURIComponent(bank.slug)}`}
                     className="inline-flex items-center gap-1.5 self-start rounded-lg border border-border bg-background px-3.5 py-2 text-sm font-semibold text-primary transition-colors hover:bg-muted sm:self-center"
                   >
                     <span>বিস্তারিত</span>

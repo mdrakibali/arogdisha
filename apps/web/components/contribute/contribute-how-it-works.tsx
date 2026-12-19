@@ -1,4 +1,4 @@
-import { CONTRIBUTE_HOW_IT_WORKS_STEPS } from "@/mocks/contribute.mock"
+import { CONTRIBUTE_HOW_IT_WORKS_STEPS } from "@/constants/contribute.constant"
 
 type ContributeHowItWorksProps = {
   readonly steps?: readonly string[]

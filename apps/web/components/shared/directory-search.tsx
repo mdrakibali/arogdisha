@@ -73,6 +73,7 @@ export function DirectorySearch({
             />
             <Input
               type="search"
+              maxLength={120}
               value={searchQuery}
               onChange={(event) => onSearchQueryChange(event.target.value)}
               aria-label={searchLabel}

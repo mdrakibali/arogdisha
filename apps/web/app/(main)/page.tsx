@@ -1,3 +1,5 @@
+import { Suspense } from "react"
+import { HomeSkeleton } from "@/components/loading/home-skeleton"
 import { BloodBankSection } from "@/components/home/blood-bank-section"
 import { ContributionCtaSection } from "@/components/home/contribution-cta-section"
 import { DiagnosticDirectorySection } from "@/components/home/diagnostic-directory-section"
@@ -11,21 +13,37 @@ import { ServiceCategoriesSection } from "@/components/home/service-categories-s
 import { TrustTransparencySection } from "@/components/home/trust-transparency-section"
 import { VisitorGuideSection } from "@/components/home/visitor-guide-section"
 
+import { getHome } from "@/services/home.service"
+
 export default function HomePage() {
   return (
     <>
       <HeroSearchSection />
       <ServiceCategoriesSection />
-      <HospitalHighlightSection />
-      <DoctorDiscoverySection />
-      <DiagnosticDirectorySection />
-      <PriceComparisonSection />
-      <BloodBankSection />
-      <VisitorGuideSection />
-      <EmergencyAssistanceSection />
+      <Suspense fallback={<HomeSkeleton />}>
+        <HomeDirectorySections />
+      </Suspense>
       <TrustTransparencySection />
       <ContributionCtaSection />
       <FaqSection />
+    </>
+  )
+}
+
+async function HomeDirectorySections() {
+  const { summary, hospital, doctors, clinics, bloodBanks, prices } =
+    await getHome()
+  return (
+    <>
+      {hospital ? <HospitalHighlightSection hospital={hospital} /> : null}
+      {doctors.length ? <DoctorDiscoverySection doctors={doctors} /> : null}
+      {clinics.length ? <DiagnosticDirectorySection centers={clinics} /> : null}
+      {prices.length ? <PriceComparisonSection rows={prices} /> : null}
+      {bloodBanks.length ? <BloodBankSection banks={bloodBanks} /> : null}
+      <VisitorGuideSection />
+      <EmergencyAssistanceSection
+        contacts={summary.featuredEmergencyContacts}
+      />
     </>
   )
 }

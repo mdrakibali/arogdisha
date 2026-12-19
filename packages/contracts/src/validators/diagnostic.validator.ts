@@ -14,6 +14,7 @@ export const TestPriceComparisonRowSchema = z
     method: z.string().nullable().optional(),
     unit: z.string().nullable().optional(),
     priceBdt: z.string().nullable(),
+    currency: z.literal("BDT"),
     verificationStatus: VerificationStatusSchema,
     sourceName: z.string().nullable().optional(),
     lastVerifiedAt: z.iso.datetime().nullable(),

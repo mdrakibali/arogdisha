@@ -1,66 +1,52 @@
 "use client"
 
-import { useMemo, useState } from "react"
-
+import type {
+  MedicalTestCatalogItem,
+  PaginationMeta,
+  UpazilaItem,
+} from "@arogdisha/contracts"
 import { TestCategoryCard } from "@/components/tests/test-category-card"
 import { TestDirectoryIntro } from "@/components/tests/test-directory-intro"
-import { TEST_AREA_OPTIONS } from "@/mocks/test.mock"
-import type { MedicalTestCategoryGroup } from "@/types/test.type"
+import { DirectoryPagination } from "@/components/shared/directory-pagination"
+import { useDirectoryFilters } from "@/hooks/use-directory-filters"
+import type { RouteQuery } from "@/lib/route-query"
+import { FormSelect } from "@arogdisha/ui/components/common/form-select"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
-type TestDirectoryClientProps = {
-  readonly categories: readonly MedicalTestCategoryGroup[]
-}
+const categoryOptions = [
+  { value: "blood", label: "রক্ত পরীক্ষা" },
+  { value: "imaging", label: "ইমেজিং পরীক্ষা" },
+  { value: "other", label: "অন্যান্য পরীক্ষা" },
+] as const
 
-export function TestDirectoryClient({ categories }: TestDirectoryClientProps) {
-  const [searchQuery, setSearchQuery] = useState("")
-  const [submittedQuery, setSubmittedQuery] = useState("")
-  const [selectedArea, setSelectedArea] = useState("all")
-
-  const activeQuery = (searchQuery || submittedQuery).trim().toLowerCase()
-
-  const filteredCategories = useMemo(() => {
-    if (!activeQuery) return categories
-
-    return categories
-      .map((category) => {
-        const categoryMatches = category.title
-          .toLowerCase()
-          .includes(activeQuery)
-        const matchingTests = categoryMatches
-          ? category.tests
-          : category.tests.filter((test) =>
-              `${test.name} ${test.keywords.join(" ")}`
-                .toLowerCase()
-                .includes(activeQuery),
-            )
-
-        return {
-          ...category,
-          tests: matchingTests,
-        }
-      })
-      .filter((category) => category.tests.length > 0)
-  }, [activeQuery, categories])
-
-  function handleReset() {
-    setSearchQuery("")
-    setSubmittedQuery("")
-    setSelectedArea("all")
-  }
-
+export function TestDirectoryResults({
+  items,
+  meta,
+  query,
+  upazilas,
+}: {
+  items: MedicalTestCatalogItem[]
+  meta: PaginationMeta
+  query: RouteQuery
+  upazilas: UpazilaItem[]
+}) {
+  const filters = useDirectoryFilters("/test-prices", query, upazilas)
+  const categories = categoryOptions
+    .map(({ value, label }) => ({
+      id: value,
+      title: label,
+      tests: items.filter((test) => test.category === value),
+    }))
+    .filter((category) => category.tests.length)
   return (
     <div className="bg-background">
       <TestDirectoryIntro
-        searchQuery={searchQuery}
-        selectedArea={selectedArea}
-        areaOptions={TEST_AREA_OPTIONS}
-        onSearchQueryChange={(value) => {
-          setSearchQuery(value)
-          if (!value.trim()) setSubmittedQuery("")
-        }}
-        onAreaChange={setSelectedArea}
-        onSearchSubmit={() => setSubmittedQuery(searchQuery)}
+        searchQuery={filters.searchQuery}
+        selectedArea={filters.selectedArea}
+        areaOptions={filters.areaOptions}
+        onSearchQueryChange={filters.setSearchQuery}
+        onAreaChange={filters.setSelectedArea}
+        onSearchSubmit={() => filters.apply()}
       />
 
       <section aria-labelledby="tests-catalogue-heading" className="py-10">
@@ -77,13 +63,45 @@ export function TestDirectoryClient({ categories }: TestDirectoryClientProps) {
             </p>
           </div>
 
-          {filteredCategories.length > 0 ? (
+          <div className="flex flex-wrap gap-3">
+            <FormSelect
+              id="tests-category"
+              name="category"
+              label="পরীক্ষার ধরন"
+              value={filters.value("category")}
+              onValueChange={(category) => filters.apply({ category })}
+              options={[{ value: "", label: "সব পরীক্ষা" }, ...categoryOptions]}
+            />
+            <FormSelect
+              id="tests-sort"
+              name="sort"
+              label="সাজান"
+              value={filters.value("sort") || "name"}
+              onValueChange={(sort) => filters.apply({ sort })}
+              options={[
+                { value: "name", label: "নাম" },
+                { value: "category", label: "ধরন" },
+              ]}
+            />
+            <FormSelect
+              id="tests-order"
+              name="order"
+              label="ক্রম"
+              value={filters.value("order") || "asc"}
+              onValueChange={(order) => filters.apply({ order })}
+              options={[
+                { value: "asc", label: "ঊর্ধ্বক্রম" },
+                { value: "desc", label: "নিম্নক্রম" },
+              ]}
+            />
+          </div>
+          {categories.length > 0 ? (
             <div className="space-y-6">
-              {filteredCategories.map((category) => (
+              {categories.map((category) => (
                 <TestCategoryCard
                   key={category.id}
                   category={category}
-                  selectedArea={selectedArea}
+                  selectedArea={filters.selectedArea}
                 />
               ))}
             </div>
@@ -99,13 +117,18 @@ export function TestDirectoryClient({ categories }: TestDirectoryClientProps) {
                 type="button"
                 variant="outline"
                 size="lg"
-                onClick={handleReset}
+                onClick={filters.reset}
                 className="mt-4 text-primary"
               >
                 ফিল্টার রিসেট করুন
               </Button>
             </div>
           )}
+          <DirectoryPagination
+            pathname="/test-prices"
+            query={query}
+            meta={meta}
+          />
         </div>
       </section>
     </div>

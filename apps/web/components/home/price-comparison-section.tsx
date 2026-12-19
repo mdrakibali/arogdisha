@@ -1,7 +1,12 @@
-import { HOME_DIAGNOSTIC_PRICE_ROWS } from "@/mocks/home.mock"
+import type { TestPriceComparisonRow } from "@arogdisha/contracts"
+import { feeLabel } from "@/lib/public-display"
 import { LinkButton } from "@arogdisha/ui/components/ui/button"
 
-export function PriceComparisonSection() {
+export function PriceComparisonSection({
+  rows,
+}: {
+  rows: TestPriceComparisonRow[]
+}) {
   return (
     <section
       aria-labelledby="price-comparison-heading"
@@ -18,7 +23,7 @@ export function PriceComparisonSection() {
             আগে থেকেই জানুন
           </h2>
           <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
-            একই পরীক্ষার মূল্য তুলনার ডেমো দেখুন, যাতে যাওয়ার আগে সম্ভাব্য খরচ সম্পর্কে
+            একই পরীক্ষার প্রকাশিত মূল্য দেখুন, যাতে যাওয়ার আগে সম্ভাব্য খরচ সম্পর্কে
             ধারণা পান।
           </p>
           <div className="pt-1">
@@ -35,21 +40,24 @@ export function PriceComparisonSection() {
                 <tr className="bg-muted text-sm font-semibold text-primary sm:text-base">
                   <th className="rounded-l-lg px-3 py-2.5">পরীক্ষার নাম</th>
                   <th className="rounded-r-lg px-3 py-2.5 text-right">
-                    ডেমো মূল্য
+                    প্রকাশিত মূল্য
                   </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border text-sm sm:text-base">
-                {HOME_DIAGNOSTIC_PRICE_ROWS.map((row) => (
+                {rows.map((row) => (
                   <tr key={row.id}>
                     <td
                       lang="en"
                       className="px-3 py-3 font-medium text-foreground"
                     >
                       {row.testName}
+                      <span className="block text-sm text-muted-foreground">
+                        {row.facilityName}
+                      </span>
                     </td>
                     <td className="px-3 py-3 text-right font-semibold text-action">
-                      {row.publishedPriceLabel}
+                      {feeLabel(row.priceBdt)}
                     </td>
                   </tr>
                 ))}
@@ -57,7 +65,7 @@ export function PriceComparisonSection() {
             </table>
           </div>
           <p className="mt-3 text-xs text-muted-foreground sm:text-sm">
-            মূল্যগুলো UI ডেমো; প্রকৃত ফি প্রতিষ্ঠানে নিশ্চিত করুন।
+            যাওয়ার আগে প্রকাশিত ফি সংশ্লিষ্ট প্রতিষ্ঠানে নিশ্চিত করুন।
           </p>
         </div>
       </div>

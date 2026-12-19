@@ -10,7 +10,7 @@ import {
   MOBILE_DRAWER_CATEGORIES,
   UTILITY_BAR_CONFIG,
 } from "@/constants/navigation.constant"
-import type { DemoAuthUser } from "@/lib/demo-auth"
+import type { NavbarUser } from "@/types/account.type"
 import { isRouteActive } from "@/lib/navigation"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import {
@@ -25,7 +25,7 @@ import {
 type NavbarMobileDrawerProps = {
   readonly open: boolean
   readonly onOpenChange: (open: boolean) => void
-  readonly user: DemoAuthUser | null
+  readonly user: NavbarUser | null
   readonly onLogout: () => void
 }
 

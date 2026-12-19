@@ -1,11 +1,11 @@
 import Link from "next/link"
-import { Ambulance, Building2, Droplets, Phone } from "lucide-react"
+import { Ambulance, Building2, Droplets } from "lucide-react"
 
-import {
-  LOCAL_EMERGENCY_SERVICES,
-  NATIONAL_HELPLINES,
-} from "@/constants/pages.constant"
-import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
+import { LOCAL_EMERGENCY_SERVICES } from "@/constants/pages.constant"
+import { Button } from "@arogdisha/ui/components/ui/button"
+
+import { EmergencyContactsSection } from "@/components/emergency/emergency-contacts-section"
+import { getEmergencyContacts } from "@/services/emergency.service"
 
 const SERVICE_ICONS = {
   hospital: Building2,
@@ -19,7 +19,8 @@ export const metadata = {
     "জরুরি পরিস্থিতিতে ৯৯৯, স্বাস্থ্য বাতায়ন ১৬২৬৩ এবং ঠাকুরগাঁও জেলার স্থানীয় জরুরি স্বাস্থ্যসেবার যোগাযোগ।",
 } as const
 
-export default function EmergencyPage() {
+export default async function EmergencyPage() {
+  const contacts = await getEmergencyContacts()
   return (
     <div className="bg-background">
       <section aria-labelledby="emergency-heading" className="bg-muted py-9">
@@ -47,44 +48,7 @@ export default function EmergencyPage() {
         </div>
       </section>
 
-      <section aria-labelledby="national-helplines-heading" className="py-10">
-        <div className="container">
-          <h2 id="national-helplines-heading" className="sr-only">
-            জাতীয় জরুরি হেল্পলাইন
-          </h2>
-          <div className="grid gap-6 md:grid-cols-2">
-            {NATIONAL_HELPLINES.map((helpline) => (
-              <article
-                key={helpline.id}
-                className="flex flex-col items-start gap-4 rounded-xl border border-border bg-card p-6"
-              >
-                <div className="space-y-1">
-                  <h3 className="text-2xl font-bold text-primary">
-                    {helpline.title}
-                  </h3>
-                  <p className="text-base text-muted-foreground sm:text-lg">
-                    {helpline.subtitle}
-                  </p>
-                </div>
-
-                <p className="text-4xl font-extrabold tracking-tight text-destructive sm:text-5xl">
-                  {helpline.displayNumber}
-                </p>
-
-                <LinkButton
-                  href={helpline.telHref}
-                  variant="action"
-                  size="lg"
-                  className="w-full gap-2 text-sm sm:w-44 sm:text-base"
-                >
-                  <Phone className="size-4" aria-hidden="true" />
-                  <span>ফোন করুন</span>
-                </LinkButton>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+      <EmergencyContactsSection contacts={contacts} />
 
       <section
         aria-labelledby="local-emergency-heading"

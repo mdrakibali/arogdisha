@@ -1,65 +1,43 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useState, useTransition } from "react"
+import { useRouter } from "next/navigation"
+import type { SearchResultItem, UpazilaItem } from "@arogdisha/contracts"
 import Link from "next/link"
 
 import { DirectorySearch } from "@/components/shared/directory-search"
-import { SEARCH_AREA_OPTIONS, SEARCH_CATEGORY_TABS } from "@/mocks/search.mock"
-import type {
-  GlobalSearchCategoryId,
-  GlobalSearchResultItem,
-} from "@/types/search.type"
+import { SEARCH_CATEGORIES } from "@/constants/search.constant"
+import { searchResultHref } from "@/lib/search-result-href"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import { Tabs, TabsList, TabsTrigger } from "@arogdisha/ui/components/ui/tabs"
 
 type GlobalSearchClientProps = {
-  readonly items: readonly GlobalSearchResultItem[]
-  readonly initialQuery?: string
-  readonly initialArea?: string
+  items: SearchResultItem[]
+  initialQuery: string
+  initialArea: string
+  activeCategory: (typeof SEARCH_CATEGORIES)[number]["id"]
+  upazilas: UpazilaItem[]
 }
 
 export function GlobalSearchClient({
   items,
-  initialQuery = "",
-  initialArea = "all",
+  initialQuery,
+  initialArea,
+  activeCategory,
+  upazilas,
 }: GlobalSearchClientProps) {
   const [searchQuery, setSearchQuery] = useState(initialQuery)
-  const [submittedQuery, setSubmittedQuery] = useState(initialQuery)
-  const [selectedArea, setSelectedArea] = useState(initialArea || "all")
-  const [activeCategory, setActiveCategory] =
-    useState<GlobalSearchCategoryId>("all")
+  const [selectedArea, setSelectedArea] = useState(initialArea)
+  const [pending, startTransition] = useTransition()
+  const router = useRouter()
 
-  const activeQuery = (searchQuery || submittedQuery).trim().toLowerCase()
-
-  const filteredItems = useMemo(() => {
-    return items.filter((item) => {
-      if (activeCategory !== "all" && item.categoryId !== activeCategory) {
-        return false
-      }
-      if (
-        selectedArea !== "all" &&
-        item.areaKey !== "all" &&
-        item.areaKey !== selectedArea
-      ) {
-        return false
-      }
-      if (
-        activeQuery &&
-        !`${item.title} ${item.subtitle} ${item.keywords.join(" ")}`
-          .toLowerCase()
-          .includes(activeQuery)
-      ) {
-        return false
-      }
-      return true
-    })
-  }, [activeCategory, activeQuery, items, selectedArea])
-
-  function handleReset() {
-    setSearchQuery("")
-    setSubmittedQuery("")
-    setSelectedArea("all")
-    setActiveCategory("all")
+  function navigate(query: string, area: string, type: string) {
+    const params = new URLSearchParams()
+    if (query.trim()) params.set("q", query.trim().slice(0, 100))
+    if (area !== "all") params.set("area", area)
+    if (type !== "all") params.set("type", type)
+    const search = params.toString()
+    startTransition(() => router.push(search ? `/search?${search}` : "/search"))
   }
 
   return (
@@ -72,30 +50,35 @@ export function GlobalSearchClient({
         searchLabel="হাসপাতাল, ডাক্তার বা পরীক্ষার নাম লিখুন"
         searchQuery={searchQuery}
         selectedArea={selectedArea}
-        areaOptions={SEARCH_AREA_OPTIONS}
-        onSearchQueryChange={(value) => {
-          setSearchQuery(value)
-          if (!value.trim()) setSubmittedQuery("")
-        }}
+        areaOptions={[
+          { value: "all", label: "উপজেলা: সব" },
+          ...upazilas.map((item) => ({ value: item.slug, label: item.name })),
+        ]}
+        onSearchQueryChange={setSearchQuery}
         onAreaChange={setSelectedArea}
-        onSearchSubmit={() => setSubmittedQuery(searchQuery)}
+        onSearchSubmit={() =>
+          navigate(searchQuery, selectedArea, activeCategory)
+        }
         showContributeButton={false}
       />
 
-      <section aria-labelledby="search-results-heading" className="py-10">
+      <section
+        aria-labelledby="search-results-heading"
+        aria-busy={pending}
+        className="py-10"
+      >
         <div className="container space-y-6">
           <Tabs
             value={activeCategory}
-            onValueChange={(value) => {
-              const matched = SEARCH_CATEGORY_TABS.find((t) => t.id === value)
-              if (matched) setActiveCategory(matched.id)
-            }}
+            onValueChange={(value) =>
+              navigate(searchQuery, selectedArea, value)
+            }
           >
             <TabsList
               aria-label="সেবার ধরন অনুযায়ী ফিল্টার"
               className="flex h-auto flex-wrap gap-1.5 bg-transparent p-0"
             >
-              {SEARCH_CATEGORY_TABS.map((tab) => (
+              {SEARCH_CATEGORIES.map((tab) => (
                 <TabsTrigger
                   key={tab.id}
                   value={tab.id}
@@ -119,11 +102,11 @@ export function GlobalSearchClient({
             </p>
           </div>
 
-          {filteredItems.length > 0 ? (
+          {items.length > 0 ? (
             <div className="space-y-4">
-              {filteredItems.map((item) => (
+              {items.map((item) => (
                 <article
-                  key={item.id}
+                  key={`${item.entityType}:${item.id}`}
                   className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="min-w-0 space-y-1.5">
@@ -139,7 +122,7 @@ export function GlobalSearchClient({
                     variant="outline"
                     size="lg"
                     className="w-full shrink-0 text-sm font-semibold text-primary sm:w-[180px] sm:text-base"
-                    render={<Link href={item.href} />}
+                    render={<Link href={searchResultHref(item)} />}
                   >
                     বিস্তারিত দেখুন
                   </Button>
@@ -149,7 +132,9 @@ export function GlobalSearchClient({
           ) : (
             <div className="rounded-xl border border-border bg-muted/50 p-8 text-center">
               <p className="text-lg font-medium text-foreground">
-                কোনো ফলাফল পাওয়া যায়নি।
+                {initialQuery
+                  ? "কোনো ফলাফল পাওয়া যায়নি।"
+                  : "খুঁজতে একটি নাম লিখুন।"}
               </p>
               <p className="mt-1 text-base text-muted-foreground">
                 অন্য কোনো নাম (যেমন: হাসপাতাল, ডাক্তার, CBC, ব্লাড ব্যাংক) দিয়ে খুঁজুন
@@ -159,7 +144,7 @@ export function GlobalSearchClient({
                 type="button"
                 variant="outline"
                 size="lg"
-                onClick={handleReset}
+                onClick={() => navigate("", "all", "all")}
                 className="mt-4 text-primary"
               >
                 ফিল্টার রিসেট করুন

@@ -12,7 +12,7 @@ import {
 } from "lucide-react"
 
 import { DirectorySearch } from "@/components/shared/directory-search"
-import { HELP_AREA_OPTIONS } from "@/mocks/help.mock"
+import { HELP_AREA_OPTIONS } from "@/constants/help.constant"
 import type { HelpTopicCardItem, HelpTopicIconKey } from "@/types/help.type"
 import { Button } from "@arogdisha/ui/components/ui/button"
 

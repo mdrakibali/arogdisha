@@ -1,170 +1,86 @@
 "use client"
 
-import { useState, type FormEvent } from "react"
-import { ArrowRight, CheckCircle2 } from "lucide-react"
+import { useActionState } from "react"
+import Link from "next/link"
 
-import { ImageUploadDropzone } from "@arogdisha/ui/components/common/image-upload-dropzone"
-import type { CorrectionTargetSnapshot } from "@/lib/correction-lookup"
+import { TurnstileField } from "@/components/shared/turnstile-field"
+import {
+  contributionFieldLabels,
+  type ContributionField,
+} from "@/constants/contribution-fields.constant"
+import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
-import { Button } from "@arogdisha/ui/components/ui/button"
+import { FormTextarea } from "@arogdisha/ui/components/common/form-textarea"
+import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
+import { createInitialFormState } from "@arogdisha/ui/lib/form-data"
+import type { FormActionState } from "@arogdisha/ui/types/form.type"
 
-type CorrectionFullEditFormProps = {
-  readonly snapshot: CorrectionTargetSnapshot
-}
-
-type FieldDiffItem = {
-  readonly label: string
-  readonly previousValue: string
-  readonly nextValue: string
-}
+type State = FormActionState<Record<string, string>>
 
 export function CorrectionFullEditForm({
-  snapshot,
-}: CorrectionFullEditFormProps) {
-  const [values, setValues] = useState<Record<string, string>>(() =>
-    Object.fromEntries(
-      snapshot.fields.map((field) => [field.key, field.value]),
-    ),
+  action,
+  fields,
+  name,
+  values,
+}: {
+  action: (state: State, data: FormData) => Promise<State>
+  fields: readonly ContributionField[]
+  name: string
+  values: Partial<Record<ContributionField, string>>
+}) {
+  const [state, submit, pending] = useActionState(
+    action,
+    createInitialFormState(),
   )
-  const [sourceNote, setSourceNote] = useState("")
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
-  const [submittedDiffs, setSubmittedDiffs] = useState<
-    readonly FieldDiffItem[]
-  >([])
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const diffs: FieldDiffItem[] = []
-
-    for (const field of snapshot.fields) {
-      const nextVal = (values[field.key] ?? "").trim()
-      if (nextVal && nextVal !== field.value.trim()) {
-        diffs.push({
-          label: field.label,
-          previousValue: field.value,
-          nextValue: nextVal,
-        })
-      }
-    }
-
-    if (diffs.length === 0) {
-      setErrorMessage(
-        "অন্তত একটি তথ্য পরিবর্তন করুন অথবা 'দ্রুত সংশোধন' ট্যাব ব্যবহার করুন।",
-      )
-      return
-    }
-
-    if (sourceNote.trim().length < 5) {
-      setErrorMessage("অনুগ্রহ করে তথ্যের উৎস বা প্রমাণ উল্লেখ করুন (কমপক্ষে ৫ অক্ষর)।")
-      return
-    }
-
-    setErrorMessage(null)
-    setSubmittedDiffs(diffs)
-  }
-
   return (
     <form
-      onSubmit={handleSubmit}
+      action={submit}
       className="space-y-5 rounded-xl border border-border bg-card p-6"
-      noValidate
     >
       <div className="space-y-1">
         <h2 className="text-lg font-bold text-primary">
-          সকল তথ্য একসাথে সম্পাদনা: {snapshot.targetName}
+          সকল তথ্য একসাথে সম্পাদনা: {name}
         </h2>
         <p className="text-sm text-muted-foreground">
-          বর্তমান তথ্যগুলো আগে থেকেই দেওয়া আছে। শুধু যে তথ্যগুলো পরিবর্তন করতে চান সেগুলো
-          এডিট করুন—অনুমোদনের পর লাইভ হবে।
+          প্রকাশিত তথ্য আগে থেকেই দেওয়া আছে। যে তথ্যগুলো সংশোধন করতে চান সেগুলো
+          পরিবর্তন করুন।
         </p>
       </div>
-
-      {submittedDiffs.length > 0 ? (
-        <div
-          role="status"
-          className="space-y-3 rounded-lg border border-action/30 bg-accent p-4 text-sm text-primary"
+      <FormAlert state={state} />
+      {state.success ? (
+        <Link
+          className="inline-block text-action underline"
+          href={`/account/contributions/${encodeURIComponent(state.inputs?.id ?? "")}`}
         >
-          <div className="flex items-start gap-2.5 font-semibold">
-            <CheckCircle2
-              className="mt-0.5 size-5 shrink-0 text-action"
-              aria-hidden="true"
-            />
-            <span>
-              আপনার {submittedDiffs.length}টি পরিবর্তনের প্রস্তাব যাচাইয়ের জন্য জমা
-              হয়েছে (ডেমো)।
-            </span>
-          </div>
-          <ul className="space-y-2">
-            {submittedDiffs.map((diff) => (
-              <li
-                key={diff.label}
-                className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-xs sm:text-sm"
-              >
-                <span className="font-semibold text-primary">
-                  {diff.label}:
-                </span>
-                <span className="text-muted-foreground line-through">
-                  {diff.previousValue}
-                </span>
-                <ArrowRight
-                  className="size-3.5 text-action"
-                  aria-hidden="true"
-                />
-                <span className="font-semibold text-primary">
-                  {diff.nextValue}
-                </span>
-              </li>
+          প্রস্তাবের অবস্থা দেখুন
+        </Link>
+      ) : (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {fields.map((field) => (
+              <FormInput
+                key={field}
+                name={`edit.${field}`}
+                label={contributionFieldLabels[field]}
+                defaultValue={state.inputs?.[`edit.${field}`] ?? values[field]}
+              />
             ))}
-          </ul>
-        </div>
-      ) : null}
-
-      {errorMessage ? (
-        <div
-          role="alert"
-          className="rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-sm font-medium text-destructive"
-        >
-          {errorMessage}
-        </div>
-      ) : null}
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        {snapshot.fields.map((field) => (
-          <FormInput
-            key={field.key}
-            id={`full-edit-${field.key}`}
-            name={`edit_${field.key}`}
-            label={field.label}
-            value={values[field.key] ?? ""}
-            onChange={(e) =>
-              setValues((prev) => ({ ...prev, [field.key]: e.target.value }))
-            }
+          </div>
+          <FormTextarea
+            name="sourceNote"
+            label="প্রকাশিত উৎস"
+            maxLength={300}
+            required
+            defaultValue={state.inputs?.sourceNote}
           />
-        ))}
-      </div>
-
-      <FormInput
-        id="full-edit-source-note"
-        name="sourceNote"
-        label="তথ্যের উৎস"
-        required
-        value={sourceNote}
-        onChange={(e) => setSourceNote(e.target.value)}
-        placeholder="যেমন: প্রতিষ্ঠানের রসিদ, সাইনবোর্ড বা সরাসরি ফোন কল (তারিখসহ)"
-      />
-
-      <ImageUploadDropzone
-        id="full-edit-proof-upload"
-        name="proofImages"
-        label="প্রমাণ বা সাইনবোর্ডের ছবি (ঐচ্ছিক, একাধিক)"
-        hint="সাইনবোর্ড বা রসিদের ছবি দিন (সর্বোচ্চ ৫টি)"
-        multiple
-        maxFiles={5}
-      />
-
-      <Button type="submit" variant="action" size="lg">
-        পরিবর্তনগুলো পর্যালোচনার জন্য পাঠান
-      </Button>
+          <TurnstileField action="correction" key={state.timestamp} />
+          <SubmitButton
+            pending={pending}
+            label="পরিবর্তনের প্রস্তাব জমা দিন"
+            pendingLabel="জমা হচ্ছে…"
+          />
+        </>
+      )}
     </form>
   )
 }

@@ -1,22 +1,22 @@
-import { PublicReviewsSection } from "@/components/shared/public-reviews-section"
-import type { DoctorReviewItem } from "@/types/doctor.type"
-import type { DemoReviewItem } from "@/types/review.type"
-
-type DoctorReviewsSectionProps = {
-  readonly defaultReviews: readonly DoctorReviewItem[]
-  readonly demoReviews?: readonly DemoReviewItem[]
-}
+import type { DoctorDetail } from "@arogdisha/contracts"
+import { EntityReviews } from "@/components/shared/entity-reviews"
+import type { RouteQuery } from "@/lib/route-query"
 
 export function DoctorReviewsSection({
-  defaultReviews,
-  demoReviews,
-}: DoctorReviewsSectionProps) {
+  doctor,
+  pathname,
+  query,
+}: {
+  doctor: DoctorDetail
+  pathname: string
+  query: RouteQuery
+}) {
   return (
-    <PublicReviewsSection
-      approvedReviews={defaultReviews}
-      demoReviews={demoReviews}
-      headingId="doctor-reviews-heading"
-      showReviewActions
+    <EntityReviews
+      type="doctor"
+      id={doctor.id}
+      pathname={pathname}
+      query={query}
     />
   )
 }

@@ -1,14 +1,18 @@
 import Link from "next/link"
 import { ExternalLink } from "lucide-react"
 
-import type { DoctorChamberSchedule } from "@/types/doctor.type"
+import {
+  WEEKDAY_LABEL_BN,
+  type DoctorChamberSummary,
+} from "@arogdisha/contracts"
+import { feeLabel, freshnessLabel, unavailable } from "@/lib/public-display"
 import { buildGoogleMapsDirectionsUrl } from "@arogdisha/utils"
 import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
 
 interface DoctorChambersSectionProps {
-  readonly chambers: readonly DoctorChamberSchedule[]
-  readonly doctorSlug: string
-  readonly doctorName: string
+  chambers: DoctorChamberSummary[]
+  doctorSlug: string
+  doctorName: string
 }
 
 export function DoctorChambersSection({
@@ -37,6 +41,7 @@ export function DoctorChambersSection({
         </div>
 
         <div className="space-y-4">
+          {!chambers.length ? <p>প্রকাশিত চেম্বার নেই।</p> : null}
           {chambers.map((chamber) => (
             <article
               key={chamber.id}
@@ -48,13 +53,13 @@ export function DoctorChambersSection({
                     {chamber.chamberName}
                   </h3>
                   <p className="text-base text-muted-foreground">
-                    {chamber.locationLabel}
+                    {chamber.address ?? chamber.upazilaName}
                   </p>
                 </div>
 
                 {(() => {
                   const directionsUrl = buildGoogleMapsDirectionsUrl(
-                    chamber.mapsUrl,
+                    chamber.googleMapsUrl,
                   )
                   return directionsUrl ? (
                     <LinkButton
@@ -73,20 +78,25 @@ export function DoctorChambersSection({
               </div>
 
               <dl className="grid gap-4 border-t border-border pt-4 sm:grid-cols-2 lg:grid-cols-4">
-                <div className="space-y-1">
-                  <dt className="text-sm text-muted-foreground sm:text-base">
-                    দিন
-                  </dt>
-                  <dd className="text-lg font-semibold text-primary">
-                    {chamber.days}
-                  </dd>
-                </div>
-                <div className="space-y-1">
-                  <dt className="text-sm text-muted-foreground sm:text-base">
-                    সময়
-                  </dt>
-                  <dd className="text-lg font-semibold text-primary">
-                    {chamber.hours}
+                <div className="space-y-1 lg:col-span-2">
+                  <dt className="text-sm text-muted-foreground">দিন ও সময়</dt>
+                  <dd>
+                    {chamber.slots.some((slot) => slot.isActive) ? (
+                      <ul>
+                        {chamber.slots
+                          .filter((slot) => slot.isActive)
+                          .map((slot) => (
+                            <li key={slot.id}>
+                              {slot.weekdayLabelBn ??
+                                WEEKDAY_LABEL_BN[slot.weekday]}{" "}
+                              · {slot.startTimeDhaka.slice(0, 5)}–
+                              {slot.endTimeDhaka.slice(0, 5)}
+                            </li>
+                          ))}
+                      </ul>
+                    ) : (
+                      "প্রকাশিত সময়সূচি নেই"
+                    )}
                   </dd>
                 </div>
                 <div className="space-y-1">
@@ -94,7 +104,7 @@ export function DoctorChambersSection({
                     সিরিয়াল / ফোন
                   </dt>
                   <dd className="text-lg font-semibold text-primary">
-                    {chamber.serialPhone}
+                    {chamber.serialPhone ?? unavailable}
                   </dd>
                 </div>
                 <div className="space-y-1">
@@ -102,10 +112,24 @@ export function DoctorChambersSection({
                     ভিজিট ফি
                   </dt>
                   <dd className="text-lg font-semibold text-primary">
-                    {chamber.visitFee}
+                    {feeLabel(chamber.visitFeeBdt)}
                   </dd>
                 </div>
               </dl>
+              <Link
+                className="inline-flex min-h-11 items-center text-action underline"
+                href={`/corrections?type=doctor_chamber&slug=${encodeURIComponent(doctorSlug)}&item=${encodeURIComponent(chamber.id)}`}
+              >
+                চেম্বারের তথ্য সংশোধন করুন
+              </Link>
+              <p className="text-sm text-muted-foreground">
+                {[
+                  chamber.sourceName,
+                  freshnessLabel(chamber.lastVerifiedAt, chamber.isStale),
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
             </article>
           ))}
         </div>

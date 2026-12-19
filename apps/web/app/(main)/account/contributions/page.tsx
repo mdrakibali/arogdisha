@@ -1,21 +1,95 @@
-import { AccountContributionsClient } from "@/components/account/account-contributions-client"
+import { AccountStatusTabs } from "@/components/account/account-status-tabs"
+import { AccountContributionsList } from "@/components/account/account-contributions-client"
+import {
+  ContributeCategorySchema,
+  ContributionStatusSchema,
+} from "@arogdisha/contracts"
+
+import { AccountAccessNotice } from "@/components/account/account-access-notice"
 import { AccountShell } from "@/components/account/account-shell"
-import { DEMO_ACCOUNT_CONTRIBUTIONS } from "@/mocks/account.mock"
+import { DirectoryFilterSelect } from "@/components/shared/directory-filter-form"
+import { DirectoryPagination } from "@/components/shared/directory-pagination"
+import {
+  CONTRIBUTION_CATEGORY_LABELS,
+  CONTRIBUTION_STATUS_LABELS,
+} from "@/constants/account.constant"
+import { parsePage, queryValue, type RouteQuery } from "@/lib/route-query"
+import { requireProfile } from "@/services/account.service"
+import { getMyContributions } from "@/services/contribution.service"
+import { Button } from "@arogdisha/ui/components/ui/button"
 
 export const metadata = {
   title: "আমার যোগ করা তথ্য | আরোগদিশা",
-  description: "নিজের জমা দেওয়া অনুরোধ ও পর্যালোচনার অবস্থা দেখুন।",
-} as const
+  description: "নিজের জমা দেওয়া অনুরোধ ও পর্যালোচনার অবস্থা দেখুন।",
+}
 
-export default function AccountContributionsPage() {
+export default async function AccountContributionsPage({
+  searchParams,
+}: {
+  searchParams: Promise<RouteQuery>
+}) {
+  const pathname = "/account/contributions"
+  const session = await requireProfile(pathname)
+  if (session.status !== "active")
+    return <AccountAccessNotice status={session.status} />
+  const query = await searchParams
+  const status = ContributionStatusSchema.safeParse(queryValue(query.status))
+  const category = ContributeCategorySchema.safeParse(
+    queryValue(query.category),
+  )
+  const result = await getMyContributions(
+    parsePage(query.page),
+    status.data,
+    category.data,
+  )
+
   return (
     <AccountShell
       activeId="contributions"
       breadcrumbLabel="আমার তথ্য সংযোজন"
       title="আমার যোগ করা তথ্য"
-      description="নিজের দেওয়া অনুরোধ ও পর্যালোচনার অবস্থা দেখুন।"
+      description={metadata.description}
     >
-      <AccountContributionsClient items={DEMO_ACCOUNT_CONTRIBUTIONS} />
+      <div className="space-y-4">
+        <AccountStatusTabs
+          pathname={pathname}
+          category={category.data}
+          status={status.data}
+          label="অবদানের অবস্থা ফিল্টার"
+          options={Object.entries(CONTRIBUTION_STATUS_LABELS).map(
+            ([value, label]) => ({ value, label }),
+          )}
+        />
+        <form
+          action={pathname}
+          method="get"
+          className="flex flex-wrap items-end gap-3"
+        >
+          {status.data ? (
+            <input name="status" type="hidden" value={status.data} />
+          ) : null}
+          <DirectoryFilterSelect
+            name="category"
+            label="বিভাগ"
+            value={category.data}
+            options={[
+              { value: "", label: "সব" },
+              ...Object.entries(CONTRIBUTION_CATEGORY_LABELS).map(
+                ([value, label]) => ({ value, label }),
+              ),
+            ]}
+          />
+          <Button type="submit" variant="outline">
+            ফিল্টার করুন
+          </Button>
+        </form>
+        <AccountContributionsList items={result.data} />
+        <DirectoryPagination
+          pathname={pathname}
+          query={query}
+          meta={result.meta}
+        />
+      </div>
     </AccountShell>
   )
 }

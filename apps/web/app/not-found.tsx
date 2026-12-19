@@ -16,7 +16,7 @@ const QUICK_DIRECTORY_LINKS = [
 export default function NotFoundPage() {
   return (
     <div className="flex min-h-screen flex-col">
-      <PublicNavbar />
+      <PublicNavbar user={null} />
 
       <main className="flex flex-1 items-center bg-muted/40 py-14">
         <div className="container">

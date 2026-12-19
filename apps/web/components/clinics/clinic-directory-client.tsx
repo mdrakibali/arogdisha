@@ -1,128 +1,37 @@
 "use client"
 
-import { useMemo, useState } from "react"
-
-import { ClinicDirectoryCard } from "@/components/clinics/clinic-directory-card"
+import type { PaginationMeta, UpazilaItem } from "@arogdisha/contracts"
+import type { ReactNode } from "react"
 import { ClinicDirectoryIntro } from "@/components/clinics/clinic-directory-intro"
-import { ClinicFilterSidebar } from "@/components/clinics/clinic-filter-sidebar"
-import { toggleFilterValue } from "@/lib/filter-utils"
-import {
-  CLINIC_AREA_FILTERS,
-  CLINIC_AREA_OPTIONS,
-  CLINIC_CATEGORY_FILTERS,
-  CLINIC_INFO_FILTERS,
-  CLINIC_SORT_OPTIONS,
-} from "@/mocks/clinic.mock"
-import type { ClinicDirectoryItem } from "@/types/clinic.type"
 import { Button } from "@arogdisha/ui/components/ui/button"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@arogdisha/ui/components/ui/select"
+import { FilterSidebar } from "@/components/shared/filter-sidebar"
+import { DirectoryPagination } from "@/components/shared/directory-pagination"
+import { useDirectoryFilters } from "@/hooks/use-directory-filters"
+import type { RouteQuery } from "@/lib/route-query"
 
-interface ClinicDirectoryClientProps {
-  readonly clinics: readonly ClinicDirectoryItem[]
-}
-
-export function ClinicDirectoryClient({ clinics }: ClinicDirectoryClientProps) {
-  const [searchQuery, setSearchQuery] = useState("")
-  const [selectedArea, setSelectedArea] = useState("all")
-  const [draftCategories, setDraftCategories] = useState<string[]>([])
-  const [draftAreas, setDraftAreas] = useState<string[]>([])
-  const [draftInfo, setDraftInfo] = useState<string[]>([])
-  const [appliedCategories, setAppliedCategories] = useState<string[]>([])
-  const [appliedAreas, setAppliedAreas] = useState<string[]>([])
-  const [appliedInfo, setAppliedInfo] = useState<string[]>([])
-  const [sortBy, setSortBy] = useState<"name" | "area">("name")
-
-  function applySidebarFilters() {
-    setAppliedCategories(draftCategories)
-    setAppliedAreas(draftAreas)
-    setAppliedInfo(draftInfo)
-  }
-
-  function resetFilters() {
-    setSearchQuery("")
-    setSelectedArea("all")
-    setDraftCategories([])
-    setDraftAreas([])
-    setDraftInfo([])
-    setAppliedCategories([])
-    setAppliedAreas([])
-    setAppliedInfo([])
-  }
-
-  const filteredClinics = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase()
-    const matched = clinics.filter((clinic) => {
-      if (
-        query &&
-        !`${clinic.name} ${clinic.area} ${clinic.dghsCode ?? ""}`
-          .toLowerCase()
-          .includes(query)
-      ) {
-        return false
-      }
-      if (selectedArea !== "all" && clinic.areaKey !== selectedArea) {
-        return false
-      }
-      if (
-        appliedAreas.length > 0 &&
-        !appliedAreas.some((area) =>
-          area === "other-upazila"
-            ? clinic.areaKey !== "sadar"
-            : clinic.areaKey === area,
-        )
-      ) {
-        return false
-      }
-      if (
-        appliedCategories.length > 0 &&
-        !appliedCategories.some((category) =>
-          clinic.serviceKeys.includes(category),
-        )
-      ) {
-        return false
-      }
-      if (
-        appliedInfo.includes("published-price") &&
-        !clinic.hasPublishedPrice
-      ) {
-        return false
-      }
-      if (appliedInfo.includes("verified") && !clinic.isVerified) {
-        return false
-      }
-      return true
-    })
-
-    return [...matched].sort((a, b) =>
-      sortBy === "area"
-        ? a.area.localeCompare(b.area, "bn")
-        : a.name.localeCompare(b.name, "bn"),
-    )
-  }, [
-    appliedCategories,
-    appliedAreas,
-    appliedInfo,
-    clinics,
-    searchQuery,
-    selectedArea,
-    sortBy,
-  ])
-
+export function ClinicDirectoryResults({
+  empty,
+  meta,
+  query,
+  upazilas,
+  children,
+}: {
+  empty: boolean
+  children: ReactNode
+  meta: PaginationMeta
+  query: RouteQuery
+  upazilas: UpazilaItem[]
+}) {
+  const filters = useDirectoryFilters("/clinics", query, upazilas)
   return (
     <>
       <ClinicDirectoryIntro
-        searchQuery={searchQuery}
-        selectedArea={selectedArea}
-        areaOptions={CLINIC_AREA_OPTIONS}
-        onSearchQueryChange={setSearchQuery}
-        onAreaChange={setSelectedArea}
-        onSearchSubmit={applySidebarFilters}
+        searchQuery={filters.searchQuery}
+        selectedArea={filters.selectedArea}
+        areaOptions={filters.areaOptions}
+        onSearchQueryChange={filters.setSearchQuery}
+        onAreaChange={filters.setSelectedArea}
+        onSearchSubmit={() => filters.apply()}
       />
 
       <section
@@ -130,24 +39,11 @@ export function ClinicDirectoryClient({ clinics }: ClinicDirectoryClientProps) {
         className="bg-background py-9 md:py-10"
       >
         <div className="container grid items-start gap-6 lg:grid-cols-12">
-          <ClinicFilterSidebar
-            categoryOptions={CLINIC_CATEGORY_FILTERS}
-            areaOptions={CLINIC_AREA_FILTERS}
-            infoOptions={CLINIC_INFO_FILTERS}
-            selectedCategories={draftCategories}
-            selectedAreas={draftAreas}
-            selectedInfo={draftInfo}
-            onToggleCategory={(id) =>
-              setDraftCategories((prev) => toggleFilterValue(prev, id))
-            }
-            onToggleArea={(id) =>
-              setDraftAreas((prev) => toggleFilterValue(prev, id))
-            }
-            onToggleInfo={(id) =>
-              setDraftInfo((prev) => toggleFilterValue(prev, id))
-            }
-            onApply={applySidebarFilters}
-            onReset={resetFilters}
+          <FilterSidebar
+            ariaLabel="তালিকার ফিল্টার"
+            groups={[filters.areaGroup]}
+            onApply={() => filters.apply()}
+            onReset={filters.reset}
           />
 
           <div className="flex flex-col gap-4 lg:col-span-9">
@@ -155,7 +51,7 @@ export function ClinicDirectoryClient({ clinics }: ClinicDirectoryClientProps) {
               role="note"
               className="rounded-lg border border-border bg-muted px-4 py-3 text-sm text-muted-foreground sm:text-base"
             >
-              নাম, কোড ও উপজেলা সরকারি রেজিস্ট্রি থেকে; ছবি, সেবা ও মূল্য ডেমো।
+              প্রকাশিত তথ্য ও সর্বশেষ যাচাইয়ের অবস্থা প্রতিষ্ঠানের প্রোফাইলে দেখুন।
             </p>
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
               <h2
@@ -164,47 +60,19 @@ export function ClinicDirectoryClient({ clinics }: ClinicDirectoryClientProps) {
               >
                 ডায়াগনস্টিক সেন্টারসমূহ
               </h2>
-              <Select
-                value={sortBy}
-                onValueChange={(value) => {
-                  if (value === "name" || value === "area") setSortBy(value)
-                }}
-              >
-                <SelectTrigger
-                  aria-label="তালিকা সাজানোর ধরন"
-                  className="h-11 min-w-44 rounded-lg border-border bg-background px-4 text-base font-semibold text-primary"
-                >
-                  <SelectValue>
-                    {CLINIC_SORT_OPTIONS.find(
-                      (option) => option.value === sortBy,
-                    )?.label ?? "নাম অনুযায়ী"}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  {CLINIC_SORT_OPTIONS.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
             </div>
 
-            {filteredClinics.length === 0 ? (
+            {empty ? (
               <div className="flex flex-col items-center gap-4 rounded-xl border border-border bg-muted p-6 text-center">
                 <p className="text-lg font-semibold text-primary">
                   নির্বাচিত ফিল্টার অনুযায়ী কোনো প্রতিষ্ঠান পাওয়া যায়নি।
                 </p>
-                <Button type="button" variant="outline" onClick={resetFilters}>
+                <Button type="button" variant="outline" onClick={filters.reset}>
                   ফিল্টার রিসেট করুন
                 </Button>
               </div>
             ) : (
-              <div className="flex flex-col gap-4">
-                {filteredClinics.map((clinic) => (
-                  <ClinicDirectoryCard key={clinic.id} clinic={clinic} />
-                ))}
-              </div>
+              <div className="flex flex-col gap-4">{children}</div>
             )}
 
             <div className="space-y-1.5 rounded-xl border border-border bg-background p-5">
@@ -214,25 +82,12 @@ export function ClinicDirectoryClient({ clinics }: ClinicDirectoryClientProps) {
               </p>
             </div>
 
-            <nav
-              aria-label="পৃষ্ঠা নেভিগেশন"
-              className="flex items-center justify-center gap-2.5"
-            >
-              <Button variant="outline" size="lg" disabled>
-                পূর্ববর্তী
-              </Button>
-              <Button
-                variant="action"
-                size="lg"
-                className="w-14"
-                aria-current="page"
-              >
-                ১
-              </Button>
-              <Button variant="outline" size="lg" disabled>
-                পরবর্তী
-              </Button>
-            </nav>
+            <DirectoryPagination
+              showSinglePage
+              pathname="/clinics"
+              meta={meta}
+              query={query}
+            />
           </div>
         </div>
       </section>

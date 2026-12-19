@@ -37,8 +37,10 @@ export interface DoctorChamberSchedule {
   readonly chamberName: string
   readonly locationLabel: string
   readonly mapsUrl: string
-  readonly days: string
-  readonly hours: string
+  readonly days?: string
+  readonly hours?: string
+  readonly slots?: readonly { id: string; day: string; hours: string }[]
+  readonly attribution?: string
   readonly serialPhone: string
   readonly visitFee: string
 }

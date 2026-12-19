@@ -1,6 +1,6 @@
 "use client"
 
-import { HOME_FAQ_ITEMS } from "@/mocks/home.mock"
+import { HOME_FAQ_ITEMS } from "@/constants/home.constant"
 import {
   Accordion,
   AccordionContent,

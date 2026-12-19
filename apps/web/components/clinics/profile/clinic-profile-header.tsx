@@ -2,17 +2,22 @@ import Image from "next/image"
 import Link from "next/link"
 import { MapPin } from "lucide-react"
 
-import type { ClinicDirectoryItem } from "@/types/clinic.type"
+import type { ClinicDetailWithServices } from "@arogdisha/contracts"
+import { publicMediaUrl } from "@/lib/api-client"
+import { unavailable, verificationLabel } from "@/lib/public-display"
 import { buildGoogleMapsDirectionsUrl } from "@arogdisha/utils"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { LinkButton } from "@arogdisha/ui/components/ui/button"
 
 interface ClinicProfileHeaderProps {
-  readonly clinic: ClinicDirectoryItem
+  clinic: ClinicDetailWithServices
 }
 
 export function ClinicProfileHeader({ clinic }: ClinicProfileHeaderProps) {
-  const directionsUrl = buildGoogleMapsDirectionsUrl(clinic.mapsUrl)
+  const image = publicMediaUrl(clinic.imageUrl)
+  const directionsUrl = buildGoogleMapsDirectionsUrl(
+    clinic.location?.googleMapsUrl,
+  )
 
   return (
     <section className="bg-muted py-8 md:py-10">
@@ -37,7 +42,7 @@ export function ClinicProfileHeader({ clinic }: ClinicProfileHeaderProps) {
         </nav>
         <div className="flex flex-col gap-2">
           <Badge variant="secondary" className="w-fit">
-            ডেমো প্রোফাইল
+            {verificationLabel(clinic.verificationStatus)}
           </Badge>
           <h1 className="text-3xl font-bold leading-tight text-primary sm:text-4xl">
             {clinic.name}
@@ -49,14 +54,17 @@ export function ClinicProfileHeader({ clinic }: ClinicProfileHeaderProps) {
 
         <div className="grid items-center gap-5 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
           <div className="relative order-2 aspect-[4/3] overflow-hidden rounded-xl border border-border bg-background md:order-1">
-            <Image
-              src={clinic.imageSrc}
-              alt={clinic.imageAlt}
-              fill
-              sizes="(max-width: 768px) 100vw, 560px"
-              className="object-cover"
-              priority
-            />
+            {image ? (
+              <Image
+                src={image}
+                unoptimized
+                alt={clinic.name}
+                fill
+                sizes="(max-width: 768px) 100vw, 560px"
+                className="object-cover"
+                priority
+              />
+            ) : null}
           </div>
 
           <div className="order-1 flex flex-col items-start gap-4 md:order-2">
@@ -65,10 +73,10 @@ export function ClinicProfileHeader({ clinic }: ClinicProfileHeaderProps) {
                 className="size-5 shrink-0 text-action"
                 aria-hidden="true"
               />
-              {clinic.area}
+              {clinic.upazilaName}
             </p>
             <p className="text-base text-foreground">
-              DGHS নিবন্ধন কোড: {clinic.dghsCode ?? "যাচাইাধীন"}
+              DGHS নিবন্ধন কোড: {clinic.dghsCode ?? "প্রকাশিত হয়নি"}
             </p>
             <div className="flex flex-wrap gap-3">
               {directionsUrl ? (
@@ -83,7 +91,7 @@ export function ClinicProfileHeader({ clinic }: ClinicProfileHeaderProps) {
                 </LinkButton>
               ) : null}
               <LinkButton
-                href={`/corrections?type=clinic&slug=${encodeURIComponent(clinic.id)}&name=${encodeURIComponent(clinic.name)}`}
+                href={`/corrections?type=clinic&slug=${encodeURIComponent(clinic.slug)}&name=${encodeURIComponent(clinic.name)}`}
                 variant="outline"
                 size="lg"
                 className="bg-background text-primary"
@@ -94,7 +102,7 @@ export function ClinicProfileHeader({ clinic }: ClinicProfileHeaderProps) {
           </div>
         </div>
         <p className="rounded-lg border border-border bg-background px-4 py-3 text-sm text-muted-foreground sm:text-base">
-          ছবিটি প্রতীকী। নাম ও কোড সরকারি রেজিস্ট্রি থেকে; সেবা, মূল্য ও রিভিউ ডেমো।
+          {clinic.sourceName ?? unavailable}
         </p>
       </div>
     </section>

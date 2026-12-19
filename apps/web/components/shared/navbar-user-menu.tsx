@@ -3,8 +3,8 @@
 import Link from "next/link"
 import { ChevronDown, LogOut, User } from "lucide-react"
 
-import type { DemoAuthUser } from "@/lib/demo-auth"
-import { ACCOUNT_NAV_ITEMS } from "@/mocks/account.mock"
+import type { NavbarUser } from "@/types/account.type"
+import { ACCOUNT_NAV_ITEMS } from "@/constants/account.constant"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import {
   DropdownMenu,
@@ -15,7 +15,7 @@ import {
 } from "@arogdisha/ui/components/ui/dropdown-menu"
 
 type NavbarUserMenuProps = {
-  readonly user: DemoAuthUser | null
+  readonly user: NavbarUser | null
   readonly onLogout: () => void
 }
 

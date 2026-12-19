@@ -10,3 +10,15 @@ const API_BASE_URL =
   (process.env.NODE_ENV === "production" ? "" : LOCAL_API_URL)
 
 export const authClient = createArogdishaAuthClient(API_BASE_URL)
+
+export async function signOutWeb(destination: "/" | "/login") {
+  if (!API_BASE_URL) return false
+  try {
+    const result = await authClient.signOut()
+    if (result.error) return false
+    window.location.replace(destination)
+    return true
+  } catch {
+    return false
+  }
+}

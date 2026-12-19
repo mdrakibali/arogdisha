@@ -1,5 +1,5 @@
 import { HelpCenterClient } from "@/components/help/help-center-client"
-import { HELP_TOPIC_ITEMS } from "@/mocks/help.mock"
+import { HELP_TOPIC_ITEMS } from "@/constants/help.constant"
 
 export const metadata = {
   title: "সহায়তা কেন্দ্র | আরোগদিশা",

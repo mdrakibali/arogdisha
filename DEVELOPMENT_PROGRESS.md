@@ -20,7 +20,17 @@ The backend pre-integration completion pass is on `fix/backend-pre-integration-c
 
 The final backend refinement pass is on `fix/final-backend-refinement` at `d8ccc74`. It replaces non-atomic KV generation increments with unique invalidation tokens, tightens mutation-to-cache mapping, applies the authentication limiter to every Better Auth route, requires a real cookie credential before Turnstile, sets `search_path=public` for Drizzle connections, rate-limits mobile authentication before the app-link check, and removes unused Web pass-through re-exports. Local backend implementation is complete and local frontend API integration is `READY`. Staging, mobile end-to-end and production remain `NOT_READY`. See the [freeze checkpoint](docs/audits/PHASE_02_BACKEND_CONTRACT_COMPLETION.md#backend-completion-and-freeze-checkpoint).
 
-## Current Snapshot (2026-12-18, pre-integration audit)
+## Web API Integration — Phase 03
+
+- **Local implementation** `WEB_LOCAL_READY` for supported Web APIs, on `feature/web-api-integration` based on `c1deee6`.
+- **Refinement** Public sections consume shared DTOs directly. The native ViNext Data Cache covers stable upazila reference data. Route-specific skeletons and focused layout checks preserve the existing Bengali Web presentation.
+- **Visual restoration** Compared the Web UI with `c1deee6` in Chromium at 390, 768 and 1440 px. Restored the original directory search and sidebar structure, test catalog and comparison, account status tabs, and shared form controls. Backend-driven filters and pagination, live local data, and Server Actions remain connected.
+- **Evidence** Web lint, typecheck, production build and 13 tests passed. The [Phase 03 integration report](./docs/audits/PHASE_03_WEB_API_INTEGRATION.md#web-visual-restoration-against-c1deee6) records responsive Chromium checks, protected form verification and the prototype controls without matching API support.
+- **Deployment gate** Staging and production require an approved same-origin or otherwise secure Web session transport, live Google OAuth, and configured Turnstile verification.
+
+---
+
+## Historical Snapshot (2026-12-18, pre-integration audit)
 
 > The phase table and narrative below were last maintained at Phase 04B and are **historical**. The verified state of the repository is:
 >
