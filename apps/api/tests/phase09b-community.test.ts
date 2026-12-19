@@ -133,7 +133,13 @@ describe("owner contribution lifecycle", () => {
     expect(detail).toMatchObject({
       conflict: true,
       proposedPayload: { workplace: "Demo" },
-      moderationHistory: [{ decision: "NEEDS_REVISION", reason: "Please confirm the source", createdAt: date }],
+      moderationHistory: [
+        {
+          decision: "NEEDS_REVISION",
+          reason: "Please confirm the source",
+          createdAt: date,
+        },
+      ],
     })
     expect(detail).not.toHaveProperty("moderatorUserId")
     expect(detail).not.toHaveProperty("reason")

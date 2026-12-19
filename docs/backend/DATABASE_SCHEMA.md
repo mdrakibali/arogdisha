@@ -59,3 +59,10 @@
 - **Complaints (`complaints`):** Never queried or returned by public routes. Reporter `reporter_user_id` is visible only to assigned `Moderator`/`Admin` roles.
 - **Audit Events (`audit_events`):** Append-only. Application database role should only be granted `INSERT` and `SELECT` (no `UPDATE` or `DELETE` on `audit_events` or `test_price_history` in production Postgres roles). Metadata must never store passwords, OAuth/session tokens, or private complaint text.
 - **Retention:** Soft-deleted directory records retain `deleted_at`/`deleted_by` for auditability and restoration; `sessions` and `verifications` expire via `expires_at`.
+
+## Phase 02 additive migrations
+
+- `0003_funny_micromacro.sql` adds version columns to `ambulance_services` and `emergency_contacts` with a default of 1. Corrections and verification increment these counters. Ambulance Admin edits also increment the counter.
+- `0004_mushy_dexter_bennett.sql` enforces one active review per author, target type, and target ID. Existing soft-deleted reviews remain as history and do not consume the active slot.
+
+Before applying migration 0004 to an existing database, check for duplicate groups over `author_user_id, target_type, target_id` where `deleted_at IS NULL`. Resolve any duplicates through an owner-approved data decision. PostgreSQL refuses the index if duplicates remain. Apply migrations before deploying application code that reads the new version columns.

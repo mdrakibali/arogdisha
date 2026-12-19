@@ -1,16 +1,39 @@
 import { z } from "zod"
 
+import { parseAllowedOrigins } from "../middleware/cors.middleware"
 import type { Bindings } from "../types/env"
 
-export const RuntimeEnvSchema = z.object({
-  APP_ENV: z
-    .enum(["development", "test", "staging", "production"])
-    .default("development"),
-  APP_NAME: z.string().trim().min(1).default("arogdisha-api"),
-  API_VERSION: z.string().trim().min(1).default("v1"),
-  LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
-  CORS_ALLOWED_ORIGINS: z.string().default(""),
-})
+export const RuntimeEnvSchema = z
+  .object({
+    APP_ENV: z
+      .enum(["development", "test", "staging", "production"])
+      .default("development"),
+    APP_NAME: z.string().trim().min(1).default("arogdisha-api"),
+    API_VERSION: z.string().trim().min(1).default("v1"),
+    LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
+    CORS_ALLOWED_ORIGINS: z.string().default(""),
+  })
+  .superRefine((env, ctx) => {
+    const local = env.APP_ENV === "development" || env.APP_ENV === "test"
+    const invalidOrigin = parseAllowedOrigins(env.CORS_ALLOWED_ORIGINS).some(
+      (origin) => {
+        const url = URL.parse(origin)
+        return (
+          !url ||
+          url.origin !== origin ||
+          (url.protocol !== "https:" && (!local || url.protocol !== "http:"))
+        )
+      },
+    )
+    if (invalidOrigin) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["CORS_ALLOWED_ORIGINS"],
+        message:
+          "Use explicit HTTP origins locally and HTTPS origins when deployed.",
+      })
+    }
+  })
 
 export type RuntimeConfig = z.infer<typeof RuntimeEnvSchema>
 

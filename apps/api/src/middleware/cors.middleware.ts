@@ -22,19 +22,17 @@ export function isOriginAllowed(
   appEnv: string | undefined,
   configuredOrigins: string[],
 ): boolean {
-  if (configuredOrigins.includes(origin)) {
-    return true
-  }
+  const local =
+    appEnv === undefined || appEnv === "development" || appEnv === "test"
+  const url = URL.parse(origin)
+  if (!url || url.origin !== origin) return false
+  if (url.protocol !== "https:" && (!local || url.protocol !== "http:"))
+    return false
 
-  if (
-    appEnv !== "production" &&
-    appEnv !== "staging" &&
-    DEFAULT_DEV_ORIGINS.includes(origin)
-  ) {
-    return true
-  }
-
-  return false
+  return (
+    configuredOrigins.includes(origin) ||
+    (local && DEFAULT_DEV_ORIGINS.includes(origin))
+  )
 }
 
 export const corsMiddleware = cors({

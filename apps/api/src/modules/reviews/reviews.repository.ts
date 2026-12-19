@@ -2,7 +2,12 @@ import type { ReviewTargetType } from "@arogdisha/contracts"
 import { and, asc, desc, eq, inArray, isNull, sql, type SQL } from "drizzle-orm"
 
 import type { Database } from "../../db"
-import { doctors, healthcareFacilities, moderationDecisions, reviews } from "../../db/schema"
+import {
+  doctors,
+  healthcareFacilities,
+  moderationDecisions,
+  reviews,
+} from "../../db/schema"
 import type { MyReviewsQuery, PublicReviewsQuery } from "./reviews.validation"
 
 export async function isReviewTargetPublished(
@@ -173,20 +178,30 @@ export async function findReviewRejectionFeedback(
 ) {
   if (rejectedIds.length === 0) return new Map()
 
-  const rows = await db.selectDistinctOn([moderationDecisions.entityId], {
-    id: moderationDecisions.entityId,
-    reason: moderationDecisions.reason,
-    createdAt: moderationDecisions.createdAt,
-  }).from(moderationDecisions)
-    .where(and(
-      eq(moderationDecisions.entityType, "review"),
-      eq(moderationDecisions.decision, "REJECTED"),
-      inArray(moderationDecisions.entityId, rejectedIds),
-    ))
-    .orderBy(asc(moderationDecisions.entityId), desc(moderationDecisions.createdAt), desc(moderationDecisions.id))
+  const rows = await db
+    .selectDistinctOn([moderationDecisions.entityId], {
+      id: moderationDecisions.entityId,
+      reason: moderationDecisions.reason,
+      createdAt: moderationDecisions.createdAt,
+    })
+    .from(moderationDecisions)
+    .where(
+      and(
+        eq(moderationDecisions.entityType, "review"),
+        eq(moderationDecisions.decision, "REJECTED"),
+        inArray(moderationDecisions.entityId, rejectedIds),
+      ),
+    )
+    .orderBy(
+      asc(moderationDecisions.entityId),
+      desc(moderationDecisions.createdAt),
+      desc(moderationDecisions.id),
+    )
 
-  return new Map(rows.map(({ id, reason, createdAt }) => [
-    id,
-    { reason, createdAt: createdAt.toISOString() },
-  ]))
+  return new Map(
+    rows.map(({ id, reason, createdAt }) => [
+      id,
+      { reason, createdAt: createdAt.toISOString() },
+    ]),
+  )
 }

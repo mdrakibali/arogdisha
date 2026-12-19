@@ -26,6 +26,34 @@ describe("@arogdisha/api Phase 04 core infrastructure", () => {
     )
   })
 
+  it("rejects non-origin CORS entries and refuses dev CORS fallbacks on unknown environments", async () => {
+    for (const origin of [
+      "*",
+      "http://localhost:3000",
+      "https://example.test/path",
+    ]) {
+      expect(() =>
+        validateRuntimeConfig({
+          APP_ENV: "production",
+          CORS_ALLOWED_ORIGINS: origin,
+        }),
+      ).toThrow(/CORS_ALLOWED_ORIGINS/)
+    }
+
+    const response = await app.request(
+      "/api/v1/health",
+      {
+        method: "OPTIONS",
+        headers: {
+          Origin: "http://localhost:3000",
+          "Access-Control-Request-Method": "GET",
+        },
+      },
+      { APP_ENV: "preview" },
+    )
+    expect(response.headers.get("Access-Control-Allow-Origin")).toBeNull()
+  })
+
   it("handles CORS preflight OPTIONS requests for allowed origins only", async () => {
     const allowedPreflight = await app.request("/api/v1/health", {
       method: "OPTIONS",

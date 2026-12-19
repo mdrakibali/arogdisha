@@ -138,3 +138,14 @@ The Better Auth generator also enumerates email/password and email-verification 
 ## Deferred and removed scope
 
 Account deletion, medicine catalog/pricing, review-content reporting, Community Experiences and broader media infrastructure depend on product or deployment approval. The owner-removed Complaints module has no current route.
+
+## Phase 02 backend completion checkpoint
+
+| Operation | Access and behavior |
+|---|---|
+| `GET /api/v1/admin/verification` | `verification:execute`. Paginated queue scoped by active verifier delegation, with optional entity type, status, and upazila filters. Defaults to records outside `VERIFIED`. Each item includes its source and last verification time when the record type stores them. |
+| `GET /api/v1/admin/facilities/{id}/hospital-sections` | `directory:manage`. Read the hospital's departments, services, visitor steps, and ticket or fee rows with the facility version from one database snapshot. |
+| `PATCH /api/v1/admin/facilities/{id}/hospital-sections` | `directory:manage`. Supply `expectedVersion` and each section to replace. Missing sections are retained and an empty section clears that collection. The transaction advances the facility version and records an audit event. Replaced fees require fresh verification. |
+| `GET /api/v1/contributions/{id}` | The owner receives ordered moderation history with decisions and reasons. |
+| `GET /api/v1/me/reviews` and `GET /api/v1/reviews/me` | The owner receives the latest rejection reason and timestamp while a review is rejected. |
+| `GET /api/v1/reviews` and `GET /api/v1/reviews/{id}` | The `authorName` field uses the fixed Bengali label `পরিচয় গোপন`. |

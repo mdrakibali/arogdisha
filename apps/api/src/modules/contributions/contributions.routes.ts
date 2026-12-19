@@ -8,6 +8,7 @@ import { OpenAPIHono, createRoute } from "@hono/zod-openapi"
 
 import { sessionSecurity } from "../../lib/auth/auth.config"
 import { requireAuth } from "../../middleware/authentication"
+import { limitCommunityWrites } from "../../middleware/community-write-limit"
 import { defaultHook } from "../../middleware/defaultHook"
 import type { AppContext } from "../../types/env"
 import {
@@ -27,7 +28,7 @@ export const submitContributionRoute = createRoute({
   tags: ["Contributions"],
   summary:
     "Submit a new entity or correction proposal (staged revision, PENDING)",
-  middleware: [requireAuth] as const,
+  middleware: [requireAuth, limitCommunityWrites] as const,
   request: {
     body: {
       required: true,
@@ -35,6 +36,7 @@ export const submitContributionRoute = createRoute({
     },
   },
   responses: {
+    429: createErrorResponseSchema("অতিরিক্ত অনুরোধ পাঠানো হয়েছে।"),
     201: createApiResponseSchema(ContributionDetailSchema, "অবদান জমা হয়েছে"),
     400: createErrorResponseSchema("ভুল বা অননুমোদিত তথ্য প্রদান করা হয়েছে।"),
     401: createErrorResponseSchema("লগইন প্রয়োজন।"),
@@ -85,7 +87,7 @@ export const updateMyContributionRoute = createRoute({
   security: sessionSecurity,
   tags: ["Contributions"],
   summary: "Edit own pending/draft contribution",
-  middleware: [requireAuth] as const,
+  middleware: [requireAuth, limitCommunityWrites] as const,
   request: {
     params: uuidParamSchema,
     body: {
@@ -94,6 +96,7 @@ export const updateMyContributionRoute = createRoute({
     },
   },
   responses: {
+    429: createErrorResponseSchema("অতিরিক্ত অনুরোধ পাঠানো হয়েছে।"),
     200: createApiResponseSchema(
       ContributionDetailSchema,
       "অবদান হালনাগাদ হয়েছে",
@@ -113,9 +116,10 @@ export const withdrawMyContributionRoute = createRoute({
   security: sessionSecurity,
   tags: ["Contributions"],
   summary: "Withdraw own pending/draft contribution",
-  middleware: [requireAuth] as const,
+  middleware: [requireAuth, limitCommunityWrites] as const,
   request: { params: uuidParamSchema },
   responses: {
+    429: createErrorResponseSchema("অতিরিক্ত অনুরোধ পাঠানো হয়েছে।"),
     200: createApiResponseSchema(
       ContributionSummarySchema,
       "অবদান প্রত্যাহার হয়েছে",

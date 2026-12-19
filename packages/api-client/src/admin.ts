@@ -1,4 +1,12 @@
 import {
+  AdminDoctorMutationSchema,
+  AdminSpecialtyItemSchema,
+  AdminChamberMutationSchema,
+  AdminFacilityMutationSchema,
+  AdminMedicalTestItemSchema,
+  AdminTestPriceHistoryItemSchema,
+  AdminAmbulanceMutationSchema,
+  type AdminAmbulanceInputSchema,
   type AccountStatus,
   ContributionSummarySchema,
   type ContributionStatus,
@@ -9,8 +17,15 @@ import {
   type AdminDoctorInput,
   type AdminDoctorUpdate,
   type AdminEmergencyContactInput,
+  AdminArchivedResultSchema,
+  AdminBloodBankServicesSchema,
+  type AdminBloodBankServicesUpdateSchema,
+  AdminEmergencyContactItemSchema,
+  type AdminEmergencyContactUpdateSchema,
   type AdminFacilityInput,
   type AdminFacilityUpdate,
+  AdminHospitalSectionsSchema,
+  type AdminHospitalSectionsUpdateSchema,
   type AdminMedicalTestInput,
   type AdminRoleDelegationInput,
   type AdminSourceInput,
@@ -58,6 +73,22 @@ export function createAdminClient(config: ApiClientConfig) {
 
   return {
     ...createAdminDirectoryEndpoints(request),
+
+    getHospitalSections: (id: string) =>
+      request(
+        `/api/v1/admin/facilities/${encodeURIComponent(id)}/hospital-sections`,
+        envelopeOf(AdminHospitalSectionsSchema),
+      ),
+
+    updateHospitalSections: (
+      id: string,
+      body: z.input<typeof AdminHospitalSectionsUpdateSchema>,
+    ) =>
+      request(
+        `/api/v1/admin/facilities/${encodeURIComponent(id)}/hospital-sections`,
+        envelopeOf(AdminHospitalSectionsSchema),
+        { method: "PATCH", body },
+      ),
 
     getDashboard: () =>
       request(
@@ -134,7 +165,7 @@ export function createAdminClient(config: ApiClientConfig) {
       ),
 
     createDoctor: (body: AdminDoctorInput) =>
-      request("/api/v1/admin/doctors", envelopeOf(z.unknown()), {
+      request("/api/v1/admin/doctors", envelopeOf(AdminDoctorMutationSchema), {
         method: "POST",
         body,
       }),
@@ -142,24 +173,24 @@ export function createAdminClient(config: ApiClientConfig) {
     updateDoctor: (id: string, body: AdminDoctorUpdate) =>
       request(
         `/api/v1/admin/doctors/${encodeURIComponent(id)}`,
-        envelopeOf(z.unknown()),
+        envelopeOf(AdminDoctorMutationSchema),
         { method: "PATCH", body },
       ),
 
     createSpecialty: (body: AdminSpecialtyInput) =>
-      request("/api/v1/admin/specialties", envelopeOf(z.unknown()), {
+      request("/api/v1/admin/specialties", envelopeOf(AdminSpecialtyItemSchema), {
         method: "POST",
         body,
       }),
 
     createChamber: (body: AdminChamberInput) =>
-      request("/api/v1/admin/chambers", envelopeOf(z.unknown()), {
+      request("/api/v1/admin/chambers", envelopeOf(AdminChamberMutationSchema), {
         method: "POST",
         body,
       }),
 
     createFacility: (body: AdminFacilityInput) =>
-      request("/api/v1/admin/facilities", envelopeOf(z.unknown()), {
+      request("/api/v1/admin/facilities", envelopeOf(AdminFacilityMutationSchema), {
         method: "POST",
         body,
       }),
@@ -167,12 +198,12 @@ export function createAdminClient(config: ApiClientConfig) {
     updateFacility: (id: string, body: AdminFacilityUpdate) =>
       request(
         `/api/v1/admin/facilities/${encodeURIComponent(id)}`,
-        envelopeOf(z.unknown()),
+        envelopeOf(AdminFacilityMutationSchema),
         { method: "PATCH", body },
       ),
 
     createMedicalTest: (body: AdminMedicalTestInput) =>
-      request("/api/v1/admin/tests", envelopeOf(z.unknown()), {
+      request("/api/v1/admin/tests", envelopeOf(AdminMedicalTestItemSchema), {
         method: "POST",
         body,
       }),
@@ -210,18 +241,43 @@ export function createAdminClient(config: ApiClientConfig) {
         },
       ),
 
+    createAmbulance: (body: z.input<typeof AdminAmbulanceInputSchema>) =>
+      request("/api/v1/admin/ambulances", envelopeOf(AdminAmbulanceMutationSchema), { method: "POST", body }),
+    listSpecialties: () => request("/api/v1/admin/specialties", envelopeOf(z.array(AdminSpecialtyItemSchema))),
+    listMedicalTests: () => request("/api/v1/admin/tests", envelopeOf(z.array(AdminMedicalTestItemSchema))),
+    getTestPriceHistory: (id: string) =>
+      request(`/api/v1/admin/test-prices/${encodeURIComponent(id)}/history`,
+        envelopeOf(z.array(AdminTestPriceHistoryItemSchema))),
+
+    listBloodBankServices: (id: string) =>
+      request(`/api/v1/admin/facilities/${encodeURIComponent(id)}/blood-bank-services`, envelopeOf(AdminBloodBankServicesSchema)),
+    saveBloodBankServices: (id: string, body: z.input<typeof AdminBloodBankServicesUpdateSchema>) =>
+      request(`/api/v1/admin/facilities/${encodeURIComponent(id)}/blood-bank-services`,
+        envelopeOf(AdminBloodBankServicesSchema), { method: "PATCH", body }),
+
+    listEmergencyContacts: () => request("/api/v1/admin/emergency", envelopeOf(z.array(AdminEmergencyContactItemSchema))),
+    updateEmergencyContact: (id: string, body: z.input<typeof AdminEmergencyContactUpdateSchema>) =>
+      request(`/api/v1/admin/emergency/${encodeURIComponent(id)}`, envelopeOf(AdminEmergencyContactItemSchema), { method: "PATCH", body }),
+    archiveEmergencyContact: (id: string) =>
+      request(`/api/v1/admin/emergency/${encodeURIComponent(id)}`, envelopeOf(AdminArchivedResultSchema), { method: "DELETE" }),
+
     createEmergencyContact: (body: AdminEmergencyContactInput) =>
-      request("/api/v1/admin/emergency", envelopeOf(z.unknown()), {
+      request("/api/v1/admin/emergency", envelopeOf(AdminEmergencyContactItemSchema), {
         method: "POST",
         body,
       }),
 
     listSources: () =>
-      request("/api/v1/admin/sources", envelopeOf(z.array(AdminSourceItemSchema))),
+      request(
+        "/api/v1/admin/sources",
+        envelopeOf(z.array(AdminSourceItemSchema)),
+      ),
 
-    getVerificationQueue: (options: z.input<typeof AdminVerificationQueueQuerySchema> = {}) => {
+    getVerificationQueue: (
+      options: Partial<z.output<typeof AdminVerificationQueueQuerySchema>> = {},
+    ) => {
       const { page, limit, ...filters } = options
-      const query = paginatedQuery(Number(page ?? 1), Number(limit ?? 20), filters)
+      const query = paginatedQuery(page ?? 1, limit ?? 20, filters)
       return request(
         `/api/v1/admin/verification?${query}`,
         paginatedEnvelopeOf(AdminVerificationQueueItemSchema),
@@ -235,10 +291,14 @@ export function createAdminClient(config: ApiClientConfig) {
       }),
 
     verifyRecord: (body: AdminVerificationInput) =>
-      request("/api/v1/admin/verification", envelopeOf(AdminVerificationResultSchema), {
-        method: "POST",
-        body,
-      }),
+      request(
+        "/api/v1/admin/verification",
+        envelopeOf(AdminVerificationResultSchema),
+        {
+          method: "POST",
+          body,
+        },
+      ),
 
     getReviews: (page = 1, limit = 20, status?: ReviewStatus) =>
       request(

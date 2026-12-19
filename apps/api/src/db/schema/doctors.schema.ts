@@ -52,6 +52,8 @@ export const doctors = pgTable(
     verificationStatus: verificationStatusEnum("verification_status")
       .notNull()
       .default("PENDING"),
+    sourceId: uuid("source_id").references(() => informationSources.id, { onDelete: "restrict" }),
+    lastVerifiedAt: timestamp("last_verified_at", { withTimezone: true }),
     version: integer("version").notNull().default(1),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
     deletedBy: text("deleted_by").references(() => users.id, {
@@ -117,6 +119,7 @@ export const doctorChambers = pgTable(
     sourceId: uuid("source_id").references(() => informationSources.id, {
       onDelete: "restrict",
     }),
+    verificationStatus: verificationStatusEnum("verification_status").notNull().default("PENDING"),
     lastVerifiedAt: timestamp("last_verified_at", { withTimezone: true }),
     version: integer("version").notNull().default(1),
     createdAt: timestamp("created_at", { withTimezone: true })

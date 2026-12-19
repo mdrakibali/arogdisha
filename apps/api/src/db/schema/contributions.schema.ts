@@ -19,6 +19,7 @@ import {
   contributionStatusEnum,
   reviewStatusEnum,
   reviewTargetEnum,
+  verificationStatusEnum,
 } from "./enums"
 import { informationSources, upazilas } from "./geography.schema"
 
@@ -113,6 +114,14 @@ export const emergencyContacts = pgTable("emergency_contacts", {
   sourceId: uuid("source_id").references(() => informationSources.id, {
     onDelete: "restrict",
   }),
+  verificationStatus: verificationStatusEnum("verification_status").notNull().default("PENDING"),
+  deletedAt: timestamp("deleted_at", { withTimezone: true }),
   version: integer("version").notNull().default(1),
   lastVerifiedAt: timestamp("last_verified_at", { withTimezone: true }),
+})
+
+export const communityWriteLimits = pgTable("community_write_limits", {
+  userId: text("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+  windowStartedAt: timestamp("window_started_at", { withTimezone: true }).notNull(),
+  requests: integer("requests").notNull(),
 })

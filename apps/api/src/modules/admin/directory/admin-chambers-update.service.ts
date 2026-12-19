@@ -117,7 +117,7 @@ export async function updateAdminChamber(
         sourceId: input.sourceId,
         // BR-003/BR-004: a changed fee, phone, place or schedule invalidates
         // the previous verification timestamp until it is verified again.
-        ...(materialChange ? { lastVerifiedAt: null } : {}),
+        ...(materialChange ? { lastVerifiedAt: null, verificationStatus: "NEEDS_REVERIFICATION" as const } : {}),
         version: sql`${doctorChambers.version} + 1`,
         updatedAt: new Date(),
       })

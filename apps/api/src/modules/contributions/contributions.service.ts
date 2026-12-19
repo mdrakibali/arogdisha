@@ -107,7 +107,11 @@ export async function updateMyContribution(
       })
       if (!proposal.success) throw ApiError.badRequest("প্রস্তাবিত তথ্য সঠিক নয়।")
       if (!existing.targetEntityId) {
-        await validateNewContribution(tx, existing.category, input.proposedPayload)
+        await validateNewContribution(
+          tx,
+          existing.category,
+          input.proposedPayload,
+        )
       }
     }
 

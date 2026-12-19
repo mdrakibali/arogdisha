@@ -18,13 +18,16 @@ export async function validateNewContribution(
   category: NewCategory,
   payload: unknown,
 ) {
-  const parsed = category === "correction"
-    ? undefined
-    : NewContributionPayloadSchemas[category].safeParse(payload)
-  if (!parsed?.success) throw ApiError.badRequest("প্রস্তাবিত নতুন রেকর্ডের তথ্য সঠিক নয়।")
+  const parsed =
+    category === "correction"
+      ? undefined
+      : NewContributionPayloadSchemas[category].safeParse(payload)
+  if (!parsed?.success)
+    throw ApiError.badRequest("প্রস্তাবিত নতুন রেকর্ডের তথ্য সঠিক নয়।")
 
   if ("upazilaSlug" in parsed.data) {
-    const [upazila] = await db.select({ id: upazilas.id })
+    const [upazila] = await db
+      .select({ id: upazilas.id })
       .from(upazilas)
       .where(eq(upazilas.slug, parsed.data.upazilaSlug))
       .limit(1)

@@ -37,7 +37,10 @@ const listSourcesRoute = createRoute({
   summary: "List information sources",
   middleware: [requirePermission("verification:execute")] as const,
   responses: {
-    200: createApiResponseSchema(z.array(AdminSourceItemSchema), "তথ্যসূত্র তালিকা"),
+    200: createApiResponseSchema(
+      z.array(AdminSourceItemSchema),
+      "তথ্যসূত্র তালিকা",
+    ),
   },
 })
 
@@ -74,7 +77,10 @@ const verifyRecordRoute = createRoute({
     },
   },
   responses: {
-    200: createApiResponseSchema(AdminVerificationResultSchema, "যাচাইকরণ সম্পন্ন হয়েছে"),
+    200: createApiResponseSchema(
+      AdminVerificationResultSchema,
+      "যাচাইকরণ সম্পন্ন হয়েছে",
+    ),
   },
 })
 
@@ -132,13 +138,28 @@ const queueRoute = createRoute({
   middleware: [requirePermission("verification:execute")] as const,
   request: { query: AdminVerificationQueueQuerySchema },
   responses: {
-    200: createPaginatedApiResponseSchema(AdminVerificationQueueItemSchema, "যাচাইয়ের তালিকা"),
+    200: createPaginatedApiResponseSchema(
+      AdminVerificationQueueItemSchema,
+      "যাচাইয়ের তালিকা",
+    ),
   },
 })
 
-adminVerificationRouter.openapi(queueRoute, catchAsyncWithDb<typeof queueRoute>(async (c) => {
-  const { items, meta } = await listVerificationQueue(c.get("db")!, c.get("user")!, c.req.valid("query"))
-  return sendPaginatedResponse(c, { statusCode: 200, message: "যাচাইয়ের তালিকা", data: items, meta })
-}))
+adminVerificationRouter.openapi(
+  queueRoute,
+  catchAsyncWithDb<typeof queueRoute>(async (c) => {
+    const { items, meta } = await listVerificationQueue(
+      c.get("db")!,
+      c.get("user")!,
+      c.req.valid("query"),
+    )
+    return sendPaginatedResponse(c, {
+      statusCode: 200,
+      message: "যাচাইয়ের তালিকা",
+      data: items,
+      meta,
+    })
+  }),
+)
 
 export default adminVerificationRouter

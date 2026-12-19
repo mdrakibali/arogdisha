@@ -36,6 +36,27 @@
       "when": 1797658404369,
       "tag": "0004_mushy_dexter_bennett",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797661347106,
+      "tag": "0005_classy_wendell_rand",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797661429131,
+      "tag": "0006_slow_star_brand",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797661532224,
+      "tag": "0007_parched_mojo",
+      "breakpoints": true
     }
   ]
 }

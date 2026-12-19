@@ -265,3 +265,21 @@ export {
   CorrectionPayloadSchemas,
   NewContributionPayloadSchemas,
 } from "./validators/contribution-payload.validator"
+
+export {
+  AdminHospitalSectionsSchema,
+  AdminHospitalSectionsUpdateSchema,
+} from "./validators/admin-hospital.validator"
+
+export {
+  AdminAmbulanceMutationSchema,
+  AdminChamberMutationSchema,
+  AdminDoctorMutationSchema,
+  AdminFacilityMutationSchema,
+  AdminTestPriceHistoryItemSchema,
+  AdminArchivedResultSchema,
+  AdminBloodBankServicesSchema,
+  AdminBloodBankServicesUpdateSchema,
+  AdminEmergencyContactItemSchema,
+  AdminEmergencyContactUpdateSchema,
+} from "./validators/admin-directory-writes.validator"

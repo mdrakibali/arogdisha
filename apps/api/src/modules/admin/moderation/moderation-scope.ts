@@ -3,6 +3,8 @@ import { and, eq, sql, type SQLWrapper } from "drizzle-orm"
 import type { Database } from "../../../db"
 import {
   ambulanceServices,
+  bloodBankServices,
+  hospitalFees,
   contributions,
   doctorChambers,
   emergencyContacts,
@@ -94,12 +96,22 @@ export function contributionScope(db: ReadDatabase, actor: ReviewActor) {
     )
     .where(eq(testPrices.id, contributions.targetEntityId))
 
+  const chamberUpazila = db.select({ id: doctorChambers.upazilaId }).from(doctorChambers)
+    .where(eq(doctorChambers.id, contributions.targetEntityId))
+  const feeUpazila = (table: typeof hospitalFees | typeof bloodBankServices) =>
+    db.select({ id: healthcareFacilities.upazilaId }).from(table)
+      .innerJoin(healthcareFacilities, eq(healthcareFacilities.id, table.facilityId))
+      .where(eq(table.id, contributions.targetEntityId))
+
   return delegatedScopeFilter(db, actor.id, "MODERATOR", {
     upazilaId: sql`case ${contributions.targetEntityType}
       when 'doctor' then (${doctorUpazila(db, contributions.targetEntityId)})
       when 'ambulance' then (${ambulanceUpazila})
       when 'emergency_contact' then (${contactUpazila})
       when 'test_price' then (${priceUpazila})
+      when 'doctor_chamber' then (${chamberUpazila})
+      when 'blood_bank_service' then (${feeUpazila(bloodBankServices)})
+      when 'hospital_fee' then (${feeUpazila(hospitalFees)})
       else (${facilityUpazila(db, contributions.targetEntityId, contributions.targetEntityType)}) end`,
     category: sql`${contributions.category}::text`,
   })

@@ -1,10 +1,11 @@
+import { AdminChamberMutationSchema } from "@arogdisha/contracts"
 import {
   AdminChamberDeactivateResultSchema,
   AdminChamberInputSchema,
   AdminChamberItemSchema,
   AdminChamberUpdateSchema,
 } from "@arogdisha/contracts"
-import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi"
+import { OpenAPIHono, createRoute } from "@hono/zod-openapi"
 
 import { sessionSecurity } from "../../../lib/auth/auth.config"
 import { requirePermission } from "../../../middleware/authorization"
@@ -40,7 +41,7 @@ const createChamberRoute = createRoute({
     },
   },
   responses: {
-    201: createApiResponseSchema(z.unknown(), "চেম্বার তৈরি হয়েছে"),
+    201: createApiResponseSchema(AdminChamberMutationSchema, "চেম্বার তৈরি হয়েছে"),
   },
 })
 

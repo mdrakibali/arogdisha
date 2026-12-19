@@ -9,6 +9,7 @@ import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi"
 
 import { sessionSecurity } from "../../lib/auth/auth.config"
 import { requireAuth } from "../../middleware/authentication"
+import { limitCommunityWrites } from "../../middleware/community-write-limit"
 import { defaultHook } from "../../middleware/defaultHook"
 import type { AppContext } from "../../types/env"
 import {
@@ -32,13 +33,14 @@ export const submitReviewRoute = createRoute({
   tags: ["Reviews"],
   summary:
     "Submit a new healthcare review (requires authentication, starts PENDING)",
-  middleware: [requireAuth] as const,
+  middleware: [requireAuth, limitCommunityWrites] as const,
   request: {
     body: {
       content: { "application/json": { schema: ReviewSubmissionSchema } },
     },
   },
   responses: {
+    429: createErrorResponseSchema("অতিরিক্ত অনুরোধ পাঠানো হয়েছে।"),
     201: createApiResponseSchema(MyReviewItemSchema, "রিভিউ জমা হয়েছে"),
     400: createErrorResponseSchema("ভুল তথ্য প্রদান করা হয়েছে।"),
     401: createErrorResponseSchema("লগইন প্রয়োজন।"),
@@ -113,7 +115,7 @@ export const updateMyReviewRoute = createRoute({
   security: sessionSecurity,
   tags: ["Reviews"],
   summary: "Edit own review (resets status to PENDING for re-moderation)",
-  middleware: [requireAuth] as const,
+  middleware: [requireAuth, limitCommunityWrites] as const,
   request: {
     params: uuidParamSchema,
     body: {
@@ -122,6 +124,7 @@ export const updateMyReviewRoute = createRoute({
     },
   },
   responses: {
+    429: createErrorResponseSchema("অতিরিক্ত অনুরোধ পাঠানো হয়েছে।"),
     200: createApiResponseSchema(MyReviewItemSchema, "রিভিউ হালনাগাদ হয়েছে"),
     400: createErrorResponseSchema("রিভিউর তথ্য সঠিক নয়।"),
     401: createErrorResponseSchema("লগইন প্রয়োজন।"),
@@ -137,9 +140,10 @@ export const deleteMyReviewRoute = createRoute({
   security: sessionSecurity,
   tags: ["Reviews"],
   summary: "Soft-delete own review",
-  middleware: [requireAuth] as const,
+  middleware: [requireAuth, limitCommunityWrites] as const,
   request: { params: uuidParamSchema },
   responses: {
+    429: createErrorResponseSchema("অতিরিক্ত অনুরোধ পাঠানো হয়েছে।"),
     200: createApiResponseSchema(
       z.object({ id: z.string(), deleted: z.boolean() }),
       "রিভিউ মুছে ফেলা হয়েছে",

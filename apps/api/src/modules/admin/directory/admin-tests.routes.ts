@@ -1,3 +1,4 @@
+import { AdminMedicalTestItemSchema, AdminTestPriceHistoryItemSchema } from "@arogdisha/contracts"
 import {
   AdminMedicalTestInputSchema,
   AdminTestPriceUpsertSchema,
@@ -48,7 +49,7 @@ const listTestsRoute = createRoute({
   summary: "List diagnostic tests catalog for admin",
   middleware: [requirePermission("test_price:manage")] as const,
   responses: {
-    200: createApiResponseSchema(z.array(z.unknown()), "টেস্ট ক্যাটালগ"),
+    200: createApiResponseSchema(z.array(AdminMedicalTestItemSchema), "টেস্ট ক্যাটালগ"),
   },
 })
 
@@ -66,7 +67,7 @@ const createTestRoute = createRoute({
     },
   },
   responses: {
-    201: createApiResponseSchema(z.unknown(), "টেস্ট তৈরি হয়েছে"),
+    201: createApiResponseSchema(AdminMedicalTestItemSchema, "টেস্ট তৈরি হয়েছে"),
   },
 })
 
@@ -139,7 +140,7 @@ const priceHistoryRoute = createRoute({
   middleware: [requirePermission("test_price:manage")] as const,
   request: { params: uuidParamSchema },
   responses: {
-    200: createApiResponseSchema(z.array(z.unknown()), "মূল্য ইতিহাস"),
+    200: createApiResponseSchema(z.array(AdminTestPriceHistoryItemSchema), "মূল্য ইতিহাস"),
   },
 })
 

@@ -7,6 +7,9 @@ const expected: Record<string, string[]> = {
   "/api/v1/admin/doctors/{id}": ["get", "patch", "delete"],
   "/api/v1/admin/facilities": ["get", "post"],
   "/api/v1/admin/facilities/{id}": ["get", "patch", "delete"],
+  "/api/v1/admin/facilities/{id}/hospital-sections": ["get", "patch"],
+  "/api/v1/admin/verification": ["get", "post"],
+  "/api/v1/admin/sources": ["get", "post"],
   "/api/v1/admin/ambulances": ["get", "post"],
   "/api/v1/admin/ambulances/{id}": ["get", "patch", "delete"],
   "/api/v1/admin/chambers": ["post"],
@@ -38,10 +41,17 @@ describe("admin directory completion OpenAPI surface", () => {
     const spec = (await res.json()) as {
       paths: Record<string, Record<string, unknown>>
     }
-    for (const path of ["/api/v1/admin/doctors", "/api/v1/admin/facilities"]) {
+    const fields = {
+      "/api/v1/admin/doctors": "publicationStatus",
+      "/api/v1/admin/facilities": "publicationStatus",
+      "/api/v1/admin/facilities/{id}/hospital-sections": "visitorSteps",
+      "/api/v1/admin/verification": "lastVerifiedAt",
+      "/api/v1/admin/sources": "sourceType",
+    }
+    for (const [path, field] of Object.entries(fields)) {
       const text = JSON.stringify(spec.paths[path]?.get)
       expect(text).toContain('"properties"')
-      expect(text).toContain("publicationStatus")
+      expect(text).toContain(field)
       expect(text).not.toContain("deletedBy")
     }
   })
