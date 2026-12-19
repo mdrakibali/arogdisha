@@ -21,14 +21,7 @@ import {
   locations,
   upazilas,
 } from "../../db/schema"
-import { publicVerifiedAmount } from "../../utils/public-verified-amount"
-
-export const publicChamberFee = publicVerifiedAmount(
-  doctorChambers.visitFeeBdt,
-  doctorChambers.sourceId,
-  doctorChambers.lastVerifiedAt,
-  doctorChambers.verificationStatus,
-)
+import { publicChamberFee } from "../../utils/public-verified-amount"
 
 export function publicChamberFacility(db: Database) {
   return or(

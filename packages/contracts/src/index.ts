@@ -240,10 +240,15 @@ export type {
 } from "./types/community.type"
 export type {
   AmbulanceFareItem,
+  AmbulanceListParams,
+  AmbulanceListQuery,
   AmbulanceSummary,
   BloodBankServiceFeeItem,
   ClinicChamberItem,
   ClinicDetailWithServices,
+  DirectoryListParams,
+  DoctorListParams,
+  DoctorListQuery,
   EmergencyContactItem,
   FacilityServiceItem,
   HomeSummary,
@@ -252,10 +257,15 @@ export type {
   HospitalDetail,
   HospitalFeeItem,
   HospitalVisitorStep,
+  PaginationParams,
   PublicFacilityDetail,
   PublicFacilityListItem,
   PublicLocation,
   SearchResultItem,
+  TestListParams,
+  TestListQuery,
+  TestPricesParams,
+  TestPricesQuery,
   UpazilaItem,
 } from "./types/directory.type"
 export type { ApiErrorResponse } from "./types/error.type"

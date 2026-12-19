@@ -1,4 +1,5 @@
 import {
+  DirectoryListQuerySchema,
   BloodBankServiceFeeItemSchema,
   FacilityServiceItemSchema,
   PublicFacilityDetailSchema,
@@ -18,7 +19,6 @@ import {
   uuidParamSchema,
 } from "../../validators/common.validator"
 import * as bloodBanksController from "./blood-banks.controller"
-import { listBloodBanksQuerySchema } from "./blood-banks.validation"
 
 export const listBloodBanksRoute = createRoute({
   method: "get",
@@ -26,7 +26,7 @@ export const listBloodBanksRoute = createRoute({
   operationId: "listBloodBanks",
   tags: ["Blood Banks"],
   summary: "List published blood banks in Thakurgaon",
-  request: { query: listBloodBanksQuerySchema },
+  request: { query: DirectoryListQuerySchema },
   responses: {
     200: createPaginatedApiResponseSchema(
       PublicFacilityListItemSchema,

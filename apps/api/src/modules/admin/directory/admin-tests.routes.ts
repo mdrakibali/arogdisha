@@ -1,4 +1,5 @@
 import {
+  PaginationQuerySchema,
   AdminArchivedResultSchema,
   VerificationStatusSchema,
 } from "@arogdisha/contracts"
@@ -29,10 +30,7 @@ import {
   sendResponse,
 } from "../../../utils/apiResponse"
 import { catchAsyncWithDb } from "../../../utils/catchAsync"
-import {
-  paginationQuerySchema,
-  uuidParamSchema,
-} from "../../../validators/common.validator"
+import { uuidParamSchema } from "../../../validators/common.validator"
 import {
   getAdminTestPrice,
   listAdminTestPrices,
@@ -91,7 +89,7 @@ const listPricesRoute = createRoute({
   summary: "List facility-specific diagnostic prices with current versions",
   middleware: [requirePermission("test_price:manage")] as const,
   request: {
-    query: paginationQuerySchema.extend({
+    query: PaginationQuerySchema.extend({
       verificationStatus: VerificationStatusSchema.optional(),
       testId: z.uuid().optional(),
       facilityId: z.uuid().optional(),

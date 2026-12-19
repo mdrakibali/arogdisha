@@ -1,3 +1,4 @@
+import { PaginationQuerySchema } from "@arogdisha/contracts"
 import { describe, expect, it } from "vitest"
 
 import {
@@ -7,7 +8,6 @@ import {
 import { buildPaginationMeta, getPaginationParams } from "../src/utils/paginate"
 import { pick } from "../src/utils/pick"
 import {
-  paginationQuerySchema,
   slugParamSchema,
   uuidParamSchema,
 } from "../src/validators/common.validator"
@@ -54,7 +54,7 @@ describe("@arogdisha/api utils and common validators", () => {
     ).toBe(true)
     expect(slugParamSchema.safeParse({ slug: "Bad Slug!" }).success).toBe(false)
 
-    expect(paginationQuerySchema.parse({ page: "2", limit: "15" })).toEqual({
+    expect(PaginationQuerySchema.parse({ page: "2", limit: "15" })).toEqual({
       page: 2,
       limit: 15,
     })

@@ -1,4 +1,8 @@
-import type { AmbulanceFareItem, AmbulanceSummary } from "@arogdisha/contracts"
+import type {
+  AmbulanceFareItem,
+  AmbulanceListQuery,
+  AmbulanceSummary,
+} from "@arogdisha/contracts"
 import {
   and,
   asc,
@@ -28,7 +32,6 @@ import {
 } from "../../utils/query"
 import { escapeLikePattern } from "../../utils/like"
 import { isRecordStale } from "../facilities/facilities.service"
-import type { AmbulanceListQuery } from "./ambulances.validation"
 
 const AMBULANCE_SORT_COLUMNS = {
   name: ambulanceServices.name,

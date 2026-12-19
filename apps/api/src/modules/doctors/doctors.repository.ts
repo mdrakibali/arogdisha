@@ -1,3 +1,4 @@
+import type { DoctorListQuery } from "@arogdisha/contracts"
 import {
   and,
   asc,
@@ -26,7 +27,6 @@ import {
 import { normalizeSearchQuery, resolveSortColumn } from "../../utils/query"
 import { escapeLikePattern } from "../../utils/like"
 import { publicChamberFacility } from "./chambers.repository"
-import type { DoctorListQuery } from "./doctors.validation"
 
 const DOCTOR_SORT_COLUMNS = {
   name: doctors.fullName,

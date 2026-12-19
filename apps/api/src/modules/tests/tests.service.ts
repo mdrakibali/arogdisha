@@ -1,3 +1,4 @@
+import type { TestListQuery, TestPricesQuery } from "@arogdisha/contracts"
 import {
   and,
   asc,
@@ -25,8 +26,7 @@ import { buildPaginationMeta, getPaginationParams } from "../../utils/paginate"
 import { normalizeSearchQuery, resolveSortColumn } from "../../utils/query"
 import { escapeLikePattern } from "../../utils/like"
 import { isRecordStale } from "../facilities/facilities.service"
-import { publicTestPrice } from "./public-test-price"
-import type { TestListQuery, TestPricesQuery } from "./tests.validation"
+import { publicTestPrice } from "../../utils/public-verified-amount"
 
 const TEST_SORT_COLUMNS = {
   name: medicalTests.name,

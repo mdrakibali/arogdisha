@@ -10,14 +10,16 @@ import {
   testPrices,
 } from "../../db/schema"
 import { ApiError } from "../../utils/apiError"
-import { publicChamberFee } from "../doctors/chambers.repository"
+import {
+  publicChamberFee,
+  publicTestPrice,
+} from "../../utils/public-verified-amount"
 import {
   getPublishedFacilityBySlugOrId,
   isRecordStale,
   listFacilityServices,
 } from "../facilities/facilities.service"
 
-import { publicTestPrice } from "../tests/public-test-price"
 export async function getClinicBySlug(db: Database, slug: string) {
   const facility = await getPublishedFacilityBySlugOrId(
     db,

@@ -1,11 +1,11 @@
 import {
   AmbulanceFareItemSchema,
-  type AmbulanceListQuerySchema,
-  type DirectoryListQuerySchema,
-  type DoctorListQuerySchema,
-  type PaginationQuerySchema,
-  type TestListQuerySchema,
-  type TestPricesQuerySchema,
+  type AmbulanceListParams,
+  type DirectoryListParams,
+  type DoctorListParams,
+  type PaginationParams,
+  type TestListParams,
+  type TestPricesParams,
   AmbulanceSummarySchema,
   BloodBankServiceFeeItemSchema,
   ClinicChamberItemSchema,
@@ -71,12 +71,6 @@ function buildQuery(
   const qs = searchParams.toString()
   return qs ? `?${qs}` : ""
 }
-
-type PaginationParams = z.input<typeof PaginationQuerySchema>
-export type DirectoryListParams = z.input<typeof DirectoryListQuerySchema>
-export type DoctorListParams = z.input<typeof DoctorListQuerySchema>
-export type TestListParams = z.input<typeof TestListQuerySchema>
-export type TestPricesParams = z.input<typeof TestPricesQuerySchema>
 
 export function createDirectoryClient(config: ApiClientConfig) {
   const { request } = createApiClient(config)
@@ -238,7 +232,7 @@ export function createDirectoryClient(config: ApiClientConfig) {
         envelopeOf(z.array(FacilityServiceItemSchema)),
       ),
 
-    getAmbulances: (params?: z.input<typeof AmbulanceListQuerySchema>) =>
+    getAmbulances: (params?: AmbulanceListParams) =>
       request(
         `/api/v1/ambulances${buildQuery({ ...params })}`,
         paginatedEnvelopeOf(AmbulanceSummarySchema),

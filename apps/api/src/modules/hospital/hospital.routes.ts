@@ -1,4 +1,5 @@
 import {
+  PaginationQuerySchema,
   DoctorSummarySchema,
   FacilityServiceItemSchema,
   HospitalContactsSchema,
@@ -15,7 +16,6 @@ import {
   createErrorResponseSchema,
   createPaginatedApiResponseSchema,
 } from "../../utils/apiResponse"
-import { paginationQuerySchema } from "../../validators/common.validator"
 import * as hospitalController from "./hospital.controller"
 
 export const getHospitalRoute = createRoute({
@@ -78,7 +78,7 @@ export const getHospitalDoctorsRoute = createRoute({
   operationId: "listHospitalDoctors",
   tags: ["Hospital"],
   summary: "List doctors affiliated with the hospital",
-  request: { query: paginationQuerySchema },
+  request: { query: PaginationQuerySchema },
   responses: {
     200: createPaginatedApiResponseSchema(
       DoctorSummarySchema,

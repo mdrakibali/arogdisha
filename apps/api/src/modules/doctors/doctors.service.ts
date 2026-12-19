@@ -1,4 +1,4 @@
-import { WEEKDAY_LABEL_BN } from "@arogdisha/contracts"
+import { WEEKDAY_LABEL_BN, type DoctorListQuery } from "@arogdisha/contracts"
 
 import type { Database } from "../../db"
 import { ApiError } from "../../utils/apiError"
@@ -15,7 +15,6 @@ import {
   findSpecialtiesByDoctorIds,
   queryPublishedDoctorsPage,
 } from "./doctors.repository"
-import type { DoctorListQuery } from "./doctors.validation"
 
 export async function listPublishedDoctorChambers(
   db: Database,

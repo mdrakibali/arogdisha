@@ -1,8 +1,6 @@
 import { ThakurgaonUpazilaSlugSchema } from "@arogdisha/contracts"
 import { z } from "@hono/zod-openapi"
 
-export { PaginationQuerySchema as paginationQuerySchema } from "@arogdisha/contracts"
-
 export const uuidParamSchema = z.object({
   id: z.uuid({ error: "সঠিক আইডি (UUID) প্রদান করুন।" }),
 })

@@ -86,13 +86,14 @@ apps/api/
         <domain>.controller.ts Thin handlers wrapped in catchAsync, reading c.req.valid()
         <domain>.service.ts   Business logic, authorization/ownership checks, throws ApiError
         <domain>.repository.ts Pure Drizzle queries receiving (db, ...)
-        <domain>.validation.ts Request/response Zod schemas (extending @arogdisha/contracts)
+        <domain>.validation.ts API-specific validation when needed
         <domain>.interface.ts Domain-specific TypeScript interfaces
     utils/                    apiError.ts, apiResponse.ts, paginate.ts, r2.ts, audit.ts
   tests/                      Vitest unit, contract, RBAC, and integration tests
 ```
 
-- **File size target:** Keep handwritten source files within ~250 lines by splitting large modules into focused helpers.
+- Import shared schemas and their derived types directly from the public `@arogdisha/contracts` package. Keep API-specific validators with the route or in a validation module when they have substantial logic or multiple callers.
+- Keep handwritten source files near 250 lines. Split by behavior or use case when a file grows.
 - **API Versioning:** All REST endpoints mount under `/api/v1/*`. Future breaking changes mount under `/api/v2/*`.
 - **OpenAPI & Scalar:** `@hono/zod-openapi` (`^1.x`, Zod v4 native) generates `/openapi.json` dynamically; `@scalar/hono-api-reference` serves interactive docs at `/reference`.
 - **Response & Error Convention:** Aligns with `@arogdisha/contracts` `ApiErrorResponseSchema` (`{ error: { code, messageBn, messageEn, details? } }`) for errors and `{ success, data, meta?, timestamp }` for success envelopes.

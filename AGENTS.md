@@ -118,6 +118,8 @@ When the user **explicitly requests `Fast Implementation Mode`** for a task, the
 
 - Write clean, maintainable, modular code.
 - Target a maximum of approximately **250 lines per authored source file** when practical; document justified exceptions.
+- Give each source file a meaningful responsibility. Keep related logic together and split large files by behavior or use case. Avoid forwarding modules and artificial splits made only to meet the line target.
+- Define shared schemas and their derived types in the owning package. Import them directly from its canonical public exports and use the same names across workspaces. Use re-exports for intentional public entry points and compatibility where needed. Avoid pass-through files, redundant aliases, and duplicate type definitions. Check all consumers before removing an internal module.
 - Separate UI components, domain types, constants, validation schemas, and business logic cleanly.
 - Centralize design tokens; avoid hard-coded styles and embedded business/healthcare data inside UI components.
 - Optimize rendering and avoid unnecessary re-renders.

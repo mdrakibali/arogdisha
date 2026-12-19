@@ -45,6 +45,14 @@ The checkout contains migrations 0000–0009. Phase 02 added optimistic versions
 
 The first regression run reproduced the two inherited diagnostic-price failures. The recovered authentication clock fix passed the baseline and concurrent runs. A later run alongside the production builds, type checks, lint and PostgreSQL exhausted Vitest's five-second deadline in four health and OpenAPI cases. The regression result in the table comes from running the same command independently with its existing timeouts and assertions. The initial PostgreSQL launch was blocked by sandbox process restrictions and then a missing library search path. The final run used the recovered local binaries and libraries with permission to start the disposable Unix-socket cluster.
 
+### Architecture follow-up
+
+The branch advanced to `9054d0f` outside this follow-up, capturing the earlier Phase 02 changes. The follow-up removed six internal validation wrappers and the standalone diagnostic-price expression file after checking their consumers. Routes and services now import shared schemas and derived types from `@arogdisha/contracts`. The API client retains its public type exports. Public chamber and diagnostic price expressions share the existing verified-amount implementation. The conventions are recorded in [AGENTS.md](../../AGENTS.md#6-engineering-standards) and the [backend architecture](../backend/ARCHITECTURE.md#2-backend-module--layered-architecture-appsapi). Existing over-target routing, query, and client modules were kept together for this scoped cleanup.
+
+- The focused API run passed 31 tests in `admin-completion-openapi`, `admin-directory-regression`, `directory-regression`, `phase06-directory`, `phase07-directory`, and `utils`.
+- The contracts and typed client workspaces passed all 11 and 15 tests respectively. Lint and type checking passed for the API and both shared workspaces.
+- All 10 PostgreSQL integrity tests passed again on the disposable PostgreSQL 17.12 cluster.
+
 ## Readiness
 
 **API integration readiness** `READY` for the approved Phase 02 backend scope. The existing hospital editor supports visitor-step media references with purpose validation. Public galleries, generalized restore screens, historical dashboard charts, and UI form mappings remain deferred to their separately approved scope. The owner controls when frontend integration starts.
