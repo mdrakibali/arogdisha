@@ -2,7 +2,7 @@ import Link from "next/link"
 import { Droplets, Star } from "lucide-react"
 
 import type { BloodBankDirectoryItem } from "@/types/blood-bank.type"
-import { buildGoogleMapsDirectionsUrl } from "@/lib/maps"
+import { buildGoogleMapsDirectionsUrl } from "@arogdisha/utils"
 import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
 
 type BloodBankDirectoryCardProps = {

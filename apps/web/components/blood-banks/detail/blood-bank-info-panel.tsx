@@ -1,7 +1,7 @@
 import Link from "next/link"
 
 import type { BloodBankDetailProfile } from "@/types/blood-bank.type"
-import { buildGoogleMapsDirectionsUrl } from "@/lib/maps"
+import { buildGoogleMapsDirectionsUrl } from "@arogdisha/utils"
 import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
 
 type BloodBankInfoPanelProps = {

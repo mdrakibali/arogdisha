@@ -9,7 +9,7 @@ import { signOutDemoUser } from "@/lib/demo-auth"
 import { ACCOUNT_NAV_ITEMS } from "@/mocks/account.mock"
 import type { AccountNavId } from "@/types/account.type"
 import { Button } from "@arogdisha/ui/components/ui/button"
-import { ConfirmActionDialog } from "@/components/shared/confirm-action-dialog"
+import { ConfirmActionDialog } from "@arogdisha/ui/components/common/confirm-action-dialog"
 
 type AccountShellProps = {
   readonly activeId: AccountNavId

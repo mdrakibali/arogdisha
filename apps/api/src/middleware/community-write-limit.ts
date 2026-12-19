@@ -3,6 +3,7 @@ import { createMiddleware } from "hono/factory"
 
 import type { Database } from "../db"
 import { communityWriteLimits } from "../db/schema"
+import { getCredential } from "../lib/auth/credentials"
 import type { AppContext } from "../types/env"
 import { ApiError } from "../utils/apiError"
 import { enforceRateLimit } from "./rate-limit"
@@ -56,8 +57,9 @@ export const limitCommunityWrites = createMiddleware<AppContext>(
       c.header("Retry-After", "60")
       throw ApiError.tooManyRequests()
     }
+    const credential = getCredential(c)
     if (
-      !c.req.header("Authorization") &&
+      credential?.type === "cookie" &&
       (c.req.method === "POST" || correction) &&
       !c.req.path.endsWith("/withdraw")
     ) {

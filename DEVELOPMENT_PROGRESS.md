@@ -18,6 +18,8 @@ The pre-integration hardening pass adds edge controls, bounded caching and the n
 
 The backend pre-integration completion pass is on `fix/backend-pre-integration-completion` and remains uncommitted pending owner review. It expands public KV coverage, separates Admin rate-limit buckets, adds controlled media retrieval, and replaces the GitGuardian-flagged synthetic mobile-auth fixture. Disposable PostgreSQL verified migrations `0000`–`0010`, and those migrations were then applied to the confirmed development Neon database. Frontend integration, staging, mobile end-to-end and production remain `NOT_READY`. See the [completion checkpoint](docs/audits/PHASE_02_BACKEND_CONTRACT_COMPLETION.md#backend-pre-integration-completion-checkpoint).
 
+The final backend refinement pass is on `fix/final-backend-refinement` from `develop` at `56493f4` and remains uncommitted pending owner review. It replaces non-atomic KV generation increments with unique invalidation tokens, tightens mutation-to-cache mapping, applies the authentication limiter to every Better Auth route, requires a real cookie credential before Turnstile, sets `search_path=public` for Drizzle connections, rate-limits mobile authentication before the app-link check, and removes unused Web pass-through re-exports. Frontend integration, staging, mobile end-to-end and production remain `NOT_READY`. See the [refinement checkpoint](docs/audits/PHASE_02_BACKEND_CONTRACT_COMPLETION.md#final-backend-refinement-checkpoint).
+
 ## Current Snapshot (2026-12-18, pre-integration audit)
 
 > The phase table and narrative below were last maintained at Phase 04B and are **historical**. The verified state of the repository is:
@@ -33,27 +35,27 @@ The backend pre-integration completion pass is on `fix/backend-pre-integration-c
 ## Current Phase
 
 - **Active Phase:** Phase 04B — Frontend Engineering Foundation (`IN_REVIEW`)
-- **Milestone Status:** Phase 01 Discovery Foundation: `COMPLETED` | Phase 02 Reconciled Requirements: `COMPLETED` *(merged via PR `#5`)* | Phase 03 Design Handoff: `COMPLETED` *(merged via PR `#5`)* | Phase 04A Agentic Foundation: `COMPLETED` *(merged via PR `#6`)* | Phase 04B Frontend Foundation: `IN_REVIEW` | Android Track (Phase 06): `DEFERRED` *(proposed amendment)*
+- **Milestone Status:** Phase 01 Discovery Foundation: `COMPLETED` | Phase 02 Reconciled Requirements: `COMPLETED` _(merged via PR `#5`)_ | Phase 03 Design Handoff: `COMPLETED` _(merged via PR `#5`)_ | Phase 04A Agentic Foundation: `COMPLETED` _(merged via PR `#6`)_ | Phase 04B Frontend Foundation: `IN_REVIEW` | Android Track (Phase 06): `DEFERRED` _(proposed amendment)_
 
 ---
 
 ## Phase Summary
 
-| Phase | Name | Status |
-| --- | --- | --- |
-| Phase 00 | Project Initialization & Documentation Foundation | `COMPLETED` |
-| Phase 01 | Product Discovery and Research | `COMPLETED` *(with deferred field validation)* |
-| Phase 02 | Requirements Engineering | `COMPLETED` *(merged via PR `#5`)* |
-| Phase 03 | Product Design and UI/UX | `COMPLETED` *(merged via PR `#5`)* |
-| Phase 04 | Frontend Engineering Foundation | `IN_PROGRESS` *(Phase 04A `COMPLETED`; Phase 04B `IN_REVIEW`)* |
-| Phase 05 | Web Frontend Development | `NOT_STARTED` |
-| Phase 06 | Android Frontend Development | `DEFERRED` *(proposed amendment)* |
-| Phase 07 | Admin Frontend and Product Validation | `NOT_STARTED` |
-| Phase 08 | Backend System Architecture | `NOT_STARTED` |
-| Phase 09 | Backend Development | `NOT_STARTED` |
-| Phase 10 | Integration and Quality Assurance | `NOT_STARTED` |
-| Phase 11 | Deployment and Pilot Release | `NOT_STARTED` |
-| Phase 12 | Operations and Continuous Improvement | `NOT_STARTED` |
+| Phase    | Name                                              | Status                                                         |
+| -------- | ------------------------------------------------- | -------------------------------------------------------------- |
+| Phase 00 | Project Initialization & Documentation Foundation | `COMPLETED`                                                    |
+| Phase 01 | Product Discovery and Research                    | `COMPLETED` _(with deferred field validation)_                 |
+| Phase 02 | Requirements Engineering                          | `COMPLETED` _(merged via PR `#5`)_                             |
+| Phase 03 | Product Design and UI/UX                          | `COMPLETED` _(merged via PR `#5`)_                             |
+| Phase 04 | Frontend Engineering Foundation                   | `IN_PROGRESS` _(Phase 04A `COMPLETED`; Phase 04B `IN_REVIEW`)_ |
+| Phase 05 | Web Frontend Development                          | `NOT_STARTED`                                                  |
+| Phase 06 | Android Frontend Development                      | `DEFERRED` _(proposed amendment)_                              |
+| Phase 07 | Admin Frontend and Product Validation             | `NOT_STARTED`                                                  |
+| Phase 08 | Backend System Architecture                       | `NOT_STARTED`                                                  |
+| Phase 09 | Backend Development                               | `NOT_STARTED`                                                  |
+| Phase 10 | Integration and Quality Assurance                 | `NOT_STARTED`                                                  |
+| Phase 11 | Deployment and Pilot Release                      | `NOT_STARTED`                                                  |
+| Phase 12 | Operations and Continuous Improvement             | `NOT_STARTED`                                                  |
 
 ---
 
@@ -105,14 +107,14 @@ The backend pre-integration completion pass is on `fix/backend-pre-integration-c
 
 ## Important Decisions
 
-| Decision | Classification | Notes |
-| --- | --- | --- |
-| MIT License (`Copyright (c) 2026 Md Rakib Ali`) | Confirmed | Verified in local `LICENSE` file |
-| Owner deferral of Milestone B field validation to Phase 07 (`2026-12-16`) | Confirmed | Phase 02–07 proceed assumption-driven; mandatory checkpoint before Phase 08 & Phase 11 |
-| Frontend-first, API-contract-first SDLC | Confirmed | Governs Phases 00–12 |
-| Monorepo, Web + Android + Admin, direct APK distribution | Confirmed | Product/architecture direction |
-| Web/Admin foundation: npm Workspaces, Turborepo, ViNext, Tailwind v4, shadcn/ui, Zod contracts, Vitest | Confirmed | ViNext build and local SSR runtime passed; Cloudflare deployment remains unverified |
-| Expo, Hono, Neon, Hyperdrive, Better Auth, Cloudflare deployment, MapLibre | Proposed (`PROPOSED`) | Validate in their authorized later phases; Android remains deferred |
+| Decision                                                                                               | Classification        | Notes                                                                                  |
+| ------------------------------------------------------------------------------------------------------ | --------------------- | -------------------------------------------------------------------------------------- |
+| MIT License (`Copyright (c) 2026 Md Rakib Ali`)                                                        | Confirmed             | Verified in local `LICENSE` file                                                       |
+| Owner deferral of Milestone B field validation to Phase 07 (`2026-12-16`)                              | Confirmed             | Phase 02–07 proceed assumption-driven; mandatory checkpoint before Phase 08 & Phase 11 |
+| Frontend-first, API-contract-first SDLC                                                                | Confirmed             | Governs Phases 00–12                                                                   |
+| Monorepo, Web + Android + Admin, direct APK distribution                                               | Confirmed             | Product/architecture direction                                                         |
+| Web/Admin foundation: npm Workspaces, Turborepo, ViNext, Tailwind v4, shadcn/ui, Zod contracts, Vitest | Confirmed             | ViNext build and local SSR runtime passed; Cloudflare deployment remains unverified    |
+| Expo, Hono, Neon, Hyperdrive, Better Auth, Cloudflare deployment, MapLibre                             | Proposed (`PROPOSED`) | Validate in their authorized later phases; Android remains deferred                    |
 
 ---
 

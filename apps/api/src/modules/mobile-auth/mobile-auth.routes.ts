@@ -15,7 +15,7 @@ import { createAuth } from "../../lib/auth/auth"
 import { getCredential } from "../../lib/auth/credentials"
 import { requireAuth } from "../../middleware/authentication"
 import { defaultHook } from "../../middleware/defaultHook"
-import { rateLimit } from "../../middleware/rate-limit"
+import { enforceRateLimit } from "../../middleware/rate-limit"
 import type { AppContext } from "../../types/env"
 import { ApiError } from "../../utils/apiError"
 import {
@@ -39,6 +39,11 @@ const router = new OpenAPIHono<AppContext>({ defaultHook })
 router.use("*", async (c, next) => {
   c.header("Referrer-Policy", "no-referrer")
   c.header("Cache-Control", "no-store")
+  const exchange =
+    c.req.path.endsWith("/exchange") ||
+    c.req.path.endsWith("/renew") ||
+    c.req.path.endsWith("/session")
+  await enforceRateLimit(c, exchange ? "mobileExchange" : "mobileStart")
   requireMobileAppLink(c.env ?? {})
   await next()
 })
@@ -48,7 +53,6 @@ const authorize = createRoute({
   path: "/authorize",
   operationId: "showMobileAuthorization",
   tags: ["Mobile Authentication"],
-  middleware: [rateLimit("mobileStart")] as const,
   request: { query: MobileAuthorizationSchema },
   responses: {
     200: { description: "Browser authorization form" },
@@ -88,7 +92,6 @@ const begin = createRoute({
   path: "/authorize",
   operationId: "beginMobileAuthorization",
   tags: ["Mobile Authentication"],
-  middleware: [rateLimit("mobileStart")] as const,
   request: {
     body: {
       required: true,
@@ -150,7 +153,7 @@ router.openapi(
   }),
 )
 
-router.get("/complete", rateLimit("mobileStart"), requireAuth, async (c) => {
+router.get("/complete", requireAuth, async (c) => {
   if (
     getCredential(c)?.type !== "cookie" ||
     new URL(c.req.url).origin !== resolveAuthOrigin(c.env)
@@ -185,7 +188,6 @@ const exchange = createRoute({
   path: "/exchange",
   operationId: "exchangeMobileAuthorizationCode",
   tags: ["Mobile Authentication"],
-  middleware: [rateLimit("mobileExchange")] as const,
   request: {
     body: {
       required: true,
@@ -217,7 +219,6 @@ const renew = createRoute({
   path: "/renew",
   operationId: "renewMobileToken",
   tags: ["Mobile Authentication"],
-  middleware: [rateLimit("mobileExchange")] as const,
   request: {
     body: {
       required: true,
@@ -250,7 +251,7 @@ const revoke = createRoute({
   operationId: "revokeMobileSession",
   tags: ["Mobile Authentication"],
   security: [{ accessJWT: [] }],
-  middleware: [requireAuth, rateLimit("mobileExchange")] as const,
+  middleware: [requireAuth] as const,
   responses: {
     204: { description: "The current session is revoked" },
     401: createErrorResponseSchema(),

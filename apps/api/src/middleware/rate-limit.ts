@@ -27,7 +27,10 @@ const failOpen = new Set<Policy>(["directory", "search", "emergency"])
 function clientIdentity(c: Context<AppContext>, identity: Identity) {
   const ip = c.req.raw.cf ? c.req.header("CF-Connecting-IP") : undefined
   const user = c.get("user")
-  if (identity === "user" && user) return `user:${user.id}`
+  if (identity === "user") {
+    if (!user) throw ApiError.unauthorized()
+    return `user:${user.id}`
+  }
   if (identity === "ip") return ip ? `ip:${ip}` : "anonymous"
   return user ? `user:${user.id}` : ip ? `ip:${ip}` : "anonymous"
 }
@@ -85,7 +88,10 @@ export const limitPublicReads = createMiddleware<AppContext>(
   async (c, next) => {
     if (c.req.method === "GET" || c.req.method === "HEAD") {
       const segment = c.req.path.split("/")[3]
-      if (segment && !["health", "ready", "admin"].includes(segment)) {
+      if (
+        segment &&
+        !["health", "ready", "admin", "mobile-auth"].includes(segment)
+      ) {
         if (
           segment === "emergency" ||
           segment === "ambulances" ||

@@ -3,7 +3,7 @@ import Link from "next/link"
 import { ExternalLink } from "lucide-react"
 
 import type { HospitalProfileData } from "@/types/hospital.type"
-import { buildGoogleMapsDirectionsUrl } from "@/lib/maps"
+import { buildGoogleMapsDirectionsUrl } from "@arogdisha/utils"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
 

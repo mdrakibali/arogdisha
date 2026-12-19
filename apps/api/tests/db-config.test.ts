@@ -18,7 +18,8 @@ describe("@arogdisha/api database connection and schema", () => {
       } as Hyperdrive,
       DATABASE_URL: "postgres://local:dev@127.0.0.1:5432/dev",
     })
-    expect(prodUrl).toBe("postgres://hyperdrive-proxy/arogdisha")
+    expect(prodUrl).toContain("postgres://hyperdrive-proxy/arogdisha")
+    expect(prodUrl).toContain("search_path")
   })
 
   it("uses DATABASE_URL in development", () => {
@@ -26,7 +27,10 @@ describe("@arogdisha/api database connection and schema", () => {
       APP_ENV: "development",
       DATABASE_URL: "postgres://local:dev@127.0.0.1:5432/arogdisha_dev",
     })
-    expect(devUrl).toBe("postgres://local:dev@127.0.0.1:5432/arogdisha_dev")
+    expect(devUrl).toContain(
+      "postgres://local:dev@127.0.0.1:5432/arogdisha_dev",
+    )
+    expect(devUrl).toContain("search_path")
   })
 
   it("exports all 31 MVP tables", () => {

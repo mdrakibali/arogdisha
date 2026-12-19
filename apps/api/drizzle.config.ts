@@ -1,6 +1,8 @@
 import "dotenv/config"
 import { defineConfig } from "drizzle-kit"
 
+import { withPublicSearchPath } from "./src/db/client"
+
 export default defineConfig({
   schema: "./src/db/schema/index.ts",
   out: "./drizzle",
@@ -8,6 +10,6 @@ export default defineConfig({
   strict: true,
   verbose: true,
   dbCredentials: {
-    url: process.env.DATABASE_URL ?? "",
+    url: withPublicSearchPath(process.env.DATABASE_URL ?? ""),
   },
 })

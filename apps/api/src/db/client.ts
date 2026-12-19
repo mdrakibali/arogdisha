@@ -12,6 +12,22 @@ export interface DatabaseConnection {
   close: () => Promise<void>
 }
 
+export function withPublicSearchPath(connectionString: string) {
+  try {
+    const url = new URL(connectionString)
+    const options = url.searchParams.get("options")
+    if (!options?.includes("search_path")) {
+      url.searchParams.set(
+        "options",
+        options ? `${options} -c search_path=public` : "-c search_path=public",
+      )
+    }
+    return url.toString()
+  } catch {
+    return connectionString
+  }
+}
+
 export function resolveConnectionString(env?: Bindings): string {
   const appEnv = env?.APP_ENV ?? "development"
   const hyperdriveUrl = env?.HYPERDRIVE?.connectionString
@@ -22,7 +38,7 @@ export function resolveConnectionString(env?: Bindings): string {
         "[Database] HYPERDRIVE binding is required in non-development environments.",
       )
     }
-    return hyperdriveUrl
+    return withPublicSearchPath(hyperdriveUrl)
   }
 
   const localUrl =
@@ -36,7 +52,7 @@ export function resolveConnectionString(env?: Bindings): string {
     )
   }
 
-  return localUrl
+  return withPublicSearchPath(localUrl)
 }
 
 export async function createDatabaseConnection(

@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation"
 
 import { signOutDemoUser } from "@/lib/demo-auth"
 import { Button } from "@arogdisha/ui/components/ui/button"
-import { ConfirmActionDialog } from "@/components/shared/confirm-action-dialog"
+import { ConfirmActionDialog } from "@arogdisha/ui/components/common/confirm-action-dialog"
 
 export function AccountSettingsClient() {
   const router = useRouter()

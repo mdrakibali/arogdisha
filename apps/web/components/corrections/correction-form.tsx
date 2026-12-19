@@ -14,7 +14,7 @@ import {
   CORRECTION_TARGET_TYPE_OPTIONS,
 } from "@/constants/correction.constant"
 import { CorrectionFullEditForm } from "@/components/corrections/correction-full-edit-form"
-import { ImageUploadDropzone } from "@/components/shared/image-upload-dropzone"
+import { ImageUploadDropzone } from "@arogdisha/ui/components/common/image-upload-dropzone"
 import type { CorrectionTargetSnapshot } from "@/lib/correction-lookup"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
 import { FormSelect } from "@arogdisha/ui/components/common/form-select"

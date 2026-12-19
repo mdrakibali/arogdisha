@@ -11,7 +11,7 @@ import { signInDemoUser, signOutDemoUser } from "@/lib/demo-auth"
 import { getSafeRedirectPath } from "@arogdisha/api-client"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { Button } from "@arogdisha/ui/components/ui/button"
-import { ConfirmActionDialog } from "@/components/shared/confirm-action-dialog"
+import { ConfirmActionDialog } from "@arogdisha/ui/components/common/confirm-action-dialog"
 
 export function LoginCardClient() {
   const router = useRouter()

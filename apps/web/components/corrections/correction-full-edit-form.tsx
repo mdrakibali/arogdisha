@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react"
 import { ArrowRight, CheckCircle2 } from "lucide-react"
 
-import { ImageUploadDropzone } from "@/components/shared/image-upload-dropzone"
+import { ImageUploadDropzone } from "@arogdisha/ui/components/common/image-upload-dropzone"
 import type { CorrectionTargetSnapshot } from "@/lib/correction-lookup"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
 import { Button } from "@arogdisha/ui/components/ui/button"

@@ -9,20 +9,21 @@
 
 ## 1. Changes from Original 31-Table Proposal
 
-| Area | Original Proposal | Final Locked Phase 03 Design |
-| --- | --- | --- |
-| **Deferred R1.5 Tables** | Included `medicines` and `medicine_prices` in initial schema | **Deferred to R1.5** — not implemented in Phase 03 MVP schema/migrations. |
-| **Doctor Schedules** | `days_bn` text string on `doctor_chambers` | Normalized into **`doctor_chamber_slots`** (`weekday_enum`, `start_time_dhaka`, `end_time_dhaka`, `CHECK (end > start)`) and **`doctor_chamber_exceptions`** (`exception_date`, `is_closed`, override times). |
-| **Monetary Columns** | Mixed `integer` and `numeric(10,2)` | Unified **`numeric(12, 2)`** across all price/fee columns with `CHECK (col IS NULL OR col >= 0)`. `NULL` = unavailable; `0.00` = verified free. |
-| **Soft Deletion** | `is_deleted` boolean on many tables | **`deleted_at timestamptz` + `deleted_by text`** only on core directory/review tables (`healthcare_facilities`, `ambulance_services`, `doctors`, `reviews`), paired with **partial unique indexes** (`WHERE deleted_at IS NULL`). |
-| **Facility-Type Integrity** | Plain `facility_id` FKs | Composite unique `(id, facility_type)` on `healthcare_facilities` + composite FKs + `CHECK` constraints on `hospital_departments`, `hospital_fees`, `blood_bank_services`, and `test_prices`. |
-| **Concurrency Control** | No optimistic locking | `version integer NOT NULL DEFAULT 1` on mutable entities (`healthcare_facilities`, `doctors`, `doctor_chambers`, `test_prices`, `contributions`) + `base_version` on `staged_revisions`. |
+| Area                        | Original Proposal                                            | Final Locked Phase 03 Design                                                                                                                                                                                                      |
+| --------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Deferred R1.5 Tables**    | Included `medicines` and `medicine_prices` in initial schema | **Deferred to R1.5** — not implemented in Phase 03 MVP schema/migrations.                                                                                                                                                         |
+| **Doctor Schedules**        | `days_bn` text string on `doctor_chambers`                   | Normalized into **`doctor_chamber_slots`** (`weekday_enum`, `start_time_dhaka`, `end_time_dhaka`, `CHECK (end > start)`) and **`doctor_chamber_exceptions`** (`exception_date`, `is_closed`, override times).                     |
+| **Monetary Columns**        | Mixed `integer` and `numeric(10,2)`                          | Unified **`numeric(12, 2)`** across all price/fee columns with `CHECK (col IS NULL OR col >= 0)`. `NULL` = unavailable; `0.00` = verified free.                                                                                   |
+| **Soft Deletion**           | `is_deleted` boolean on many tables                          | **`deleted_at timestamptz` + `deleted_by text`** only on core directory/review tables (`healthcare_facilities`, `ambulance_services`, `doctors`, `reviews`), paired with **partial unique indexes** (`WHERE deleted_at IS NULL`). |
+| **Facility-Type Integrity** | Plain `facility_id` FKs                                      | Composite unique `(id, facility_type)` on `healthcare_facilities` + composite FKs + `CHECK` constraints on `hospital_departments`, `hospital_fees`, `blood_bank_services`, and `test_prices`.                                     |
+| **Concurrency Control**     | No optimistic locking                                        | `version integer NOT NULL DEFAULT 1` on mutable entities (`healthcare_facilities`, `doctors`, `doctor_chambers`, `test_prices`, `contributions`) + `base_version` on `staged_revisions`.                                          |
 
 ---
 
 ## 2. Connection Lifecycle & Hyperdrive Caching Rules
 
 ### Runtime (`src/db/client.ts` & `src/db/index.ts`)
+
 - **Single Driver:** `pg` (`drizzle-orm/node-postgres`). No `@neondatabase/serverless` or second driver.
 - **No Global Pool Reuse:** Each Worker request creates a request-scoped `pg.Client` (or `createDb(env)` returning `{ db, close }`) and closes it cleanly after the request (`await close()`). Never share mutable `pg.Client` instances across Worker requests.
 - **Production vs. Development:**
@@ -31,6 +32,7 @@
 - **Migrations and fixture seeds:** Run migration tooling in the Node.js CLI. Run `src/db/seed.ts` only against an isolated local PostgreSQL database with `APP_ENV=development` or `APP_ENV=test`. The seed validates the effective PostgreSQL host before connecting. Worker runtime code does not load `dotenv`.
 
 ### Hyperdrive Caching Policy
+
 - Hyperdrive's default read-query cache can serve stale reads for up to its configured TTL.
 - **Never rely on Hyperdrive-cached reads for:**
   1. Authentication & session verification (`users`, `sessions`, `accounts`)
@@ -68,6 +70,6 @@
 - Migration 0007 adds the per-user PostgreSQL write-budget table. Migration 0008 flags known synthetic doctors, ambulances, and emergency contacts. Migration 0009 adds archive timestamps to the specialty catalog, test catalog, and diagnostic prices without removing prior histories.
 - Migration 0010 uses the existing archive and soft-delete fields to keep flagged legacy fixtures out of public reads, then drops the four `is_sample` columns. It preserves the rows, identifiers, foreign keys and history. Unflagged records and existing deletion timestamps are left intact.
 
-Before applying migration 0004 to an existing database, check for duplicate groups over `author_user_id, target_type, target_id` where `deleted_at IS NULL`. Resolve any duplicates through an owner-approved data decision. PostgreSQL refuses the index if duplicates remain. Apply migrations before deploying application code that reads the new version columns. On the current Neon development role, set `search_path` to `public` before running migration SQL; the role default was empty and caused unqualified `CREATE TABLE` statements to fail.
+Before applying migration 0004 to an existing database, check for duplicate groups over `author_user_id, target_type, target_id` where `deleted_at IS NULL`. Resolve any duplicates through an owner-approved data decision. PostgreSQL refuses the index if duplicates remain. Apply migrations before deploying application code that reads the new version columns. Drizzle connections and `drizzle-kit migrate` now append `search_path=public` to the connection options, so a role with an empty default search path can still apply unqualified migration SQL.
 
 For 0010, review flagged rows and back up the database first. Stop older API workers that still query the columns before applying the migration, then start the compatible API. A rollback that restores the old schema and fixture visibility requires the backup. Prefer a forward fix if writes have resumed. Run fixtures only on disposable development or test databases.

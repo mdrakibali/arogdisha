@@ -2,7 +2,7 @@ import Link from "next/link"
 import { Pill } from "lucide-react"
 
 import type { PharmacyProfile } from "@/types/pharmacy.type"
-import { buildGoogleMapsDirectionsUrl } from "@/lib/maps"
+import { buildGoogleMapsDirectionsUrl } from "@arogdisha/utils"
 import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
 
 type PharmacyDirectoryCardProps = {
