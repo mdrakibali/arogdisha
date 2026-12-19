@@ -22,6 +22,20 @@
       "when": 1797580047674,
       "tag": "0002_lazy_sunfire",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797658307278,
+      "tag": "0003_funny_micromacro",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797658404369,
+      "tag": "0004_mushy_dexter_bennett",
+      "breakpoints": true
     }
   ]
 }

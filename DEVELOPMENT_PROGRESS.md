@@ -10,6 +10,10 @@
 
 ---
 
+## Backend & Contract Completion — Phase 02
+
+In progress on `fix/phase-02-backend-contract-completion`. The Phase 01 baseline is preserved, and the interrupted Phase 02 changes were absent from the recovered Git state. See the [Phase 02 workstream checkpoint](docs/audits/PHASE_02_BACKEND_CONTRACT_COMPLETION.md) for new implementation, test evidence, and remaining integration gates.
+
 ## Current Snapshot (2026-12-18, pre-integration audit)
 
 > The phase table and narrative below were last maintained at Phase 04B and are **historical**. The verified state of the repository is:

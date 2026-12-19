@@ -1,8 +1,8 @@
 import type { ReviewTargetType } from "@arogdisha/contracts"
-import { and, asc, desc, eq, isNull, sql, type SQL } from "drizzle-orm"
+import { and, asc, desc, eq, inArray, isNull, sql, type SQL } from "drizzle-orm"
 
 import type { Database } from "../../db"
-import { doctors, healthcareFacilities, reviews, users } from "../../db/schema"
+import { doctors, healthcareFacilities, moderationDecisions, reviews } from "../../db/schema"
 import type { MyReviewsQuery, PublicReviewsQuery } from "./reviews.validation"
 
 export async function isReviewTargetPublished(
@@ -72,7 +72,6 @@ export async function queryPublishedReviewsPage(
   const rows = await db
     .select({
       id: reviews.id,
-      authorName: users.name,
       rating: reviews.rating,
       visitContext: reviews.visitContext,
       comment: reviews.comment,
@@ -81,7 +80,6 @@ export async function queryPublishedReviewsPage(
       createdAt: reviews.createdAt,
     })
     .from(reviews)
-    .innerJoin(users, eq(reviews.authorUserId, users.id))
     .where(whereClause)
     .orderBy(orderByExpr, desc(reviews.createdAt), asc(reviews.id))
     .limit(limit)
@@ -96,7 +94,6 @@ export async function findPublishedReviewById(db: Database, reviewId: string) {
       id: reviews.id,
       targetType: reviews.targetType,
       targetId: reviews.targetId,
-      authorName: users.name,
       rating: reviews.rating,
       visitContext: reviews.visitContext,
       comment: reviews.comment,
@@ -105,7 +102,6 @@ export async function findPublishedReviewById(db: Database, reviewId: string) {
       createdAt: reviews.createdAt,
     })
     .from(reviews)
-    .innerJoin(users, eq(reviews.authorUserId, users.id))
     .where(
       and(
         eq(reviews.id, reviewId),
@@ -169,4 +165,28 @@ export async function queryMyReviewsPage(
     .offset(offset)
 
   return { total: countRow?.count ?? 0, rows }
+}
+
+export async function findReviewRejectionFeedback(
+  db: Pick<Database, "selectDistinctOn">,
+  rejectedIds: string[],
+) {
+  if (rejectedIds.length === 0) return new Map()
+
+  const rows = await db.selectDistinctOn([moderationDecisions.entityId], {
+    id: moderationDecisions.entityId,
+    reason: moderationDecisions.reason,
+    createdAt: moderationDecisions.createdAt,
+  }).from(moderationDecisions)
+    .where(and(
+      eq(moderationDecisions.entityType, "review"),
+      eq(moderationDecisions.decision, "REJECTED"),
+      inArray(moderationDecisions.entityId, rejectedIds),
+    ))
+    .orderBy(asc(moderationDecisions.entityId), desc(moderationDecisions.createdAt), desc(moderationDecisions.id))
+
+  return new Map(rows.map(({ id, reason, createdAt }) => [
+    id,
+    { reason, createdAt: createdAt.toISOString() },
+  ]))
 }

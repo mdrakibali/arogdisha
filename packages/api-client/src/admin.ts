@@ -14,12 +14,16 @@ import {
   type AdminMedicalTestInput,
   type AdminRoleDelegationInput,
   type AdminSourceInput,
+  AdminSourceItemSchema,
   type AdminSpecialtyInput,
   type AdminTestPriceUpsert,
   type AdminUserRoleUpdate,
   type AdminUserStatusUpdate,
   AdminUserSummarySchema,
   type AdminVerificationInput,
+  AdminVerificationQueueItemSchema,
+  type AdminVerificationQueueQuerySchema,
+  AdminVerificationResultSchema,
   type UserRole,
 } from "@arogdisha/contracts"
 import {
@@ -212,14 +216,26 @@ export function createAdminClient(config: ApiClientConfig) {
         body,
       }),
 
+    listSources: () =>
+      request("/api/v1/admin/sources", envelopeOf(z.array(AdminSourceItemSchema))),
+
+    getVerificationQueue: (options: z.input<typeof AdminVerificationQueueQuerySchema> = {}) => {
+      const { page, limit, ...filters } = options
+      const query = paginatedQuery(Number(page ?? 1), Number(limit ?? 20), filters)
+      return request(
+        `/api/v1/admin/verification?${query}`,
+        paginatedEnvelopeOf(AdminVerificationQueueItemSchema),
+      )
+    },
+
     createSource: (body: AdminSourceInput) =>
-      request("/api/v1/admin/sources", envelopeOf(z.unknown()), {
+      request("/api/v1/admin/sources", envelopeOf(AdminSourceItemSchema), {
         method: "POST",
         body,
       }),
 
     verifyRecord: (body: AdminVerificationInput) =>
-      request("/api/v1/admin/verification", envelopeOf(z.unknown()), {
+      request("/api/v1/admin/verification", envelopeOf(AdminVerificationResultSchema), {
         method: "POST",
         body,
       }),

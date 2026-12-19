@@ -1,7 +1,8 @@
-import { and, asc, desc, eq, sql, type SQL } from "drizzle-orm"
+import type { ContributionDetail } from "@arogdisha/contracts"
+import { and, asc, desc, eq, inArray, sql, type SQL } from "drizzle-orm"
 
 import type { Database } from "../../db"
-import { contributions, stagedRevisions } from "../../db/schema"
+import { contributions, moderationDecisions, stagedRevisions } from "../../db/schema"
 import type { MyContributionsQuery } from "./contributions.validation"
 
 export async function queryMyContributionsPage(
@@ -52,4 +53,26 @@ export async function findContributionAndRevision(
     .limit(1)
 
   return { row, revision: revision ?? null }
+}
+
+export async function listContributionDecisions(
+  db: Pick<Database, "select">,
+  contributionId: string,
+): Promise<ContributionDetail["moderationHistory"]> {
+  const rows = await db.select({
+    decision: moderationDecisions.decision,
+    reason: moderationDecisions.reason,
+    createdAt: moderationDecisions.createdAt,
+  }).from(moderationDecisions)
+    .where(and(
+      eq(moderationDecisions.entityType, "contribution"),
+      eq(moderationDecisions.entityId, contributionId),
+      inArray(moderationDecisions.decision, ["APPROVED", "REJECTED", "NEEDS_REVISION"]),
+    ))
+    .orderBy(desc(moderationDecisions.createdAt), desc(moderationDecisions.id))
+
+  return rows.flatMap(({ decision, reason, createdAt }) => {
+    if (decision !== "APPROVED" && decision !== "REJECTED" && decision !== "NEEDS_REVISION") return []
+    return [{ decision, reason, createdAt: createdAt.toISOString() }]
+  })
 }

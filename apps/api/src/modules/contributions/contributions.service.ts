@@ -1,8 +1,9 @@
-import type {
-  ContributionDetail,
-  ContributionSummary,
-  ContributionUpdate,
-  UserRole,
+import {
+  ContributionSubmissionSchema,
+  type ContributionDetail,
+  type ContributionSummary,
+  type ContributionUpdate,
+  type UserRole,
 } from "@arogdisha/contracts"
 import { and, eq, isNull } from "drizzle-orm"
 
@@ -18,12 +19,11 @@ import {
 } from "./contributions.dto"
 import {
   findContributionAndRevision,
+  listContributionDecisions,
   queryMyContributionsPage,
 } from "./contributions.repository"
-import {
-  assertSafeProposedPayload,
-  type MyContributionsQuery,
-} from "./contributions.validation"
+import type { MyContributionsQuery } from "./contributions.validation"
+import { validateNewContribution } from "./new-contribution.service"
 
 const EDITABLE_STATUSES = new Set(["DRAFT", "PENDING", "NEEDS_REVISION"])
 
@@ -66,6 +66,7 @@ export async function getMyContributionById(
     row,
     revision,
     await currentContributionTargetVersion(db, row),
+    await listContributionDecisions(db, row.id),
   )
 }
 
@@ -76,8 +77,6 @@ export async function updateMyContribution(
   actorRole: UserRole,
   input: ContributionUpdate,
 ): Promise<ContributionDetail> {
-  if (input.proposedPayload) assertSafeProposedPayload(input.proposedPayload)
-
   return db.transaction(async (tx) => {
     const [existing] = await tx
       .select()
@@ -97,6 +96,19 @@ export async function updateMyContribution(
       throw ApiError.conflict(
         "অনুমোদিত, প্রত্যাখ্যাত বা প্রত্যাহারকৃত অবদান সম্পাদনা করা যাবে না।",
       )
+    }
+
+    if (input.proposedPayload) {
+      const proposal = ContributionSubmissionSchema.safeParse({
+        category: existing.category,
+        targetEntityType: existing.targetEntityType ?? undefined,
+        targetEntityId: existing.targetEntityId ?? undefined,
+        proposedPayload: input.proposedPayload,
+      })
+      if (!proposal.success) throw ApiError.badRequest("প্রস্তাবিত তথ্য সঠিক নয়।")
+      if (!existing.targetEntityId) {
+        await validateNewContribution(tx, existing.category, input.proposedPayload)
+      }
     }
 
     if (

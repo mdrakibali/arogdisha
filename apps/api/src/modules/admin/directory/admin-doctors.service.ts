@@ -17,7 +17,7 @@ import { ApiError } from "../../../utils/apiError"
 import { toAdminRecord } from "./admin-response"
 
 export async function createAdminDoctor(
-  db: Database,
+  db: Pick<Database, "transaction">,
   actorUserId: string,
   input: AdminDoctorInput,
 ) {

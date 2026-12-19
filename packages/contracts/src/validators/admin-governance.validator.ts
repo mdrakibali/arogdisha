@@ -73,6 +73,38 @@ export const AdminVerificationInputSchema = z
   })
   .strict()
 
+export const AdminVerificationResultSchema = AdminVerificationInputSchema.pick({
+  entityType: true,
+  entityId: true,
+  verificationStatus: true,
+})
+
+export const AdminVerificationQueueQuerySchema = z.strictObject({
+  entityType: AdminVerificationInputSchema.shape.entityType.optional(),
+  verificationStatus: VerificationStatusSchema.optional(),
+  upazila: ThakurgaonUpazilaSlugSchema.optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(20),
+})
+
+export const AdminVerificationQueueItemSchema = AdminVerificationResultSchema.extend({
+  name: z.string(),
+  upazila: ThakurgaonUpazilaSlugSchema.nullable(),
+  sourceId: z.uuid().nullable(),
+  sourceName: z.string().nullable(),
+  lastVerifiedAt: z.iso.datetime().nullable(),
+}).strict()
+
+export const AdminSourceItemSchema = AdminSourceInputSchema.pick({
+  sourceType: true,
+}).extend({
+  id: z.uuid(),
+  name: z.string(),
+  sourceUrl: z.string().nullable(),
+  notes: z.string().nullable(),
+  createdAt: z.iso.datetime(),
+}).strict()
+
 export const AdminModerationReasonSchema = z
   .object({
     reason: z.string().trim().min(3, "সিদ্ধান্তের কারণ লিখুন।").max(400),

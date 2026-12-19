@@ -204,6 +204,7 @@ export async function updateAdminAmbulance(
         ...(existing.verificationStatus === "VERIFIED"
           ? { verificationStatus: "NEEDS_REVERIFICATION" as const }
           : {}),
+        version: sql`${ambulanceServices.version} + 1`,
         updatedAt: new Date(),
       })
       .where(eq(ambulanceServices.id, id))

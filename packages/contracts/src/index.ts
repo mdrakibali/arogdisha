@@ -39,10 +39,14 @@ export {
   AdminModerationReasonSchema,
   AdminRoleDelegationInputSchema,
   AdminSourceInputSchema,
+  AdminSourceItemSchema,
   AdminUserRoleUpdateSchema,
   AdminUserStatusUpdateSchema,
   AdminUserSummarySchema,
   AdminVerificationInputSchema,
+  AdminVerificationQueueItemSchema,
+  AdminVerificationQueueQuerySchema,
+  AdminVerificationResultSchema,
 } from "./validators/admin-governance.validator"
 export {
   ACCOUNT_STATUSES,
@@ -256,3 +260,8 @@ export type {
   MeUserDto,
   UpdateMeInput,
 } from "./types/user.type"
+
+export {
+  CorrectionPayloadSchemas,
+  NewContributionPayloadSchemas,
+} from "./validators/contribution-payload.validator"

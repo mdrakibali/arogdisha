@@ -1,6 +1,10 @@
 import { z } from "zod"
 
 import { ContributeCategorySchema } from "./common.validator"
+import {
+  CorrectionPayloadSchemas,
+  NewContributionPayloadSchemas,
+} from "./contribution-payload.validator"
 import { ContributionSummarySchema } from "./contribution.validator"
 
 export const ReviewTargetTypeSchema = z.enum([
@@ -75,6 +79,10 @@ export const MyReviewItemSchema = z
     createdAt: z.iso.datetime(),
     updatedAt: z.iso.datetime(),
     publishedAt: z.iso.datetime().nullable(),
+    rejectionFeedback: z.strictObject({
+      reason: z.string(),
+      createdAt: z.iso.datetime(),
+    }).nullable().default(null),
   })
   .strict()
 
@@ -115,7 +123,24 @@ export const ContributionSubmissionSchema = z
   })
   .strict()
   .superRefine((input, context) => {
-    if (input.targetEntityType && input.targetEntityId) return
+    if (input.targetEntityType && input.targetEntityId) {
+      const category = input.targetEntityType === "clinic_diagnostic"
+        ? "clinic"
+        : input.targetEntityType
+      if (input.category !== "correction" && input.category !== category) {
+        context.addIssue({
+          code: "custom",
+          path: ["category"],
+          message: "প্রস্তাবের বিভাগ ও সংশ্লিষ্ট রেকর্ডের ধরন মেলেনি।",
+        })
+      }
+      validateContributionPayload(
+        CorrectionPayloadSchemas[input.targetEntityType],
+        input.proposedPayload,
+        context,
+      )
+      return
+    }
     if (
       input.category === "correction" ||
       input.targetEntityType ||
@@ -126,8 +151,27 @@ export const ContributionSubmissionSchema = z
         path: [input.targetEntityType ? "targetEntityId" : "targetEntityType"],
         message: "সংশোধনের জন্য সংশ্লিষ্ট রেকর্ডের ধরন ও আইডি দিন।",
       })
+      return
     }
+    validateContributionPayload(
+      NewContributionPayloadSchemas[input.category],
+      input.proposedPayload,
+      context,
+    )
   })
+
+function validateContributionPayload(
+  schema: z.ZodType | null,
+  payload: unknown,
+  context: z.RefinementCtx,
+) {
+  if (schema?.safeParse(payload).success) return
+  context.addIssue({
+    code: "custom",
+    path: ["proposedPayload"],
+    message: "এই রেকর্ডের জন্য অনুমোদিত প্রস্তাবিত তথ্য দিন।",
+  })
+}
 
 export const ContributionUpdateSchema = z
   .object({
@@ -168,6 +212,11 @@ export const ContributionDetailSchema = ContributionSummarySchema.extend({
   appliedAt: z.iso.datetime().nullable(),
   conflict: z.boolean(),
   currentTargetVersion: z.number().int().positive().nullable(),
+  moderationHistory: z.array(z.strictObject({
+    decision: z.enum(["APPROVED", "REJECTED", "NEEDS_REVISION"]),
+    reason: z.string(),
+    createdAt: z.iso.datetime(),
+  })).default([]),
 }).strict()
 
 const moderationReason = z

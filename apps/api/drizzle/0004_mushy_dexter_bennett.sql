@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "reviews_active_author_target_uidx" ON "reviews" USING btree ("author_user_id","target_type","target_id") WHERE "reviews"."deleted_at" IS NULL;

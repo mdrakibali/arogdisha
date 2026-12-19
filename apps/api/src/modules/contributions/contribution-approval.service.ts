@@ -1,61 +1,34 @@
 import {
-  AdminDoctorInputSchema,
-  AdminFacilityInputSchema,
+  CorrectionPayloadSchemas,
   ContributionTargetEntityTypeSchema,
 } from "@arogdisha/contracts"
 import { and, eq, isNull, sql } from "drizzle-orm"
-import { z } from "zod"
 
 import type { Database } from "../../db"
 import {
+  ambulanceServices,
   doctors,
+  emergencyContacts,
   healthcareFacilities,
   testPrices,
   type contributions,
   type stagedRevisions,
 } from "../../db/schema"
 import { ApiError } from "../../utils/apiError"
+import { publishNewContribution } from "./new-contribution.service"
 import { updateTestPriceWithHistory } from "../tests/price-history.service"
 
-const doctorPatchSchema = AdminDoctorInputSchema.pick({
-  fullName: true,
-  degrees: true,
-  bmdcRegistration: true,
-  workplace: true,
-})
-  .partial()
-  .strict()
-
-const facilityPatchSchema = AdminFacilityInputSchema.pick({
-  name: true,
-  phonePrimary: true,
-  phoneSecondary: true,
-  email: true,
-  overview: true,
-  openingHours: true,
-  dghsCode: true,
-  licenseNo: true,
-})
-  .partial()
-  .strict()
-
-const pricePatchSchema = z
-  .object({
-    priceBdt: z
-      .union([z.string(), z.number()])
-      .transform(String)
-      .pipe(z.string().regex(/^\d{1,10}(\.\d{1,2})?$/))
-      .nullable(),
-  })
-  .strict()
-
 export async function applyContributionRevision(
-  tx: Pick<Database, "select" | "insert" | "update">,
+  tx: Pick<Database, "select" | "insert" | "update" | "transaction">,
   row: typeof contributions.$inferSelect,
   revision: typeof stagedRevisions.$inferSelect,
   actorUserId: string,
   sourceId?: string,
 ): Promise<void> {
+  if (!row.targetEntityType && !row.targetEntityId) {
+    await publishNewContribution(tx, row.category, revision.proposedPayload, actorUserId, sourceId)
+    return
+  }
   const target = ContributionTargetEntityTypeSchema.safeParse(
     row.targetEntityType,
   )
@@ -64,7 +37,7 @@ export async function applyContributionRevision(
   const baseVersion = revision.baseVersion
 
   if (target.data === "doctor") {
-    const patch = doctorPatchSchema.safeParse(revision.proposedPayload)
+    const patch = CorrectionPayloadSchemas.doctor.safeParse(revision.proposedPayload)
     if (!patch.success || Object.keys(patch.data).length === 0)
       throw unsupportedRevision()
     const [updated] = await tx
@@ -94,7 +67,7 @@ export async function applyContributionRevision(
     target.data === "blood_bank" ||
     target.data === "pharmacy"
   ) {
-    const patch = facilityPatchSchema.safeParse(revision.proposedPayload)
+    const patch = CorrectionPayloadSchemas[target.data].safeParse(revision.proposedPayload)
     if (!patch.success || Object.keys(patch.data).length === 0)
       throw unsupportedRevision()
     const [updated] = await tx
@@ -120,8 +93,42 @@ export async function applyContributionRevision(
     return
   }
 
+  if (target.data === "ambulance") {
+    const patch = CorrectionPayloadSchemas.ambulance.safeParse(revision.proposedPayload)
+    if (!patch.success || Object.keys(patch.data).length === 0) throw unsupportedRevision()
+    const [updated] = await tx.update(ambulanceServices).set({
+      ...patch.data,
+      verificationStatus: "NEEDS_REVERIFICATION",
+      lastVerifiedAt: null,
+      updatedAt: new Date(),
+      version: sql`${ambulanceServices.version} + 1`,
+    }).where(and(
+      eq(ambulanceServices.id, targetId),
+      eq(ambulanceServices.version, baseVersion),
+      eq(ambulanceServices.publicationStatus, "PUBLISHED"),
+      isNull(ambulanceServices.deletedAt),
+    )).returning({ id: ambulanceServices.id })
+    if (!updated) throw targetConflict()
+    return
+  }
+
+  if (target.data === "emergency_contact") {
+    const patch = CorrectionPayloadSchemas.emergency_contact.safeParse(revision.proposedPayload)
+    if (!patch.success || Object.keys(patch.data).length === 0) throw unsupportedRevision()
+    const [updated] = await tx.update(emergencyContacts).set({
+      ...patch.data,
+      lastVerifiedAt: null,
+      version: sql`${emergencyContacts.version} + 1`,
+    }).where(and(
+      eq(emergencyContacts.id, targetId),
+      eq(emergencyContacts.version, baseVersion),
+    )).returning({ id: emergencyContacts.id })
+    if (!updated) throw targetConflict()
+    return
+  }
+
   if (target.data === "test_price") {
-    const patch = pricePatchSchema.safeParse(revision.proposedPayload)
+    const patch = CorrectionPayloadSchemas.test_price.safeParse(revision.proposedPayload)
     if (!patch.success || !sourceId) throw unsupportedRevision()
     const [current] = await tx
       .select({ id: testPrices.id })

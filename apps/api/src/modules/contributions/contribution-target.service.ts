@@ -38,7 +38,7 @@ export async function getPublishedTargetVersion(
   }
   if (target === "ambulance") {
     const [row] = await db
-      .select({ id: ambulanceServices.id })
+      .select({ version: ambulanceServices.version })
       .from(ambulanceServices)
       .where(
         and(
@@ -47,14 +47,14 @@ export async function getPublishedTargetVersion(
           eq(ambulanceServices.publicationStatus, "PUBLISHED"),
         ),
       )
-    return row ? 1 : undefined
+    return row?.version
   }
   if (target === "emergency_contact") {
     const [row] = await db
-      .select({ id: emergencyContacts.id })
+      .select({ version: emergencyContacts.version })
       .from(emergencyContacts)
       .where(eq(emergencyContacts.id, id))
-    return row ? 1 : undefined
+    return row?.version
   }
   if (target === "test_price") {
     const [row] = await db

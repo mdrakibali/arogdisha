@@ -117,6 +117,7 @@ describe("owner contribution lifecycle", () => {
       [contribution()],
       [revision({ workplace: "Demo" })],
       [[2]],
+      [["NEEDS_REVISION", "Please confirm the source", date]],
     )
     const page = await listMyContributions(db, author, {
       page: 1,
@@ -132,6 +133,7 @@ describe("owner contribution lifecycle", () => {
     expect(detail).toMatchObject({
       conflict: true,
       proposedPayload: { workplace: "Demo" },
+      moderationHistory: [{ decision: "NEEDS_REVISION", reason: "Please confirm the source", createdAt: date }],
     })
     expect(detail).not.toHaveProperty("moderatorUserId")
     expect(detail).not.toHaveProperty("reason")

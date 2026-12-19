@@ -16,7 +16,7 @@ import {
 import { ApiError } from "../../../utils/apiError"
 
 export async function createAdminAmbulance(
-  db: Database,
+  db: Pick<Database, "transaction">,
   actorUserId: string,
   input: AdminAmbulanceInput,
 ) {

@@ -63,7 +63,8 @@ export async function createInformationSource(
       entityId: created?.id ?? null,
     })
 
-    return created
+    if (!created) throw ApiError.internal("তথ্যসূত্র সংরক্ষণ করা যায়নি।")
+    return { ...created, createdAt: created.createdAt.toISOString() }
   })
 }
 
@@ -156,7 +157,7 @@ export async function executeVerificationDecision(
       assertVerificationSource(lastVerifiedAt, sourceId, ambulance.sourceId)
       const [row] = await tx
         .update(ambulanceServices)
-        .set(update)
+        .set({ ...update, version: sql`${ambulanceServices.version} + 1` })
         .where(eq(ambulanceServices.id, input.entityId))
         .returning({ id: ambulanceServices.id })
       updatedId = row?.id
@@ -205,7 +206,7 @@ export async function executeVerificationDecision(
       assertVerificationSource(lastVerifiedAt, sourceId, contact.sourceId)
       const [row] = await tx
         .update(emergencyContacts)
-        .set({ sourceId, lastVerifiedAt })
+        .set({ sourceId, lastVerifiedAt, version: sql`${emergencyContacts.version} + 1` })
         .where(eq(emergencyContacts.id, input.entityId))
         .returning({ id: emergencyContacts.id })
       updatedId = row?.id
