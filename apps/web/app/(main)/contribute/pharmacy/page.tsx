@@ -1,5 +1,5 @@
 import { ContributeFormShell } from "@/components/contribute/contribute-form-shell"
-import { DirectoryContributeForm } from "@/components/contribute/directory-contribute-form"
+import { PharmacyContributeForm } from "@/components/contribute/pharmacy-contribute-form"
 import { AccountAccessNotice } from "@/components/account/account-access-notice"
 import { requireProfile } from "@/services/account.service"
 import { getUpazilas } from "@/services/directory-lookups.service"
@@ -23,7 +23,7 @@ export default async function ContributePharmacyPage() {
       description="তথ্য যাচাই ও অনুমোদনের পর প্রকাশ হবে।"
       steps={PHARMACY_HOW_IT_WORKS_STEPS}
     >
-      <DirectoryContributeForm category="pharmacy" upazilas={upazilas} />
+      <PharmacyContributeForm upazilas={upazilas} />
     </ContributeFormShell>
   )
 }

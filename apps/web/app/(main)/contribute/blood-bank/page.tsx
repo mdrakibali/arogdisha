@@ -1,4 +1,4 @@
-import { DirectoryContributeForm } from "@/components/contribute/directory-contribute-form"
+import { BloodBankContributeForm } from "@/components/contribute/blood-bank-contribute-form"
 import { AccountAccessNotice } from "@/components/account/account-access-notice"
 import { requireProfile } from "@/services/account.service"
 import { getUpazilas } from "@/services/directory-lookups.service"
@@ -21,7 +21,7 @@ export default async function ContributeBloodBankPage() {
       title="ব্লাড ব্যাংক যোগ করুন"
       description="তথ্য যাচাই ও অনুমোদনের পর প্রকাশ হবে।"
     >
-      <DirectoryContributeForm category="blood_bank" upazilas={upazilas} />
+      <BloodBankContributeForm upazilas={upazilas} />
     </ContributeFormShell>
   )
 }

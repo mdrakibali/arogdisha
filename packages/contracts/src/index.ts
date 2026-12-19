@@ -293,6 +293,9 @@ export type {
 
 export {
   CorrectionPayloadSchemas,
+  ContributionChamberSchema,
+  ContributionClinicServiceSchema,
+  ContributionServiceSchema,
   NewContributionPayloadSchemas,
 } from "./validators/contribution-payload.validator"
 

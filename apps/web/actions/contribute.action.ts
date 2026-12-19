@@ -14,7 +14,7 @@ import {
 } from "@/constants/contribution-fields.constant"
 import { apiActionError, turnstileToken } from "@/lib/action-errors"
 import { authenticatedClients } from "@/lib/api-client"
-import { contributionInput, submittedSchedule } from "@/lib/contribution-input"
+import { applyContributionRows, contributionInput, submittedSchedule } from "@/lib/contribution-input"
 import {
   createFormActionSuccess,
   createValidationErrorState,
@@ -129,6 +129,7 @@ export async function updateContributionAction(
     ) {
       proposedPayload.slots = submittedSchedule(formData)
     }
+    if (!data.targetEntityType) applyContributionRows(proposedPayload, extractFormStrings(formData))
     const checked = ContributionSubmissionSchema.safeParse({
       category: data.category,
       targetEntityType: data.targetEntityType ?? undefined,

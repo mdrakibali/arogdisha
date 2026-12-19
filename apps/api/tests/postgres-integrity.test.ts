@@ -1096,4 +1096,82 @@ describe.skipIf(!pgBin)("isolated PostgreSQL migrations and integrity", () => {
       rejectionFeedback: null,
     })
   })
+  it("stages nested V1 contributions and publishes all five categories only on approval", async () => {
+    const [area] = await db.insert(schema.upazilas)
+      .values({ slug: "haripur", name: "Synthetic Parity Area" })
+      .onConflictDoNothing().returning()
+    const region = area ?? (await db.select().from(schema.upazilas).where(eq(schema.upazilas.slug, "haripur")))[0]!
+    const facilities = await db.insert(schema.healthcareFacilities).values(
+      ["first", "second"].map((part) => ({
+        upazilaId: region.id,
+        facilityType: "clinic_diagnostic" as const,
+        name: `Synthetic Chamber Facility ${part}`,
+        slug: `parity-chamber-facility-${part}`,
+        publicationStatus: "PUBLISHED" as const,
+      })),
+    ).returning()
+    const [test] = await db.insert(schema.medicalTests).values({
+      name: "Synthetic Parity Test", slug: "synthetic-parity-test", category: "other",
+    }).returning()
+    const [source] = await db.insert(schema.informationSources).values({
+      name: "Synthetic Parity Source", sourceType: "FIELD_VERIFICATION",
+    }).returning()
+    const chambers = facilities.map((facility, index) => ({
+      facilityId: facility.id,
+      serialPhone: "01700000000",
+      visitFeeBdt: index === 0 ? "100" : null,
+      slots: [{ weekday: index === 0 ? "SAT" : "MON", startTimeDhaka: "09:00", endTimeDhaka: "11:00", isActive: true }],
+    }))
+    const proposals = [
+      { category: "doctor", proposedPayload: { fullName: "Synthetic Parity Doctor", degrees: "MBBS", chambers } },
+      { category: "clinic", proposedPayload: { name: "Synthetic Parity Clinic", upazilaSlug: "haripur", services: [
+        { serviceName: "Synthetic General Service", serviceFeeBdt: null },
+        { serviceName: "Synthetic Parity Test", testId: test!.id, serviceFeeBdt: "200", unit: "per test" },
+      ] } },
+      { category: "blood_bank", proposedPayload: { name: "Synthetic Parity Blood Bank", upazilaSlug: "haripur", services: [
+        { serviceName: "Synthetic Screening", serviceFeeBdt: "150", evidence: "Fixture evidence" },
+      ] } },
+      { category: "pharmacy", proposedPayload: { name: "Synthetic Parity Pharmacy", upazilaSlug: "haripur", licenseNo: "DGDA-FIXTURE", openingHours: "09:00 to 19:00" } },
+      { category: "ambulance", proposedPayload: { name: "Synthetic Parity Ambulance", upazilaSlug: "haripur", coverageArea: "Haripur", publishedFareBdt: "500" } },
+    ] satisfies Array<Parameters<typeof createContribution>[2]>
+    for (const proposal of proposals) {
+      const staged = await createContribution(db, authorId, proposal)
+      const detail = await getMyContributionById(db, staged.id, authorId, "USER")
+      expect(detail.proposedPayload).toEqual(proposal.proposedPayload)
+      expect(detail.appliedAt).toBeNull()
+      const name = "fullName" in proposal.proposedPayload ? proposal.proposedPayload.fullName! : proposal.proposedPayload.name!
+      const liveBefore =
+        proposal.category === "doctor" ? await db.select().from(schema.doctors).where(eq(schema.doctors.fullName, name)) :
+        proposal.category === "ambulance" ? await db.select().from(schema.ambulanceServices).where(eq(schema.ambulanceServices.name, name)) :
+        await db.select().from(schema.healthcareFacilities).where(eq(schema.healthcareFacilities.name, name))
+      expect(liveBefore).toHaveLength(0)
+      await moderateContribution(db, moderator, {
+        id: staged.id, expectedVersion: staged.version, decision: "APPROVED", reason: "Verified synthetic source", sourceId: source!.id,
+      })
+    }
+    const [doctor] = await db.select().from(schema.doctors).where(eq(schema.doctors.fullName, "Synthetic Parity Doctor"))
+    expect(doctor?.publicationStatus).toBe("PUBLISHED")
+    const publishedChambers = await db.select().from(schema.doctorChambers).where(eq(schema.doctorChambers.doctorId, doctor!.id))
+    expect(publishedChambers).toHaveLength(2)
+    for (const chamber of publishedChambers) {
+      const expected = chambers.find((item) => item.facilityId === chamber.facilityId)!
+      expect(Number(chamber.visitFeeBdt)).toBe(Number(expected.visitFeeBdt))
+      expect(chamber.serialPhone).toBe(expected.serialPhone)
+      const slots = await db.select().from(schema.doctorChamberSlots).where(eq(schema.doctorChamberSlots.chamberId, chamber.id))
+      expect(slots).toMatchObject([{ weekday: expected.slots[0]?.weekday }])
+    }
+    const [clinic] = await db.select().from(schema.healthcareFacilities).where(eq(schema.healthcareFacilities.name, "Synthetic Parity Clinic"))
+    expect(clinic?.publicationStatus).toBe("PUBLISHED")
+    expect(await db.select().from(schema.facilityServices).where(eq(schema.facilityServices.facilityId, clinic!.id))).toHaveLength(2)
+    expect(await db.select().from(schema.testPrices).where(eq(schema.testPrices.facilityId, clinic!.id)))
+      .toMatchObject([{ testId: test!.id, priceBdt: "200.00", verificationStatus: "PENDING" }])
+    const [bank] = await db.select().from(schema.healthcareFacilities).where(eq(schema.healthcareFacilities.name, "Synthetic Parity Blood Bank"))
+    expect(bank?.publicationStatus).toBe("PUBLISHED")
+    expect(await db.select().from(schema.bloodBankServices).where(eq(schema.bloodBankServices.facilityId, bank!.id)))
+      .toMatchObject([{ serviceFeeBdt: "150.00", verificationStatus: "PENDING" }])
+    expect(await db.select().from(schema.healthcareFacilities).where(eq(schema.healthcareFacilities.name, "Synthetic Parity Pharmacy")))
+      .toMatchObject([{ licenseNo: "DGDA-FIXTURE", openingHours: "09:00 to 19:00", publicationStatus: "PUBLISHED" }])
+    expect(await db.select().from(schema.ambulanceServices).where(eq(schema.ambulanceServices.name, "Synthetic Parity Ambulance")))
+      .toMatchObject([{ coverageArea: "Haripur", publishedFareBdt: "500.00", publicationStatus: "PUBLISHED" }])
+  })
 })

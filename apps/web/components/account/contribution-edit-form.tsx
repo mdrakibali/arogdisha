@@ -1,11 +1,17 @@
 "use client"
 
+import { z } from "zod"
+import { DoctorChamberListFields } from "@/components/contribute/doctor-chamber-list-fields"
+import { ServiceFeeListFields } from "@/components/contribute/service-fee-list-fields"
+
 import { ConfirmActionDialog } from "@arogdisha/ui/components/common/confirm-action-dialog"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
 import { useActionState, useRef } from "react"
 import {
   AdminChamberInputSchema,
+  ContributionChamberSchema,
+  ContributionClinicServiceSchema,
   type ContributionDetail,
 } from "@arogdisha/contracts"
 
@@ -34,10 +40,14 @@ export function ContributionEditForm({
   item,
   upazilas,
   specialties,
+  facilities,
+  tests,
 }: {
   item: ContributionDetail
   upazilas: Option[]
   specialties: Option[]
+  facilities?: Option[]
+  tests?: Option[]
 }) {
   const withdrawForm = useRef<HTMLFormElement>(null)
   const [edit, update, editing] = useActionState(
@@ -58,6 +68,8 @@ export function ContributionEditForm({
   const slots = AdminChamberInputSchema.shape.slots.safeParse(
     item.proposedPayload.slots,
   )
+  const chambers = z.array(ContributionChamberSchema).safeParse(item.proposedPayload.chambers)
+  const services = z.array(ContributionClinicServiceSchema).safeParse(item.proposedPayload.services)
   return (
     <div className="space-y-4">
       <details>
@@ -111,6 +123,12 @@ export function ContributionEditForm({
                 initial={slots.data.filter((slot) => slot.isActive)}
               />
             </>
+          ) : null}
+          {!item.targetEntityType && item.category === "doctor" && facilities ? (
+            <DoctorChamberListFields facilities={facilities} initial={chambers.data} />
+          ) : null}
+          {!item.targetEntityType && (item.category === "clinic" || item.category === "blood_bank") ? (
+            <ServiceFeeListFields title="সেবা ও ফি" description="পর্যালোচনাধীন সেবা ও ফি হালনাগাদ করুন।" tests={tests} initial={services.data} />
           ) : null}
           <FormTextarea
             label="প্রকাশিত উৎস"

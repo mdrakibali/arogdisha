@@ -15,7 +15,9 @@ export function FacilityBaseFields({
   fields,
   upazilas,
   state,
+  labels,
 }: {
+  labels?: Partial<Record<ContributionField, string>>
   fields: readonly ContributionField[]
   upazilas: readonly UpazilaItem[]
   state: FormActionState<Record<string, string>>
@@ -26,10 +28,7 @@ export function FacilityBaseFields({
         const props = {
           id: `facility-${field}`,
           name: field,
-          label:
-            field === "name"
-              ? "প্রতিষ্ঠানের নাম"
-              : contributionFieldLabels[field],
+          label: labels?.[field] ?? (field === "name" ? "প্রতিষ্ঠানের নাম" : contributionFieldLabels[field]),
           defaultValue: state.inputs?.[field],
           error: state.errors?.[field],
         }

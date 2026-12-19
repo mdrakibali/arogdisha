@@ -1,5 +1,6 @@
+import { getContributionFacilityOptions } from "@/services/contribution-lookups.service"
 import { ContributeFormShell } from "@/components/contribute/contribute-form-shell"
-import { DirectoryContributeForm } from "@/components/contribute/directory-contribute-form"
+import { DoctorContributeForm } from "@/components/contribute/doctor-contribute-form"
 import { AccountAccessNotice } from "@/components/account/account-access-notice"
 import { requireProfile } from "@/services/account.service"
 import { getSpecialties } from "@/services/directory-lookups.service"
@@ -14,14 +15,14 @@ export default async function ContributeDoctorPage() {
   const session = await requireProfile("/contribute/doctor")
   if (session.status !== "active")
     return <AccountAccessNotice status={session.status} />
-  const specialties = await getSpecialties()
+  const [specialties, facilities] = await Promise.all([getSpecialties(), getContributionFacilityOptions()])
   return (
     <ContributeFormShell
       breadcrumbLabel="ডাক্তার"
       title="ডাক্তার ও চেম্বার যোগ করুন"
       description="তথ্য যাচাই ও অনুমোদনের পর প্রকাশ হবে।"
     >
-      <DirectoryContributeForm category="doctor" specialties={specialties} />
+      <DoctorContributeForm specialties={specialties} facilities={facilities} />
     </ContributeFormShell>
   )
 }

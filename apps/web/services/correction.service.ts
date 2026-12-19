@@ -111,3 +111,33 @@ export async function getCorrectionTarget(
       return null
   }
 }
+
+export async function getCorrectionChildOptions(type: string, slug?: string) {
+  switch (type) {
+    case "hospital_fee": {
+      const { fees } = await getHospitalSections(1)
+      return fees.map(({ id, serviceName }) => ({ id, label: serviceName }))
+    }
+    case "emergency_contact":
+      return (await getEmergencyContacts()).map(({ id, title }) => ({ id, label: title }))
+    case "doctor_chamber": {
+      if (!slug) return []
+      const doctor = await getDoctor(slug)
+      return (await getDoctorChambers(doctor.id)).map(({ id, chamberName }) => ({ id, label: chamberName }))
+    }
+    case "test_price": {
+      if (!slug) return []
+      const clinic = await getClinic(slug)
+      const { tests } = await getClinicSections(clinic.id, 1)
+      return tests.map(({ id, testName }) => ({ id, label: testName }))
+    }
+    case "blood_bank_service": {
+      if (!slug) return []
+      const bank = await getBloodBank(slug)
+      const { fees } = await getBloodBankSections(bank.id)
+      return fees.map(({ id, serviceName }) => ({ id, label: serviceName }))
+    }
+    default:
+      return []
+  }
+}

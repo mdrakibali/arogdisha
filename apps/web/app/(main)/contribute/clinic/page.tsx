@@ -1,4 +1,5 @@
-import { DirectoryContributeForm } from "@/components/contribute/directory-contribute-form"
+import { getContributionTestOptions } from "@/services/contribution-lookups.service"
+import { ClinicContributeForm } from "@/components/contribute/clinic-contribute-form"
 import { AccountAccessNotice } from "@/components/account/account-access-notice"
 import { requireProfile } from "@/services/account.service"
 import { getUpazilas } from "@/services/directory-lookups.service"
@@ -14,14 +15,14 @@ export default async function ContributeClinicPage() {
   const session = await requireProfile("/contribute/clinic")
   if (session.status !== "active")
     return <AccountAccessNotice status={session.status} />
-  const upazilas = await getUpazilas()
+  const [upazilas, tests] = await Promise.all([getUpazilas(), getContributionTestOptions()])
   return (
     <ContributeFormShell
       breadcrumbLabel="ক্লিনিক ও ডায়াগনস্টিক"
       title="ক্লিনিক / ডায়াগনস্টিক যোগ করুন"
       description="তথ্য যাচাই ও অনুমোদনের পর প্রকাশ হবে।"
     >
-      <DirectoryContributeForm category="clinic" upazilas={upazilas} />
+      <ClinicContributeForm upazilas={upazilas} tests={tests} />
     </ContributeFormShell>
   )
 }

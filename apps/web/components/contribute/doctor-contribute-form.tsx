@@ -1,5 +1,8 @@
 "use client"
 
+import { DirectoryContributeForm } from "./directory-contribute-form"
+import { DoctorChamberListFields } from "./doctor-chamber-list-fields"
+import type { SelectOption } from "@/types/contribute.type"
 import type { SpecialtyItem } from "@arogdisha/contracts"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
 import { FormSelect } from "@arogdisha/ui/components/common/form-select"
@@ -48,5 +51,20 @@ export function DoctorContributeFields({
         )
       })}
     </>
+  )
+}
+
+
+export function DoctorContributeForm({ specialties, facilities }: {
+  specialties: readonly SpecialtyItem[]
+  facilities: readonly SelectOption[]
+}) {
+  return (
+    <DirectoryContributeForm category="doctor" fields={(state) => (
+      <>
+        <DoctorContributeFields specialties={specialties} state={state} />
+        <DoctorChamberListFields facilities={facilities} />
+      </>
+    )} />
   )
 }

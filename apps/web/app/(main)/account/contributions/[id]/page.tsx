@@ -1,3 +1,4 @@
+import { getContributionFacilityOptions, getContributionTestOptions } from "@/services/contribution-lookups.service"
 import { notFound } from "next/navigation"
 import { z } from "zod"
 import { ApiClientError } from "@arogdisha/api-client"
@@ -38,11 +39,13 @@ export default async function ContributionDetailPage({
   })
   if (!item) return <AccountAccessNotice status="forbidden" />
   const editable = ["DRAFT", "PENDING", "NEEDS_REVISION"].includes(item.status)
-  const [upazilas, specialties] = await Promise.all([
+  const [upazilas, specialties, facilities, tests] = await Promise.all([
     editable && !item.targetEntityId && item.category !== "doctor"
       ? getUpazilas()
       : [],
     editable && item.category === "doctor" ? getSpecialties() : [],
+    editable && !item.targetEntityId && item.category === "doctor" ? getContributionFacilityOptions() : undefined,
+    editable && !item.targetEntityId && item.category === "clinic" ? getContributionTestOptions() : undefined,
   ])
   const date = new Intl.DateTimeFormat("bn-BD", {
     dateStyle: "medium",
@@ -97,6 +100,8 @@ export default async function ContributionDetailPage({
         {editable ? (
           <ContributionEditForm
             item={item}
+            facilities={facilities}
+            tests={tests}
             upazilas={upazilas.map((part) => ({
               value: part.slug,
               label: part.name,

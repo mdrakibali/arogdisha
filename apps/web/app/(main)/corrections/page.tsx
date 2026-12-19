@@ -9,6 +9,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@arogdisha/ui/components/ui/tabs"
+import { CorrectionTargetPicker } from "@/components/corrections/correction-target-picker"
 import { CorrectionForm } from "@/components/corrections/correction-form"
 import { AccountAccessNotice } from "@/components/account/account-access-notice"
 import { correctionFields } from "@/constants/contribution-fields.constant"
@@ -29,6 +30,7 @@ type CorrectionsPageProps = {
     slug?: string
     item?: string
     field?: string
+    q?: string
   }>
 }
 
@@ -94,7 +96,9 @@ export default async function CorrectionsPage({
 
       <section className="py-10">
         <div className="container grid items-start gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-8">
+          <div className="space-y-5 lg:col-span-8">
+            <CorrectionTargetPicker {...params} />
+            <div id="correction-fields" className="scroll-mt-24">
             {target ? (
               <Tabs
                 defaultValue={
@@ -138,17 +142,8 @@ export default async function CorrectionsPage({
                   />
                 </TabsContent>
               </Tabs>
-            ) : (
-              <div className="space-y-3 rounded-xl border border-border bg-card p-6">
-                <h2 className="text-xl font-semibold text-primary">
-                  প্রকাশিত রেকর্ড বেছে নিন
-                </h2>
-                <p>রেকর্ডের বিস্তারিত পৃষ্ঠায় সংশোধনের লিংকটি ব্যবহার করুন।</p>
-                <Link href="/search" className="text-action underline">
-                  স্বাস্থ্যসেবা খুঁজুন
-                </Link>
-              </div>
-            )}
+            ) : null}
+            </div>
           </div>
 
           <aside className="space-y-4 rounded-xl border border-border bg-muted p-6 lg:col-span-4">
