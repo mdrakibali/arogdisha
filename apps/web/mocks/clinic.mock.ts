@@ -5,6 +5,8 @@ import type {
   ClinicSortOption,
 } from "@/types/clinic.type"
 
+import type { DemoReviewItem } from "@/types/review.type"
+
 import { createClinicDemoDetails } from "@/mocks/clinic-demo.mock"
 
 export const CLINIC_CATEGORY_FILTERS: readonly ClinicFilterOption[] = [
@@ -39,7 +41,9 @@ export const CLINIC_SORT_OPTIONS: readonly ClinicSortOption[] = [
   { value: "area", label: "এলাকা অনুযায়ী" },
 ] as const
 
-export const CLINIC_DIRECTORY_ITEMS: readonly ClinicProfileDetail[] = [
+export const CLINIC_DIRECTORY_ITEMS: readonly (ClinicProfileDetail & {
+  readonly demoReviews: readonly DemoReviewItem[]
+})[] = [
   {
     id: "sample-diagnostic-1",
     name: "আলফা ডায়াগনস্টিক সেন্টার",
@@ -48,7 +52,6 @@ export const CLINIC_DIRECTORY_ITEMS: readonly ClinicProfileDetail[] = [
     category: "diagnostic",
     serviceKeys: ["x-ray", "ultrasound", "pathology", "blood"],
     dghsCode: "10026956",
-    isSample: true,
     hasPublishedPrice: false,
     isVerified: false,
     imageSrc: "/images/home/diagnostic-alpha.png",
@@ -71,7 +74,6 @@ export const CLINIC_DIRECTORY_ITEMS: readonly ClinicProfileDetail[] = [
     category: "diagnostic",
     serviceKeys: ["x-ray", "ultrasound", "pathology", "blood"],
     dghsCode: "10032557",
-    isSample: true,
     hasPublishedPrice: false,
     isVerified: false,
     imageSrc: "/images/home/diagnostic-new-desh.png",
@@ -94,7 +96,6 @@ export const CLINIC_DIRECTORY_ITEMS: readonly ClinicProfileDetail[] = [
     category: "diagnostic",
     serviceKeys: ["x-ray", "ultrasound", "pathology", "blood"],
     dghsCode: "10034708",
-    isSample: true,
     hasPublishedPrice: false,
     isVerified: false,
     imageSrc: "/images/home/diagnostic-seven-day.png",

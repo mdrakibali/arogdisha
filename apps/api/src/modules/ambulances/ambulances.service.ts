@@ -13,7 +13,6 @@ import {
   or,
   sql,
   type SQL,
-  not,
 } from "drizzle-orm"
 
 import type { Database } from "../../db"
@@ -50,7 +49,6 @@ export async function listPublishedAmbulances(
 
   const conditions: SQL[] = [
     eq(ambulanceServices.publicationStatus, "PUBLISHED"),
-    not(ambulanceServices.isSample),
     isNull(ambulanceServices.deletedAt),
   ]
 
@@ -193,7 +191,6 @@ export async function getPublishedAmbulanceBySlug(
       and(
         eq(ambulanceServices.slug, slug),
         eq(ambulanceServices.publicationStatus, "PUBLISHED"),
-        not(ambulanceServices.isSample),
         isNull(ambulanceServices.deletedAt),
       ),
     )
@@ -245,7 +242,6 @@ export async function getAmbulanceFaresById(
       and(
         eq(ambulanceServices.id, ambulanceId),
         eq(ambulanceServices.publicationStatus, "PUBLISHED"),
-        not(ambulanceServices.isSample),
         isNull(ambulanceServices.deletedAt),
       ),
     )

@@ -1,4 +1,4 @@
-import { and, eq, isNull, not } from "drizzle-orm"
+import { and, eq, isNull } from "drizzle-orm"
 
 import type { Database } from "../../db"
 import { healthcareFacilities } from "../../db/schema"
@@ -17,7 +17,6 @@ export async function assertPublishedPharmacyExists(
         eq(healthcareFacilities.id, facilityId),
         eq(healthcareFacilities.facilityType, "pharmacy"),
         eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
-        not(healthcareFacilities.isSample),
         isNull(healthcareFacilities.deletedAt),
       ),
     )

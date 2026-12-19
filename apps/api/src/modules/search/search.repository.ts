@@ -1,5 +1,5 @@
 import type { SearchResultItem } from "@arogdisha/contracts"
-import { and, asc, eq, exists, ilike, isNull, or, sql, not } from "drizzle-orm"
+import { and, asc, eq, exists, ilike, isNull, or, sql } from "drizzle-orm"
 
 import type { Database } from "../../db/client"
 import {
@@ -28,7 +28,6 @@ export async function queryFacilitySearch(
 ): Promise<SearchResultItem[]> {
   const conditions = [
     eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
-    not(healthcareFacilities.isSample),
     isNull(healthcareFacilities.deletedAt),
     or(
       ilike(healthcareFacilities.name, options.pattern),
@@ -127,7 +126,6 @@ export async function queryTestSearch(
               isNull(testPrices.archivedAt),
               eq(upazilas.slug, upazila),
               eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
-              not(healthcareFacilities.isSample),
               isNull(healthcareFacilities.deletedAt),
             ),
           ),
@@ -171,7 +169,6 @@ export async function queryAmbulanceSearch(
 ): Promise<SearchResultItem[]> {
   const conditions = [
     eq(ambulanceServices.publicationStatus, "PUBLISHED"),
-    not(ambulanceServices.isSample),
     isNull(ambulanceServices.deletedAt),
     or(
       ilike(ambulanceServices.name, options.pattern),
@@ -214,7 +211,6 @@ export async function queryEmergencySearch(
 ): Promise<SearchResultItem[]> {
   const conditions = [
     isNull(emergencyContacts.deletedAt),
-    not(emergencyContacts.isSample),
     or(
       ilike(emergencyContacts.title, options.pattern),
       ilike(emergencyContacts.phone, options.pattern),

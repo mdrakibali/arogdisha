@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull, not } from "drizzle-orm"
+import { and, asc, eq, isNull } from "drizzle-orm"
 
 import type { Database } from "../../db"
 import {
@@ -25,7 +25,6 @@ export async function getPrimaryHospital(db: Database) {
       and(
         eq(healthcareFacilities.facilityType, "hospital"),
         eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
-        not(healthcareFacilities.isSample),
         isNull(healthcareFacilities.deletedAt),
       ),
     )
@@ -127,9 +126,7 @@ export async function listHospitalContacts(db: Database) {
       is247: emergencyContacts.is247,
     })
     .from(emergencyContacts)
-    .where(
-      and(isNull(emergencyContacts.deletedAt), not(emergencyContacts.isSample)),
-    )
+    .where(isNull(emergencyContacts.deletedAt))
     .orderBy(asc(emergencyContacts.title))
 
   return {

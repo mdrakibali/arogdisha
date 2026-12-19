@@ -1,6 +1,5 @@
 import { sql } from "drizzle-orm"
 import {
-  boolean,
   check,
   index,
   integer,
@@ -54,7 +53,6 @@ export const ambulanceServices = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
-    isSample: boolean("is_sample").notNull().default(false),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm"
+import { and, eq, isNull } from "drizzle-orm"
 import type { NodePgQueryResultHKT } from "drizzle-orm/node-postgres"
 import type { PgTransaction } from "drizzle-orm/pg-core"
 
@@ -35,7 +35,12 @@ export async function seedPhase07SampleFixtures(tx: SeedTx): Promise<void> {
   const existingBb = await tx
     .select({ id: healthcareFacilities.id })
     .from(healthcareFacilities)
-    .where(eq(healthcareFacilities.slug, "sample-blood-bank-sadar"))
+    .where(
+      and(
+        eq(healthcareFacilities.slug, "sample-blood-bank-sadar"),
+        isNull(healthcareFacilities.deletedAt),
+      ),
+    )
     .limit(1)
 
   if (existingBb.length === 0) {
@@ -59,7 +64,6 @@ export async function seedPhase07SampleFixtures(tx: SeedTx): Promise<void> {
         openingHours: "সকাল ৮:০০ – রাত ১০:০০",
         publicationStatus: "PUBLISHED",
         verificationStatus: "PENDING",
-        isSample: true,
       })
       .returning({ id: healthcareFacilities.id })
 
@@ -93,7 +97,12 @@ export async function seedPhase07SampleFixtures(tx: SeedTx): Promise<void> {
   const existingPharmacy = await tx
     .select({ id: healthcareFacilities.id })
     .from(healthcareFacilities)
-    .where(eq(healthcareFacilities.slug, "sample-pharmacy-sadar"))
+    .where(
+      and(
+        eq(healthcareFacilities.slug, "sample-pharmacy-sadar"),
+        isNull(healthcareFacilities.deletedAt),
+      ),
+    )
     .limit(1)
 
   if (existingPharmacy.length === 0) {
@@ -108,7 +117,6 @@ export async function seedPhase07SampleFixtures(tx: SeedTx): Promise<void> {
         openingHours: null,
         publicationStatus: "PUBLISHED",
         verificationStatus: "PENDING",
-        isSample: true,
       })
       .returning({ id: healthcareFacilities.id })
 
@@ -127,7 +135,12 @@ export async function seedPhase07SampleFixtures(tx: SeedTx): Promise<void> {
   const existingArchivedPh = await tx
     .select({ id: healthcareFacilities.id })
     .from(healthcareFacilities)
-    .where(eq(healthcareFacilities.slug, "sample-archived-pharmacy"))
+    .where(
+      and(
+        eq(healthcareFacilities.slug, "sample-archived-pharmacy"),
+        isNull(healthcareFacilities.deletedAt),
+      ),
+    )
     .limit(1)
 
   if (existingArchivedPh.length === 0) {
@@ -138,21 +151,24 @@ export async function seedPhase07SampleFixtures(tx: SeedTx): Promise<void> {
       upazilaId: pirganj.id,
       publicationStatus: "ARCHIVED",
       verificationStatus: "PENDING",
-      isSample: true,
     })
   }
 
   const existingAmb = await tx
     .select({ id: ambulanceServices.id })
     .from(ambulanceServices)
-    .where(eq(ambulanceServices.slug, "sample-ambulance-sadar"))
+    .where(
+      and(
+        eq(ambulanceServices.slug, "sample-ambulance-sadar"),
+        isNull(ambulanceServices.deletedAt),
+      ),
+    )
     .limit(1)
 
   if (existingAmb.length === 0) {
     await tx.insert(ambulanceServices).values([
       {
         slug: "sample-ambulance-sadar",
-        isSample: true,
         name: "নমুনা অ্যাম্বুলেন্স সেবা, সদর",
         upazilaId: sadar.id,
         phonePrimary: "01700-000012",
@@ -164,7 +180,6 @@ export async function seedPhase07SampleFixtures(tx: SeedTx): Promise<void> {
       },
       {
         slug: "sample-ambulance-pirganj",
-        isSample: true,
         name: "পীরগঞ্জ নমুনা অ্যাম্বুলেন্স",
         upazilaId: pirganj.id,
         phonePrimary: "01700-000013",
@@ -176,7 +191,6 @@ export async function seedPhase07SampleFixtures(tx: SeedTx): Promise<void> {
       },
       {
         slug: "sample-draft-ambulance",
-        isSample: true,
         name: "খসড়া অ্যাম্বুলেন্স (অপ্রকাশিত)",
         upazilaId: sadar.id,
         publicationStatus: "DRAFT",
@@ -190,7 +204,6 @@ export async function seedPhase07SampleFixtures(tx: SeedTx): Promise<void> {
     .values({
       upazilaId: sadar.id,
       title: "নমুনা সদর ফায়ার সার্ভিস",
-      isSample: true,
       phone: "01700-000014",
       category: "fire_service",
       is247: true,

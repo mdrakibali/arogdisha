@@ -1,10 +1,6 @@
 import Link from "next/link"
 
-type ClinicSourceSectionProps = {
-  readonly isDemo: boolean
-}
-
-export function ClinicSourceSection({ isDemo }: ClinicSourceSectionProps) {
+export function ClinicSourceSection() {
   return (
     <section
       aria-labelledby="clinic-source-heading"
@@ -18,9 +14,8 @@ export function ClinicSourceSection({ isDemo }: ClinicSourceSectionProps) {
           তথ্যের উৎস
         </h2>
         <p className="text-base text-muted-foreground">
-          {isDemo
-            ? "নাম, কোড, উপজেলা ও ইমেইল: DGHS Facility Registry। মূল্য, ফোন, সময়সূচি ও রিভিউ: UI ডেমো।"
-            : "যাচাইকৃত উৎস সংযুক্ত হলে এখানে প্রকাশ করা হবে।"}
+          নাম, কোড, উপজেলা ও ইমেইল DGHS Facility Registry থেকে। মূল্য, ফোন, সময়সূচি
+          ও রিভিউ ডেমো তথ্য।
         </p>
         <Link
           href="https://hris.mohfw.gov.bd/public/facility-registry/"

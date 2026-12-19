@@ -14,11 +14,9 @@ import { seedPhase08SampleFixtures } from "./seed-phase08-fixtures"
 
 async function runSeed() {
   const appEnv = process.env.APP_ENV ?? process.env.NODE_ENV ?? "development"
-  // Allowlist, not denylist: sample/fictional fixtures may only be written to
-  // a local or test database. Staging and any unexpected value are refused.
-  if (!["development", "test", "local"].includes(appEnv)) {
+  if (!["development", "test"].includes(appEnv)) {
     throw new Error(
-      `Refusing to run the sample-data seed with APP_ENV/NODE_ENV="${appEnv}". Allowed: development, test, local.`,
+      `Refusing to run the development seed with APP_ENV/NODE_ENV="${appEnv}". Allowed: development, test.`,
     )
   }
 
@@ -28,6 +26,14 @@ async function runSeed() {
   }
 
   const client = new Client({ connectionString: databaseUrl })
+  if (
+    !["localhost", "127.0.0.1", "::1"].includes(client.host) &&
+    !client.host.startsWith("/")
+  ) {
+    throw new Error(
+      "Development seeds require a loopback or Unix-socket database.",
+    )
+  }
   await client.connect()
 
   try {

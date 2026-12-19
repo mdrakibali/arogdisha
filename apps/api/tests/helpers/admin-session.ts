@@ -48,10 +48,10 @@ export function auditInserts(queries: { query: string; params: unknown[] }[]) {
   )
 }
 
-/** Asserts that no property anywhere in the value is named `deletedBy`/`isSample`. */
+/** Asserts that the response omits soft-delete bookkeeping. */
 export function expectNoInternalFields(value: unknown) {
   const text = JSON.stringify(value)
-  for (const key of ["deletedBy", "deletedAt", "isSample"]) {
+  for (const key of ["deletedBy", "deletedAt"]) {
     if (text.includes(`"${key}"`)) {
       throw new Error(`Response leaked internal field ${key}`)
     }

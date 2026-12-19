@@ -16,7 +16,6 @@ export function PublicReviewsSection({
   showReviewActions = false,
 }: PublicReviewsSectionProps) {
   const [isFormOpen, setIsFormOpen] = useState(false)
-  const isDemo = demoReviews !== undefined
   const visibleReviews = demoReviews ?? approvedReviews
   const counts: Record<1 | 2 | 3 | 4 | 5, number> = {
     1: 0,
@@ -51,7 +50,7 @@ export function PublicReviewsSection({
               রেটিং ও মানুষের রিভিউ
             </h2>
             <p className="text-base text-muted-foreground">
-              {isDemo
+              {demoReviews !== undefined
                 ? "ডেমো রেটিং ও রিভিউ — বাস্তব ব্যবহারকারীর অভিজ্ঞতা নয়।"
                 : "কেবল অনুমোদিত রিভিউ থেকে রেটিং গণনা করা হয়।"}
             </p>
@@ -100,7 +99,8 @@ export function PublicReviewsSection({
               ))}
             </div>
             <p className="text-base font-medium text-muted-foreground">
-              {toBengaliNumber(total)}টি {isDemo ? "ডেমো" : "অনুমোদিত"} রিভিউ
+              {toBengaliNumber(total)}টি{" "}
+              {demoReviews !== undefined ? "ডেমো" : "অনুমোদিত"} রিভিউ
             </p>
             <div className="flex flex-col gap-2 pt-1">
               {([5, 4, 3, 2, 1] as const).map((starKey) => {
@@ -133,7 +133,7 @@ export function PublicReviewsSection({
 
           <div className="flex flex-col gap-4 rounded-xl border border-border bg-background p-6 lg:col-span-8">
             <h3 className="text-2xl font-bold text-primary">
-              {isDemo ? "ডেমো রিভিউ" : "প্রকাশিত রিভিউ"}
+              {demoReviews !== undefined ? "ডেমো রিভিউ" : "প্রকাশিত রিভিউ"}
             </h3>
             {visibleReviews.length === 0 ? (
               <div className="flex flex-col items-start gap-3">
@@ -200,7 +200,7 @@ export function PublicReviewsSection({
         </div>
 
         <p className="text-sm text-muted-foreground sm:text-base">
-          {isDemo
+          {demoReviews !== undefined
             ? "এগুলো UI পরীক্ষার জন্য কাল্পনিক রিভিউ; বাস্তব চিকিৎসক, প্রতিষ্ঠান বা চিকিৎসার মূল্যায়ন নয়।"
             : "রিভিউ চিকিৎসার গুণমানের প্রমাণ নয়। প্রকাশের আগে প্রতিটি রিভিউ যাচাই করা হয়।"}
         </p>

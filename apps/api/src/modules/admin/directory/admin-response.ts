@@ -1,16 +1,11 @@
 /** Columns that must never be returned by an admin mutation response. */
-const INTERNAL_COLUMNS = [
-  "deletedAt",
-  "deletedBy",
-  "isSample",
-  "locationId",
-] as const
+const INTERNAL_COLUMNS = ["deletedAt", "deletedBy", "locationId"] as const
 
 type InternalColumn = (typeof INTERNAL_COLUMNS)[number]
 
 /**
  * Admin create/update handlers return the stored row. Strip internal columns
- * (soft-delete bookkeeping, sample flag, location FK) so the response is a
+ * (soft-delete bookkeeping and location FK) so the response is a
  * whitelist-safe record rather than a raw database row (rule 18).
  */
 export function toAdminRecord<T extends object>(row: T): Omit<T, InternalColumn>

@@ -1,5 +1,5 @@
 import { CorrectionPayloadSchemas } from "@arogdisha/contracts"
-import { and, eq, isNull, sql, not } from "drizzle-orm"
+import { and, eq, isNull, sql } from "drizzle-orm"
 
 import type { Database } from "../../db"
 import {
@@ -32,7 +32,6 @@ export async function applyChildCorrection(
         and(
           eq(doctorChambers.id, id),
           eq(doctors.publicationStatus, "PUBLISHED"),
-          not(doctors.isSample),
           isNull(doctors.deletedAt),
         ),
       )
@@ -102,7 +101,6 @@ export async function applyChildCorrection(
       and(
         eq(table.id, id),
         eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
-        not(healthcareFacilities.isSample),
         isNull(healthcareFacilities.deletedAt),
       ),
     )

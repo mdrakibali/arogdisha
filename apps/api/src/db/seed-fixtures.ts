@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm"
+import { and, eq, isNull } from "drizzle-orm"
 import type { NodePgQueryResultHKT } from "drizzle-orm/node-postgres"
 import type { PgTransaction } from "drizzle-orm/pg-core"
 
@@ -53,7 +53,12 @@ export async function seedPhase06SampleFixtures(tx: SeedTx): Promise<void> {
   const existingHospital = await tx
     .select({ id: healthcareFacilities.id })
     .from(healthcareFacilities)
-    .where(eq(healthcareFacilities.slug, "thakurgaon-250-bed-hospital"))
+    .where(
+      and(
+        eq(healthcareFacilities.slug, "sample-hospital-sadar"),
+        isNull(healthcareFacilities.deletedAt),
+      ),
+    )
     .limit(1)
 
   let hospitalId = existingHospital[0]?.id
@@ -69,7 +74,7 @@ export async function seedPhase06SampleFixtures(tx: SeedTx): Promise<void> {
     const [created] = await tx
       .insert(healthcareFacilities)
       .values({
-        slug: "thakurgaon-250-bed-hospital",
+        slug: "sample-hospital-sadar",
         facilityType: "hospital",
         name: "ঠাকুরগাঁও ২৫০ শয্যাবিশিষ্ট জেনারেল হাসপাতাল (নমুনা)",
         upazilaId: sadar.id,
@@ -80,7 +85,6 @@ export async function seedPhase06SampleFixtures(tx: SeedTx): Promise<void> {
         publicationStatus: "PUBLISHED",
         verificationStatus: "PENDING",
         sourceId: source?.id ?? null,
-        isSample: true,
       })
       .returning({ id: healthcareFacilities.id })
 
@@ -121,7 +125,12 @@ export async function seedPhase06SampleFixtures(tx: SeedTx): Promise<void> {
   const existingClinic = await tx
     .select({ id: healthcareFacilities.id })
     .from(healthcareFacilities)
-    .where(eq(healthcareFacilities.slug, "sample-diagnostic-sadar"))
+    .where(
+      and(
+        eq(healthcareFacilities.slug, "sample-diagnostic-sadar"),
+        isNull(healthcareFacilities.deletedAt),
+      ),
+    )
     .limit(1)
 
   let clinicId = existingClinic[0]?.id
@@ -147,7 +156,6 @@ export async function seedPhase06SampleFixtures(tx: SeedTx): Promise<void> {
         publicationStatus: "PUBLISHED",
         verificationStatus: "PENDING",
         sourceId: source?.id ?? null,
-        isSample: true,
       })
       .returning({ id: healthcareFacilities.id })
 
@@ -157,7 +165,12 @@ export async function seedPhase06SampleFixtures(tx: SeedTx): Promise<void> {
   const existingDraft = await tx
     .select({ id: healthcareFacilities.id })
     .from(healthcareFacilities)
-    .where(eq(healthcareFacilities.slug, "sample-draft-clinic"))
+    .where(
+      and(
+        eq(healthcareFacilities.slug, "sample-draft-clinic"),
+        isNull(healthcareFacilities.deletedAt),
+      ),
+    )
     .limit(1)
 
   if (existingDraft.length === 0) {
@@ -168,14 +181,13 @@ export async function seedPhase06SampleFixtures(tx: SeedTx): Promise<void> {
       upazilaId: pirganj.id,
       publicationStatus: "DRAFT",
       verificationStatus: "PENDING",
-      isSample: true,
     })
   }
 
   const existingDoc = await tx
     .select({ id: doctors.id })
     .from(doctors)
-    .where(eq(doctors.slug, "sample-doctor-1"))
+    .where(and(eq(doctors.slug, "sample-doctor-1"), isNull(doctors.deletedAt)))
     .limit(1)
 
   if (existingDoc.length === 0) {
@@ -183,7 +195,6 @@ export async function seedPhase06SampleFixtures(tx: SeedTx): Promise<void> {
       .insert(doctors)
       .values({
         slug: "sample-doctor-1",
-        isSample: true,
         fullName: "ডা. নমুনা চিকিৎসক (টেস্ট ফিক্সচার)",
         degrees: "এমবিবিএস, এফসিপিএস (মেডিসিন)",
         workplace: "ঠাকুরগাঁও ২৫০ শয্যাবিশিষ্ট জেনারেল হাসপাতাল (নমুনা)",

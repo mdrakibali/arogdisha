@@ -175,7 +175,7 @@ describe("GET /api/v1/admin/facilities/{id}", () => {
     expect((await get(`/api/v1/admin/facilities/${sampleId}`)).status).toBe(404)
   })
 
-  it("returns facility, location and services without isSample or deletedBy", async () => {
+  it("returns facility, location and services without soft-delete bookkeeping", async () => {
     mount(
       "MODERATOR",
       [[...facilityRow, otherId, "Main road", "https://maps.example.test/x"]],

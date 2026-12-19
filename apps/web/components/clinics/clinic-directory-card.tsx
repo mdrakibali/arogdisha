@@ -28,7 +28,7 @@ export function ClinicDirectoryCard({ clinic }: ClinicDirectoryCardProps) {
 
       <div className="min-w-0 flex-1 space-y-1.5">
         <Badge variant="secondary" className="rounded-md px-3 py-1 text-sm">
-          {clinic.isSample ? "ডেমো প্রোফাইল" : "যাচাইাধীন"}
+          ডেমো প্রোফাইল
         </Badge>
         <h3 className="text-xl font-semibold text-primary sm:text-2xl">
           {clinic.name}

@@ -1,5 +1,12 @@
 import { execFileSync } from "node:child_process"
-import { mkdtempSync, rmSync } from "node:fs"
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs"
 import { tmpdir } from "node:os"
 import { isAbsolute, join } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -34,7 +41,10 @@ import {
 import { executeVerificationDecision } from "../src/modules/admin/verification/admin-verification.service"
 import { listBloodBankFees } from "../src/modules/blood-banks/blood-banks.service"
 import { listClinicChambers } from "../src/modules/clinics/clinics.service"
-import { listPublishedDoctorChambers } from "../src/modules/doctors/doctors.service"
+import {
+  listPublishedDoctorChambers,
+  listPublishedDoctors,
+} from "../src/modules/doctors/doctors.service"
 import { listEmergencyContacts } from "../src/modules/emergency/emergency.service"
 import { listHospitalFees } from "../src/modules/hospital/hospital.service"
 import {
@@ -61,6 +71,7 @@ import {
 import { moderator } from "./fixtures/community"
 
 const pgBin = process.env.AROGDISHA_TEST_PG_BIN
+const migrationsFolder = fileURLToPath(new URL("../drizzle", import.meta.url))
 const authorId = "postgres-test-user"
 const reviewInput = {
   targetType: "doctor",
@@ -79,12 +90,12 @@ describe.skipIf(!pgBin)("isolated PostgreSQL migrations and integrity", () => {
     return execFileSync(join(pgBin!, command), args, { encoding: "utf8" })
   }
 
-  async function connect(host: string) {
+  async function connect(host: string, database = "postgres") {
     const client = new Client({
       host,
       port: 5432,
       user: "phase02",
-      database: "postgres",
+      database,
       connectionTimeoutMillis: 5000,
     })
     clients.push(client)
@@ -120,7 +131,7 @@ describe.skipIf(!pgBin)("isolated PostgreSQL migrations and integrity", () => {
     db = await connect(directory)
     concurrentDb = await connect(directory)
     await migrate(db, {
-      migrationsFolder: fileURLToPath(new URL("../drizzle", import.meta.url)),
+      migrationsFolder,
     })
     await db.insert(schema.users).values([
       {
@@ -150,6 +161,110 @@ describe.skipIf(!pgBin)("isolated PostgreSQL migrations and integrity", () => {
       ])
     }
     if (directory) rmSync(directory, { recursive: true, force: true })
+  }, 15_000)
+
+  it("preserves legacy fixture rows and keeps them private after dropping the sample columns", async () => {
+    await db.execute(sql`create database legacy_fixtures`)
+    const legacy = await connect(directory!, "legacy_fixtures")
+    const baseline = join(directory!, "legacy-migrations")
+    const journal = JSON.parse(
+      readFileSync(join(migrationsFolder, "meta/_journal.json"), "utf8"),
+    ) as { entries: { tag: string }[] }
+    const index = journal.entries.findIndex(
+      ({ tag }) => tag === "0010_remove_sample_flags",
+    )
+    expect(index).toBeGreaterThan(0)
+    const entries = journal.entries.slice(0, index)
+    mkdirSync(join(baseline, "meta"), { recursive: true })
+    writeFileSync(
+      join(baseline, "meta/_journal.json"),
+      JSON.stringify({ ...journal, entries }),
+    )
+    for (const { tag } of entries)
+      copyFileSync(
+        join(migrationsFolder, `${tag}.sql`),
+        join(baseline, `${tag}.sql`),
+      )
+    await migrate(legacy, { migrationsFolder: baseline })
+
+    const [area] = await legacy
+      .insert(schema.upazilas)
+      .values({ slug: "legacy-fixture", name: "Legacy fixture area" })
+      .returning()
+    await legacy.execute(
+      sql`
+      insert into doctors (slug, full_name, degrees, publication_status, is_sample)
+      values ('legacy-fixture', 'Fixture', 'Test', 'PUBLISHED', true),
+             ('unflagged-control', 'Control', 'Test', 'PUBLISHED', false);
+      insert into healthcare_facilities (slug, name, facility_type, upazila_id, publication_status, is_sample)
+      values ('legacy-fixture', 'Fixture', 'clinic_diagnostic', ${area!.id}, 'PUBLISHED', true);
+      insert into ambulance_services (slug, name, upazila_id, publication_status, is_sample)
+      values ('legacy-fixture', 'Fixture', ${area!.id}, 'PUBLISHED', true);
+      insert into emergency_contacts (title, category, phone, is_sample)
+      values ('Fixture', 'migration-check', '00000', true),
+             ('Control', 'migration-check', '00001', false)
+    `.inlineParams(),
+    )
+    await legacy.execute(sql`
+      insert into doctor_chambers (doctor_id, facility_id, upazila_id, chamber_name)
+      select doctors.id, healthcare_facilities.id, healthcare_facilities.upazila_id, 'Fixture chamber'
+      from doctors cross join healthcare_facilities where doctors.slug = 'legacy-fixture'
+    `)
+
+    await migrate(legacy, { migrationsFolder })
+    for (const table of [
+      schema.doctors,
+      schema.healthcareFacilities,
+      schema.ambulanceServices,
+    ]) {
+      const [fixture] = await legacy
+        .select({
+          publicationStatus: table.publicationStatus,
+          deletedAt: table.deletedAt,
+        })
+        .from(table)
+        .where(eq(table.slug, "legacy-fixture"))
+      expect(fixture).toMatchObject({
+        publicationStatus: "ARCHIVED",
+        deletedAt: expect.any(Date),
+      })
+    }
+    await expect(
+      legacy.select().from(schema.doctorChambers),
+    ).resolves.toHaveLength(1)
+    await expect(listPublishedDoctors(legacy, {})).resolves.toMatchObject({
+      items: [{ slug: "unflagged-control" }],
+    })
+    await expect(
+      listEmergencyContacts(legacy, { category: "migration-check" }),
+    ).resolves.toMatchObject([{ title: "Control" }])
+    const removed = await legacy.execute(sql`
+      select column_name from information_schema.columns
+      where table_schema = 'public' and column_name = 'is_sample'
+    `)
+    expect(removed.rows).toEqual([])
+  }, 15_000)
+
+  it("runs fixture seeds on a private local database and refuses a remote host", async () => {
+    await db.execute(sql`create database seed_fixtures`)
+    const seedDb = await connect(directory!, "seed_fixtures")
+    await migrate(seedDb, { migrationsFolder })
+    const url = new URL("postgresql://phase02@localhost/seed_fixtures")
+    url.searchParams.set("host", directory!)
+    const runSeed = (databaseUrl: string) =>
+      execFileSync(process.execPath, ["--import", "tsx", "src/db/seed.ts"], {
+        cwd: fileURLToPath(new URL("..", import.meta.url)),
+        encoding: "utf8",
+        env: { ...process.env, APP_ENV: "test", DATABASE_URL: databaseUrl },
+      })
+    expect(runSeed(url.href)).toContain("Development reference seed completed")
+    await expect(listPublishedDoctors(seedDb, {})).resolves.toMatchObject({
+      items: [{ slug: "sample-doctor-1" }],
+    })
+    url.searchParams.set("host", "database.example.invalid")
+    expect(() => runSeed(url.href)).toThrow(
+      "require a loopback or Unix-socket database",
+    )
   }, 15_000)
 
   it("creates a new directory record once across concurrent approvals and stores owner-visible history", async () => {

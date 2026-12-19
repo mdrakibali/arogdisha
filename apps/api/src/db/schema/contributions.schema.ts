@@ -117,7 +117,6 @@ export const emergencyContacts = pgTable("emergency_contacts", {
   verificationStatus: verificationStatusEnum("verification_status")
     .notNull()
     .default("PENDING"),
-  isSample: boolean("is_sample").notNull().default(false),
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
   version: integer("version").notNull().default(1),
   lastVerifiedAt: timestamp("last_verified_at", { withTimezone: true }),

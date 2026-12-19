@@ -61,17 +61,14 @@ export default async function ClinicDetailPage({
         images={getEntityGalleryImages("clinic")}
         muted
       />
-      <ClinicTestPricesSection
-        tests={clinic.testPrices}
-        isDemo={clinic.isSample}
-      />
+      <ClinicTestPricesSection tests={clinic.testPrices} />
       <ClinicContactSection contact={clinic.contact} />
       <ClinicDoctorsSection />
       <ClinicReviewsSection
         approvedReviews={clinic.approvedReviews}
-        demoReviews={clinic.isSample ? clinic.demoReviews : undefined}
+        demoReviews={clinic.demoReviews}
       />
-      <ClinicSourceSection isDemo={clinic.isSample} />
+      <ClinicSourceSection />
     </>
   )
 }

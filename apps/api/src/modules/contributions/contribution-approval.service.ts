@@ -4,7 +4,7 @@ import {
   CorrectionPayloadSchemas,
   ContributionTargetEntityTypeSchema,
 } from "@arogdisha/contracts"
-import { and, eq, isNull, sql, not } from "drizzle-orm"
+import { and, eq, isNull, sql } from "drizzle-orm"
 
 import type { Database } from "../../db"
 import {
@@ -79,7 +79,6 @@ export async function applyContributionRevision(
           eq(doctors.id, targetId),
           eq(doctors.version, baseVersion),
           eq(doctors.publicationStatus, "PUBLISHED"),
-          not(doctors.isSample),
           isNull(doctors.deletedAt),
         ),
       )
@@ -115,7 +114,6 @@ export async function applyContributionRevision(
             eq(healthcareFacilities.facilityType, target.data),
             isNull(healthcareFacilities.deletedAt),
             eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
-            not(healthcareFacilities.isSample),
           ),
         )
         .for("update")
@@ -143,7 +141,6 @@ export async function applyContributionRevision(
           eq(healthcareFacilities.facilityType, target.data),
           eq(healthcareFacilities.version, baseVersion),
           eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
-          not(healthcareFacilities.isSample),
           isNull(healthcareFacilities.deletedAt),
         ),
       )
@@ -173,7 +170,6 @@ export async function applyContributionRevision(
             eq(ambulanceServices.version, baseVersion),
             eq(ambulanceServices.publicationStatus, "PUBLISHED"),
             isNull(ambulanceServices.deletedAt),
-            not(ambulanceServices.isSample),
           ),
         )
         .for("update")
@@ -200,7 +196,6 @@ export async function applyContributionRevision(
           eq(ambulanceServices.id, targetId),
           eq(ambulanceServices.version, baseVersion),
           eq(ambulanceServices.publicationStatus, "PUBLISHED"),
-          not(ambulanceServices.isSample),
           isNull(ambulanceServices.deletedAt),
         ),
       )
@@ -228,7 +223,6 @@ export async function applyContributionRevision(
           eq(emergencyContacts.id, targetId),
           eq(emergencyContacts.version, baseVersion),
           isNull(emergencyContacts.deletedAt),
-          not(emergencyContacts.isSample),
         ),
       )
       .returning({ id: emergencyContacts.id })
@@ -254,7 +248,6 @@ export async function applyContributionRevision(
           isNull(testPrices.archivedAt),
           eq(testPrices.version, baseVersion),
           eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
-          not(healthcareFacilities.isSample),
           isNull(healthcareFacilities.deletedAt),
         ),
       )

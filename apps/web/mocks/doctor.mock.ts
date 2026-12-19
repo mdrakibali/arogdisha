@@ -41,7 +41,9 @@ export const DOCTOR_SORT_OPTIONS: readonly DoctorSortOption[] = [
   { value: "specialty", label: "বিভাগ অনুযায়ী" },
 ] as const
 
-export const DOCTOR_PROFILES: readonly DoctorProfileDetail[] = [
+export const DOCTOR_PROFILES: readonly (DoctorProfileDetail & {
+  readonly demoReviews: ReturnType<typeof createDemoReviews>
+})[] = [
   {
     id: "doc-chandan-sen",
     slug: "dr-chandan-kumar-sen",

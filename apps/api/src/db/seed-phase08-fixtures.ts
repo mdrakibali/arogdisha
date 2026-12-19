@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm"
+import { and, eq, isNull } from "drizzle-orm"
 import type { NodePgQueryResultHKT } from "drizzle-orm/node-postgres"
 import type { PgTransaction } from "drizzle-orm/pg-core"
 
@@ -39,38 +39,34 @@ export async function seedPhase08SampleFixtures(tx: SeedTx): Promise<void> {
   const [sampleDoc] = await tx
     .select({ id: doctors.id })
     .from(doctors)
-    .where(eq(doctors.slug, "sample-doctor-1"))
+    .where(and(eq(doctors.slug, "sample-doctor-1"), isNull(doctors.deletedAt)))
     .limit(1)
 
   if (sampleDoc) {
     const existingReviews = await tx
       .select({ id: reviews.id })
       .from(reviews)
-      .where(eq(reviews.authorUserId, sampleUserId))
+      .where(
+        and(
+          eq(reviews.authorUserId, sampleUserId),
+          eq(reviews.targetType, "doctor"),
+          eq(reviews.targetId, sampleDoc.id),
+          isNull(reviews.deletedAt),
+        ),
+      )
       .limit(1)
 
     if (existingReviews.length === 0) {
-      await tx.insert(reviews).values([
-        {
-          authorUserId: sampleUserId,
-          targetType: "doctor",
-          targetId: sampleDoc.id,
-          rating: 5,
-          visitContext: "নমুনা চেম্বার পরিদর্শন",
-          comment: "উন্নয়ন পরীক্ষার জন্য অনুমোদিত নমুনা রিভিউ।",
-          status: "APPROVED",
-          publishedAt: new Date(),
-        },
-        {
-          authorUserId: sampleUserId,
-          targetType: "doctor",
-          targetId: sampleDoc.id,
-          rating: 3,
-          comment: "উন্নয়ন পরীক্ষার জন্য অপেক্ষমাণ নমুনা রিভিউ।",
-          status: "PENDING",
-          publishedAt: null,
-        },
-      ])
+      await tx.insert(reviews).values({
+        authorUserId: sampleUserId,
+        targetType: "doctor",
+        targetId: sampleDoc.id,
+        rating: 5,
+        visitContext: "নমুনা চেম্বার পরিদর্শন",
+        comment: "উন্নয়ন পরীক্ষার জন্য অনুমোদিত নমুনা রিভিউ।",
+        status: "APPROVED",
+        publishedAt: new Date(),
+      })
     }
   }
 

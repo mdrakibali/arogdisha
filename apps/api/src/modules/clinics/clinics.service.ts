@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull, not } from "drizzle-orm"
+import { and, asc, eq, isNull } from "drizzle-orm"
 
 import type { Database } from "../../db"
 import {
@@ -42,7 +42,6 @@ export async function assertPublishedClinicExists(
         eq(healthcareFacilities.id, clinicId),
         eq(healthcareFacilities.facilityType, "clinic_diagnostic"),
         eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
-        not(healthcareFacilities.isSample),
         isNull(healthcareFacilities.deletedAt),
       ),
     )
@@ -80,7 +79,6 @@ export async function listClinicChambers(db: Database, clinicId: string) {
         eq(doctorChambers.facilityId, clinicId),
         eq(doctorChambers.isActive, true),
         eq(doctors.publicationStatus, "PUBLISHED"),
-        not(doctors.isSample),
         isNull(doctors.deletedAt),
       ),
     )

@@ -10,7 +10,6 @@ import {
   or,
   sql,
   type SQL,
-  not,
 } from "drizzle-orm"
 
 import type { Database } from "../../db"
@@ -70,7 +69,6 @@ export async function listMedicalTests(
               isNull(testPrices.archivedAt),
               eq(upazilas.slug, query.upazila),
               eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
-              not(healthcareFacilities.isSample),
               isNull(healthcareFacilities.deletedAt),
             ),
           ),
@@ -135,7 +133,6 @@ export async function listTestPricesByTestId(
     eq(testPrices.testId, testId),
     isNull(testPrices.archivedAt),
     eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
-    not(healthcareFacilities.isSample),
     isNull(healthcareFacilities.deletedAt),
   ]
 

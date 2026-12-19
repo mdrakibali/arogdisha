@@ -37,7 +37,7 @@ export function ClinicProfileHeader({ clinic }: ClinicProfileHeaderProps) {
         </nav>
         <div className="flex flex-col gap-2">
           <Badge variant="secondary" className="w-fit">
-            {clinic.isSample ? "ডেমো প্রোফাইল" : "যাচাইাধীন"}
+            ডেমো প্রোফাইল
           </Badge>
           <h1 className="text-3xl font-bold leading-tight text-primary sm:text-4xl">
             {clinic.name}

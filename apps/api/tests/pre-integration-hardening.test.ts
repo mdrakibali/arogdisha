@@ -98,7 +98,6 @@ describe("pre-integration hardening", () => {
         name: "Demo",
         deletedAt: null,
         deletedBy: "user-9",
-        isSample: true,
         locationId: "loc-1",
         version: 3,
       }

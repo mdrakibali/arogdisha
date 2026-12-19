@@ -11,7 +11,6 @@ import {
   or,
   sql,
   type SQL,
-  not,
 } from "drizzle-orm"
 
 import type { Database } from "../../db"
@@ -40,7 +39,6 @@ export function buildPublishedDoctorWhere(
   const search = normalizeSearchQuery(query.q)
   const conditions: SQL[] = [
     eq(doctors.publicationStatus, "PUBLISHED"),
-    not(doctors.isSample),
     isNull(doctors.deletedAt),
   ]
 
@@ -206,7 +204,6 @@ export async function findPublishedDoctorBySlug(db: Database, slug: string) {
       and(
         eq(doctors.slug, slug),
         eq(doctors.publicationStatus, "PUBLISHED"),
-        not(doctors.isSample),
         isNull(doctors.deletedAt),
       ),
     )
@@ -222,7 +219,6 @@ export async function doctorIsPublished(db: Database, doctorId: string) {
       and(
         eq(doctors.id, doctorId),
         eq(doctors.publicationStatus, "PUBLISHED"),
-        not(doctors.isSample),
         isNull(doctors.deletedAt),
       ),
     )

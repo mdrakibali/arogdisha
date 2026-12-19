@@ -50,7 +50,6 @@ export async function lookupPriceFacilities(
     .where(
       and(
         isNull(healthcareFacilities.deletedAt),
-        not(healthcareFacilities.isSample),
         inArray(healthcareFacilities.facilityType, [
           "hospital",
           "clinic_diagnostic",

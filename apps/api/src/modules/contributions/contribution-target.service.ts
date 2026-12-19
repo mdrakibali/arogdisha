@@ -2,7 +2,7 @@ import {
   ContributionTargetEntityTypeSchema,
   type ContributionSubmission,
 } from "@arogdisha/contracts"
-import { and, eq, isNull, not } from "drizzle-orm"
+import { and, eq, isNull } from "drizzle-orm"
 
 import type { Database } from "../../db"
 import {
@@ -35,7 +35,6 @@ export async function getPublishedTargetVersion(
           eq(doctors.id, id),
           isNull(doctors.deletedAt),
           eq(doctors.publicationStatus, "PUBLISHED"),
-          not(doctors.isSample),
         ),
       )
     return row?.version
@@ -49,7 +48,6 @@ export async function getPublishedTargetVersion(
           eq(ambulanceServices.id, id),
           isNull(ambulanceServices.deletedAt),
           eq(ambulanceServices.publicationStatus, "PUBLISHED"),
-          not(ambulanceServices.isSample),
         ),
       )
     return row?.version
@@ -59,11 +57,7 @@ export async function getPublishedTargetVersion(
       .select({ version: emergencyContacts.version })
       .from(emergencyContacts)
       .where(
-        and(
-          eq(emergencyContacts.id, id),
-          isNull(emergencyContacts.deletedAt),
-          not(emergencyContacts.isSample),
-        ),
+        and(eq(emergencyContacts.id, id), isNull(emergencyContacts.deletedAt)),
       )
     return row?.version
   }
@@ -78,7 +72,6 @@ export async function getPublishedTargetVersion(
           eq(doctorChambers.isActive, true),
           isNull(doctors.deletedAt),
           eq(doctors.publicationStatus, "PUBLISHED"),
-          not(doctors.isSample),
         ),
       )
     return row?.version
@@ -98,7 +91,6 @@ export async function getPublishedTargetVersion(
           eq(table.id, id),
           isNull(healthcareFacilities.deletedAt),
           eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
-          not(healthcareFacilities.isSample),
         ),
       )
     return row?.version
@@ -117,7 +109,6 @@ export async function getPublishedTargetVersion(
           isNull(testPrices.archivedAt),
           isNull(healthcareFacilities.deletedAt),
           eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
-          not(healthcareFacilities.isSample),
         ),
       )
     return row?.version
@@ -131,7 +122,6 @@ export async function getPublishedTargetVersion(
         eq(healthcareFacilities.facilityType, target),
         isNull(healthcareFacilities.deletedAt),
         eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
-        not(healthcareFacilities.isSample),
       ),
     )
   return row?.version
