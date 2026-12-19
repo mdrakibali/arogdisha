@@ -10,6 +10,7 @@ import {
   or,
   sql,
   type SQL,
+  not,
 } from "drizzle-orm"
 
 import type { Database } from "../../db"
@@ -39,6 +40,7 @@ export function buildPublishedDoctorWhere(
   const search = normalizeSearchQuery(query.q)
   const conditions: SQL[] = [
     eq(doctors.publicationStatus, "PUBLISHED"),
+    not(doctors.isSample),
     isNull(doctors.deletedAt),
   ]
 
@@ -67,6 +69,7 @@ export function buildPublishedDoctorWhere(
             and(
               eq(doctorSpecialties.doctorId, doctors.id),
               eq(specialties.slug, query.specialty),
+              isNull(specialties.archivedAt),
             ),
           ),
       ),
@@ -175,7 +178,13 @@ export async function findSpecialtiesByDoctorIds(
       iconName: specialties.iconName,
     })
     .from(doctorSpecialties)
-    .innerJoin(specialties, eq(doctorSpecialties.specialtyId, specialties.id))
+    .innerJoin(
+      specialties,
+      and(
+        eq(doctorSpecialties.specialtyId, specialties.id),
+        isNull(specialties.archivedAt),
+      ),
+    )
     .where(inArray(doctorSpecialties.doctorId, doctorIds))
 }
 
@@ -197,6 +206,7 @@ export async function findPublishedDoctorBySlug(db: Database, slug: string) {
       and(
         eq(doctors.slug, slug),
         eq(doctors.publicationStatus, "PUBLISHED"),
+        not(doctors.isSample),
         isNull(doctors.deletedAt),
       ),
     )
@@ -212,6 +222,7 @@ export async function doctorIsPublished(db: Database, doctorId: string) {
       and(
         eq(doctors.id, doctorId),
         eq(doctors.publicationStatus, "PUBLISHED"),
+        not(doctors.isSample),
         isNull(doctors.deletedAt),
       ),
     )

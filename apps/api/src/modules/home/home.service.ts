@@ -1,5 +1,5 @@
 import type { HomeSummary } from "@arogdisha/contracts"
-import { and, eq, isNull, sql } from "drizzle-orm"
+import { and, eq, isNull, sql, not } from "drizzle-orm"
 
 import type { Database } from "../../db"
 import {
@@ -23,6 +23,7 @@ async function countPublishedFacility(
       and(
         eq(healthcareFacilities.facilityType, facilityType),
         eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
+        not(healthcareFacilities.isSample),
         isNull(healthcareFacilities.deletedAt),
       ),
     )
@@ -52,6 +53,7 @@ export async function getHomeSummary(db: Database): Promise<HomeSummary> {
       .where(
         and(
           eq(doctors.publicationStatus, "PUBLISHED"),
+          not(doctors.isSample),
           isNull(doctors.deletedAt),
         ),
       )
@@ -62,6 +64,7 @@ export async function getHomeSummary(db: Database): Promise<HomeSummary> {
       .where(
         and(
           eq(ambulanceServices.publicationStatus, "PUBLISHED"),
+          not(ambulanceServices.isSample),
           isNull(ambulanceServices.deletedAt),
         ),
       )
@@ -69,10 +72,17 @@ export async function getHomeSummary(db: Database): Promise<HomeSummary> {
     db
       .select({ count: sql<number>`cast(count(*) as int)` })
       .from(medicalTests)
+      .where(isNull(medicalTests.archivedAt))
       .then((rows) => rows[0]?.count ?? 0),
     db
       .select({ count: sql<number>`cast(count(*) as int)` })
       .from(emergencyContacts)
+      .where(
+        and(
+          isNull(emergencyContacts.deletedAt),
+          not(emergencyContacts.isSample),
+        ),
+      )
       .then((rows) => rows[0]?.count ?? 0),
     listThakurgaonUpazilas(db),
     listEmergencyContacts(db, { limit: 6 }),

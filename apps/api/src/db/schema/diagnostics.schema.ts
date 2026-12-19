@@ -25,6 +25,7 @@ export const medicalTests = pgTable("medical_tests", {
   id: uuid("id").primaryKey().defaultRandom(),
   slug: text("slug").notNull().unique(),
   category: testCategoryEnum("category").notNull(),
+  archivedAt: timestamp("archived_at", { withTimezone: true }),
   name: text("name").notNull(),
   shortName: text("short_name"),
   keywords: text("keywords").array(),
@@ -52,6 +53,7 @@ export const testPrices = pgTable(
     }),
     lastVerifiedAt: timestamp("last_verified_at", { withTimezone: true }),
     version: integer("version").notNull().default(1),
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

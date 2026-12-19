@@ -17,7 +17,10 @@ import {
   testPrices,
 } from "../../../db/schema"
 import { activeDelegationFor } from "../../../middleware/authorization"
-import { isChildVerificationTarget, verifyChildRecord } from "./verify-child-record.service"
+import {
+  isChildVerificationTarget,
+  verifyChildRecord,
+} from "./verify-child-record.service"
 import { assertSourceExists } from "../directory/admin-directory-guards"
 import { ApiError } from "../../../utils/apiError"
 import {
@@ -31,8 +34,11 @@ export async function listInformationSources(
   actor: DirectoryActor,
 ) {
   if (actor.role === "VERIFIER") {
-    const [grant] = await db.select({ id: roleDelegations.id })
-      .from(roleDelegations).where(activeDelegationFor(actor.id, "VERIFIER")).limit(1)
+    const [grant] = await db
+      .select({ id: roleDelegations.id })
+      .from(roleDelegations)
+      .where(activeDelegationFor(actor.id, "VERIFIER"))
+      .limit(1)
     if (!grant) throw ApiError.forbidden()
   } else await assertDirectoryScope(db, actor)
 
@@ -89,7 +95,10 @@ function assertVerificationSource(
   }
 }
 
-function assertVerificationVersion(expected: number | undefined, current: number) {
+function assertVerificationVersion(
+  expected: number | undefined,
+  current: number,
+) {
   if (expected !== undefined && expected !== current)
     throw ApiError.conflict("রেকর্ডটি ইতিমধ্যে পরিবর্তিত হয়েছে।")
 }
@@ -112,11 +121,19 @@ export async function executeVerificationDecision(
       updatedAt: now,
     }
     if (isChildVerificationTarget(input.entityType)) {
-      updatedId = await verifyChildRecord(tx, actor, { ...input, entityType: input.entityType }, now)
+      updatedId = await verifyChildRecord(
+        tx,
+        actor,
+        { ...input, entityType: input.entityType },
+        now,
+      )
     } else if (input.entityType === "doctor") {
       await assertDirectoryScope(tx, actor, { category: "doctor" })
-      const [doctor] = await tx.select({ sourceId: doctors.sourceId, version: doctors.version })
-        .from(doctors).where(and(eq(doctors.id, input.entityId), isNull(doctors.deletedAt))).for("update")
+      const [doctor] = await tx
+        .select({ sourceId: doctors.sourceId, version: doctors.version })
+        .from(doctors)
+        .where(and(eq(doctors.id, input.entityId), isNull(doctors.deletedAt)))
+        .for("update")
       if (!doctor) throw ApiError.notFound()
       assertVerificationVersion(input.expectedVersion, doctor.version)
       await assertSourceExists(tx, sourceId)
@@ -206,6 +223,7 @@ export async function executeVerificationDecision(
         .where(
           and(
             eq(testPrices.id, input.entityId),
+            isNull(testPrices.archivedAt),
             isNull(healthcareFacilities.deletedAt),
           ),
         )
@@ -232,7 +250,12 @@ export async function executeVerificationDecision(
           version: emergencyContacts.version,
         })
         .from(emergencyContacts)
-        .where(and(eq(emergencyContacts.id, input.entityId), isNull(emergencyContacts.deletedAt)))
+        .where(
+          and(
+            eq(emergencyContacts.id, input.entityId),
+            isNull(emergencyContacts.deletedAt),
+          ),
+        )
         .for("update")
       if (!contact) throw ApiError.notFound()
       await assertDirectoryScope(tx, actor, { upazilaId: contact.upazilaId })
@@ -247,7 +270,12 @@ export async function executeVerificationDecision(
           verificationStatus: input.verificationStatus,
           version: sql`${emergencyContacts.version} + 1`,
         })
-        .where(and(eq(emergencyContacts.id, input.entityId), isNull(emergencyContacts.deletedAt)))
+        .where(
+          and(
+            eq(emergencyContacts.id, input.entityId),
+            isNull(emergencyContacts.deletedAt),
+          ),
+        )
         .returning({ id: emergencyContacts.id })
       updatedId = row?.id
     }
@@ -265,6 +293,10 @@ export async function executeVerificationDecision(
     await tx.insert(auditEvents).values({
       actorUserId: actor.id,
       action: `VERIFY_${input.verificationStatus}`,
+      metadata: {
+        sourceId: input.sourceId,
+        expectedVersion: input.expectedVersion,
+      },
       entityType: input.entityType,
       entityId: input.entityId,
     })

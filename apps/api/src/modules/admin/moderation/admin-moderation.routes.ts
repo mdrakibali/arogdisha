@@ -3,12 +3,12 @@ import {
   AdminReviewQueueItemSchema,
   ContributionApprovalInputSchema,
   ContributionDecisionInputSchema,
-  ContributionStatusSchema,
+  AdminContributionQueueQuerySchema,
   ContributionSummarySchema,
   ReviewApprovalInputSchema,
   ReviewDecisionInputSchema,
   ReviewDecisionResultSchema,
-  ReviewStatusSchema,
+  AdminReviewQueueQuerySchema,
 } from "@arogdisha/contracts"
 import { createRoute, OpenAPIHono, z } from "@hono/zod-openapi"
 
@@ -23,10 +23,7 @@ import {
   sendResponse,
 } from "../../../utils/apiResponse"
 import { catchAsyncWithDb } from "../../../utils/catchAsync"
-import {
-  paginationQuerySchema,
-  uuidParamSchema,
-} from "../../../validators/common.validator"
+import { uuidParamSchema } from "../../../validators/common.validator"
 import {
   moderateContribution,
   moderateReview,
@@ -55,9 +52,7 @@ const listReviewsRoute = createRoute({
   tags: ["Moderation"],
   description,
   request: {
-    query: paginationQuerySchema.extend({
-      status: ReviewStatusSchema.optional(),
-    }),
+    query: AdminReviewQueueQuerySchema,
   },
   responses: {
     ...errors,
@@ -73,9 +68,7 @@ const listContributionsRoute = createRoute({
   tags: ["Moderation"],
   description,
   request: {
-    query: paginationQuerySchema.extend({
-      status: ContributionStatusSchema.optional(),
-    }),
+    query: AdminContributionQueueQuerySchema,
   },
   responses: {
     ...errors,

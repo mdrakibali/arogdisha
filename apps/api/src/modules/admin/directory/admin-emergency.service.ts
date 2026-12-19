@@ -1,4 +1,7 @@
-import { AdminEmergencyContactItemSchema, type AdminEmergencyContactUpdateSchema } from "@arogdisha/contracts"
+import {
+  AdminEmergencyContactItemSchema,
+  type AdminEmergencyContactUpdateSchema,
+} from "@arogdisha/contracts"
 import type { z } from "zod"
 import { assertSourceExists, findUpazilaId } from "./admin-directory-guards"
 import type {
@@ -117,42 +120,89 @@ export async function createAdminEmergencyContact(
 }
 
 function contactItem(row: typeof emergencyContacts.$inferSelect) {
-  const { deletedAt: _, lastVerifiedAt, ...contact } = row
-  return AdminEmergencyContactItemSchema.parse({ ...contact, lastVerifiedAt: lastVerifiedAt?.toISOString() ?? null })
+  const { deletedAt: _, isSample: _sample, lastVerifiedAt, ...contact } = row
+  return AdminEmergencyContactItemSchema.parse({
+    ...contact,
+    lastVerifiedAt: lastVerifiedAt?.toISOString() ?? null,
+  })
 }
 
 export async function listAdminEmergencyContacts(db: Database) {
-  const rows = await db.select().from(emergencyContacts).where(isNull(emergencyContacts.deletedAt))
+  const rows = await db
+    .select()
+    .from(emergencyContacts)
+    .where(isNull(emergencyContacts.deletedAt))
     .orderBy(asc(emergencyContacts.title), asc(emergencyContacts.id))
   return rows.map(contactItem)
 }
 
-export function updateAdminEmergencyContact(db: Database, id: string, actorUserId: string, input: z.output<typeof AdminEmergencyContactUpdateSchema>) {
+export function updateAdminEmergencyContact(
+  db: Database,
+  id: string,
+  actorUserId: string,
+  input: z.output<typeof AdminEmergencyContactUpdateSchema>,
+) {
   return db.transaction(async (tx) => {
     const { expectedVersion, upazilaSlug, ...patch } = input
-    const [existing] = await tx.select({ version: emergencyContacts.version }).from(emergencyContacts)
-      .where(and(eq(emergencyContacts.id, id), isNull(emergencyContacts.deletedAt))).for("update")
+    const [existing] = await tx
+      .select({ version: emergencyContacts.version })
+      .from(emergencyContacts)
+      .where(
+        and(eq(emergencyContacts.id, id), isNull(emergencyContacts.deletedAt)),
+      )
+      .for("update")
     if (!existing) throw ApiError.notFound()
-    if (existing.version !== expectedVersion) throw ApiError.conflict("যোগাযোগের তথ্য ইতিমধ্যে পরিবর্তিত হয়েছে।")
+    if (existing.version !== expectedVersion)
+      throw ApiError.conflict("যোগাযোগের তথ্য ইতিমধ্যে পরিবর্তিত হয়েছে।")
     await assertSourceExists(tx, patch.sourceId)
-    const upazilaId = upazilaSlug ? await findUpazilaId(tx, upazilaSlug) : upazilaSlug
-    const [updated] = await tx.update(emergencyContacts).set({
-      ...patch, upazilaId, version: existing.version + 1,
-      lastVerifiedAt: null, verificationStatus: "NEEDS_REVERIFICATION",
-    }).where(eq(emergencyContacts.id, id)).returning()
+    const upazilaId = upazilaSlug
+      ? await findUpazilaId(tx, upazilaSlug)
+      : upazilaSlug
+    const [updated] = await tx
+      .update(emergencyContacts)
+      .set({
+        ...patch,
+        upazilaId,
+        version: existing.version + 1,
+        lastVerifiedAt: null,
+        verificationStatus: "NEEDS_REVERIFICATION",
+      })
+      .where(eq(emergencyContacts.id, id))
+      .returning()
     if (!updated) throw ApiError.notFound()
-    await tx.insert(auditEvents).values({ actorUserId, entityId: id, entityType: "emergency_contact", action: "EMERGENCY_CONTACT_UPDATED" })
+    await tx.insert(auditEvents).values({
+      actorUserId,
+      entityId: id,
+      entityType: "emergency_contact",
+      action: "EMERGENCY_CONTACT_UPDATED",
+    })
     return contactItem(updated)
   })
 }
 
-export function archiveAdminEmergencyContact(db: Database, id: string, actorUserId: string) {
+export function archiveAdminEmergencyContact(
+  db: Database,
+  id: string,
+  actorUserId: string,
+) {
   return db.transaction(async (tx) => {
-    const [updated] = await tx.update(emergencyContacts).set({
-      deletedAt: new Date(), version: sql`${emergencyContacts.version} + 1`,
-    }).where(and(eq(emergencyContacts.id, id), isNull(emergencyContacts.deletedAt))).returning({ id: emergencyContacts.id })
+    const [updated] = await tx
+      .update(emergencyContacts)
+      .set({
+        deletedAt: new Date(),
+        version: sql`${emergencyContacts.version} + 1`,
+      })
+      .where(
+        and(eq(emergencyContacts.id, id), isNull(emergencyContacts.deletedAt)),
+      )
+      .returning({ id: emergencyContacts.id })
     if (!updated) throw ApiError.notFound()
-    await tx.insert(auditEvents).values({ actorUserId, entityId: id, entityType: "emergency_contact", action: "EMERGENCY_CONTACT_ARCHIVED" })
+    await tx.insert(auditEvents).values({
+      actorUserId,
+      entityId: id,
+      entityType: "emergency_contact",
+      action: "EMERGENCY_CONTACT_ARCHIVED",
+    })
     return { id, archived: true as const }
   })
 }

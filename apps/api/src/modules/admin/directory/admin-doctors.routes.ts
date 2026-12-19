@@ -1,4 +1,7 @@
-import { AdminDoctorMutationSchema, AdminSpecialtyItemSchema } from "@arogdisha/contracts"
+import {
+  AdminDoctorMutationSchema,
+  AdminSpecialtyItemSchema,
+} from "@arogdisha/contracts"
 import {
   AdminDoctorInputSchema,
   AdminDoctorListItemSchema,
@@ -66,7 +69,10 @@ const createDoctorRoute = createRoute({
     },
   },
   responses: {
-    201: createApiResponseSchema(AdminDoctorMutationSchema, "ডাক্তার তৈরি হয়েছে"),
+    201: createApiResponseSchema(
+      AdminDoctorMutationSchema,
+      "ডাক্তার তৈরি হয়েছে",
+    ),
     403: createErrorResponseSchema("অনুমতি নেই।"),
   },
 })
@@ -86,7 +92,10 @@ const updateDoctorRoute = createRoute({
     },
   },
   responses: {
-    200: createApiResponseSchema(AdminDoctorMutationSchema, "ডাক্তার হালনাগাদ হয়েছে"),
+    200: createApiResponseSchema(
+      AdminDoctorMutationSchema,
+      "ডাক্তার হালনাগাদ হয়েছে",
+    ),
     404: createErrorResponseSchema("ডাক্তার খুঁজে পাওয়া যায়নি।"),
   },
 })
@@ -117,7 +126,10 @@ const listSpecialtiesRoute = createRoute({
   summary: "List specialties for admin forms",
   middleware: [requirePermission("doctor:manage")] as const,
   responses: {
-    200: createApiResponseSchema(z.array(AdminSpecialtyItemSchema), "বিশেষজ্ঞতা তালিকা"),
+    200: createApiResponseSchema(
+      z.array(AdminSpecialtyItemSchema),
+      "বিশেষজ্ঞতা তালিকা",
+    ),
   },
 })
 
@@ -135,7 +147,10 @@ const createSpecialtyRoute = createRoute({
     },
   },
   responses: {
-    201: createApiResponseSchema(AdminSpecialtyItemSchema, "বিশেষজ্ঞতা তৈরি হয়েছে"),
+    201: createApiResponseSchema(
+      AdminSpecialtyItemSchema,
+      "বিশেষজ্ঞতা তৈরি হয়েছে",
+    ),
   },
 })
 

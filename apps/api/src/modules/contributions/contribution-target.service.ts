@@ -2,7 +2,7 @@ import {
   ContributionTargetEntityTypeSchema,
   type ContributionSubmission,
 } from "@arogdisha/contracts"
-import { and, eq, isNull } from "drizzle-orm"
+import { and, eq, isNull, not } from "drizzle-orm"
 
 import type { Database } from "../../db"
 import {
@@ -35,6 +35,7 @@ export async function getPublishedTargetVersion(
           eq(doctors.id, id),
           isNull(doctors.deletedAt),
           eq(doctors.publicationStatus, "PUBLISHED"),
+          not(doctors.isSample),
         ),
       )
     return row?.version
@@ -48,6 +49,7 @@ export async function getPublishedTargetVersion(
           eq(ambulanceServices.id, id),
           isNull(ambulanceServices.deletedAt),
           eq(ambulanceServices.publicationStatus, "PUBLISHED"),
+          not(ambulanceServices.isSample),
         ),
       )
     return row?.version
@@ -56,22 +58,49 @@ export async function getPublishedTargetVersion(
     const [row] = await db
       .select({ version: emergencyContacts.version })
       .from(emergencyContacts)
-      .where(and(eq(emergencyContacts.id, id), isNull(emergencyContacts.deletedAt)))
+      .where(
+        and(
+          eq(emergencyContacts.id, id),
+          isNull(emergencyContacts.deletedAt),
+          not(emergencyContacts.isSample),
+        ),
+      )
     return row?.version
   }
   if (target === "doctor_chamber") {
-    const [row] = await db.select({ version: doctorChambers.version }).from(doctorChambers)
+    const [row] = await db
+      .select({ version: doctorChambers.version })
+      .from(doctorChambers)
       .innerJoin(doctors, eq(doctorChambers.doctorId, doctors.id))
-      .where(and(eq(doctorChambers.id, id), eq(doctorChambers.isActive, true),
-        isNull(doctors.deletedAt), eq(doctors.publicationStatus, "PUBLISHED")))
+      .where(
+        and(
+          eq(doctorChambers.id, id),
+          eq(doctorChambers.isActive, true),
+          isNull(doctors.deletedAt),
+          eq(doctors.publicationStatus, "PUBLISHED"),
+          not(doctors.isSample),
+        ),
+      )
     return row?.version
   }
   if (target === "blood_bank_service" || target === "hospital_fee") {
-    const table = target === "blood_bank_service" ? bloodBankServices : hospitalFees
-    const [row] = await db.select({ version: table.version }).from(table)
-      .innerJoin(healthcareFacilities, eq(table.facilityId, healthcareFacilities.id))
-      .where(and(eq(table.id, id), isNull(healthcareFacilities.deletedAt),
-        eq(healthcareFacilities.publicationStatus, "PUBLISHED")))
+    const table =
+      target === "blood_bank_service" ? bloodBankServices : hospitalFees
+    const [row] = await db
+      .select({ version: table.version })
+      .from(table)
+      .innerJoin(
+        healthcareFacilities,
+        eq(table.facilityId, healthcareFacilities.id),
+      )
+      .where(
+        and(
+          eq(table.id, id),
+          isNull(healthcareFacilities.deletedAt),
+          eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
+          not(healthcareFacilities.isSample),
+        ),
+      )
     return row?.version
   }
   if (target === "test_price") {
@@ -85,8 +114,10 @@ export async function getPublishedTargetVersion(
       .where(
         and(
           eq(testPrices.id, id),
+          isNull(testPrices.archivedAt),
           isNull(healthcareFacilities.deletedAt),
           eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
+          not(healthcareFacilities.isSample),
         ),
       )
     return row?.version
@@ -100,6 +131,7 @@ export async function getPublishedTargetVersion(
         eq(healthcareFacilities.facilityType, target),
         isNull(healthcareFacilities.deletedAt),
         eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
+        not(healthcareFacilities.isSample),
       ),
     )
   return row?.version

@@ -1,5 +1,15 @@
 import type { ReviewTargetType } from "@arogdisha/contracts"
-import { and, asc, desc, eq, inArray, isNull, sql, type SQL } from "drizzle-orm"
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  inArray,
+  isNull,
+  sql,
+  type SQL,
+  not,
+} from "drizzle-orm"
 
 import type { Database } from "../../db"
 import {
@@ -23,6 +33,7 @@ export async function isReviewTargetPublished(
         and(
           eq(doctors.id, targetId),
           eq(doctors.publicationStatus, "PUBLISHED"),
+          not(doctors.isSample),
           isNull(doctors.deletedAt),
         ),
       )
@@ -38,6 +49,7 @@ export async function isReviewTargetPublished(
         eq(healthcareFacilities.id, targetId),
         eq(healthcareFacilities.facilityType, targetType),
         eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
+        not(healthcareFacilities.isSample),
         isNull(healthcareFacilities.deletedAt),
       ),
     )

@@ -67,18 +67,21 @@ function facilityUpazila(
     )
 }
 
+export function reviewTargetUpazila(db: ReadDatabase) {
+  return sql`case when ${reviews.targetType} = 'doctor'
+      then (${doctorUpazila(db, reviews.targetId)})
+      else (${facilityUpazila(db, reviews.targetId, sql`${reviews.targetType}::text`)}) end`
+}
+
 export function reviewScope(db: ReadDatabase, actor: ReviewActor) {
   if (actor.role === "ADMIN" || actor.role === "MODERATOR") return undefined
   return delegatedScopeFilter(db, actor.id, "MODERATOR", {
-    upazilaId: sql`case when ${reviews.targetType} = 'doctor'
-      then (${doctorUpazila(db, reviews.targetId)})
-      else (${facilityUpazila(db, reviews.targetId, sql`${reviews.targetType}::text`)}) end`,
+    upazilaId: reviewTargetUpazila(db),
     category: sql`case when ${reviews.targetType} = 'clinic_diagnostic' then 'clinic' else ${reviews.targetType}::text end`,
   })
 }
 
-export function contributionScope(db: ReadDatabase, actor: ReviewActor) {
-  if (actor.role === "ADMIN" || actor.role === "MODERATOR") return undefined
+export function contributionTargetUpazila(db: ReadDatabase) {
   const ambulanceUpazila = db
     .select({ id: ambulanceServices.upazilaId })
     .from(ambulanceServices)
@@ -96,15 +99,21 @@ export function contributionScope(db: ReadDatabase, actor: ReviewActor) {
     )
     .where(eq(testPrices.id, contributions.targetEntityId))
 
-  const chamberUpazila = db.select({ id: doctorChambers.upazilaId }).from(doctorChambers)
+  const chamberUpazila = db
+    .select({ id: doctorChambers.upazilaId })
+    .from(doctorChambers)
     .where(eq(doctorChambers.id, contributions.targetEntityId))
   const feeUpazila = (table: typeof hospitalFees | typeof bloodBankServices) =>
-    db.select({ id: healthcareFacilities.upazilaId }).from(table)
-      .innerJoin(healthcareFacilities, eq(healthcareFacilities.id, table.facilityId))
+    db
+      .select({ id: healthcareFacilities.upazilaId })
+      .from(table)
+      .innerJoin(
+        healthcareFacilities,
+        eq(healthcareFacilities.id, table.facilityId),
+      )
       .where(eq(table.id, contributions.targetEntityId))
 
-  return delegatedScopeFilter(db, actor.id, "MODERATOR", {
-    upazilaId: sql`case ${contributions.targetEntityType}
+  return sql`case ${contributions.targetEntityType}
       when 'doctor' then (${doctorUpazila(db, contributions.targetEntityId)})
       when 'ambulance' then (${ambulanceUpazila})
       when 'emergency_contact' then (${contactUpazila})
@@ -112,7 +121,13 @@ export function contributionScope(db: ReadDatabase, actor: ReviewActor) {
       when 'doctor_chamber' then (${chamberUpazila})
       when 'blood_bank_service' then (${feeUpazila(bloodBankServices)})
       when 'hospital_fee' then (${feeUpazila(hospitalFees)})
-      else (${facilityUpazila(db, contributions.targetEntityId, contributions.targetEntityType)}) end`,
+      else (${facilityUpazila(db, contributions.targetEntityId, contributions.targetEntityType)}) end`
+}
+
+export function contributionScope(db: ReadDatabase, actor: ReviewActor) {
+  if (actor.role === "ADMIN" || actor.role === "MODERATOR") return undefined
+  return delegatedScopeFilter(db, actor.id, "MODERATOR", {
+    upazilaId: contributionTargetUpazila(db),
     category: sql`${contributions.category}::text`,
   })
 }

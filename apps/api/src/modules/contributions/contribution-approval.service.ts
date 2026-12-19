@@ -1,9 +1,10 @@
+import { resolveFacilityLocation } from "../admin/directory/facility-location.service"
 import { applyChildCorrection } from "./child-correction.service"
 import {
   CorrectionPayloadSchemas,
   ContributionTargetEntityTypeSchema,
 } from "@arogdisha/contracts"
-import { and, eq, isNull, sql } from "drizzle-orm"
+import { and, eq, isNull, sql, not } from "drizzle-orm"
 
 import type { Database } from "../../db"
 import {
@@ -20,7 +21,7 @@ import { publishNewContribution } from "./new-contribution.service"
 import { updateTestPriceWithHistory } from "../tests/price-history.service"
 
 export async function applyContributionRevision(
-  tx: Pick<Database, "select" | "insert" | "update" | "transaction">,
+  tx: Pick<Database, "select" | "insert" | "update" | "transaction" | "delete">,
   row: typeof contributions.$inferSelect,
   revision: typeof stagedRevisions.$inferSelect,
   actorUserId: string,
@@ -43,8 +44,18 @@ export async function applyContributionRevision(
   const targetId = row.targetEntityId
   const baseVersion = revision.baseVersion
 
-  if (target.data === "doctor_chamber" || target.data === "blood_bank_service" || target.data === "hospital_fee") {
-    const changed = await applyChildCorrection(tx, target.data, targetId, baseVersion, revision.proposedPayload)
+  if (
+    target.data === "doctor_chamber" ||
+    target.data === "blood_bank_service" ||
+    target.data === "hospital_fee"
+  ) {
+    const changed = await applyChildCorrection(
+      tx,
+      target.data,
+      targetId,
+      baseVersion,
+      revision.proposedPayload,
+    )
     if (!changed.length) throw targetConflict()
     return
   }
@@ -68,6 +79,7 @@ export async function applyContributionRevision(
           eq(doctors.id, targetId),
           eq(doctors.version, baseVersion),
           eq(doctors.publicationStatus, "PUBLISHED"),
+          not(doctors.isSample),
           isNull(doctors.deletedAt),
         ),
       )
@@ -87,10 +99,39 @@ export async function applyContributionRevision(
     )
     if (!patch.success || Object.keys(patch.data).length === 0)
       throw unsupportedRevision()
+    const { address, googleMapsUrl, ...fields } = patch.data
+    let locationId: string | null | undefined
+    if (address !== undefined || googleMapsUrl !== undefined) {
+      const [current] = await tx
+        .select({
+          upazilaId: healthcareFacilities.upazilaId,
+          locationId: healthcareFacilities.locationId,
+        })
+        .from(healthcareFacilities)
+        .where(
+          and(
+            eq(healthcareFacilities.id, targetId),
+            eq(healthcareFacilities.version, baseVersion),
+            eq(healthcareFacilities.facilityType, target.data),
+            isNull(healthcareFacilities.deletedAt),
+            eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
+            not(healthcareFacilities.isSample),
+          ),
+        )
+        .for("update")
+      if (!current) throw targetConflict()
+      locationId = await resolveFacilityLocation(
+        tx,
+        current,
+        current.upazilaId,
+        { address, googleMapsUrl },
+      )
+    }
     const [updated] = await tx
       .update(healthcareFacilities)
       .set({
-        ...patch.data,
+        ...fields,
+        locationId,
         verificationStatus: "NEEDS_REVERIFICATION",
         lastVerifiedAt: null,
         updatedAt: new Date(),
@@ -102,6 +143,7 @@ export async function applyContributionRevision(
           eq(healthcareFacilities.facilityType, target.data),
           eq(healthcareFacilities.version, baseVersion),
           eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
+          not(healthcareFacilities.isSample),
           isNull(healthcareFacilities.deletedAt),
         ),
       )
@@ -116,10 +158,38 @@ export async function applyContributionRevision(
     )
     if (!patch.success || Object.keys(patch.data).length === 0)
       throw unsupportedRevision()
+    const { address, ...fields } = patch.data
+    let locationId: string | null | undefined
+    if (address !== undefined) {
+      const [current] = await tx
+        .select({
+          upazilaId: ambulanceServices.upazilaId,
+          locationId: ambulanceServices.locationId,
+        })
+        .from(ambulanceServices)
+        .where(
+          and(
+            eq(ambulanceServices.id, targetId),
+            eq(ambulanceServices.version, baseVersion),
+            eq(ambulanceServices.publicationStatus, "PUBLISHED"),
+            isNull(ambulanceServices.deletedAt),
+            not(ambulanceServices.isSample),
+          ),
+        )
+        .for("update")
+      if (!current) throw targetConflict()
+      locationId = await resolveFacilityLocation(
+        tx,
+        current,
+        current.upazilaId,
+        { address },
+      )
+    }
     const [updated] = await tx
       .update(ambulanceServices)
       .set({
-        ...patch.data,
+        ...fields,
+        locationId,
         verificationStatus: "NEEDS_REVERIFICATION",
         lastVerifiedAt: null,
         updatedAt: new Date(),
@@ -130,6 +200,7 @@ export async function applyContributionRevision(
           eq(ambulanceServices.id, targetId),
           eq(ambulanceServices.version, baseVersion),
           eq(ambulanceServices.publicationStatus, "PUBLISHED"),
+          not(ambulanceServices.isSample),
           isNull(ambulanceServices.deletedAt),
         ),
       )
@@ -157,6 +228,7 @@ export async function applyContributionRevision(
           eq(emergencyContacts.id, targetId),
           eq(emergencyContacts.version, baseVersion),
           isNull(emergencyContacts.deletedAt),
+          not(emergencyContacts.isSample),
         ),
       )
       .returning({ id: emergencyContacts.id })
@@ -179,8 +251,10 @@ export async function applyContributionRevision(
       .where(
         and(
           eq(testPrices.id, targetId),
+          isNull(testPrices.archivedAt),
           eq(testPrices.version, baseVersion),
           eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
+          not(healthcareFacilities.isSample),
           isNull(healthcareFacilities.deletedAt),
         ),
       )

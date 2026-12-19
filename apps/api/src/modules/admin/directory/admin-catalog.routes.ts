@@ -1,3 +1,4 @@
+import { AdminArchivedResultSchema } from "@arogdisha/contracts"
 import {
   AdminMedicalTestItemSchema,
   AdminMedicalTestUpdateSchema,
@@ -19,6 +20,7 @@ import { catchAsyncWithDb } from "../../../utils/catchAsync"
 import { uuidParamSchema } from "../../../validators/common.validator"
 import {
   getAdminMedicalTest,
+  archiveAdminCatalogItem,
   getAdminSpecialty,
   updateAdminMedicalTest,
   updateAdminSpecialty,
@@ -160,6 +162,74 @@ adminCatalogRouter.openapi(
     return sendResponse(c, {
       statusCode: 200,
       message: "পরীক্ষা হালনাগাদ হয়েছে।",
+      data,
+    })
+  }),
+)
+
+const archiveSpecialtyRoute = createRoute({
+  method: "delete",
+  path: "/specialties/{id}",
+  operationId: "archiveAdminSpecialty",
+  security: sessionSecurity,
+  tags: ["Admin Catalog"],
+  middleware: [requirePermission("doctor:manage")] as const,
+  request: { params: uuidParamSchema },
+  responses: {
+    200: createApiResponseSchema(
+      AdminArchivedResultSchema,
+      "ক্যাটালগ রেকর্ড আর্কাইভ হয়েছে।",
+    ),
+    404: createErrorResponseSchema("রেকর্ড খুঁজে পাওয়া যায়নি।"),
+    409: createErrorResponseSchema("সক্রিয় মূল্য রেকর্ড আছে।"),
+  },
+})
+adminCatalogRouter.openapi(
+  archiveSpecialtyRoute,
+  catchAsyncWithDb<typeof archiveSpecialtyRoute>(async (c) => {
+    const data = await archiveAdminCatalogItem(
+      c.get("db")!,
+      c.get("user")!,
+      "specialty",
+      c.req.valid("param").id,
+    )
+    return sendResponse(c, {
+      statusCode: 200,
+      message: "ক্যাটালগ রেকর্ড আর্কাইভ হয়েছে।",
+      data,
+    })
+  }),
+)
+
+const archiveMedicalTestRoute = createRoute({
+  method: "delete",
+  path: "/tests/{id}",
+  operationId: "archiveAdminMedicalTest",
+  security: sessionSecurity,
+  tags: ["Admin Catalog"],
+  middleware: [requirePermission("test_price:manage")] as const,
+  request: { params: uuidParamSchema },
+  responses: {
+    200: createApiResponseSchema(
+      AdminArchivedResultSchema,
+      "ক্যাটালগ রেকর্ড আর্কাইভ হয়েছে।",
+    ),
+    404: createErrorResponseSchema("রেকর্ড খুঁজে পাওয়া যায়নি।"),
+    409: createErrorResponseSchema("সক্রিয় মূল্য রেকর্ড আছে।"),
+  },
+})
+adminCatalogRouter.openapi(
+  archiveMedicalTestRoute,
+  catchAsyncWithDb<typeof archiveMedicalTestRoute>(async (c) => {
+    const data = await archiveAdminCatalogItem(
+      c.get("db")!,
+      c.get("user")!,
+      "medical_test",
+      c.req.valid("param").id,
+    )
+    return sendResponse(c, {
+      statusCode: 200,
+      message: "ক্যাটালগ রেকর্ড আর্কাইভ হয়েছে।",
       data,
     })
   }),

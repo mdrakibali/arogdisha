@@ -1,10 +1,14 @@
 import {
   AdminVerificationQueueItemSchema,
+  AdminVerificationHistoryItemSchema,
+  type AdminVerificationInput,
+  VerificationStatusSchema,
   type AdminVerificationQueueQuerySchema,
 } from "@arogdisha/contracts"
-import { sql } from "drizzle-orm"
+import { and, desc, eq, inArray, sql } from "drizzle-orm"
 import type { z } from "zod"
 
+import { moderationDecisions } from "../../../db/schema"
 import type { Database } from "../../../db"
 import { delegatedScopeFilter } from "../../../middleware/authorization"
 import { ApiError } from "../../../utils/apiError"
@@ -36,7 +40,7 @@ const records = sql`
     from test_prices price
     join healthcare_facilities facility on facility.id = price.facility_id
     join medical_tests test on test.id = price.test_id
-    where facility.deleted_at is null
+    where facility.deleted_at is null and price.archived_at is null and test.archived_at is null
   union all
   select 'emergency_contact', id, title, upazila_id, null,
     verification_status, source_id, last_verified_at, version
@@ -60,21 +64,58 @@ const records = sql`
     where facility.deleted_at is null
 `
 
+function verificationReadScope(db: Database, actor: DirectoryActor) {
+  if (actor.role === "ADMIN" || actor.role === "MODERATOR") return sql`true`
+  if (actor.role !== "VERIFIER") throw ApiError.forbidden()
+  return delegatedScopeFilter(db, actor.id, "VERIFIER", {
+    upazilaId: sql`record.upazila_id`,
+    category: sql`record.category`,
+  })
+}
+
+export async function listVerificationHistory(
+  db: Database,
+  actor: DirectoryActor,
+  entityType: AdminVerificationInput["entityType"],
+  entityId: string,
+) {
+  const { rows } = await db.execute(sql`
+    select record.id from (${records}) record where record.entity_type = ${entityType}
+      and record.id = ${entityId} and ${verificationReadScope(db, actor)}
+  `)
+  if (!rows.length) throw ApiError.notFound()
+  const decisions = await db
+    .select({
+      id: moderationDecisions.id,
+      verificationStatus: moderationDecisions.decision,
+      reason: moderationDecisions.reason,
+      createdAt: moderationDecisions.createdAt,
+    })
+    .from(moderationDecisions)
+    .where(
+      and(
+        eq(moderationDecisions.entityId, entityId),
+        eq(moderationDecisions.entityType, entityType),
+        inArray(moderationDecisions.decision, VerificationStatusSchema.options),
+      ),
+    )
+    .orderBy(desc(moderationDecisions.createdAt), desc(moderationDecisions.id))
+    .limit(50)
+  return decisions.map((decision) =>
+    AdminVerificationHistoryItemSchema.parse({
+      ...decision,
+      createdAt: decision.createdAt.toISOString(),
+    }),
+  )
+}
+
 export async function listVerificationQueue(
   db: Database,
   actor: DirectoryActor,
   query: z.output<typeof AdminVerificationQueueQuerySchema>,
 ) {
-  if (!["ADMIN", "MODERATOR", "VERIFIER"].includes(actor.role))
-    throw ApiError.forbidden()
   const { page, limit, offset } = getPaginationParams(query)
-  const scope =
-    actor.role === "VERIFIER"
-      ? delegatedScopeFilter(db, actor.id, "VERIFIER", {
-          upazilaId: sql`record.upazila_id`,
-          category: sql`record.category`,
-        })
-      : sql`true`
+  const scope = verificationReadScope(db, actor)
   const status = query.verificationStatus
     ? sql`record.verification_status = ${query.verificationStatus}`
     : sql`record.verification_status <> 'VERIFIED'`
@@ -88,7 +129,7 @@ export async function listVerificationQueue(
   const { rows: totals } = await db.execute<{ total: number }>(sql`
     select count(*)::int as total ${from}
   `)
-  const { rows } = await db.execute<{ lastVerifiedAt: Date | null }>(sql`
+  const { rows } = await db.execute<{ lastVerifiedAt: string | null }>(sql`
     select record.entity_type as "entityType", record.id as "entityId",
       record.name, record.version, area.slug as upazila, record.verification_status as "verificationStatus",
       record.source_id as "sourceId", record.last_verified_at as "lastVerifiedAt",
@@ -101,7 +142,9 @@ export async function listVerificationQueue(
     items: rows.map((row) =>
       AdminVerificationQueueItemSchema.parse({
         ...row,
-        lastVerifiedAt: row.lastVerifiedAt?.toISOString() ?? null,
+        lastVerifiedAt: row.lastVerifiedAt
+          ? new Date(row.lastVerifiedAt).toISOString()
+          : null,
       }),
     ),
     meta: buildPaginationMeta(totals[0]?.total ?? 0, page, limit),

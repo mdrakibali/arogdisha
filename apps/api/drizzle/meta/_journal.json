@@ -57,6 +57,20 @@
       "when": 1797661532224,
       "tag": "0007_parched_mojo",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797661598943,
+      "tag": "0008_rare_calypso",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797661775921,
+      "tag": "0009_youthful_silhouette",
+      "breakpoints": true
     }
   ]
 }

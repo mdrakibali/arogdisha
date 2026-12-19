@@ -1,4 +1,4 @@
-import { asc } from "drizzle-orm"
+import { asc, isNull } from "drizzle-orm"
 
 import type { Database } from "../../db"
 import { specialties } from "../../db/schema"
@@ -13,5 +13,6 @@ export async function listSpecialties(db: Database) {
       description: specialties.description,
     })
     .from(specialties)
+    .where(isNull(specialties.archivedAt))
     .orderBy(asc(specialties.name))
 }

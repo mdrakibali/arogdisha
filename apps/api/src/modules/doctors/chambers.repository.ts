@@ -9,6 +9,7 @@ import {
   isNull,
   or,
   sql,
+  not,
 } from "drizzle-orm"
 
 import type { Database } from "../../db"
@@ -32,6 +33,7 @@ export function publicChamberFacility(db: Database) {
           and(
             eq(healthcareFacilities.id, doctorChambers.facilityId),
             eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
+            not(healthcareFacilities.isSample),
             isNull(healthcareFacilities.deletedAt),
           ),
         ),
@@ -68,6 +70,7 @@ export async function findActiveChambersByDoctorId(
       and(
         eq(doctorChambers.facilityId, healthcareFacilities.id),
         eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
+        not(healthcareFacilities.isSample),
         isNull(healthcareFacilities.deletedAt),
       ),
     )

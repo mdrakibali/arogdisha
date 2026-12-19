@@ -7,7 +7,10 @@ import { eq } from "drizzle-orm"
 import type { Database } from "../../db"
 import { upazilas } from "../../db/schema"
 import { ApiError } from "../../utils/apiError"
-import { createAdminDoctor } from "../admin/directory/admin-doctors.service"
+import {
+  assertActiveSpecialties,
+  createAdminDoctor,
+} from "../admin/directory/admin-doctors.service"
 import { createAdminAmbulance } from "../admin/directory/admin-emergency.service"
 import { createAdminFacility } from "../admin/directory/admin-facilities.service"
 
@@ -25,6 +28,9 @@ export async function validateNewContribution(
   if (!parsed?.success)
     throw ApiError.badRequest("প্রস্তাবিত নতুন রেকর্ডের তথ্য সঠিক নয়।")
 
+  if ("specialtyIds" in parsed.data && parsed.data.specialtyIds) {
+    await assertActiveSpecialties(db, parsed.data.specialtyIds)
+  }
   if ("upazilaSlug" in parsed.data) {
     const [upazila] = await db
       .select({ id: upazilas.id })
@@ -48,7 +54,8 @@ export async function publishNewContribution(
     if (input.success) {
       await createAdminDoctor(tx, actorUserId, {
         ...input.data,
-        specialtyIds: [],
+        specialtyIds: input.data.specialtyIds ?? [],
+        sourceId,
         publicationStatus,
       })
       return

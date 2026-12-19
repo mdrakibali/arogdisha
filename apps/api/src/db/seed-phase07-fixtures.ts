@@ -152,6 +152,7 @@ export async function seedPhase07SampleFixtures(tx: SeedTx): Promise<void> {
     await tx.insert(ambulanceServices).values([
       {
         slug: "sample-ambulance-sadar",
+        isSample: true,
         name: "নমুনা অ্যাম্বুলেন্স সেবা, সদর",
         upazilaId: sadar.id,
         phonePrimary: "01700-000012",
@@ -163,6 +164,7 @@ export async function seedPhase07SampleFixtures(tx: SeedTx): Promise<void> {
       },
       {
         slug: "sample-ambulance-pirganj",
+        isSample: true,
         name: "পীরগঞ্জ নমুনা অ্যাম্বুলেন্স",
         upazilaId: pirganj.id,
         phonePrimary: "01700-000013",
@@ -174,6 +176,7 @@ export async function seedPhase07SampleFixtures(tx: SeedTx): Promise<void> {
       },
       {
         slug: "sample-draft-ambulance",
+        isSample: true,
         name: "খসড়া অ্যাম্বুলেন্স (অপ্রকাশিত)",
         upazilaId: sadar.id,
         publicationStatus: "DRAFT",
@@ -187,6 +190,7 @@ export async function seedPhase07SampleFixtures(tx: SeedTx): Promise<void> {
     .values({
       upazilaId: sadar.id,
       title: "নমুনা সদর ফায়ার সার্ভিস",
+      isSample: true,
       phone: "01700-000014",
       category: "fire_service",
       is247: true,

@@ -4,10 +4,15 @@ import type {
   AdminSpecialtyItem,
   AdminSpecialtyUpdate,
 } from "@arogdisha/contracts"
-import { eq } from "drizzle-orm"
+import { and, eq, isNull } from "drizzle-orm"
 
 import type { Database } from "../../../db"
-import { auditEvents, medicalTests, specialties } from "../../../db/schema"
+import {
+  auditEvents,
+  medicalTests,
+  specialties,
+  testPrices,
+} from "../../../db/schema"
 import { ApiError } from "../../../utils/apiError"
 import { assertDirectoryScope, type DirectoryActor } from "./directory-scope"
 
@@ -32,7 +37,7 @@ const specialtyNotFound = "বিশেষজ্ঞতা খুঁজে পা
 const testNotFound = "পরীক্ষা খুঁজে পাওয়া যায়নি।"
 
 function toSpecialtyItem(
-  row: typeof specialties.$inferSelect,
+  row: Pick<typeof specialties.$inferSelect, keyof typeof specialtyFields>,
 ): AdminSpecialtyItem {
   return {
     id: row.id,
@@ -44,7 +49,7 @@ function toSpecialtyItem(
 }
 
 function toTestItem(
-  row: typeof medicalTests.$inferSelect,
+  row: Pick<typeof medicalTests.$inferSelect, keyof typeof testFields>,
 ): AdminMedicalTestItem {
   return {
     id: row.id,
@@ -60,7 +65,7 @@ export async function getAdminSpecialty(db: Database, id: string) {
   const [row] = await db
     .select(specialtyFields)
     .from(specialties)
-    .where(eq(specialties.id, id))
+    .where(and(eq(specialties.id, id), isNull(specialties.archivedAt)))
     .limit(1)
   if (!row) throw ApiError.notFound(specialtyNotFound)
   return toSpecialtyItem(row)
@@ -77,7 +82,7 @@ export async function updateAdminSpecialty(
     const [existing] = await tx
       .select({ id: specialties.id })
       .from(specialties)
-      .where(eq(specialties.id, id))
+      .where(and(eq(specialties.id, id), isNull(specialties.archivedAt)))
       .limit(1)
       .for("update")
     if (!existing) throw ApiError.notFound(specialtyNotFound)
@@ -89,7 +94,7 @@ export async function updateAdminSpecialty(
         iconName: input.iconName,
         description: input.description,
       })
-      .where(eq(specialties.id, id))
+      .where(and(eq(specialties.id, id), isNull(specialties.archivedAt)))
       .returning(specialtyFields)
     if (!updated) throw ApiError.notFound(specialtyNotFound)
 
@@ -108,7 +113,7 @@ export async function getAdminMedicalTest(db: Database, id: string) {
   const [row] = await db
     .select(testFields)
     .from(medicalTests)
-    .where(eq(medicalTests.id, id))
+    .where(and(eq(medicalTests.id, id), isNull(medicalTests.archivedAt)))
     .limit(1)
   if (!row) throw ApiError.notFound(testNotFound)
   return toTestItem(row)
@@ -125,7 +130,7 @@ export async function updateAdminMedicalTest(
     const [existing] = await tx
       .select({ id: medicalTests.id })
       .from(medicalTests)
-      .where(eq(medicalTests.id, id))
+      .where(and(eq(medicalTests.id, id), isNull(medicalTests.archivedAt)))
       .limit(1)
       .for("update")
     if (!existing) throw ApiError.notFound(testNotFound)
@@ -138,7 +143,7 @@ export async function updateAdminMedicalTest(
         shortName: input.shortName,
         keywords: input.keywords,
       })
-      .where(eq(medicalTests.id, id))
+      .where(and(eq(medicalTests.id, id), isNull(medicalTests.archivedAt)))
       .returning(testFields)
     if (!updated) throw ApiError.notFound(testNotFound)
 
@@ -150,5 +155,47 @@ export async function updateAdminMedicalTest(
     })
 
     return toTestItem(updated)
+  })
+}
+
+export function archiveAdminCatalogItem(
+  db: Database,
+  actor: DirectoryActor,
+  kind: "specialty" | "medical_test",
+  id: string,
+) {
+  return db.transaction(async (tx) => {
+    await assertDirectoryScope(tx, actor)
+    const table = kind === "specialty" ? specialties : medicalTests
+    if (kind === "medical_test") {
+      const [test] = await tx
+        .select({ id: medicalTests.id })
+        .from(medicalTests)
+        .where(and(eq(medicalTests.id, id), isNull(medicalTests.archivedAt)))
+        .for("update")
+      if (!test) throw ApiError.notFound()
+      const [price] = await tx
+        .select({ id: testPrices.id })
+        .from(testPrices)
+        .where(and(eq(testPrices.testId, id), isNull(testPrices.archivedAt)))
+        .limit(1)
+      if (price)
+        throw ApiError.conflict("সক্রিয় পরীক্ষার মূল্য রেকর্ড আগে আর্কাইভ করুন।")
+    }
+
+    const [updated] = await tx
+      .update(table)
+      .set({ archivedAt: new Date() })
+      .where(and(eq(table.id, id), isNull(table.archivedAt)))
+      .returning({ id: table.id })
+    if (!updated) throw ApiError.notFound()
+    await tx.insert(auditEvents).values({
+      actorUserId: actor.id,
+      action:
+        kind === "specialty" ? "SPECIALTY_ARCHIVED" : "MEDICAL_TEST_ARCHIVED",
+      entityType: kind,
+      entityId: id,
+    })
+    return { id, archived: true as const }
   })
 }

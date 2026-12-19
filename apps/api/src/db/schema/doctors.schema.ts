@@ -28,6 +28,7 @@ import { files } from "./storage.schema"
 export const specialties = pgTable("specialties", {
   id: uuid("id").primaryKey().defaultRandom(),
   slug: text("slug").notNull().unique(),
+  archivedAt: timestamp("archived_at", { withTimezone: true }),
   name: text("name").notNull(),
   iconName: text("icon_name"),
   description: text("description"),
@@ -52,7 +53,9 @@ export const doctors = pgTable(
     verificationStatus: verificationStatusEnum("verification_status")
       .notNull()
       .default("PENDING"),
-    sourceId: uuid("source_id").references(() => informationSources.id, { onDelete: "restrict" }),
+    sourceId: uuid("source_id").references(() => informationSources.id, {
+      onDelete: "restrict",
+    }),
     lastVerifiedAt: timestamp("last_verified_at", { withTimezone: true }),
     version: integer("version").notNull().default(1),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
@@ -62,6 +65,7 @@ export const doctors = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
+    isSample: boolean("is_sample").notNull().default(false),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -119,7 +123,9 @@ export const doctorChambers = pgTable(
     sourceId: uuid("source_id").references(() => informationSources.id, {
       onDelete: "restrict",
     }),
-    verificationStatus: verificationStatusEnum("verification_status").notNull().default("PENDING"),
+    verificationStatus: verificationStatusEnum("verification_status")
+      .notNull()
+      .default("PENDING"),
     lastVerifiedAt: timestamp("last_verified_at", { withTimezone: true }),
     version: integer("version").notNull().default(1),
     createdAt: timestamp("created_at", { withTimezone: true })

@@ -202,7 +202,10 @@ export async function updateAdminAmbulance(
         locationId,
         // BR-003/BR-004: a verified record that is edited is no longer verified.
         ...(existing.verificationStatus === "VERIFIED"
-          ? { verificationStatus: "NEEDS_REVERIFICATION" as const }
+          ? {
+              verificationStatus: "NEEDS_REVERIFICATION" as const,
+              lastVerifiedAt: null,
+            }
           : {}),
         version: sql`${ambulanceServices.version} + 1`,
         updatedAt: new Date(),

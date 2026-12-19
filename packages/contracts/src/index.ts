@@ -1,6 +1,7 @@
 export {
   AdminAmbulanceInputSchema,
   AdminChamberInputSchema,
+  findOverlappingChamberSlotDay,
   AdminChamberSlotInputSchema,
   AdminDoctorInputSchema,
   AdminDoctorUpdateSchema,
@@ -34,6 +35,7 @@ export {
 } from "./validators/admin-directory-read.validator"
 export {
   AdminAuditEventItemSchema,
+  AdminAuditEventsQuerySchema,
   AdminDashboardSummarySchema,
   AdminFileUploadResponseSchema,
   AdminModerationReasonSchema,
@@ -44,6 +46,7 @@ export {
   AdminUserStatusUpdateSchema,
   AdminUserSummarySchema,
   AdminVerificationInputSchema,
+  AdminVerificationHistoryItemSchema,
   AdminVerificationQueueItemSchema,
   AdminVerificationQueueQuerySchema,
   AdminVerificationResultSchema,
@@ -70,6 +73,8 @@ export {
 export {
   AdminContributionQueueItemSchema,
   AdminReviewQueueItemSchema,
+  AdminReviewQueueQuerySchema,
+  AdminContributionQueueQuerySchema,
   ContributionApprovalInputSchema,
   ContributionDecisionInputSchema,
   ContributionDetailSchema,
@@ -278,6 +283,9 @@ export {
   AdminFacilityMutationSchema,
   AdminTestPriceHistoryItemSchema,
   AdminArchivedResultSchema,
+  AdminFacilityLookupItemSchema,
+  AdminFacilityLookupQuerySchema,
+  AdminFacilityServiceUpdateSchema,
   AdminBloodBankServicesSchema,
   AdminBloodBankServicesUpdateSchema,
   AdminEmergencyContactItemSchema,

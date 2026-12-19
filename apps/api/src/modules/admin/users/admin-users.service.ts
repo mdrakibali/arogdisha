@@ -3,23 +3,35 @@ import type {
   AdminUserSummary,
   UserRole,
 } from "@arogdisha/contracts"
-import { and, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm"
+import {
+  and,
+  desc,
+  eq,
+  getTableColumns,
+  ilike,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm"
 
 import type { Database } from "../../../db"
-import { auditEvents, sessions, users } from "../../../db/schema"
+import { auditEvents, contributions, sessions, users } from "../../../db/schema"
 import { ApiError } from "../../../utils/apiError"
 import {
   buildPaginationMeta,
   getPaginationParams,
 } from "../../../utils/paginate"
-import { normalizeSearchQuery } from "../../../utils/query"
+import { containsPattern } from "../../../utils/like"
 import { lockAdminGovernance } from "../admin-governance"
 
-function toAdminUserSummary(row: typeof users.$inferSelect): AdminUserSummary {
+function toAdminUserSummary(
+  row: typeof users.$inferSelect & { contributionsCount?: number },
+): AdminUserSummary {
   return {
     id: row.id,
     name: row.name,
     email: row.email,
+    contributionsCount: row.contributionsCount,
     role: row.role,
     status: row.status,
     createdAt: row.createdAt.toISOString(),
@@ -38,13 +50,12 @@ export async function listAdminUsers(
   },
 ) {
   const { page, limit, offset } = getPaginationParams(query)
-  const search = normalizeSearchQuery(query.q)
+  const pattern = containsPattern(query.q)
   const conditions: SQL[] = []
 
   if (query.role) conditions.push(eq(users.role, query.role))
   if (query.status) conditions.push(eq(users.status, query.status))
-  if (search) {
-    const pattern = `%${search}%`
+  if (pattern) {
     conditions.push(
       or(ilike(users.name, pattern), ilike(users.email, pattern))!,
     )
@@ -57,7 +68,12 @@ export async function listAdminUsers(
     .where(whereClause)
 
   const rows = await db
-    .select()
+    .select({
+      ...getTableColumns(users),
+      contributionsCount: sql<number>`(
+      select count(*)::int from ${contributions} where ${contributions.submittedByUserId} = ${users.id}
+    )`,
+    })
     .from(users)
     .where(whereClause)
     .orderBy(desc(users.createdAt), desc(users.id))

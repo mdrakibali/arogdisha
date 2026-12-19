@@ -5,7 +5,12 @@ import {
   CorrectionPayloadSchemas,
   NewContributionPayloadSchemas,
 } from "./contribution-payload.validator"
-import { ContributionSummarySchema } from "./contribution.validator"
+import { AdminChamberInputSchema } from "./admin-directory.validator"
+import { ThakurgaonUpazilaSlugSchema } from "./facility.validator"
+import {
+  ContributionStatusSchema,
+  ContributionSummarySchema,
+} from "./contribution.validator"
 
 export const ReviewTargetTypeSchema = z.enum([
   "doctor",
@@ -109,6 +114,7 @@ export const SafeContributionPayloadValueSchema = z.union([
   z.boolean(),
   z.null(),
   z.array(z.string().trim().max(120)).max(20),
+  AdminChamberInputSchema.shape.slots.unwrap(),
 ])
 
 export const ContributionSubmissionSchema = z
@@ -266,14 +272,36 @@ export const ReviewDecisionResultSchema = MyReviewItemSchema.pick({
   updatedAt: true,
 })
 
+const moderationQueueFilters = z.strictObject({
+  q: z.string().trim().max(120).optional(),
+  upazila: ThakurgaonUpazilaSlugSchema.optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(20),
+})
+
+export const AdminReviewQueueQuerySchema = moderationQueueFilters.extend({
+  status: ReviewStatusSchema.optional(),
+  targetType: ReviewTargetTypeSchema.optional(),
+})
+
+export const AdminContributionQueueQuerySchema = moderationQueueFilters.extend({
+  status: ContributionStatusSchema.optional(),
+  category: ContributeCategorySchema.optional(),
+})
+
 export const AdminReviewQueueItemSchema = MyReviewItemSchema.extend({
   authorName: z.string(),
+  targetName: z.string().nullable().optional(),
+  targetSlug: z.string().nullable().optional(),
+  upazila: ThakurgaonUpazilaSlugSchema.nullable().optional(),
   redactedComment: z.string().nullable(),
 })
 
 export const AdminContributionQueueItemSchema =
   ContributionSummarySchema.extend({
     submittedByName: z.string(),
+    targetName: z.string().nullable().optional(),
+    upazila: ThakurgaonUpazilaSlugSchema.nullable().optional(),
     proposedPayload: z.record(z.string(), z.unknown()).nullable(),
     baseVersion: z.number().int().positive().nullable(),
   })

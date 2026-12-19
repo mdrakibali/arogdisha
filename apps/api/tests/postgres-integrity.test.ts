@@ -12,6 +12,23 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest"
 
 import type { Database } from "../src/db"
 import * as schema from "../src/db/schema"
+import { getAdminDashboardSummary } from "../src/modules/admin/dashboard/admin-dashboard.service"
+import { archiveAdminCatalogItem } from "../src/modules/admin/directory/admin-catalog.service"
+import {
+  archiveAdminTestPrice,
+  upsertAdminTestPrice,
+} from "../src/modules/admin/directory/admin-tests.service"
+import { listContributions } from "../src/modules/admin/moderation/moderation-queue.service"
+import { listAdminTestPrices } from "../src/modules/admin/directory/admin-test-prices.repository"
+import { consumeCommunityWrite } from "../src/middleware/community-write-limit"
+import { saveBloodBankServices } from "../src/modules/admin/directory/admin-blood-bank-services.service"
+import {
+  archiveAdminEmergencyContact,
+  createAdminEmergencyContact,
+  updateAdminEmergencyContact,
+} from "../src/modules/admin/directory/admin-emergency.service"
+import { executeVerificationDecision } from "../src/modules/admin/verification/admin-verification.service"
+import { listEmergencyContacts } from "../src/modules/emergency/emergency.service"
 import {
   getHospitalSections,
   updateHospitalSections,
@@ -20,7 +37,10 @@ import {
   moderateContribution,
   moderateReview,
 } from "../src/modules/admin/moderation/moderation-decisions.service"
-import { listVerificationQueue } from "../src/modules/admin/verification/verification-queue.service"
+import {
+  listVerificationHistory,
+  listVerificationQueue,
+} from "../src/modules/admin/verification/verification-queue.service"
 import { createContribution } from "../src/modules/contributions/contribution-submission.service"
 import { getMyContributionById } from "../src/modules/contributions/contributions.service"
 import { createReview } from "../src/modules/reviews/review-submission.service"
@@ -323,6 +343,390 @@ describe.skipIf(!pgBin)("isolated PostgreSQL migrations and integrity", () => {
       }),
     ).rejects.toMatchObject({ statusCode: 409 })
     await expect(getHospitalSections(db, facilityId)).resolves.toEqual(saved)
+  })
+
+  it("verifies chamber, fee and blood-bank service provenance and stages child corrections", async () => {
+    const [area] = await db
+      .insert(schema.upazilas)
+      .values({
+        slug: "ranisankail",
+        name: "Synthetic Child Verification Area",
+      })
+      .returning()
+    const [doctor] = await db
+      .insert(schema.doctors)
+      .values({
+        slug: "child-verify-doctor",
+        fullName: "Synthetic Child Doctor",
+        degrees: "MBBS",
+        publicationStatus: "PUBLISHED",
+      })
+      .returning()
+    const [chamber] = await db
+      .insert(schema.doctorChambers)
+      .values({
+        doctorId: doctor!.id,
+        chamberName: "Synthetic Chamber",
+        upazilaId: area!.id,
+      })
+      .returning()
+    const [hospital, bank] = await db
+      .insert(schema.healthcareFacilities)
+      .values([
+        {
+          upazilaId: area!.id,
+          facilityType: "hospital",
+          name: "Synthetic Verification Hospital",
+          slug: "verify-hospital",
+          publicationStatus: "PUBLISHED",
+        },
+        {
+          upazilaId: area!.id,
+          facilityType: "blood_bank",
+          name: "Synthetic Verification Bank",
+          slug: "verify-bank",
+          publicationStatus: "PUBLISHED",
+        },
+      ])
+      .returning()
+    const [fee] = await db
+      .insert(schema.hospitalFees)
+      .values({ facilityId: hospital!.id, serviceName: "Synthetic fee" })
+      .returning()
+    const [source] = await db
+      .insert(schema.informationSources)
+      .values({
+        name: "Synthetic Record Source",
+        sourceType: "FIELD_VERIFICATION",
+      })
+      .returning()
+    const services = await saveBloodBankServices(db, bank!.id, moderator.id, {
+      expectedVersion: 1,
+      services: [
+        {
+          serviceName: "Synthetic Transfusion Service",
+          serviceFeeBdt: null,
+          sourceId: source!.id,
+        },
+      ],
+    })
+    const verifier = { id: "child-scoped-verifier", role: "VERIFIER" } as const
+    await db.insert(schema.users).values({
+      ...verifier,
+      name: "Scoped Verifier",
+      email: "child-verifier@example.test",
+    })
+    await db.insert(schema.roleDelegations).values({
+      userId: verifier.id,
+      delegatedRole: "VERIFIER",
+      grantedByUserId: moderator.id,
+      upazilaId: area!.id,
+      categoryScope: "doctor",
+    })
+    const targets = [
+      { entityType: "doctor_chamber", entityId: chamber!.id },
+      { entityType: "hospital_fee", entityId: fee!.id },
+      { entityType: "blood_bank_service", entityId: services.services[0]!.id },
+    ] as const
+    for (const target of targets) {
+      const decision = {
+        ...target,
+        expectedVersion: 1,
+        verificationStatus: "VERIFIED",
+        sourceId: source!.id,
+        reason: "Checked synthetic source",
+      } as const
+      if (target.entityType !== "doctor_chamber")
+        await expect(
+          executeVerificationDecision(db, verifier, decision),
+        ).rejects.toMatchObject({ statusCode: 403 })
+      const actor =
+        target.entityType === "doctor_chamber" ? verifier : moderator
+      await expect(
+        executeVerificationDecision(db, actor, decision),
+      ).resolves.toMatchObject({ verificationStatus: "VERIFIED" })
+      await expect(
+        executeVerificationDecision(db, actor, decision),
+      ).rejects.toMatchObject({ statusCode: 409 })
+      const page = await listVerificationQueue(db, actor, {
+        page: 1,
+        limit: 10,
+        entityType: target.entityType,
+        verificationStatus: "VERIFIED",
+      })
+      expect(page.items).toContainEqual(
+        expect.objectContaining({
+          ...target,
+          version: 2,
+          sourceId: source!.id,
+          lastVerifiedAt: expect.any(String),
+        }),
+      )
+    }
+
+    await expect(
+      listVerificationHistory(db, verifier, "doctor_chamber", chamber!.id),
+    ).resolves.toContainEqual(
+      expect.objectContaining({
+        verificationStatus: "VERIFIED",
+        reason: "Checked synthetic source",
+      }),
+    )
+    await expect(
+      listVerificationHistory(db, verifier, "hospital_fee", fee!.id),
+    ).rejects.toMatchObject({ statusCode: 404 })
+
+    const proposal = await createContribution(db, authorId, {
+      category: "correction",
+      targetEntityType: "blood_bank_service",
+      targetEntityId: services.services[0]!.id,
+      proposedPayload: { serviceFeeBdt: 25 },
+    })
+    await moderateContribution(db, moderator, {
+      id: proposal.id,
+      expectedVersion: proposal.version,
+      decision: "APPROVED",
+      reason: "Checked fee correction",
+    })
+    const [corrected] = await db
+      .select()
+      .from(schema.bloodBankServices)
+      .where(eq(schema.bloodBankServices.id, services.services[0]!.id))
+    expect(corrected).toMatchObject({
+      serviceFeeBdt: "25.00",
+      verificationStatus: "NEEDS_REVERIFICATION",
+      lastVerifiedAt: null,
+      version: 3,
+    })
+    await expect(
+      saveBloodBankServices(db, bank!.id, moderator.id, {
+        expectedVersion: services.version,
+        services: [],
+      }),
+    ).rejects.toMatchObject({ statusCode: 409 })
+  })
+
+  it("moderates a staged chamber schedule and lists corrections in the delegated area", async () => {
+    const [area] = await db
+      .insert(schema.upazilas)
+      .values({
+        slug: "baliadangi",
+        name: "Synthetic Moderation Area",
+      })
+      .returning()
+    const [doctor] = await db
+      .insert(schema.doctors)
+      .values({
+        slug: "schedule-correction-doctor",
+        fullName: "Schedule Doctor",
+        degrees: "MBBS",
+        publicationStatus: "PUBLISHED",
+      })
+      .returning()
+    const [chamber] = await db
+      .insert(schema.doctorChambers)
+      .values({
+        doctorId: doctor!.id,
+        chamberName: "Synthetic Schedule Chamber",
+        upazilaId: area!.id,
+      })
+      .returning()
+    const slots = [
+      {
+        weekday: "MON",
+        startTimeDhaka: "09:00",
+        endTimeDhaka: "10:00",
+        isActive: true,
+      },
+    ] as const
+    const input = {
+      category: "correction",
+      targetEntityType: "doctor_chamber",
+      targetEntityId: chamber!.id,
+    } as const
+    await expect(
+      createContribution(db, authorId, {
+        ...input,
+        proposedPayload: {
+          slots: [slots[0], { ...slots[0], startTimeDhaka: "09:30" }],
+        },
+      }),
+    ).rejects.toMatchObject({ statusCode: 400 })
+    const proposed = await createContribution(db, authorId, {
+      ...input,
+      proposedPayload: { slots: [slots[0]] },
+    })
+    const actor = {
+      ...moderator,
+      id: "scoped-directory-moderator",
+      role: "USER",
+    } as const
+    await db.insert(schema.users).values({
+      id: actor.id,
+      name: "Scoped Moderator",
+      email: "scoped-moderator@example.test",
+    })
+    await db.insert(schema.roleDelegations).values({
+      userId: actor.id,
+      delegatedRole: "MODERATOR",
+      grantedByUserId: moderator.id,
+      upazilaId: chamber!.upazilaId,
+      categoryScope: "correction",
+    })
+    const queue = await listContributions(db, actor, {
+      page: 1,
+      limit: 10,
+      q: "Synthetic Schedule Chamber",
+      upazila: "baliadangi",
+    })
+    expect(queue.items).toContainEqual(
+      expect.objectContaining({
+        id: proposed.id,
+        targetName: "Synthetic Schedule Chamber",
+      }),
+    )
+    await expect(getAdminDashboardSummary(db, actor)).resolves.toMatchObject({
+      scope: "MODERATION",
+      counts: { pendingContributions: 1 },
+      recentAuditEvents: [],
+    })
+    await moderateContribution(db, actor, {
+      id: proposed.id,
+      expectedVersion: proposed.version,
+      reason: "Schedule confirmed",
+      decision: "APPROVED",
+    })
+    const [slot] = await db
+      .select()
+      .from(schema.doctorChamberSlots)
+      .where(eq(schema.doctorChamberSlots.chamberId, chamber!.id))
+    expect(slot).toMatchObject({
+      weekday: "MON",
+      startTimeDhaka: "09:00:00",
+    })
+    const [updated] = await db
+      .select()
+      .from(schema.doctorChambers)
+      .where(eq(schema.doctorChambers.id, chamber!.id))
+    expect(updated).toMatchObject({
+      verificationStatus: "NEEDS_REVERIFICATION",
+      lastVerifiedAt: null,
+    })
+  })
+
+  it("archives test prices without deleting price history and permits a scoped reactivation", async () => {
+    const [area] = await db
+      .insert(schema.upazilas)
+      .values({
+        slug: "temporary-archive-area",
+        name: "Synthetic Archive Area",
+      })
+      .returning()
+    const [facility] = await db
+      .insert(schema.healthcareFacilities)
+      .values({
+        facilityType: "hospital",
+        name: "Synthetic Archive Hospital",
+        slug: "archive-hospital",
+        upazilaId: area!.id,
+      })
+      .returning()
+    const [source] = await db
+      .insert(schema.informationSources)
+      .values({
+        name: "Synthetic Archive Source",
+        sourceType: "FIELD_VERIFICATION",
+      })
+      .returning()
+    const [test] = await db
+      .insert(schema.medicalTests)
+      .values({
+        name: "Synthetic Archivable Test",
+        slug: "archive-test",
+        category: "other",
+      })
+      .returning()
+    const input = {
+      facilityId: facility!.id,
+      testId: test!.id,
+      sourceId: source!.id,
+      priceBdt: "50",
+    }
+    const created = await upsertAdminTestPrice(db, moderator, input)
+    await expect(
+      archiveAdminCatalogItem(db, moderator, "medical_test", test!.id),
+    ).rejects.toMatchObject({ statusCode: 409 })
+    await archiveAdminTestPrice(db, moderator, created.id)
+    const archived = await listAdminTestPrices(db, moderator, {
+      page: 1,
+      limit: 10,
+      testId: test!.id,
+    })
+    expect(archived.meta.total).toBe(0)
+    const restored = await upsertAdminTestPrice(db, moderator, {
+      ...input,
+      priceBdt: "60",
+    })
+    expect(restored).toMatchObject({
+      id: created.id,
+      archivedAt: null,
+      priceBdt: "60.00",
+      version: 3,
+    })
+    const history = await db
+      .select()
+      .from(schema.testPriceHistory)
+      .where(eq(schema.testPriceHistory.testPriceId, created.id))
+    expect(history).toContainEqual(
+      expect.objectContaining({
+        previousPriceBdt: "50.00",
+        newPriceBdt: "60.00",
+      }),
+    )
+    await archiveAdminTestPrice(db, moderator, created.id)
+    await expect(
+      archiveAdminCatalogItem(db, moderator, "medical_test", test!.id),
+    ).resolves.toMatchObject({ archived: true })
+  })
+
+  it("archives emergency contacts without exposing them in public reads or accepting stale edits", async () => {
+    const contact = await createAdminEmergencyContact(db, moderator.id, {
+      title: "Synthetic emergency contact",
+      phone: "00000000",
+      category: "synthetic",
+      is247: true,
+    })
+    await expect(
+      updateAdminEmergencyContact(db, contact.id, moderator.id, {
+        expectedVersion: 1,
+        title: "Updated synthetic emergency contact",
+      }),
+    ).resolves.toMatchObject({ version: 2, is247: true })
+    await expect(
+      updateAdminEmergencyContact(db, contact.id, moderator.id, {
+        expectedVersion: 1,
+        title: "Stale title",
+      }),
+    ).rejects.toMatchObject({ statusCode: 409 })
+    await archiveAdminEmergencyContact(db, contact.id, moderator.id)
+    await expect(
+      listEmergencyContacts(db, { category: "synthetic" }),
+    ).resolves.toEqual([])
+  })
+
+  it("enforces the community write budget across independent PostgreSQL connections", async () => {
+    for (let index = 0; index < 29; index++)
+      await expect(consumeCommunityWrite(db, authorId)).resolves.toBe(true)
+    const grants = await Promise.all([
+      consumeCommunityWrite(db, authorId),
+      consumeCommunityWrite(concurrentDb, authorId),
+    ])
+    expect(grants.filter(Boolean)).toHaveLength(1)
+    await expect(consumeCommunityWrite(db, authorId)).resolves.toBe(false)
+    await db.execute(
+      sql`update community_write_limits set window_started_at = now() - interval '2 minutes'`,
+    )
+    await expect(consumeCommunityWrite(db, authorId)).resolves.toBe(true)
   })
 
   it("enforces review uniqueness in PostgreSQL and shows feedback only to the owner", async () => {

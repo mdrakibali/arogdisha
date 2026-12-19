@@ -1,4 +1,4 @@
-import type { AdminDashboardSummary, UserRole } from "@arogdisha/contracts"
+import type { AdminDashboardSummary } from "@arogdisha/contracts"
 import { and, desc, eq, isNull, ne, sql } from "drizzle-orm"
 
 import type { Database } from "../../../db"
@@ -10,8 +10,87 @@ import {
   healthcareFacilities,
   medicalTests,
   reviews,
+  roleDelegations,
 } from "../../../db/schema"
-import { hasPermission } from "../../../middleware/authorization"
+import {
+  activeDelegationFor,
+  hasPermission,
+} from "../../../middleware/authorization"
+
+import type { AuthUser } from "../../../types/env"
+import { ApiError } from "../../../utils/apiError"
+import {
+  assertModerator,
+  contributionScope,
+  reviewScope,
+} from "../moderation/moderation-scope"
+import { listVerificationQueue } from "../verification/verification-queue.service"
+
+const unavailableCounts = {
+  doctors: 0,
+  publishedDoctors: 0,
+  facilities: 0,
+  publishedClinics: 0,
+  bloodBanks: 0,
+  pharmacies: 0,
+  ambulances: 0,
+  medicalTests: 0,
+  pendingReviews: 0,
+  pendingContributions: 0,
+  verifiedFacilities: 0,
+  unverifiedFacilities: 0,
+}
+
+async function getScopedDashboard(
+  db: Database,
+  actor: AuthUser,
+): Promise<AdminDashboardSummary> {
+  if (actor.role === "VERIFIER") {
+    const [grant] = await db
+      .select({ id: roleDelegations.id })
+      .from(roleDelegations)
+      .where(activeDelegationFor(actor.id, "VERIFIER"))
+      .limit(1)
+    if (!grant) throw ApiError.forbidden()
+    const { meta } = await listVerificationQueue(db, actor, {
+      page: 1,
+      limit: 1,
+    })
+    return {
+      scope: "VERIFICATION",
+      pendingVerification: meta.total,
+      counts: unavailableCounts,
+      recentAuditEvents: [],
+    }
+  }
+
+  await assertModerator(db, actor)
+  const pendingReviews = await countWhere(
+    db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(reviews)
+      .where(
+        and(
+          eq(reviews.status, "PENDING"),
+          isNull(reviews.deletedAt),
+          reviewScope(db, actor),
+        ),
+      ),
+  )
+  const pendingContributions = await countWhere(
+    db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(contributions)
+      .where(
+        and(eq(contributions.status, "PENDING"), contributionScope(db, actor)),
+      ),
+  )
+  return {
+    scope: "MODERATION",
+    counts: { ...unavailableCounts, pendingReviews, pendingContributions },
+    recentAuditEvents: [],
+  }
+}
 
 async function countWhere(
   query: Promise<Array<{ count: number }>>,
@@ -22,9 +101,11 @@ async function countWhere(
 
 export async function getAdminDashboardSummary(
   db: Database,
-  actorRole: UserRole,
+  actor: AuthUser,
 ): Promise<AdminDashboardSummary> {
-  const canReadAudit = hasPermission(actorRole, "audit:read")
+  if (actor.role !== "ADMIN" && actor.role !== "MODERATOR")
+    return getScopedDashboard(db, actor)
+  const canReadAudit = hasPermission(actor.role, "audit:read")
 
   const [
     doctorsCount,
@@ -153,6 +234,7 @@ export async function getAdminDashboardSummary(
   ])
 
   return {
+    scope: "GLOBAL",
     counts: {
       doctors: doctorsCount,
       publishedDoctors: publishedDoctorsCount,

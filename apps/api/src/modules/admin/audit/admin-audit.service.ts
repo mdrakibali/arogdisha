@@ -1,8 +1,14 @@
-import type { AdminAuditEventItem } from "@arogdisha/contracts"
-import { and, desc, eq, sql, type SQL } from "drizzle-orm"
+import type {
+  AdminAuditEventItem,
+  AdminAuditEventsQuerySchema,
+} from "@arogdisha/contracts"
+import { and, desc, eq, gte, ilike, lt, or, sql, type SQL } from "drizzle-orm"
+
+import type { z } from "zod"
 
 import type { Database } from "../../../db"
-import { auditEvents } from "../../../db/schema"
+import { auditEvents, users } from "../../../db/schema"
+import { containsPattern } from "../../../utils/like"
 import {
   buildPaginationMeta,
   getPaginationParams,
@@ -10,14 +16,7 @@ import {
 
 export async function listAdminAuditEvents(
   db: Database,
-  query: {
-    actorUserId?: string
-    action?: string
-    entityType?: string
-    entityId?: string
-    page?: number
-    limit?: number
-  },
+  query: Partial<z.output<typeof AdminAuditEventsQuerySchema>>,
 ) {
   const { page, limit, offset } = getPaginationParams(query)
   const conditions: SQL[] = []
@@ -35,16 +34,39 @@ export async function listAdminAuditEvents(
     conditions.push(eq(auditEvents.entityId, query.entityId))
   }
 
+  if (query.from)
+    conditions.push(gte(auditEvents.createdAt, new Date(query.from)))
+  if (query.to) conditions.push(lt(auditEvents.createdAt, new Date(query.to)))
+  const pattern = containsPattern(query.q)
+  const search =
+    pattern &&
+    or(
+      ilike(auditEvents.action, pattern),
+      ilike(auditEvents.entityType, pattern),
+      ilike(users.name, pattern),
+    )
+  if (search) conditions.push(search)
+
   const whereClause = conditions.length > 0 ? and(...conditions) : undefined
 
   const [countRow] = await db
     .select({ count: sql<number>`cast(count(*) as int)` })
     .from(auditEvents)
+    .leftJoin(users, eq(users.id, auditEvents.actorUserId))
     .where(whereClause)
 
   const rows = await db
-    .select()
+    .select({
+      id: auditEvents.id,
+      actorUserId: auditEvents.actorUserId,
+      actorName: users.name,
+      action: auditEvents.action,
+      entityType: auditEvents.entityType,
+      entityId: auditEvents.entityId,
+      createdAt: auditEvents.createdAt,
+    })
     .from(auditEvents)
+    .leftJoin(users, eq(users.id, auditEvents.actorUserId))
     .where(whereClause)
     .orderBy(desc(auditEvents.createdAt), desc(auditEvents.id))
     .limit(limit)
@@ -53,6 +75,7 @@ export async function listAdminAuditEvents(
   const items: AdminAuditEventItem[] = rows.map((row) => ({
     id: row.id,
     actorUserId: row.actorUserId ?? null,
+    actorName: row.actorName ?? null,
     action: row.action,
     entityType: row.entityType,
     entityId: row.entityId ?? null,

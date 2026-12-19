@@ -41,7 +41,10 @@ const createChamberRoute = createRoute({
     },
   },
   responses: {
-    201: createApiResponseSchema(AdminChamberMutationSchema, "চেম্বার তৈরি হয়েছে"),
+    201: createApiResponseSchema(
+      AdminChamberMutationSchema,
+      "চেম্বার তৈরি হয়েছে",
+    ),
   },
 })
 

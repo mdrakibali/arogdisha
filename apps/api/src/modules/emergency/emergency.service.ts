@@ -1,5 +1,5 @@
 import type { EmergencyContactItem } from "@arogdisha/contracts"
-import { and, asc, desc, eq, isNull, type SQL } from "drizzle-orm"
+import { and, asc, desc, eq, isNull, type SQL, not } from "drizzle-orm"
 
 import type { Database } from "../../db"
 import {
@@ -17,7 +17,10 @@ export async function listEmergencyContacts(
     limit?: number
   },
 ): Promise<EmergencyContactItem[]> {
-  const conditions: SQL[] = [isNull(emergencyContacts.deletedAt)]
+  const conditions: SQL[] = [
+    isNull(emergencyContacts.deletedAt),
+    not(emergencyContacts.isSample),
+  ]
 
   if (options?.category) {
     conditions.push(eq(emergencyContacts.category, options.category))

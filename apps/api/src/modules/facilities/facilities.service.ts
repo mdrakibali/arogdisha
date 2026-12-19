@@ -1,4 +1,14 @@
-import { and, asc, eq, ilike, isNull, or, sql, type SQL } from "drizzle-orm"
+import {
+  and,
+  asc,
+  eq,
+  ilike,
+  isNull,
+  or,
+  sql,
+  type SQL,
+  not,
+} from "drizzle-orm"
 
 import type { Database } from "../../db"
 import {
@@ -39,6 +49,7 @@ export async function listPublishedFacilities(
   const conditions: SQL[] = [
     eq(healthcareFacilities.facilityType, options.facilityType),
     eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
+    not(healthcareFacilities.isSample),
     isNull(healthcareFacilities.deletedAt),
   ]
 
@@ -120,6 +131,7 @@ export async function getPublishedFacilityBySlugOrId(
 ) {
   const conditions: SQL[] = [
     eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
+    not(healthcareFacilities.isSample),
     isNull(healthcareFacilities.deletedAt),
   ]
 

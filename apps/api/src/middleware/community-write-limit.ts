@@ -8,7 +8,10 @@ import { ApiError } from "../utils/apiError"
 
 const requestsPerMinute = 30
 
-export async function consumeCommunityWrite(db: Pick<Database, "execute">, userId: string) {
+export async function consumeCommunityWrite(
+  db: Pick<Database, "execute">,
+  userId: string,
+) {
   const { rows } = await db.execute<{ requests: number }>(sql`
     insert into ${communityWriteLimits} (user_id, window_started_at, requests)
       values (${userId}, statement_timestamp(), 1)
@@ -30,13 +33,15 @@ export async function consumeCommunityWrite(db: Pick<Database, "execute">, userI
   return rows.length === 1
 }
 
-export const limitCommunityWrites = createMiddleware<AppContext>(async (c, next) => {
-  const user = c.get("user")
-  const db = c.get("db")
-  if (!user || !db) throw ApiError.unauthorized()
-  if (!(await consumeCommunityWrite(db, user.id))) {
-    c.header("Retry-After", "60")
-    throw ApiError.tooManyRequests()
-  }
-  await next()
-})
+export const limitCommunityWrites = createMiddleware<AppContext>(
+  async (c, next) => {
+    const user = c.get("user")
+    const db = c.get("db")
+    if (!user || !db) throw ApiError.unauthorized()
+    if (!(await consumeCommunityWrite(db, user.id))) {
+      c.header("Retry-After", "60")
+      throw ApiError.tooManyRequests()
+    }
+    await next()
+  },
+)

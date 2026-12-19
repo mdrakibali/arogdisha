@@ -1,4 +1,4 @@
-import { and, eq, sql } from "drizzle-orm"
+import { and, eq, isNull, sql } from "drizzle-orm"
 
 import type { Database } from "../../db"
 import { auditEvents, testPriceHistory, testPrices } from "../../db/schema"
@@ -14,6 +14,7 @@ export async function updateTestPriceWithHistory(
     unit?: string | null
     sourceId: string
     actorUserId: string
+    restoreArchived?: boolean
   },
 ) {
   if (input.newPriceBdt != null && Number(input.newPriceBdt) < 0) {
@@ -30,7 +31,12 @@ export async function updateTestPriceWithHistory(
       version: testPrices.version,
     })
     .from(testPrices)
-    .where(eq(testPrices.id, input.testPriceId))
+    .where(
+      and(
+        eq(testPrices.id, input.testPriceId),
+        input.restoreArchived ? undefined : isNull(testPrices.archivedAt),
+      ),
+    )
     .limit(1)
 
   if (!current) {
@@ -51,6 +57,7 @@ export async function updateTestPriceWithHistory(
     (newPrice === null ? null : Number(newPrice)) !==
     (current.priceBdt === null ? null : Number(current.priceBdt))
   const changedEvidence =
+    input.restoreArchived ||
     changedPrice ||
     method !== current.method ||
     unit !== current.unit ||
@@ -60,6 +67,7 @@ export async function updateTestPriceWithHistory(
     .update(testPrices)
     .set({
       priceBdt: newPrice,
+      archivedAt: input.restoreArchived ? null : undefined,
       method,
       unit,
       sourceId: input.sourceId,
@@ -73,6 +81,7 @@ export async function updateTestPriceWithHistory(
       and(
         eq(testPrices.id, input.testPriceId),
         eq(testPrices.version, input.expectedVersion),
+        input.restoreArchived ? undefined : isNull(testPrices.archivedAt),
       ),
     )
     .returning()

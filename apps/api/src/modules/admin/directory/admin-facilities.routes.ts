@@ -1,4 +1,7 @@
-import { AdminFacilityMutationSchema, AdminAmbulanceMutationSchema } from "@arogdisha/contracts"
+import {
+  AdminFacilityMutationSchema,
+  AdminAmbulanceMutationSchema,
+} from "@arogdisha/contracts"
 import {
   AdminAmbulanceInputSchema,
   AdminEmergencyContactInputSchema,
@@ -69,7 +72,10 @@ const createFacilityRoute = createRoute({
     },
   },
   responses: {
-    201: createApiResponseSchema(AdminFacilityMutationSchema, "প্রতিষ্ঠান তৈরি হয়েছে"),
+    201: createApiResponseSchema(
+      AdminFacilityMutationSchema,
+      "প্রতিষ্ঠান তৈরি হয়েছে",
+    ),
   },
 })
 
@@ -88,7 +94,10 @@ const updateFacilityRoute = createRoute({
     },
   },
   responses: {
-    200: createApiResponseSchema(AdminFacilityMutationSchema, "প্রতিষ্ঠান হালনাগাদ হয়েছে"),
+    200: createApiResponseSchema(
+      AdminFacilityMutationSchema,
+      "প্রতিষ্ঠান হালনাগাদ হয়েছে",
+    ),
     404: createErrorResponseSchema("প্রতিষ্ঠান খুঁজে পাওয়া যায়নি।"),
   },
 })
@@ -124,7 +133,10 @@ const createAmbulanceRoute = createRoute({
     },
   },
   responses: {
-    201: createApiResponseSchema(AdminAmbulanceMutationSchema, "অ্যাম্বুলেন্স যুক্ত হয়েছে"),
+    201: createApiResponseSchema(
+      AdminAmbulanceMutationSchema,
+      "অ্যাম্বুলেন্স যুক্ত হয়েছে",
+    ),
   },
 })
 
@@ -144,7 +156,10 @@ const createEmergencyRoute = createRoute({
     },
   },
   responses: {
-    201: createApiResponseSchema(AdminEmergencyContactItemSchema, "জরুরি যোগাযোগ যুক্ত হয়েছে"),
+    201: createApiResponseSchema(
+      AdminEmergencyContactItemSchema,
+      "জরুরি যোগাযোগ যুক্ত হয়েছে",
+    ),
   },
 })
 

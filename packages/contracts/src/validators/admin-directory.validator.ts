@@ -37,6 +37,7 @@ export const AdminDoctorInputSchema = z
     degrees: z.string().trim().min(2).max(200),
     bmdcRegistration: z.string().trim().max(60).nullable().optional(),
     workplace: z.string().trim().max(200).nullable().optional(),
+    sourceId: z.uuid().nullable().optional(),
     specialtyIds: specialtyIdsSchema.default([]),
     publicationStatus: PublicationStatusSchema.default("DRAFT"),
     photoFileId: z.uuid().nullable().optional(),
@@ -68,6 +69,28 @@ export const AdminChamberSlotInputSchema = z
       endTimeDhaka.padEnd(8, ":00") > startTimeDhaka.padEnd(8, ":00"),
     { path: ["endTimeDhaka"], message: "শেষ সময় শুরুর সময়ের পরে হতে হবে।" },
   )
+
+export function findOverlappingChamberSlotDay(
+  slots: readonly {
+    weekday: string
+    startTimeDhaka: string
+    endTimeDhaka: string
+    isActive?: boolean
+  }[],
+) {
+  const byDay = new Map<string, { start: string; end: string }[]>()
+  for (const slot of slots) {
+    if (slot.isActive === false) continue
+    const start = slot.startTimeDhaka.padEnd(8, ":00")
+    const end = slot.endTimeDhaka.padEnd(8, ":00")
+    const existing = byDay.get(slot.weekday) ?? []
+    if (existing.some((other) => start < other.end && other.start < end))
+      return slot.weekday
+    existing.push({ start, end })
+    byDay.set(slot.weekday, existing)
+  }
+  return undefined
+}
 
 export const AdminChamberInputSchema = z
   .object({

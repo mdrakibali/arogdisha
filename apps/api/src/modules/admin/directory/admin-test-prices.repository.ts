@@ -23,7 +23,7 @@ import {
   buildPaginationMeta,
   getPaginationParams,
 } from "../../../utils/paginate"
-import { normalizeSearchQuery } from "../../../utils/query"
+import { containsPattern } from "../../../utils/like"
 import type { DirectoryActor } from "./directory-scope"
 
 function priceScope(db: Database, actor: DirectoryActor) {
@@ -110,31 +110,35 @@ export async function listAdminTestPrices(
     facilityId?: string
     upazila?: string
     q?: string
+    verificationStatus?: typeof testPrices.$inferSelect.verificationStatus
   },
 ) {
   const { page, limit, offset } = getPaginationParams(query)
-  const search = normalizeSearchQuery(query.q)
+  const pattern = containsPattern(query.q)
   const condition = and(
     isNull(healthcareFacilities.deletedAt),
     priceScope(db, actor),
+    isNull(testPrices.archivedAt),
+    query.verificationStatus
+      ? eq(testPrices.verificationStatus, query.verificationStatus)
+      : undefined,
     query.testId ? eq(testPrices.testId, query.testId) : undefined,
     query.facilityId ? eq(testPrices.facilityId, query.facilityId) : undefined,
     query.upazila ? eq(upazilas.slug, query.upazila) : undefined,
-    search
+    pattern
       ? or(
-          ilike(medicalTests.name, `%${search}%`),
-          ilike(healthcareFacilities.name, `%${search}%`),
+          ilike(medicalTests.name, pattern),
+          ilike(healthcareFacilities.name, pattern),
         )
       : undefined,
   )
-  const [items, count] = await Promise.all([
-    selectPrices(db, condition)
-      .orderBy(desc(testPrices.updatedAt), asc(testPrices.id))
-      .limit(limit)
-      .offset(offset),
-    db.$count(selectPrices(db, condition).as("visible_test_prices")),
-  ])
-
+  const items = await selectPrices(db, condition)
+    .orderBy(desc(testPrices.updatedAt), asc(testPrices.id))
+    .limit(limit)
+    .offset(offset)
+  const count = await db.$count(
+    selectPrices(db, condition).as("visible_test_prices"),
+  )
   return {
     items: items.map(toAdminTestPriceItem),
     meta: buildPaginationMeta(count, page, limit),

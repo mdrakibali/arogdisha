@@ -4,7 +4,7 @@ import type {
   AdminSpecialtyInput,
 } from "@arogdisha/contracts"
 import { generateSlug } from "@arogdisha/utils"
-import { and, asc, eq, isNull, sql } from "drizzle-orm"
+import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm"
 
 import type { Database } from "../../../db"
 import {
@@ -14,7 +14,22 @@ import {
   specialties,
 } from "../../../db/schema"
 import { ApiError } from "../../../utils/apiError"
+import { assertSourceExists } from "./admin-directory-guards"
 import { toAdminRecord } from "./admin-response"
+
+export async function assertActiveSpecialties(
+  db: Pick<Database, "select">,
+  ids: string[],
+) {
+  if (!ids.length) return
+  const rows = await db
+    .select({ id: specialties.id })
+    .from(specialties)
+    .where(and(inArray(specialties.id, ids), isNull(specialties.archivedAt)))
+    .for("share")
+  if (rows.length !== ids.length)
+    throw ApiError.badRequest("অবৈধ বা পুনরাবৃত্ত বিশেষজ্ঞতা।")
+}
 
 export async function createAdminDoctor(
   db: Pick<Database, "transaction">,
@@ -22,6 +37,8 @@ export async function createAdminDoctor(
   input: AdminDoctorInput,
 ) {
   return db.transaction(async (tx) => {
+    await assertSourceExists(tx, input.sourceId)
+    await assertActiveSpecialties(tx, input.specialtyIds)
     const [created] = await tx
       .insert(doctors)
       .values({
@@ -30,6 +47,7 @@ export async function createAdminDoctor(
         degrees: input.degrees,
         bmdcRegistration: input.bmdcRegistration ?? null,
         workplace: input.workplace ?? null,
+        sourceId: input.sourceId ?? null,
         publicationStatus: input.publicationStatus,
         photoFileId: input.photoFileId ?? null,
         imageAlt: input.imageAlt ?? null,
@@ -74,6 +92,10 @@ export async function updateAdminDoctor(
       .for("update")
     if (!existing) throw ApiError.notFound("ডাক্তারের তথ্য খুঁজে পাওয়া যায়নি।")
 
+    await assertSourceExists(tx, input.sourceId)
+    if (input.specialtyIds)
+      await assertActiveSpecialties(tx, input.specialtyIds)
+
     const [updated] = await tx
       .update(doctors)
       .set({
@@ -85,6 +107,7 @@ export async function updateAdminDoctor(
             : existing.bmdcRegistration,
         workplace:
           input.workplace !== undefined ? input.workplace : existing.workplace,
+        sourceId: input.sourceId,
         publicationStatus:
           input.publicationStatus ?? existing.publicationStatus,
         photoFileId:
@@ -93,6 +116,22 @@ export async function updateAdminDoctor(
             : existing.photoFileId,
         imageAlt:
           input.imageAlt !== undefined ? input.imageAlt : existing.imageAlt,
+        ...(existing.verificationStatus === "VERIFIED" &&
+        ((input.fullName !== undefined &&
+          input.fullName !== existing.fullName) ||
+          (input.degrees !== undefined && input.degrees !== existing.degrees) ||
+          (input.bmdcRegistration !== undefined &&
+            input.bmdcRegistration !== existing.bmdcRegistration) ||
+          (input.workplace !== undefined &&
+            input.workplace !== existing.workplace) ||
+          (input.sourceId !== undefined &&
+            input.sourceId !== existing.sourceId) ||
+          input.specialtyIds !== undefined)
+          ? {
+              verificationStatus: "NEEDS_REVERIFICATION" as const,
+              lastVerifiedAt: null,
+            }
+          : {}),
         version: existing.version + 1,
         updatedAt: new Date(),
       })
@@ -178,10 +217,17 @@ export async function createAdminSpecialty(
       entityId: created?.id ?? null,
     })
 
-    return created
+    if (!created) throw ApiError.internal("বিশেষজ্ঞতা তৈরি করা যায়নি।")
+    const { archivedAt: _, ...item } = created
+    return item
   })
 }
 
 export async function listAdminSpecialties(db: Database) {
-  return db.select().from(specialties).orderBy(asc(specialties.name))
+  const rows = await db
+    .select()
+    .from(specialties)
+    .where(isNull(specialties.archivedAt))
+    .orderBy(asc(specialties.name))
+  return rows.map(({ archivedAt: _, ...item }) => item)
 }

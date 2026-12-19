@@ -183,6 +183,7 @@ export async function seedPhase06SampleFixtures(tx: SeedTx): Promise<void> {
       .insert(doctors)
       .values({
         slug: "sample-doctor-1",
+        isSample: true,
         fullName: "ডা. নমুনা চিকিৎসক (টেস্ট ফিক্সচার)",
         degrees: "এমবিবিএস, এফসিপিএস (মেডিসিন)",
         workplace: "ঠাকুরগাঁও ২৫০ শয্যাবিশিষ্ট জেনারেল হাসপাতাল (নমুনা)",

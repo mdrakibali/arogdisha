@@ -12,6 +12,7 @@ import {
   locations,
   upazilas,
 } from "../../../db/schema"
+import { assertSourceExists } from "./admin-directory-guards"
 import { resolveFacilityLocation } from "./facility-location.service"
 import { ApiError } from "../../../utils/apiError"
 import { toAdminRecord } from "./admin-response"
@@ -123,6 +124,7 @@ export async function updateAdminFacility(
       .for("update")
     if (!existing) throw ApiError.notFound("প্রতিষ্ঠান খুঁজে পাওয়া যায়নি।")
 
+    await assertSourceExists(tx, input.sourceId)
     let upazilaId = existing.upazilaId
     if (input.upazilaSlug !== undefined) {
       const [upazila] = await tx
@@ -140,10 +142,26 @@ export async function updateAdminFacility(
       upazilaId,
       input,
     )
+    const changes = pickFacilityUpdates(input)
+    const materialChange =
+      upazilaId !== existing.upazilaId ||
+      locationId !== existing.locationId ||
+      Object.entries(changes).some(
+        ([field, value]) =>
+          field !== "publicationStatus" &&
+          value !== undefined &&
+          value !== existing[field as keyof typeof changes],
+      )
     const [updated] = await tx
       .update(healthcareFacilities)
       .set({
-        ...pickFacilityUpdates(input),
+        ...changes,
+        ...(materialChange && existing.verificationStatus === "VERIFIED"
+          ? {
+              verificationStatus: "NEEDS_REVERIFICATION" as const,
+              lastVerifiedAt: null,
+            }
+          : {}),
         upazilaId,
         locationId,
         version: sql`${healthcareFacilities.version} + 1`,

@@ -9,6 +9,7 @@ import {
   or,
   sql,
   type SQL,
+  not,
 } from "drizzle-orm"
 
 import type { Database } from "../../db"
@@ -39,7 +40,7 @@ export async function listMedicalTests(
   const { page, limit, offset } = getPaginationParams(query)
   const search = normalizeSearchQuery(query.q)
 
-  const conditions: SQL[] = []
+  const conditions: SQL[] = [isNull(medicalTests.archivedAt)]
   if (query.category) {
     conditions.push(eq(medicalTests.category, query.category))
   }
@@ -66,8 +67,10 @@ export async function listMedicalTests(
           .where(
             and(
               eq(testPrices.testId, medicalTests.id),
+              isNull(testPrices.archivedAt),
               eq(upazilas.slug, query.upazila),
               eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
+              not(healthcareFacilities.isSample),
               isNull(healthcareFacilities.deletedAt),
             ),
           ),
@@ -112,7 +115,7 @@ export async function getMedicalTestBySlug(db: Database, slug: string) {
       shortName: medicalTests.shortName,
     })
     .from(medicalTests)
-    .where(eq(medicalTests.slug, slug))
+    .where(and(eq(medicalTests.slug, slug), isNull(medicalTests.archivedAt)))
     .limit(1)
 
   if (!test) {
@@ -130,7 +133,9 @@ export async function listTestPricesByTestId(
 
   const conditions: SQL[] = [
     eq(testPrices.testId, testId),
+    isNull(testPrices.archivedAt),
     eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
+    not(healthcareFacilities.isSample),
     isNull(healthcareFacilities.deletedAt),
   ]
 

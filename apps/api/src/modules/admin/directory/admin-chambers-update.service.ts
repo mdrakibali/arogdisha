@@ -96,6 +96,9 @@ export async function updateAdminChamber(
       address: input.address,
     })
     const materialChange =
+      input.chamberName !== undefined ||
+      input.sourceId !== undefined ||
+      input.isActive !== undefined ||
       input.serialPhone !== undefined ||
       input.visitFeeBdt !== undefined ||
       input.facilityId !== undefined ||
@@ -117,7 +120,12 @@ export async function updateAdminChamber(
         sourceId: input.sourceId,
         // BR-003/BR-004: a changed fee, phone, place or schedule invalidates
         // the previous verification timestamp until it is verified again.
-        ...(materialChange ? { lastVerifiedAt: null, verificationStatus: "NEEDS_REVERIFICATION" as const } : {}),
+        ...(materialChange
+          ? {
+              lastVerifiedAt: null,
+              verificationStatus: "NEEDS_REVERIFICATION" as const,
+            }
+          : {}),
         version: sql`${doctorChambers.version} + 1`,
         updatedAt: new Date(),
       })

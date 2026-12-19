@@ -2,6 +2,7 @@ import {
   AdminSourceInputSchema,
   AdminSourceItemSchema,
   AdminVerificationInputSchema,
+  AdminVerificationHistoryItemSchema,
   AdminVerificationQueueItemSchema,
   AdminVerificationQueueQuerySchema,
   AdminVerificationResultSchema,
@@ -24,7 +25,10 @@ import {
   executeVerificationDecision,
   listInformationSources,
 } from "./admin-verification.service"
-import { listVerificationQueue } from "./verification-queue.service"
+import {
+  listVerificationHistory,
+  listVerificationQueue,
+} from "./verification-queue.service"
 
 const adminVerificationRouter = new OpenAPIHono<AppContext>({ defaultHook })
 
@@ -158,6 +162,44 @@ adminVerificationRouter.openapi(
       message: "যাচাইয়ের তালিকা",
       data: items,
       meta,
+    })
+  }),
+)
+
+const verificationHistoryRoute = createRoute({
+  method: "get",
+  path: "/verification/{entityType}/{id}/history",
+  operationId: "listAdminVerificationHistory",
+  security: sessionSecurity,
+  tags: ["Admin Verification"],
+  middleware: [requirePermission("verification:execute")] as const,
+  request: {
+    params: z.object({
+      entityType: AdminVerificationInputSchema.shape.entityType,
+      id: z.uuid(),
+    }),
+  },
+  responses: {
+    200: createApiResponseSchema(
+      z.array(AdminVerificationHistoryItemSchema),
+      "যাচাইয়ের ইতিহাস",
+    ),
+  },
+})
+adminVerificationRouter.openapi(
+  verificationHistoryRoute,
+  catchAsyncWithDb<typeof verificationHistoryRoute>(async (c) => {
+    const { entityType, id } = c.req.valid("param")
+    const data = await listVerificationHistory(
+      c.get("db")!,
+      c.get("user")!,
+      entityType,
+      id,
+    )
+    return sendResponse(c, {
+      statusCode: 200,
+      message: "যাচাইয়ের ইতিহাস",
+      data,
     })
   }),
 )

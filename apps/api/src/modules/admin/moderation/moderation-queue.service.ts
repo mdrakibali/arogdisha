@@ -1,5 +1,9 @@
-import type { ContributionStatus, ReviewStatus } from "@arogdisha/contracts"
-import { and, asc, desc, eq, isNull, sql } from "drizzle-orm"
+import {
+  ThakurgaonUpazilaSlugSchema,
+  type AdminContributionQueueQuerySchema,
+  type AdminReviewQueueQuerySchema,
+} from "@arogdisha/contracts"
+import { and, asc, desc, eq, ilike, isNull, or, sql } from "drizzle-orm"
 import { z } from "zod"
 
 import type { Database } from "../../../db"
@@ -10,6 +14,11 @@ import {
   users,
 } from "../../../db/schema"
 import type { AuthUser } from "../../../types/env"
+import { containsPattern } from "../../../utils/like"
+import {
+  contributionTargetFields,
+  reviewTargetFields,
+} from "./moderation-queue-targets"
 import { ApiError } from "../../../utils/apiError"
 import {
   buildPaginationMeta,
@@ -23,17 +32,22 @@ import {
   reviewScope,
 } from "./moderation-scope"
 
-type QueueQuery<Status> = { status?: Status; page: number; limit: number }
-
 export async function listReviews(
   db: Database,
   actor: AuthUser,
-  query: QueueQuery<ReviewStatus>,
+  query: z.output<typeof AdminReviewQueueQuerySchema>,
 ) {
   await assertModerator(db, actor)
   const { page, limit, offset } = getPaginationParams(query)
+  const target = reviewTargetFields(db)
+  const pattern = containsPattern(query.q)
   const where = and(
     isNull(reviews.deletedAt),
+    query.targetType ? eq(reviews.targetType, query.targetType) : undefined,
+    query.upazila ? eq(target.upazila, query.upazila) : undefined,
+    pattern
+      ? or(ilike(target.targetName, pattern), ilike(reviews.comment, pattern))
+      : undefined,
     query.status ? eq(reviews.status, query.status) : undefined,
     reviewScope(db, actor),
   )
@@ -55,11 +69,21 @@ export async function listReviews(
 export async function listContributions(
   db: Database,
   actor: AuthUser,
-  query: QueueQuery<ContributionStatus>,
+  query: z.output<typeof AdminContributionQueueQuerySchema>,
 ) {
   await assertModerator(db, actor)
   const { page, limit, offset } = getPaginationParams(query)
+  const target = contributionTargetFields(db)
+  const pattern = containsPattern(query.q)
   const where = and(
+    query.category ? eq(contributions.category, query.category) : undefined,
+    query.upazila ? eq(target.upazila, query.upazila) : undefined,
+    pattern
+      ? or(
+          ilike(target.targetName, pattern),
+          ilike(contributions.sourceNote, pattern),
+        )
+      : undefined,
     query.status ? eq(contributions.status, query.status) : undefined,
     contributionScope(db, actor),
   )
@@ -107,7 +131,7 @@ export async function getModerationContribution(
 
 function reviewQuery(db: Database) {
   return db
-    .select({ row: reviews, authorName: users.name })
+    .select({ row: reviews, authorName: users.name, ...reviewTargetFields(db) })
     .from(reviews)
     .innerJoin(users, eq(reviews.authorUserId, users.id))
 }
@@ -119,6 +143,7 @@ function contributionQuery(db: Database) {
       submittedByName: users.name,
       proposedPayload: stagedRevisions.proposedPayload,
       baseVersion: stagedRevisions.baseVersion,
+      ...contributionTargetFields(db),
     })
     .from(contributions)
     .innerJoin(users, eq(contributions.submittedByUserId, users.id))
@@ -131,10 +156,16 @@ function contributionQuery(db: Database) {
 function reviewDto({
   row,
   authorName,
+  targetName,
+  targetSlug,
+  upazila,
 }: Awaited<ReturnType<typeof reviewQuery>>[number]) {
   return {
     ...toMyReviewItem(row),
     authorName,
+    targetName: targetName ?? null,
+    targetSlug: targetSlug ?? null,
+    upazila: parseArea(upazila),
     redactedComment: row.redactedComment,
   }
 }
@@ -144,12 +175,20 @@ function contributionDto({
   proposedPayload,
   submittedByName,
   baseVersion,
+  targetName,
+  upazila,
 }: Awaited<ReturnType<typeof contributionQuery>>[number]) {
   return {
     ...toContributionSummary(row),
     submittedByName,
+    targetName: targetName ?? null,
+    upazila: parseArea(upazila),
     proposedPayload:
       z.record(z.string(), z.unknown()).safeParse(proposedPayload).data ?? null,
     baseVersion,
   }
+}
+
+function parseArea(value: string | null) {
+  return ThakurgaonUpazilaSlugSchema.safeParse(value).data ?? null
 }

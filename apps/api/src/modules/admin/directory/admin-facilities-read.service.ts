@@ -142,7 +142,7 @@ export async function listAdminFacilities(
 
 /** Admin detail read: includes DRAFT/ARCHIVED-status facilities that are not soft-deleted. */
 export async function getAdminFacility(
-  db: Database,
+  db: Pick<Database, "select">,
   facilityId: string,
 ): Promise<AdminFacilityDetail> {
   const [row] = await db

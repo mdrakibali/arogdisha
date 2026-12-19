@@ -82,3 +82,42 @@ describe("admin governance client", () => {
     )
   })
 })
+
+it("uses the scoped verification history and directory lookup contracts", async () => {
+  const history = [
+    {
+      id: delegation.id,
+      verificationStatus: "VERIFIED",
+      reason: "Synthetic verification reason",
+      createdAt: delegation.createdAt,
+    },
+  ]
+  const item = {
+    id: delegation.id,
+    name: "Synthetic Clinic",
+    upazila: "sadar",
+    facilityType: "clinic_diagnostic",
+  }
+  const fetcher = vi
+    .fn()
+    .mockResolvedValueOnce(envelope(history))
+    .mockResolvedValueOnce(envelope([item]))
+  const admin = createAdminClient({ baseUrl, fetcher })
+
+  await expect(
+    admin.getVerificationHistory("doctor_chamber", delegation.id),
+  ).resolves.toMatchObject({ data: history })
+  await expect(
+    admin.lookupPriceFacilities({ q: "Synthetic Clinic", upazila: "sadar" }),
+  ).resolves.toMatchObject({ data: [item] })
+  expect(fetcher).toHaveBeenNthCalledWith(
+    1,
+    `${baseUrl}/api/v1/admin/verification/doctor_chamber/${delegation.id}/history`,
+    expect.objectContaining({ method: "GET" }),
+  )
+  expect(fetcher).toHaveBeenNthCalledWith(
+    2,
+    `${baseUrl}/api/v1/admin/lookups/facilities?q=Synthetic+Clinic&upazila=sadar`,
+    expect.objectContaining({ method: "GET" }),
+  )
+})

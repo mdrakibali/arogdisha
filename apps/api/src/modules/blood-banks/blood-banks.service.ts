@@ -1,5 +1,5 @@
 import type { BloodBankServiceFeeItem } from "@arogdisha/contracts"
-import { and, asc, eq, isNull } from "drizzle-orm"
+import { and, asc, eq, isNull, not } from "drizzle-orm"
 
 import type { Database } from "../../db"
 import {
@@ -25,6 +25,7 @@ export async function assertPublishedBloodBankExists(
         eq(healthcareFacilities.id, facilityId),
         eq(healthcareFacilities.facilityType, "blood_bank"),
         eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
+        not(healthcareFacilities.isSample),
         isNull(healthcareFacilities.deletedAt),
       ),
     )
