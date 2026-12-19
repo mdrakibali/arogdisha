@@ -3,7 +3,7 @@ import Link from "next/link"
 import { MapPin } from "lucide-react"
 
 import type { ClinicDirectoryItem } from "@/types/clinic.type"
-import { buildGoogleMapsDirectionsUrl } from "@/lib/maps"
+import { buildGoogleMapsDirectionsUrl } from "@arogdisha/utils"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
 

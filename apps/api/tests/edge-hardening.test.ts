@@ -6,9 +6,18 @@ import { errorHandler } from "../src/middleware/errorHandler.middleware"
 import {
   cachePublicCatalog,
   invalidatePublicCatalog,
-  publicCacheKey,
+  invalidationGroups,
 } from "../src/middleware/public-cache"
-import { rateLimit } from "../src/middleware/rate-limit"
+import {
+  cacheEntryKey,
+  publicCachePolicy,
+} from "../src/middleware/public-cache-keys"
+import {
+  limitAdmin,
+  limitPublicReads,
+  rateLimit,
+} from "../src/middleware/rate-limit"
+import { limitCommunityWrites } from "../src/middleware/community-write-limit"
 import { verifyTurnstile } from "../src/middleware/turnstile.middleware"
 import { listHospitalFees } from "../src/modules/hospital/hospital.service"
 import type { AppContext, AuthUser } from "../src/types/env"
@@ -90,6 +99,40 @@ describe("edge rate limits", () => {
       )
     }
   })
+
+  it("requires an authenticated account for user-only Admin limits", async () => {
+    const protectedApp = new Hono<AppContext>()
+    protectedApp.onError(errorHandler)
+    protectedApp.use("*", limitAdmin)
+    protectedApp.get("/api/v1/admin/dashboard", (c) => c.text("unexpected"))
+    const response = await protectedApp.request(
+      "/api/v1/admin/dashboard",
+      undefined,
+      {
+        LIMIT_ADMIN_READ: {
+          limit: vi.fn().mockResolvedValue({ success: true }),
+        },
+      },
+    )
+    expect(response.status).toBe(401)
+  })
+
+  it("leaves mobile authentication reads on their dedicated limiter", async () => {
+    const limit = vi
+      .fn<RateLimit["limit"]>()
+      .mockResolvedValue({ success: false })
+    const router = new Hono<AppContext>()
+    router.onError(errorHandler)
+    router.use("*", limitPublicReads)
+    router.get("/api/v1/mobile-auth/authorize", (c) => c.text("mobile"))
+    const response = await router.request(
+      "/api/v1/mobile-auth/authorize",
+      undefined,
+      { LIMIT_DIRECTORY: { limit } },
+    )
+    expect(response.status).toBe(200)
+    expect(limit).not.toHaveBeenCalled()
+  })
 })
 
 describe("bounded public catalog caching", () => {
@@ -129,9 +172,12 @@ describe("bounded public catalog caching", () => {
   }
 
   it("canonicalizes validated filters, separates variants and bounds keys", () => {
-    const key = (query: string) =>
-      publicCacheKey(new URL(`https://api.example.test/api/v1/tests?${query}`))
-        ?.key
+    const key = (query: string) => {
+      const policy = publicCachePolicy(
+        new URL(`https://api.example.test/api/v1/tests?${query}`),
+      )
+      return policy ? cacheEntryKey(policy, "0") : undefined
+    }
     expect(key("category=blood&page=2")).toBe(
       key("page=02&category=blood&sort=name&limit=20"),
     )
@@ -146,17 +192,27 @@ describe("bounded public catalog caching", () => {
     ])
       expect(key(query)).toBeUndefined()
     expect(
-      publicCacheKey(
+      publicCachePolicy(
         new URL("https://api.example.test/api/v1/doctors?day=SATURDAY"),
       ),
     ).toBeUndefined()
     expect(
-      publicCacheKey(
+      publicCachePolicy(
         new URL("https://api.example.test/api/v1/emergency/contacts"),
       ),
     ).toBeUndefined()
     expect(
-      publicCacheKey(new URL("https://api.example.test/api/v1/hospital/fees")),
+      publicCachePolicy(
+        new URL("https://api.example.test/api/v1/hospital/fees"),
+      ),
+    ).toBeUndefined()
+    expect(
+      publicCachePolicy(
+        new URL("https://api.example.test/api/v1/doctors/sample-doctor"),
+      ),
+    ).toBeUndefined()
+    expect(
+      publicCachePolicy(new URL("https://api.example.test/api/v1/home")),
     ).toBeUndefined()
   })
 
@@ -165,11 +221,28 @@ describe("bounded public catalog caching", () => {
     const path = "/api/v1/tests?category=blood&page=2"
     expect(await (await request(path)).json()).toEqual({ version: 1 })
     expect(await (await request(path)).json()).toEqual({ version: 1 })
-    const key = publicCacheKey(new URL(`https://api.example.test${path}`))!.key
-    entries.set(key, JSON.stringify({ expiresAt: 0, body: '{"version":1}' }))
+    const policy = publicCachePolicy(
+      new URL(`https://api.example.test${path}`),
+    )!
+    const key = cacheEntryKey(policy, "0")
+    entries.set(
+      key,
+      JSON.stringify({
+        expiresAt: 0,
+        generation: "0",
+        body: '{"version":1}',
+      }),
+    )
     expect(await (await request(path)).json()).toEqual({ version: 2 })
     await request("/api/v1/admin/tests/id", { method: "PATCH" })
-    expect(put).toHaveBeenCalledWith("public-cache:v2:gen:tests", "1")
+    expect(
+      put.mock.calls.some(
+        ([entryKey, value]) =>
+          entryKey === "public-cache:v2:gen:tests" &&
+          typeof value === "string" &&
+          value !== "1",
+      ),
+    ).toBe(true)
     expect(await (await request(path)).json()).toEqual({ version: 3 })
   })
 
@@ -190,6 +263,139 @@ describe("bounded public catalog caching", () => {
       version: 3,
     })
     expect(put).not.toHaveBeenCalled()
+  })
+
+  it("maps mutations to the cache groups those writes actually change", () => {
+    expect(invalidationGroups("/api/v1/reviews")).toEqual(["ratings"])
+    expect(invalidationGroups("/api/v1/admin/reviews/id/approve")).toEqual([
+      "ratings",
+    ])
+    expect(invalidationGroups("/api/v1/contributions")).toEqual([])
+    expect(invalidationGroups("/api/v1/admin/specialties/id")).toEqual([
+      "specialties",
+      "doctors",
+    ])
+    expect(invalidationGroups("/api/v1/admin/doctors/id")).toEqual(["doctors"])
+    expect(invalidationGroups("/api/v1/admin/chambers/id")).toEqual(["doctors"])
+    expect(invalidationGroups("/api/v1/admin/tests/id")).toEqual(["tests"])
+    expect(invalidationGroups("/api/v1/admin/test-prices/id")).toEqual([
+      "tests",
+    ])
+    expect(invalidationGroups("/api/v1/admin/facilities/id")).toEqual([
+      "clinics",
+      "pharmacies",
+      "bloodBanks",
+      "hospital",
+      "doctors",
+    ])
+    expect(invalidationGroups("/api/v1/admin/files/id")).toEqual([
+      "clinics",
+      "pharmacies",
+      "bloodBanks",
+      "hospital",
+      "doctors",
+    ])
+    expect(invalidationGroups("/api/v1/admin/verification")).toEqual([
+      "doctors",
+      "clinics",
+      "pharmacies",
+      "bloodBanks",
+      "hospital",
+      "tests",
+    ])
+    expect(
+      invalidationGroups("/api/v1/admin/contributions/id/approve"),
+    ).toEqual([
+      "specialties",
+      "tests",
+      "doctors",
+      "clinics",
+      "pharmacies",
+      "bloodBanks",
+      "hospital",
+    ])
+    expect(invalidationGroups("/api/v1/admin/contributions/id/reject")).toEqual(
+      [],
+    )
+    expect(invalidationGroups("/api/v1/admin/users/id/status")).toEqual([])
+  })
+
+  it("rotates unique generation tokens and ignores a fill after a concurrent invalidation", async () => {
+    const { request, entries, put } = setup()
+    const path = "/api/v1/tests?category=blood&page=2"
+    expect(await (await request(path)).json()).toEqual({ version: 1 })
+    await Promise.all([
+      request("/api/v1/admin/tests/id", { method: "PATCH" }),
+      request("/api/v1/admin/tests/id", { method: "PATCH" }),
+    ])
+    const tokens = put.mock.calls
+      .filter(([key]) => key === "public-cache:v2:gen:tests")
+      .map(([, value]) => value)
+    expect(tokens.length).toBeGreaterThanOrEqual(2)
+    expect(new Set(tokens).size).toBe(tokens.length)
+    expect(await (await request(path)).json()).toEqual({ version: 2 })
+
+    const racing = new Hono<AppContext>()
+    racing.use("*", cachePublicCatalog)
+    racing.get("/api/v1/specialties", async (c) => {
+      await (c.env.CACHE as KVNamespace).put(
+        "public-cache:v2:gen:specialties",
+        "rotated",
+      )
+      return c.json({ version: 1 })
+    })
+    const first = await racing.request("/api/v1/specialties", undefined, {
+      CACHE: {
+        get: async (key: string, type?: string) => {
+          const raw = entries.get(key)
+          if (raw === undefined) return null
+          return type === "json" ? (JSON.parse(raw) as unknown) : raw
+        },
+        put: async (key: string, value: string) => {
+          entries.set(key, value)
+        },
+      },
+    })
+    expect(await first.json()).toEqual({ version: 1 })
+    expect(
+      [...entries.keys()].some((key) =>
+        key.startsWith("public-cache:v2:specialties:"),
+      ),
+    ).toBe(false)
+  })
+
+  it("still rate-limits a public cache hit", async () => {
+    const entries = new Map<string, string>()
+    const cache = {
+      get: async (key: string, type?: string) => {
+        const raw = entries.get(key)
+        if (raw === undefined) return null
+        return type === "json" ? (JSON.parse(raw) as unknown) : raw
+      },
+      put: async (key: string, value: string) => {
+        entries.set(key, value)
+      },
+    } as unknown as KVNamespace
+    const limit = vi
+      .fn<RateLimit["limit"]>()
+      .mockResolvedValueOnce({ success: true })
+      .mockResolvedValueOnce({ success: true })
+      .mockResolvedValueOnce({ success: false })
+    const router = new Hono<AppContext>()
+    router.onError(errorHandler)
+    router.use("*", limitPublicReads)
+    router.use("*", cachePublicCatalog)
+    router.get("/api/v1/tests", (c) => c.json({ version: 1 }))
+    const env = { CACHE: cache, LIMIT_DIRECTORY: { limit } }
+    expect((await router.request("/api/v1/tests", undefined, env)).status).toBe(
+      200,
+    )
+    expect((await router.request("/api/v1/tests", undefined, env)).status).toBe(
+      200,
+    )
+    const limited = await router.request("/api/v1/tests", undefined, env)
+    expect(limited.status).toBe(429)
+    expect(limited.headers.get("Retry-After")).toBe("60")
   })
 })
 
@@ -301,5 +507,53 @@ describe("browser and request hardening", () => {
     expect((await request()).status).toBe(200)
     for (let i = 0; i < 4; i++) expect((await request()).status).toBe(403)
     expect((await request()).status).toBe(503)
+  })
+
+  it("requires Turnstile for cookie writes and ignores a mere Authorization header", async () => {
+    const router = new Hono<AppContext>()
+    router.onError(errorHandler)
+    router.use("*", async (c, next) => {
+      c.set("user", { id: "fixture-user" } as AuthUser)
+      c.set("db", {
+        execute: async () => ({ rows: [{ requests: 1 }] }),
+      } as never)
+      await next()
+    })
+    router.post("/api/v1/reviews", limitCommunityWrites, (c) =>
+      c.text("accepted"),
+    )
+    const env = {
+      TURNSTILE_SECRET_KEY: "synthetic",
+      TURNSTILE_HOSTNAMES: "arogdisha.app",
+    }
+    const cookieWrite = await router.request(
+      "/api/v1/reviews",
+      {
+        method: "POST",
+        headers: { Cookie: "better-auth.session_token=fixture" },
+      },
+      env,
+    )
+    expect(cookieWrite.status).toBe(400)
+
+    const headerOnly = await router.request(
+      "/api/v1/reviews",
+      {
+        method: "POST",
+        headers: { Authorization: "Token fixture" },
+      },
+      env,
+    )
+    expect(headerOnly.status).toBe(401)
+
+    const bearerWrite = await router.request(
+      "/api/v1/reviews",
+      {
+        method: "POST",
+        headers: { Authorization: "Bearer native-token" },
+      },
+      env,
+    )
+    expect(bearerWrite.status).toBe(200)
   })
 })

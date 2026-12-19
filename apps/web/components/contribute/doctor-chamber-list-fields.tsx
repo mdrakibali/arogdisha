@@ -1,6 +1,6 @@
 "use client"
 
-import { ImageUploadDropzone } from "@/components/shared/image-upload-dropzone"
+import { ImageUploadDropzone } from "@arogdisha/ui/components/common/image-upload-dropzone"
 import { toggleFilterValue } from "@/lib/filter-utils"
 import {
   CHAMBER_FACILITY_OPTIONS,

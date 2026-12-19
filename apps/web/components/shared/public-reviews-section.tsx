@@ -4,7 +4,7 @@ import { useState } from "react"
 import { Star } from "lucide-react"
 
 import { ReviewSubmissionForm } from "@/components/shared/review-submission-form"
-import { toBengaliNumber } from "@/lib/format-bn"
+import { toBengaliNumber } from "@arogdisha/utils"
 import type { PublicReviewsSectionProps } from "@/types/review.type"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { Button } from "@arogdisha/ui/components/ui/button"

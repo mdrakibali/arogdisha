@@ -15,7 +15,6 @@ const sessionPaths = new Set([
   "/revoke-sessions",
   "/token",
 ])
-
 export async function handleAuth(c: Context<AppContext>) {
   c.header("Cache-Control", "private, no-store")
   c.header("Referrer-Policy", "no-referrer")
@@ -29,11 +28,7 @@ export async function handleAuth(c: Context<AppContext>) {
     )
   }
   const path = c.req.path.slice(AUTH_BASE_PATH.length)
-  if (c.req.method !== "GET" || sessionPaths.has(path)) {
-    await enforceRateLimit(c, "auth")
-  } else {
-    await enforceRateLimit(c, "directory")
-  }
+  await enforceRateLimit(c, "auth")
   const conn = await createDatabaseConnection(c.env)
   try {
     const auth = createAuth(c.env, conn.db)

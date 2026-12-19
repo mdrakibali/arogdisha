@@ -170,8 +170,7 @@ export function publicCachePolicy(url: URL): CachePolicy | undefined {
         new Set(["page", "limit", "upazila", "q"]),
       )
     const slug = new RegExp(`^${prefix}/([^/]+)$`).exec(path)?.[1]
-    if (slug && !url.search)
-      return slugPolicy(group, group === "bloodBanks" ? 120 : 120, slug)
+    if (slug && !url.search) return slugPolicy(group, 120, slug)
   }
 
   const clinicDoctors = /^\/api\/v1\/clinics\/([^/]+)\/doctors$/.exec(path)?.[1]
@@ -227,7 +226,7 @@ export function publicCachePolicy(url: URL): CachePolicy | undefined {
   }
 }
 
-export function cacheEntryKey(policy: CachePolicy, generation: number) {
+export function cacheEntryKey(policy: CachePolicy, generation: string) {
   return `${cachePrefix}${policy.group}:${generation}:${policy.variant || "all"}`
 }
 

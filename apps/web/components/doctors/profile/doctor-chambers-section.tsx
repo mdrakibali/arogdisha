@@ -2,7 +2,7 @@ import Link from "next/link"
 import { ExternalLink } from "lucide-react"
 
 import type { DoctorChamberSchedule } from "@/types/doctor.type"
-import { buildGoogleMapsDirectionsUrl } from "@/lib/maps"
+import { buildGoogleMapsDirectionsUrl } from "@arogdisha/utils"
 import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
 
 interface DoctorChambersSectionProps {

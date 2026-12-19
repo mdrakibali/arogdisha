@@ -1,7 +1,7 @@
 import Link from "next/link"
 
 import type { PharmacyProfile } from "@/types/pharmacy.type"
-import { buildGoogleMapsDirectionsUrl } from "@/lib/maps"
+import { buildGoogleMapsDirectionsUrl } from "@arogdisha/utils"
 import { SourceAttributionSection } from "@/components/shared/source-attribution-section"
 import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
 

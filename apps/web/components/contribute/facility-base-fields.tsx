@@ -1,6 +1,6 @@
 "use client"
 
-import { ImageUploadDropzone } from "@/components/shared/image-upload-dropzone"
+import { ImageUploadDropzone } from "@arogdisha/ui/components/common/image-upload-dropzone"
 import { CONTRIBUTE_UPAZILA_OPTIONS } from "@/mocks/contribute.mock"
 import type { SelectOption } from "@/types/contribute.type"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
