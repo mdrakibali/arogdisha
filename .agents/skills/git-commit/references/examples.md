@@ -10,14 +10,14 @@ docs: reconcile phase 02 requirements and complete phase 03 design handoff
 chore: establish phase 04A agentic engineering foundation
 ```
 
-## Feature & Fix Commits (Phase 04B+)
+## Feature & Fix Commits
 
 ```text
 feat(doctors): add multi-chamber schedule cards with verification timestamps
 ```
 
 ```text
-feat(moderation): separate public review and restricted complaint queues
+feat(moderation): isolate pending reviews from public approved-only ratings
 ```
 
 ```text

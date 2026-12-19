@@ -66,13 +66,6 @@ export type BloodBankPreviewItem = Readonly<{
   href: string
 }>
 
-export type ExperienceTopicItem = Readonly<{
-  id: string
-  title: string
-  description: string
-  href: string
-}>
-
 export type VisitorGuideLink = Readonly<{
   id: string
   label: string

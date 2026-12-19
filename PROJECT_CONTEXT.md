@@ -42,7 +42,9 @@ To prevent premature assumptions or fabricated claims, all project statements ar
 - **Repository structure:** Monorepo (`arogdisha`).
 - **Development strategy:** Documentation-first, frontend-first, API-contract-first, security-conscious iterative SDLC.
 - **Platforms:** Public Website and Administration & Data Moderation Portal *(Android Mobile Application deferred via proposed roadmap amendment)*
-- **Phase 04B Web/Admin foundation:** npm Workspaces, Turborepo, ViNext, Tailwind CSS v4, shared shadcn/ui primitives, design tokens, Zod contracts, and mock API are implemented. ViNext local build and SSR runtime are verified; Cloudflare deployment compatibility remains unverified.
+- **Phase 04B Web/Admin foundation:** npm Workspaces, Turborepo, ViNext, Tailwind CSS v4, shared shadcn/ui primitives, design tokens, Zod contracts, and mock API are implemented. ViNext local build and SSR runtime are verified; Cloudflare configs exist (`apps/*/cloudflare.config.ts`) but deployment compatibility remains unverified.
+- **Implemented backend (local, [ADR-0002](./docs/adr/ADR-0002-backend-stack.md)):** `apps/api` (Hono, Drizzle with 32 tables and 3 migrations, Better Auth Google OAuth, R2 uploads, Wrangler config) plus `packages/contracts` and `packages/api-client`. Web/Admin pages (37 and 35 routes) use mock data only and are **not yet integrated** with the API; integration is the next, not-yet-approved phase. Unverified: live Google OAuth, an external Neon database, and the deployed same-site topology.
+- **Complaints removed from scope:** the owner removed the Complaints module; it has no route, table, or contract and must not be re-introduced without an owner decision.
 - **Android initial distribution *(Deferred)*:** Direct signed APK download via the official Arogdisha website rather than Google Play Store.
 - **Medical & institutional boundary:** Not an official government app; not a medical diagnosis or prescription tool; blood banks publish transfusion services and service fees only (no blood sales).
 
@@ -50,18 +52,18 @@ To prevent premature assumptions or fabricated claims, all project statements ar
 
 - **Monorepo tooling:** npm Workspaces, Turborepo, and strict TypeScript.
 - **Web & Admin foundation:** ViNext with React, Tailwind CSS v4, shadcn/ui, Lucide icons, `Baloo Da 2` (BN), and `Manrope` (EN). Local production builds and SSR previews passed; production Cloudflare deployment is not validated.
-- **Shared frontend foundation:** `packages/ui`, `packages/design-tokens`, `packages/contracts`, and `packages/mock-api`; no backend or database implementation.
+- **Shared packages:** `packages/ui`, `packages/design-tokens`, `packages/contracts`, `packages/mock-api`, `packages/api-client`, and `packages/utils`.
 
-### Proposed Decisions *(Pending Later-Phase Validation & ADRs)*
+### Proposed Decisions *(Pending Validation; backend stack items below are implemented locally and recorded in ADR-0002)*
 
 - **Android *(Deferred)*:** React Native, Expo, Expo Router, NativeWind, Expo SQLite, Expo SecureStore (deferred until Web & Admin pilot progress).
 - **Shared frontend:** TanStack Query, React Hook Form, and Zustand (when justified).
 - **Backend:** Hono, TypeScript, REST API, OpenAPI, Modular Monolith Architecture.
 - **Database:** Neon PostgreSQL (preferred over Cloudflare D1), Drizzle ORM, Cloudflare Hyperdrive.
-- **Authentication:** Better Auth with Google OAuth (anonymous browsing; Google Auth required for contributions, corrections, reviews, complaints, and role-scoped operations).
+- **Authentication:** Better Auth with Google OAuth (anonymous browsing; Google Auth required for contributions, corrections, reviews, and role-scoped operations; implemented locally, live OAuth unverified).
 - **Infrastructure:** Cloudflare Workers, R2, DNS, CDN, rate limiting, WAF.
 - **Directions:** External Google Maps direction links only (no embedded map, fabricated distance, or ETA).
-- **Engineering tools:** ESLint, Prettier, Vitest, and GitHub Actions are configured for the foundation. Playwright, React Native Testing Library, Maestro, and Figma workflows remain future-phase tools.
+- **Engineering tools:** ESLint, Prettier, and Vitest are configured and run locally. No CI workflow is configured (the GitHub Actions workflow and GitHub issue/PR templates were removed in commit `4e703dd`). Playwright, React Native Testing Library, and Maestro are not adopted.
 
 ### Research Hypotheses *(Unvalidated — To Be Tested in Phase 01)*
 
@@ -138,7 +140,7 @@ Preliminary segments to validate in Phase 01:
 2. Build Web, Android, and Admin frontends using mock data and mock API implementations.
 3. Never embed business data directly inside UI components.
 4. Keep frontend code strictly decoupled from database and server implementation details.
-5. Validate UX, workflows, and moderation needs through frontend review before finalizing backend architecture (Phase 08).
+5. Validate UX, workflows, and moderation needs through frontend review. (Backend architecture and API are now implemented locally; live integration awaits owner approval.)
 6. Recognize that frontend completion does not replace backend feasibility, security, and privacy engineering.
 
 ---
@@ -170,7 +172,7 @@ Preliminary segments to validate in Phase 01:
 
 ## 9. Current Project Status & Open Questions
 
-- **Current Status:** Phase 04A Agentic Engineering Foundation was merged in PR `#6`; Phase 04B Web/Admin foundation is in review. Figma page implementation has not started. Phase 01 Milestone B field validation remains deferred to **Phase 07**.
+- **Current Status:** Pre-integration audit. Web and Admin pages are implemented against mock data; the Hono API, database schema, auth, and contracts are implemented and tested locally (see `docs/backend/DEVELOPMENT_PROGRESS.md`); no frontend-to-API integration or deployment has been done. Phase 01 Milestone B field validation remains deferred.
 - **Open Questions:**
   1. What is the sustainable verification cadence for diagnostic prices and doctor schedules in Thakurgaon?
   2. Which MVP subset delivers the highest citizen value with manageable moderation overhead?
@@ -178,8 +180,9 @@ Preliminary segments to validate in Phase 01:
   4. What legal safeguards are required for patient experience feedback and harassment/incident reporting?
 - **Pending Decisions:**
   - Formal MVP scope (Phase 02)
-  - Cloudflare deployment configuration for ViNext (Phase 11)
-  - Backend database and auth finalization (Phase 08)
+  - Cloudflare deployment configuration for ViNext, API, and same-site domain topology (Phase 11)
+  - Approval to start frontend-to-API integration; response-envelope decision (bilingual `messageBn/messageEn` errors, `{items,page}` lists) and Admin UI language
+  - Live Google OAuth and external Neon database verification
 
 ---
 

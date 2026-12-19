@@ -5,7 +5,7 @@ description: Workspace ownership, dependency direction, runtime isolation, npm/T
 
 # 17 — Monorepo Architecture & Workspace Boundaries
 
-*(Architecture baseline for Phase 04B+; proposed tools and packages remain subject to PoCs and ADRs.)*
+*(Applies to the current monorepo: `apps/{web,admin,api}` and `packages/{api-client,contracts,design-tokens,mock-api,ui,utils}`.)*
 
 ## Workspace Ownership & Dependencies
 
@@ -25,11 +25,11 @@ description: Workspace ownership, dependency direction, runtime isolation, npm/T
 
 ## npm Workspaces & Turborepo
 
-- Use one root npm workspace manifest and lockfile when Phase 04B initializes the monorepo. Declare each workspace's dependencies in its own manifest and use npm's supported workspace linking behavior; do not assume Yarn/pnpm-only dependency protocol syntax.
+- Use one root npm workspace manifest and lockfile. Declare each workspace's dependencies in its own manifest and use npm's supported workspace linking behavior; do not assume Yarn/pnpm-only dependency protocol syntax.
 - Keep root scripts limited to repository-wide orchestration and common quality gates. Application scripts own framework-specific dev, test, typecheck, and build commands.
 - Model task dependencies, outputs, and cacheability explicitly in Turborepo. Build tasks must depend on prerequisite workspace builds where required; lint/typecheck/test tasks should declare their inputs and outputs accurately.
 - Never cache credentials, private data, or nondeterministic external responses. Review remote-cache access and environment forwarding before enabling shared cache infrastructure.
-- Do not add Turbo/npm configuration, install dependencies, or initialize workspaces during Phase 04A.
+- Enforcement tooling is thin: `eslint.config.mjs` has no `no-restricted-imports` rules yet, so boundaries are verified by review/grep. Adding the built-in rule needs no new dependency; any new lint plugin needs owner approval.
 
 ## Contracts & Environment Ownership
 
@@ -38,11 +38,11 @@ description: Workspace ownership, dependency direction, runtime isolation, npm/T
 - Every environment variable belongs to a specific app/runtime and is explicitly classified as public or secret, build-time or runtime. Shared packages do not own deployment secrets.
 - Never expose API/database/auth credentials through frontend env prefixes, serialized config, logs, source maps, or generated bundles.
 
-## Phase-Aware Validation
+## Scope-Aware Validation
 
 - Determine affected workspaces from changed paths and dependency edges before selecting checks. Run affected workspace checks and relevant downstream checks; use repository-wide Turbo checks when the change affects shared tooling, contracts, root configuration, or multiple workspace graphs.
 - Validate no cross-app source imports, no private package deep imports, no dependency cycles, and no server-only dependency reachable from frontend entry points.
-- Run an application-specific build only when that application exists and its framework is selected. Report absent Phase 04B workspaces as `NOT_APPLICABLE`, not `PASS`.
+- Run an application-specific build only when that application exists. Report absent workspaces (e.g., `apps/mobile`) as `NOT_APPLICABLE`, not `PASS`.
 
 ## Related Documents
 
@@ -50,3 +50,5 @@ description: Workspace ownership, dependency direction, runtime isolation, npm/T
 - [Folder Structure](./01-folder-structure.md)
 - [Imports & Exports](./10-imports-exports.md)
 - [Testing & QA](./14-testing-qa.md)
+- [Backend Architecture](./18-backend-architecture.md)
+- [Database & Migrations](./19-database-migrations.md)

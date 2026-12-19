@@ -3,8 +3,8 @@
 **সঠিক তথ্য, সুস্থতার পথে।**  
 *Your direction to better healthcare.*
 
-> **Project Status:** Phase 04B — Frontend Engineering Foundation (`IN_REVIEW`). ViNext Web/Admin workspaces, shared UI/tokens/contracts/mock API, and basic CI are implemented; Figma page implementation has not started. Phase 01 Milestone B field validation remains deferred to Phase 07.
-> No live deployment exists yet.
+> **Project Status:** Pre-integration audit. The Web (37 routes) and Admin (35 routes) ViNext apps are implemented locally against **mock data only**; the Hono API (`apps/api`: Drizzle schema with 32 tables and 3 migrations, Better Auth Google OAuth, R2 uploads, Cloudflare Worker config) and shared `contracts`/`api-client` packages are implemented and tested locally. **Web/Admin are not yet integrated with the API**; actual integration is the next phase and is not yet approved. Live Google OAuth, an external Neon database, and any deployed topology are unverified. No CI workflow is configured (it was removed in commit `4e703dd`); checks run locally. Phase 01 Milestone B field validation remains deferred. No live deployment exists yet.
+> See [DEVELOPMENT_PROGRESS.md](./DEVELOPMENT_PROGRESS.md) and [docs/backend/DEVELOPMENT_PROGRESS.md](./docs/backend/DEVELOPMENT_PROGRESS.md) for tracked status.
 
 ---
 
@@ -98,17 +98,17 @@ Arogdisha proposes a multi-platform, human-verified healthcare information platf
 
 ## Technology Stack
 
-- **Active Phase 04B foundation:** npm Workspaces, Turborepo, strict TypeScript, ViNext for Web/Admin, Tailwind CSS v4, shared shadcn/ui, semantic design tokens, Zod contracts, mock API, ESLint, Prettier, Vitest, and GitHub Actions.
+- **Implemented (local):** npm Workspaces, Turborepo, strict TypeScript, ViNext for Web/Admin, Tailwind CSS v4, shared shadcn/ui, semantic design tokens, Zod contracts, `@arogdisha/api-client`, mock API, ESLint, Prettier, and Vitest. Fonts: `Baloo Da 2` (Bengali) and `Manrope` (English).
 - **Android Application (deferred):** React Native, Expo, Expo Router, NativeWind, Expo SQLite, Expo SecureStore.
-- **Shared Frontend (later phases):** TanStack Query, React Hook Form, Zustand (when justified), and production API client.
-- **Backend:** Hono, TypeScript, REST API, OpenAPI, Modular Monolith Architecture
-- **Database:** Neon PostgreSQL (preferred over Cloudflare D1 for relational/geospatial needs), Drizzle ORM, Cloudflare Hyperdrive
-- **Authentication:** Better Auth
-- **Infrastructure:** Cloudflare Workers, Cloudflare R2, Cloudflare DNS, Cloudflare CDN, Cloudflare Turnstile, Cloudflare rate limiting & WAF
+- **Shared Frontend (not installed; pending owner approval):** TanStack Query, React Hook Form, Zustand (when justified).
+- **Backend (implemented in `apps/api`):** Hono + `@hono/zod-openapi`, TypeScript, REST API, OpenAPI, Modular Monolith Architecture ([ADR-0002](./docs/adr/ADR-0002-backend-stack.md))
+- **Database (schema implemented; external Neon database not yet verified):** Neon PostgreSQL (preferred over Cloudflare D1 for relational/geospatial needs), Drizzle ORM, Cloudflare Hyperdrive
+- **Authentication (implemented locally; live Google OAuth unverified):** Better Auth with Google OAuth
+- **Infrastructure (Worker config present; deployment unverified):** Cloudflare Workers, Cloudflare R2; Cloudflare DNS, CDN, Turnstile, and rate limiting/WAF are planned and not yet wired
 - **Maps:** MapLibre, OpenStreetMap data, production-appropriate tile provider
-- **Engineering & QA:** GitHub Actions, ESLint, Prettier, Vitest, Playwright, React Native Testing Library, Maestro, Figma
+- **Engineering & QA:** ESLint, Prettier, Vitest (local; no CI workflow configured), Figma. Playwright, React Native Testing Library, and Maestro are not adopted.
 
-The ViNext foundation is verified for local production builds and SSR previews. Cloudflare deployment, backend, database, authentication, Android, and product-page implementation remain outside this phase.
+The ViNext apps are verified for local production builds and SSR previews, and the API for local tests and a Wrangler dry-run build. Cloudflare deployment, live Google OAuth, an external Neon database, frontend-to-API integration, and the Android app remain unverified or not started.
 
 ---
 
@@ -121,7 +121,7 @@ Arogdisha follows a **documentation-first, frontend-first, API-contract-first, s
 3. Define requirements, MVP scope, and preliminary domain models (**Phase 02**).
 4. Design Bengali-first, accessible UI/UX flows (**Phase 03**).
 5. Validate and initialize the monorepo foundation, shared contracts, mock APIs, and authorized frontend applications (**Phases 04–07**; mobile deferred).
-6. Finalize backend architecture, implement APIs/database, integrate, test, and launch the Thakurgaon pilot (**Phases 08–12**).
+6. Backend architecture and API/database implementation exist locally (**Phases 08–09**, tracked in `docs/backend/`); next are owner-approved API integration, QA, deployment, and the Thakurgaon pilot (**Phases 10–12**).
 
 ---
 

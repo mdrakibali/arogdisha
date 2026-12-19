@@ -20,7 +20,6 @@ import {
   type AdminUserStatusUpdate,
   AdminUserSummarySchema,
   type AdminVerificationInput,
-  PaginationMetaSchema,
   type UserRole,
 } from "@arogdisha/contracts"
 import {
@@ -42,45 +41,20 @@ import {
 } from "@arogdisha/contracts/validators/community"
 import { z } from "zod"
 
+import { createAdminDirectoryEndpoints } from "./admin-directory"
+import {
+  envelopeOf,
+  paginatedEnvelopeOf,
+  paginatedQuery,
+} from "./admin-envelope"
 import { createApiClient, type ApiClientConfig } from "./client"
-
-function envelopeOf<T extends z.ZodTypeAny>(dataSchema: T) {
-  return z.object({
-    success: z.literal(true),
-    message: z.string(),
-    data: dataSchema,
-    meta: z.object({ requestId: z.string().optional() }).optional(),
-  })
-}
-
-function paginatedEnvelopeOf<T extends z.ZodTypeAny>(itemSchema: T) {
-  return z.object({
-    success: z.literal(true),
-    message: z.string(),
-    data: z.array(itemSchema),
-    meta: PaginationMetaSchema.extend({ requestId: z.string().optional() }),
-  })
-}
-
-function paginatedQuery(
-  page: number,
-  limit: number,
-  filters: Record<string, string | undefined>,
-) {
-  const query = new URLSearchParams({
-    page: String(page),
-    limit: String(limit),
-  })
-  for (const [key, value] of Object.entries(filters)) {
-    if (value !== undefined) query.set(key, value)
-  }
-  return query
-}
 
 export function createAdminClient(config: ApiClientConfig) {
   const { request } = createApiClient(config)
 
   return {
+    ...createAdminDirectoryEndpoints(request),
+
     getDashboard: () =>
       request(
         "/api/v1/admin/dashboard",

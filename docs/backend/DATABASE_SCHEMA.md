@@ -3,7 +3,7 @@
 - **Status:** `LOCKED — Phase 03 Implementation`
 - **Database Engine:** Neon Serverless PostgreSQL
 - **ORM & Migration Tooling:** `drizzle-orm@^0.45.4`, `drizzle-kit@^0.31.11`, `pg@^8.23.1` (`drizzle-orm/node-postgres`)
-- **MVP Table Count:** **31 MVP tables** (`medicines` and `medicine_prices` deferred to `R1.5`; `complaints` removed since complaint submission is out of web scope).
+- **MVP Table Count:** **32 Drizzle tables in code** (31 MVP tables plus the Better Auth `jwks` key table; `medicines` and `medicine_prices` deferred to `R1.5`; `complaints` removed since complaint submission is out of web scope).
 
 ---
 
@@ -41,7 +41,7 @@
 
 ---
 
-## 3. Final MVP Table Inventory (31 Tables)
+## 3. Final MVP Table Inventory (31 MVP Tables + `jwks`)
 
 1. **Identity & Delegation (5):** `users`, `sessions`, `accounts`, `verifications`, `role_delegations`
 2. **Geography & Provenance (3):** `upazilas`, `locations`, `information_sources`

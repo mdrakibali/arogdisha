@@ -1,5 +1,7 @@
 # Phase 04A Agentic Foundation Quality Report — Arogdisha
 
+> **Historical snapshot (Phase 04A, 2026-12-17).** Its statements that workspaces, `package.json`, databases, or backend code do not exist are no longer true. Current agentic configuration: rules `00`–`19` (including `18-backend-architecture.md` and `19-database-migrations.md`), 8 agents (including `backend-engineer`), skills including `backend-api-development`, `database-migrations`, and `release-readiness`. Host discovery limits are documented in [.agents/README.md](../../.agents/README.md).
+
 - **Document Status:** `IN_REVIEW` (Phase 04A Hardening on `chore/phase-04-agentic-foundation`)
 - **Scope:** Quality audit and hardening of `AGENTS.md`, `CLAUDE.md`, `.agents/agents/`, `.agents/rules/`, `.agents/skills/`, `.agents/ORCHESTRATION.md`, `.agents/README.md`, and `.agents/mcp_config.json`.
 

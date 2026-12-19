@@ -1,0 +1,82 @@
+import {
+  AdminDoctorDetailSchema,
+  AdminFacilityDetailSchema,
+} from "@arogdisha/contracts"
+import { OpenAPIHono, createRoute } from "@hono/zod-openapi"
+
+import { sessionSecurity } from "../../../lib/auth/auth.config"
+import { requirePermission } from "../../../middleware/authorization"
+import { defaultHook } from "../../../middleware/defaultHook"
+import type { AppContext } from "../../../types/env"
+import {
+  createApiResponseSchema,
+  createErrorResponseSchema,
+  sendResponse,
+} from "../../../utils/apiResponse"
+import { catchAsyncWithDb } from "../../../utils/catchAsync"
+import { uuidParamSchema } from "../../../validators/common.validator"
+import { getAdminDoctor } from "./admin-doctors-read.service"
+import { getAdminFacility } from "./admin-facilities-read.service"
+
+const adminDirectoryDetailRouter = new OpenAPIHono<AppContext>({ defaultHook })
+
+const getDoctorRoute = createRoute({
+  method: "get",
+  path: "/doctors/{id}",
+  operationId: "getAdminDoctor",
+  security: sessionSecurity,
+  tags: ["Admin Doctors"],
+  summary:
+    "Read one doctor with specialties and chambers (any publication state)",
+  middleware: [requirePermission("doctor:manage")] as const,
+  request: { params: uuidParamSchema },
+  responses: {
+    200: createApiResponseSchema(AdminDoctorDetailSchema, "ডাক্তারের বিস্তারিত"),
+    404: createErrorResponseSchema("ডাক্তার খুঁজে পাওয়া যায়নি।"),
+  },
+})
+
+const getFacilityRoute = createRoute({
+  method: "get",
+  path: "/facilities/{id}",
+  operationId: "getAdminFacility",
+  security: sessionSecurity,
+  tags: ["Admin Facilities"],
+  summary:
+    "Read one facility with location and services (any publication state)",
+  middleware: [requirePermission("directory:manage")] as const,
+  request: { params: uuidParamSchema },
+  responses: {
+    200: createApiResponseSchema(
+      AdminFacilityDetailSchema,
+      "প্রতিষ্ঠানের বিস্তারিত",
+    ),
+    404: createErrorResponseSchema("প্রতিষ্ঠান খুঁজে পাওয়া যায়নি।"),
+  },
+})
+
+adminDirectoryDetailRouter.openapi(
+  getDoctorRoute,
+  catchAsyncWithDb<typeof getDoctorRoute>(async (c) => {
+    const data = await getAdminDoctor(c.get("db")!, c.req.valid("param").id)
+    return sendResponse(c, {
+      statusCode: 200,
+      message: "ডাক্তারের তথ্য পাওয়া গেছে।",
+      data,
+    })
+  }),
+)
+
+adminDirectoryDetailRouter.openapi(
+  getFacilityRoute,
+  catchAsyncWithDb<typeof getFacilityRoute>(async (c) => {
+    const data = await getAdminFacility(c.get("db")!, c.req.valid("param").id)
+    return sendResponse(c, {
+      statusCode: 200,
+      message: "প্রতিষ্ঠানের তথ্য পাওয়া গেছে।",
+      data,
+    })
+  }),
+)
+
+export default adminDirectoryDetailRouter

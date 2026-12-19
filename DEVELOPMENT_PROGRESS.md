@@ -10,6 +10,18 @@
 
 ---
 
+## Current Snapshot (2026-12-18, pre-integration audit)
+
+> The phase table and narrative below were last maintained at Phase 04B and are **historical**. The verified state of the repository is:
+>
+> - **Implemented locally:** Web (37 pages) and Admin (35 pages) on mock data; `apps/api` (Hono, Drizzle with 32 tables and 3 migrations, Better Auth Google OAuth, R2 uploads, Cloudflare Workers config); shared Zod contracts and a typed API client. The backend tracker with its own phase numbering is [docs/backend/DEVELOPMENT_PROGRESS.md](./docs/backend/DEVELOPMENT_PROGRESS.md) (mapping note in [PROJECT_ROADMAP.md](./PROJECT_ROADMAP.md)).
+> - **Not done:** Web/Admin are **not** integrated with the API (next phase, awaiting owner approval); live Google OAuth, a real PostgreSQL/Neon database, deployed same-site topology and Cloudflare deployment are unverified; no CI workflow exists (`.github/` was removed in `4e703dd`).
+> - **Audit result:** [docs/audits/PRE_INTEGRATION_AUDIT.md](./docs/audits/PRE_INTEGRATION_AUDIT.md) — status `CONDITIONALLY_READY`. Read-side integration may start; write flows and deployment are gated by the owner decisions and infrastructure items in its Sections 22–23.
+> - **Verification (uncached, after the audit changes):** `format:check`, `lint`, `typecheck`, `test` (API 158, contracts 11, api-client 13, ui 5, utils 3, mock-api 1) and `build` all passed; `db:check` passed; `npm audit --omit=dev` reports 8 moderate and 0 high/critical advisories.
+> - **Uncommitted:** the audit work is on branch `chore/pre-integration-audit`, not yet committed, pushed or reviewed.
+
+---
+
 ## Current Phase
 
 - **Active Phase:** Phase 04B — Frontend Engineering Foundation (`IN_REVIEW`)
@@ -55,7 +67,7 @@
   - Hardened `.agents/agents/` (`architect`, `ui-ux`, `debugger`, `reviewer`, `verifier`, `security-reviewer`, `healthcare-data-verifier`), `.agents/rules/` (`00`–`17`), `.agents/skills/` (8 reused skills with licenses + 6 hardened Arogdisha skills), `.agents/ORCHESTRATION.md`, `.agents/mcp_config.json`, `.agents/README.md`, and [AGENTIC_FOUNDATION_QUALITY_REPORT.md](./docs/04-engineering/AGENTIC_FOUNDATION_QUALITY_REPORT.md).
   - Rewrote the folder structure rule for candidate workspaces; added explicit dependency/runtime/env/contract/Turbo/testing boundaries; updated applicable agent responsibilities and Antigravity/Codex/Claude Code discovery guidance; documented the proposed layout and Phase 04B constraints in [MONOREPO_ARCHITECTURE.md](./docs/04-engineering/MONOREPO_ARCHITECTURE.md).
 - **Phase 04B — Frontend Engineering Foundation (`IN_REVIEW` on `chore/phase-04b-frontend-foundation`):**
-  - Added npm Workspaces, Turborepo, ViNext Web/Admin apps, strict TypeScript, ESLint, Prettier, and GitHub Actions CI.
+  - Added npm Workspaces, Turborepo, ViNext Web/Admin apps, strict TypeScript, ESLint, Prettier, and a GitHub Actions CI workflow (the workflow and `.github/` templates were later removed in `4e703dd`; no CI is configured now).
   - Added 3-layer Global CSS (`packages/design-tokens/src/globals.css` with per-app `@source` boundaries), 28 `base-nova` `shadcn/ui` primitives, CVA `Button` (`action` + `loading`) & `LinkButton`, 6 accessible common form components (`FormInput`, `FormTextarea`, `FormSelect`, `FormCheckbox`, `FormAlert`, `SubmitButton`), controlled `ThakurgaonUpazilaSchema`, and Vitest unit tests (`contracts`, `mock-api`, `ui`).
   - Verified ViNext production builds and SSR previews for both apps; no Figma page implementation, backend, database, or mobile workspace was started.
 
@@ -111,5 +123,6 @@
 
 ## Next Recommended Action
 
-1. Review and merge the Phase 04B foundation PR after required CI checks and approvals pass.
-2. Begin Phase 05 Web pages from the approved design handoff; do not skip the Phase 07 field/usability validation checkpoint before Phase 08 or Phase 11.
+1. Owner review of `chore/pre-integration-audit` and of [docs/audits/PRE_INTEGRATION_AUDIT.md](./docs/audits/PRE_INTEGRATION_AUDIT.md); decisions listed in its Section 24 step 1.
+2. Stand up an isolated PostgreSQL, apply the migrations and the recommended additive migration set, and add real-database tests.
+3. After explicit owner approval, start the API integration phase in the order given in the audit report. The Phase 07 field/usability validation checkpoint still applies before Phase 11.

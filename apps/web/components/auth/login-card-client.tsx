@@ -41,8 +41,16 @@ export function LoginCardClient() {
         )
       }
     } catch {
-      signInDemoUser()
-      router.push("/account")
+      // The offline demo session exists only for the mock-data prototype.
+      // A production build must never fake a sign-in when real OAuth fails.
+      if (process.env.NODE_ENV === "production") {
+        setErrorMessage(
+          "Google দিয়ে প্রবেশ করা যায়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।",
+        )
+      } else {
+        signInDemoUser()
+        router.push("/account")
+      }
     } finally {
       setIsLoading(false)
     }
@@ -75,7 +83,7 @@ export function LoginCardClient() {
           আরোগদিশায় প্রবেশ করুন
         </h1>
         <p className="text-base text-muted-foreground">
-          মতামত, অভিযোগ ও তথ্য সংশোধন জমা দিতে Google অ্যাকাউন্ট ব্যবহার করুন।
+          মতামত ও তথ্য সংশোধন জমা দিতে Google অ্যাকাউন্ট ব্যবহার করুন।
         </p>
       </div>
 

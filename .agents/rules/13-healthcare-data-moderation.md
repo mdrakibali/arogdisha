@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: Healthcare data provenance, publication moderation, pricing, complaints, and privacy boundaries.
+description: Healthcare data provenance, publication moderation, pricing, reviews, and privacy boundaries.
 ---
 
 # 13 — Healthcare Data Integrity & Moderation
@@ -14,11 +14,12 @@ Enforce Arogdisha's non-negotiable civic healthcare accuracy, transparency, and 
 - **Clinics, Diagnostics & Blood Banks (`BR-008`–`013`, `BR-030`):** Clinics/diagnostics support multiple services and comparable, sourced test prices (`Unavailable` / `null`, never `0`; neutral sort). Blood banks publish transfusion-related services, tests, and service fees only—**no blood sales**.
 - **Directions (`BR-037`):** Provide external Google Maps direction links only; **never embed maps or display fabricated distances or ETAs**.
 - **Contributions & Live Records (`BR-032`–`034`):** Allow only 6 top-level categories (`doctor`, `clinic/diagnostic`, `blood bank`, `pharmacy`, `ambulance`, `corrections`); manage chamber schedules and test prices contextually under their parent entity. Preserve current published records unchanged while staged revisions await approval. Support contributor tracking, editing, withdrawal, and resubmission.
-- **Ratings & Complaints (`BR-035`, `BR-036`):** Calculate public doctor/clinic/blood-bank ratings from **`APPROVED` reviews only**. Keep public reviews and citizen complaints in separate submission, visibility, and moderation workflows.
+- **Ratings (`BR-035`):** Calculate public doctor/clinic/blood-bank ratings from **`APPROVED` reviews only**.
+- **Complaints (`BR-036`) — removed from current scope:** the owner removed the Complaints module (`docs/backend/ER_DIAGRAM.md`, `docs/backend/API_ROUTES.md`); it has no route, table, or contract. Do not implement or route complaints, and do not repurpose reviews as a complaint channel, without an owner decision.
 
 ## Prohibited Practices
 - Fabricating doctor schedules, prices, availability, reviews, registration numbers, or verification timestamps.
-- Publishing unmoderated submissions, unverified personal allegations, AI placeholder photos as real facilities (`18:138`), or medical diagnosis/prescriptions.
+- Publishing unmoderated submissions, unverified personal allegations against identifiable individuals (applies to reviews and contributions), AI placeholder photos as real facilities (`18:138`), or medical diagnosis/prescriptions.
 
 ## Verification & Related Docs
 - **Check:** `healthcare-data-verifier` audit + `.agents/skills/healthcare-data-verification/SKILL.md` and `content-moderation/SKILL.md`.

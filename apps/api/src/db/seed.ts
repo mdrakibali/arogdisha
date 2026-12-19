@@ -14,9 +14,11 @@ import { seedPhase08SampleFixtures } from "./seed-phase08-fixtures"
 
 async function runSeed() {
   const appEnv = process.env.APP_ENV ?? process.env.NODE_ENV ?? "development"
-  if (appEnv === "production") {
+  // Allowlist, not denylist: sample/fictional fixtures may only be written to
+  // a local or test database. Staging and any unexpected value are refused.
+  if (!["development", "test", "local"].includes(appEnv)) {
     throw new Error(
-      "Refusing to run development seed in production environment.",
+      `Refusing to run the sample-data seed with APP_ENV/NODE_ENV="${appEnv}". Allowed: development, test, local.`,
     )
   }
 

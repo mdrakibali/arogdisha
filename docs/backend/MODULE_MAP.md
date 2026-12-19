@@ -6,7 +6,7 @@
 - `src/config/`: Zod-validated runtime configuration (`env.config.ts`).
 - `src/routes/`: API versioning (`/api/v1`) and health/readiness routes.
 - `src/middleware/`: `requestLogger`, `corsMiddleware`, `bodyLimit`, `dbMiddleware`, `errorHandler`, `defaultHook`, `turnstile`.
-- `src/db/`: `client.ts` (request-scoped `pg` + Drizzle), `seed.ts`, and `schema/*` (31 MVP tables).
+- `src/db/`: `client.ts` (request-scoped `pg` + Drizzle), `seed.ts`, and `schema/*` (32 tables: 31 MVP + Better Auth `jwks`).
 - `src/modules/`: Domain modules added in Phases 05–08 (`routes -> controller -> service -> repository`).
 - `src/utils/`: `apiError`, `apiResponse`, `catchAsync`, `date`, `logger`, `paginate`, `pick`, `query`, `r2`.
 - `src/validators/`: Shared API parameter/query Zod schemas (`common.validator.ts`).

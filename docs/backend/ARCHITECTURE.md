@@ -1,9 +1,9 @@
 # Arogdisha Backend Architecture (`Phase 01 — Architecture & Audit`)
 
-- **Status:** `PROPOSED — Awaiting Owner Approval`
+- **Status:** Original Phase 01 proposal, now largely implemented locally (see [ADR-0002](../adr/ADR-0002-backend-stack.md) and [DEVELOPMENT_PROGRESS.md](./DEVELOPMENT_PROGRESS.md)). **Complaints are removed from current scope**: wherever this proposal mentions `complaints`, there is no table, route or contract. The implemented envelopes are `{ success, message, data, meta?, timestamp }` and `{ error: { code, message, details? } }`; the bilingual `messageBn`/`messageEn` error shape below is an unimplemented proposal pending an owner decision (rule 06).
 - **Target Runtime:** Cloudflare Workers (`apps/api`) with Hono, Drizzle ORM, Neon PostgreSQL, Cloudflare Hyperdrive, Better Auth, and Cloudflare R2.
 - **Scope:** Thakurgaon district healthcare directory, price transparency, community contributions, approved-only reviews, restricted complaints, and admin moderation/verification.
-- **Governance:** Must comply with root [AGENTS.md](../../AGENTS.md) and `.agents/rules/` (`00`–`17`).
+- **Governance:** Must comply with root [AGENTS.md](../../AGENTS.md) and `.agents/rules/` (`00`–`19`).
 
 ---
 

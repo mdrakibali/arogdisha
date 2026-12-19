@@ -7,7 +7,7 @@ import type {
 } from "./doctors.routes"
 import {
   getPublishedDoctorBySlug,
-  listDoctorChambers,
+  listPublishedDoctorChambers,
   listPublishedDoctors,
 } from "./doctors.service"
 
@@ -40,7 +40,7 @@ export const getDoctorChambers = catchAsyncWithDb<
   typeof getDoctorChambersRoute
 >(async (c) => {
   const { id } = c.req.valid("param")
-  const data = await listDoctorChambers(c.get("db")!, id)
+  const data = await listPublishedDoctorChambers(c.get("db")!, id)
   return sendResponse(c, {
     statusCode: 200,
     message: "চেম্বার তালিকা পাওয়া গেছে।",

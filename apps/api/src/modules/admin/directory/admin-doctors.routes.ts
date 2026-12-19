@@ -1,5 +1,7 @@
 import {
   AdminDoctorInputSchema,
+  AdminDoctorListItemSchema,
+  AdminDoctorListQuerySchema,
   AdminDoctorUpdateSchema,
   AdminSpecialtyInputSchema,
 } from "@arogdisha/contracts"
@@ -19,11 +21,11 @@ import {
 import { catchAsyncWithDb } from "../../../utils/catchAsync"
 import { uuidParamSchema } from "../../../validators/common.validator"
 import adminChambersRouter from "./admin-chambers.routes"
+import { listAdminDoctors } from "./admin-doctors-read.service"
 import {
   archiveAdminDoctor,
   createAdminDoctor,
   createAdminSpecialty,
-  listAdminDoctors,
   listAdminSpecialties,
   updateAdminDoctor,
 } from "./admin-doctors.service"
@@ -39,13 +41,13 @@ const listRoute = createRoute({
   summary: "List doctors for administrative management",
   middleware: [requirePermission("doctor:manage")] as const,
   request: {
-    query: z.object({
-      page: z.coerce.number().int().min(1).default(1),
-      limit: z.coerce.number().int().min(1).max(100).default(20),
-    }),
+    query: AdminDoctorListQuerySchema,
   },
   responses: {
-    200: createPaginatedApiResponseSchema(z.unknown(), "ডাক্তার তালিকা"),
+    200: createPaginatedApiResponseSchema(
+      AdminDoctorListItemSchema,
+      "ডাক্তার তালিকা",
+    ),
   },
 })
 

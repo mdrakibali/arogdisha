@@ -8,12 +8,23 @@ import {
   findActiveSlotsByChamberIds,
 } from "./chambers.repository"
 import {
+  doctorIsPublished,
   findApprovedDoctorReviews,
   findPublishedDoctorBySlug,
   findSpecialtiesByDoctorIds,
   queryPublishedDoctorsPage,
 } from "./doctors.repository"
 import type { DoctorListQuery } from "./doctors.validation"
+
+export async function listPublishedDoctorChambers(
+  db: Database,
+  doctorId: string,
+) {
+  if (!(await doctorIsPublished(db, doctorId))) {
+    throw ApiError.notFound("ডাক্তারের তথ্য খুঁজে পাওয়া যায়নি।")
+  }
+  return listDoctorChambers(db, doctorId)
+}
 
 export async function listDoctorChambers(db: Database, doctorId: string) {
   const chambers = await findActiveChambersByDoctorId(db, doctorId)
