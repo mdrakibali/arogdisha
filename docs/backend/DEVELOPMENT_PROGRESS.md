@@ -13,7 +13,7 @@
 
 - **Active Phase:** `Phase 09C — Backend repair and integration readiness` (`IN_REVIEW` — local verification complete; awaiting owner approval before Phase 10)
 - **Pre-integration completion:** `IN_REVIEW` on `fix/backend-pre-integration-completion`. Cache, rate-limit, media retrieval and fixture remediation are implemented locally. Disposable PostgreSQL integrity tests passed, and the development Neon schema now matches migrations `0000`–`0010`. Frontend integration is still not approved.
-- **Final backend refinement:** `IN_REVIEW` on `fix/final-backend-refinement`. Unique KV invalidation tokens, tighter mutation mapping, authentication rate limits, cookie-only Turnstile, Drizzle `search_path=public`, and Web pass-through cleanup are implemented locally. Frontend integration is still not approved.
+- **Final backend refinement:** `COMPLETED` locally on `fix/final-backend-refinement` at `d8ccc74`. Unique KV invalidation tokens, tighter mutation mapping, authentication rate limits, cookie-only Turnstile, Drizzle `search_path=public`, mobile limiter ordering, and Web pass-through cleanup are in place. Local frontend API integration is `READY`. Staging, mobile end-to-end and production remain `NOT_READY`.
 
 ---
 

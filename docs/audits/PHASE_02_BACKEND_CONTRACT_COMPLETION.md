@@ -156,3 +156,19 @@ Disposable PostgreSQL 17.12 on loopback applied migrations `0000`–`0010` throu
 | Staging environment        | NOT_READY            | Isolated staging KV, Hyperdrive and R2 bindings.                                                                                                                            |
 | Mobile authentication      | NOT_READY end to end | Verified app links, live Google callback and device checks.                                                                                                                 |
 | Production deployment      | NOT_READY            | Isolated production bindings, migrated database, secrets and dashboard gates.                                                                                               |
+
+## Backend completion and freeze checkpoint
+
+The refinement work is frozen on `fix/final-backend-refinement` at `d8ccc74`. No further backend scope expansion is authorized by this checkpoint. Remaining R2 runtime checks confirmed verification PDF upload and private retrieval, rejection of unsafe PDFs, MIME and signature mismatches, and files over 5 MB, plus JPEG APP1 stripping before storage. PostgreSQL recorded the generated object key and sanitized byte length. Essential public endpoints, including previously failing hospital and catalog reads, returned 200 against the disposable published dataset.
+
+Deferred and non-blocking for local backend completion: staging and production provisioning, live Google OAuth consent, native mobile device testing, production deployment, advanced distributed caching, and speculative performance work. Those items stay in the existing backlog and do not change the local freeze.
+
+| Gate                           | Status               | Remaining evidence                                                                                                                      |
+| ------------------------------ | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Local backend                  | READY                | Local Worker, disposable PostgreSQL, simulated KV/R2 and rate-limit bindings, monorepo checks and production builds passed.             |
+| Local frontend API integration | READY                | Local API, shared contracts and published disposable fixtures are available. Starting integration still requires a separate owner task. |
+| Staging environment            | NOT_READY            | Isolated staging KV, Hyperdrive and R2 bindings.                                                                                        |
+| Mobile authentication          | NOT_READY end to end | Verified app links, live Google callback and device checks.                                                                             |
+| Production deployment          | NOT_READY            | Isolated production bindings, migrated database, secrets and dashboard gates.                                                           |
+
+`BACKEND_IMPLEMENTATION_COMPLETE`
