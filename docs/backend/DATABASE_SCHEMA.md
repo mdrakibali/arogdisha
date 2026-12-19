@@ -28,7 +28,7 @@
 - **Production vs. Development:**
   - `APP_ENV !== 'development'`: Requires `env.HYPERDRIVE?.connectionString`. Throws a configuration error if missing — **never** falls back to `DATABASE_URL` or production credentials.
   - `APP_ENV === 'development'` (or `test`): Uses `env.DATABASE_URL` (from `.dev.vars`) or `env.HYPERDRIVE?.connectionString`. Never logs connection strings.
-- **Migrations (`drizzle.config.ts`) & Seed (`src/db/seed.ts`):** Run in Node.js CLI only using `DATABASE_URL` against an isolated Neon `dev` branch. `dotenv` is **never** imported in Worker runtime code.
+- **Migrations and fixture seeds:** Run migration tooling in the Node.js CLI. Run `src/db/seed.ts` only against an isolated local PostgreSQL database with `APP_ENV=development` or `APP_ENV=test`. The seed validates the effective PostgreSQL host before connecting. Worker runtime code does not load `dotenv`.
 
 ### Hyperdrive Caching Policy
 - Hyperdrive's default read-query cache can serve stale reads for up to its configured TTL.
@@ -66,5 +66,8 @@
 - `0004_mushy_dexter_bennett.sql` enforces one active review per author, target type, and target ID. Existing soft-deleted reviews remain as history and do not consume the active slot.
 - Migrations 0005–0006 add child verification status and version fields, doctor provenance, and emergency contact verification and archive fields. The child backfill recognizes verification only when both the source and timestamp were already recorded.
 - Migration 0007 adds the per-user PostgreSQL write-budget table. Migration 0008 flags known synthetic doctors, ambulances, and emergency contacts. Migration 0009 adds archive timestamps to the specialty catalog, test catalog, and diagnostic prices without removing prior histories.
+- Migration 0010 uses the existing archive and soft-delete fields to keep flagged legacy fixtures out of public reads, then drops the four `is_sample` columns. It preserves the rows, identifiers, foreign keys and history. Unflagged records and existing deletion timestamps are left intact.
 
 Before applying migration 0004 to an existing database, check for duplicate groups over `author_user_id, target_type, target_id` where `deleted_at IS NULL`. Resolve any duplicates through an owner-approved data decision. PostgreSQL refuses the index if duplicates remain. Apply migrations before deploying application code that reads the new version columns.
+
+For 0010, review flagged rows and back up the database first. Stop older API workers that still query the columns before applying the migration, then start the compatible API. A rollback that restores the old schema and fixture visibility requires the backup. Prefer a forward fix if writes have resumed. Run fixtures only on disposable development or test databases.

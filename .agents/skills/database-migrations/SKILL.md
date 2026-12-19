@@ -17,7 +17,7 @@ description: Change the Arogdisha Drizzle schema and generate, review, and verif
 4. **Generate:** `npm run db:generate -w @arogdisha/api`. Open the new `drizzle/NNNN_*.sql`: confirm it is additive, idempotent where possible, and contains no `DROP`/destructive rewrite. If destructive, stop and request an owner-approved plan (backfill + rollback note).
 5. **Check:** `npm run db:check -w @arogdisha/api` (validates the migration folder/snapshots only).
 6. **Prove on real Postgres:** apply all migrations to an empty isolated database, run the DB-dependent tests, and try inserting rows that must violate each new constraint. If no Postgres is available, mark the check `BLOCKED` and say so; do not claim the migration verified.
-7. **Seeds:** put reference data in `seed.ts` and synthetic samples in `seed-*fixtures.ts` flagged `isSample`; the seed must run only when `APP_ENV` is `development` or `test` (allowlist) and the DB URL is local.
+7. **Seeds:** put reference data in `seed.ts` and synthetic records in `seed-*fixtures.ts`. Keep fixture markers out of production domain models. Require `APP_ENV=development` or `APP_ENV=test` and an isolated local database before running the seed.
 8. **Update** `docs/backend/DATABASE_SCHEMA.md` / `ER_DIAGRAM.md` and the table count if it changes (currently 32 `pgTable` definitions).
 9. **Plan rollout:** write the order (migrate -> deploy API) and a rollback/forward-fix note in the PR description; take a backup before touching a shared DB.
 

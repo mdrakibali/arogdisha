@@ -3,7 +3,7 @@ import {
   type AdminFacilityLookupQuerySchema,
   type AdminFacilityServiceUpdateSchema,
 } from "@arogdisha/contracts"
-import { and, asc, eq, ilike, inArray, isNull, not, sql } from "drizzle-orm"
+import { and, asc, eq, ilike, inArray, isNull, sql } from "drizzle-orm"
 import type { z } from "zod"
 
 import type { Database } from "../../../db"
