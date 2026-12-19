@@ -10,7 +10,7 @@
 
 ## Current Phase
 - **Active Phase:** `Phase 09C — Backend repair and integration readiness` (`IN_REVIEW` — local verification complete; awaiting owner approval before Phase 10)
-- **Pre-integration completion:** `IN_REVIEW` on `fix/backend-pre-integration-completion`. Cache, rate-limit, media retrieval and fixture remediation are implemented locally. Isolated PostgreSQL verification and schema-current HTTP coverage remain blocked. Frontend integration is still not approved.
+- **Pre-integration completion:** `IN_REVIEW` on `fix/backend-pre-integration-completion`. Cache, rate-limit, media retrieval and fixture remediation are implemented locally. Disposable PostgreSQL integrity tests passed, and the development Neon schema now matches migrations `0000`–`0010`. Frontend integration is still not approved.
 
 ---
 
