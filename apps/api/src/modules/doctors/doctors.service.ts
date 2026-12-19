@@ -3,6 +3,7 @@ import { WEEKDAY_LABEL_BN, type DoctorListQuery } from "@arogdisha/contracts"
 import type { Database } from "../../db"
 import { ApiError } from "../../utils/apiError"
 import { buildPaginationMeta, getPaginationParams } from "../../utils/paginate"
+import { publicMediaPath } from "../../utils/public-media"
 import { isRecordStale } from "../facilities/facilities.service"
 import {
   findActiveChambersByDoctorId,
@@ -112,8 +113,9 @@ export async function listPublishedDoctors(
   }
 
   return {
-    items: rows.map((doc) => ({
+    items: rows.map(({ photoFileId, ...doc }) => ({
       ...doc,
+      imageUrl: publicMediaPath(photoFileId),
       specialties: specsByDoctor.get(doc.id) ?? [],
     })),
     meta: buildPaginationMeta(total, page, limit),
@@ -139,8 +141,10 @@ export async function getPublishedDoctorBySlug(db: Database, slug: string) {
     findApprovedDoctorReviews(db, doc.id),
   ])
 
+  const { photoFileId, ...profile } = doc
   return {
-    ...doc,
+    ...profile,
+    imageUrl: publicMediaPath(photoFileId),
     specialties: docSpecs,
     chambers,
     approvedReviews: approvedReviews.map((rev) => ({

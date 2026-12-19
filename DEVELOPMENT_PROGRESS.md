@@ -16,6 +16,8 @@ The Phase 02 backend and contracts were consolidated into `develop`. Migration 0
 
 The pre-integration hardening pass adds edge controls, bounded caching and the native handoff backend. Live browser integration, native end-to-end login and production deployment still depend on the environment gates in the [hardening checkpoint](docs/audits/PHASE_02_BACKEND_CONTRACT_COMPLETION.md#pre-integration-hardening-checkpoint).
 
+The backend pre-integration completion pass is on `fix/backend-pre-integration-completion` and remains uncommitted pending owner review. It expands public KV coverage, separates Admin rate-limit buckets, adds controlled media retrieval, and replaces the GitGuardian-flagged synthetic mobile-auth fixture. Isolated PostgreSQL binaries were unavailable in this session, and the configured remote database is behind the committed migration chain. Frontend integration, staging, mobile end-to-end and production remain `NOT_READY`. See the [completion checkpoint](docs/audits/PHASE_02_BACKEND_CONTRACT_COMPLETION.md#backend-pre-integration-completion-checkpoint).
+
 ## Current Snapshot (2026-12-18, pre-integration audit)
 
 > The phase table and narrative below were last maintained at Phase 04B and are **historical**. The verified state of the repository is:

@@ -17,7 +17,7 @@
   "r2_buckets": [
     {
       "binding": "R2_BUCKET",
-      "bucket_name": "arogdisha-media-dev"
+      "bucket_name": "arogdisha-media"
     }
   ],
   "secrets": {
@@ -146,6 +146,14 @@
             "limit": 30,
             "period": 60
           }
+        },
+        {
+          "name": "LIMIT_EMERGENCY",
+          "namespace_id": "78321",
+          "simple": {
+            "limit": 600,
+            "period": 60
+          }
         }
       ]
     },
@@ -262,6 +270,14 @@
             "limit": 30,
             "period": 60
           }
+        },
+        {
+          "name": "LIMIT_EMERGENCY",
+          "namespace_id": "78421",
+          "simple": {
+            "limit": 600,
+            "period": 60
+          }
         }
       ]
     }
@@ -358,6 +374,14 @@
       "namespace_id": "78220",
       "simple": {
         "limit": 30,
+        "period": 60
+      }
+    },
+    {
+      "name": "LIMIT_EMERGENCY",
+      "namespace_id": "78221",
+      "simple": {
+        "limit": 600,
         "period": 60
       }
     }

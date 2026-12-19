@@ -11,8 +11,9 @@ import {
 import type { Bindings } from "../../../types/env"
 import type { FilePurpose } from "../../../types/storage"
 import { ApiError } from "../../../utils/apiError"
-import { rejectImageMetadata } from "../../../utils/image-upload"
+import { sanitizeUploadedImage } from "../../../utils/image-upload"
 import { logger } from "../../../utils/logger"
+import { assertSafePdf } from "../../../utils/pdf-upload"
 import {
   buildR2ObjectKey,
   deleteR2Object,
@@ -44,7 +45,8 @@ export async function uploadAdminFile(
 
   const buffer = await file.arrayBuffer()
   validateR2UploadContent(validated.mimeType, buffer)
-  rejectImageMetadata(validated.mimeType, buffer)
+  if (validated.mimeType === "application/pdf") assertSafePdf(buffer)
+  const sanitized = sanitizeUploadedImage(validated.mimeType, buffer)
   const objectKey = buildR2ObjectKey(purpose, validated.extension)
   const originalName =
     file.name
@@ -52,7 +54,7 @@ export async function uploadAdminFile(
       .slice(0, 200)
       .trim() || `upload.${validated.extension}`
 
-  await putR2Object(env, objectKey, buffer, validated.mimeType)
+  await putR2Object(env, objectKey, sanitized, validated.mimeType)
   try {
     const created = await db.transaction(async (tx) => {
       const record = await registerFileRecord(tx, {
@@ -60,7 +62,7 @@ export async function uploadAdminFile(
         objectKey,
         originalName,
         mimeType: validated.mimeType,
-        sizeBytes: validated.sizeBytes,
+        sizeBytes: sanitized.byteLength,
         purpose,
       })
       if (!record) throw ApiError.internal("ফাইল মেটাডাটা সংরক্ষণ করা যায়নি।")

@@ -95,9 +95,11 @@ describe("edge rate limits", () => {
 describe("bounded public catalog caching", () => {
   function setup() {
     const entries = new Map<string, string>()
-    const get = vi.fn(
-      async (key: string) => JSON.parse(entries.get(key) ?? "null") as unknown,
-    )
+    const get = vi.fn(async (key: string, type?: string) => {
+      const raw = entries.get(key)
+      if (raw === undefined) return null
+      return type === "json" ? (JSON.parse(raw) as unknown) : raw
+    })
     const put = vi.fn(async (key: string, value: string) => {
       entries.set(key, value)
     })
@@ -134,18 +136,32 @@ describe("bounded public catalog caching", () => {
       key("page=02&category=blood&sort=name&limit=20"),
     )
     expect(key("page=1&category=blood")).not.toBe(key("page=2&category=blood"))
+    expect(key("page=3&category=blood")).toBeDefined()
     for (const query of [
-      "page=3",
+      "page=6",
       "page=1&page=2",
       "q=free-text",
       "category=unknown",
       "limit=40",
     ])
       expect(key(query)).toBeUndefined()
+    expect(
+      publicCacheKey(
+        new URL("https://api.example.test/api/v1/doctors?day=SATURDAY"),
+      ),
+    ).toBeUndefined()
+    expect(
+      publicCacheKey(
+        new URL("https://api.example.test/api/v1/emergency/contacts"),
+      ),
+    ).toBeUndefined()
+    expect(
+      publicCacheKey(new URL("https://api.example.test/api/v1/hospital/fees")),
+    ).toBeUndefined()
   })
 
   it("handles hits, enforced expiry and invalidation after a committed-success response", async () => {
-    const { request, entries, remove } = setup()
+    const { request, entries, put } = setup()
     const path = "/api/v1/tests?category=blood&page=2"
     expect(await (await request(path)).json()).toEqual({ version: 1 })
     expect(await (await request(path)).json()).toEqual({ version: 1 })
@@ -153,7 +169,7 @@ describe("bounded public catalog caching", () => {
     entries.set(key, JSON.stringify({ expiresAt: 0, body: '{"version":1}' }))
     expect(await (await request(path)).json()).toEqual({ version: 2 })
     await request("/api/v1/admin/tests/id", { method: "PATCH" })
-    expect(remove).toHaveBeenCalledWith(key)
+    expect(put).toHaveBeenCalledWith("public-cache:v2:gen:tests", "1")
     expect(await (await request(path)).json()).toEqual({ version: 3 })
   })
 
@@ -166,7 +182,9 @@ describe("bounded public catalog caching", () => {
     await request("/api/v1/admin/tests")
     expect(get).not.toHaveBeenCalled()
     await request("/api/v1/specialties")
-    expect(put).not.toHaveBeenCalled()
+    expect(
+      put.mock.calls.some(([key]) => String(key).includes(":specialties:")),
+    ).toBe(false)
     get.mockRejectedValueOnce(new Error("unavailable"))
     expect(await (await request("/api/v1/tests")).json()).toEqual({
       version: 3,

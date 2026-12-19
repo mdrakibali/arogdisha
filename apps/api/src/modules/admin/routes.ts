@@ -2,8 +2,7 @@ import { OpenAPIHono } from "@hono/zod-openapi"
 
 import { requireAuth } from "../../middleware/authentication"
 import { defaultHook } from "../../middleware/defaultHook"
-import { limitAdmin, rateLimit } from "../../middleware/rate-limit"
-import { invalidatePublicCatalog } from "../../middleware/public-cache"
+import { limitAdmin, limitAdminPreAuth } from "../../middleware/rate-limit"
 import type { AppContext } from "../../types/env"
 import adminAuditRouter from "./audit/admin-audit.routes"
 import adminDashboardRouter from "./dashboard/admin-dashboard.routes"
@@ -22,13 +21,7 @@ import adminVerificationRouter from "./verification/admin-verification.routes"
 
 const adminRouter = new OpenAPIHono<AppContext>({ defaultHook })
 
-adminRouter.use(
-  "*",
-  rateLimit("directory"),
-  requireAuth,
-  limitAdmin,
-  invalidatePublicCatalog,
-)
+adminRouter.use("*", limitAdminPreAuth, requireAuth, limitAdmin)
 
 adminRouter.route("/dashboard", adminDashboardRouter)
 adminRouter.route("/audit-events", adminAuditRouter)

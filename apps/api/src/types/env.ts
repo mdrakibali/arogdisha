@@ -33,6 +33,7 @@ export interface Bindings {
   CACHE?: KVNamespace
   LIMIT_DIRECTORY?: RateLimit
   LIMIT_SEARCH?: RateLimit
+  LIMIT_EMERGENCY?: RateLimit
   LIMIT_AUTH?: RateLimit
   LIMIT_REVIEW?: RateLimit
   LIMIT_CONTRIBUTION?: RateLimit

@@ -153,6 +153,7 @@ export async function queryPublishedDoctorsPage(
       publicationStatus: doctors.publicationStatus,
       verificationStatus: doctors.verificationStatus,
       imageAlt: doctors.imageAlt,
+      photoFileId: doctors.photoFileId,
     })
     .from(doctors)
     .where(whereClause)
@@ -198,6 +199,7 @@ export async function findPublishedDoctorBySlug(db: Database, slug: string) {
       publicationStatus: doctors.publicationStatus,
       verificationStatus: doctors.verificationStatus,
       imageAlt: doctors.imageAlt,
+      photoFileId: doctors.photoFileId,
     })
     .from(doctors)
     .where(

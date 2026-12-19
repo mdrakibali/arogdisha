@@ -10,6 +10,7 @@ import {
   informationSources,
 } from "../../db/schema"
 import { ApiError } from "../../utils/apiError"
+import { publicMediaPath } from "../../utils/public-media"
 import { publicVerifiedAmount } from "../../utils/public-verified-amount"
 import {
   getPublishedFacilityBySlugOrId,
@@ -57,6 +58,7 @@ export async function getPrimaryHospital(db: Database) {
       title: hospitalVisitorSteps.title,
       description: hospitalVisitorSteps.description,
       imageAlt: hospitalVisitorSteps.imageAlt,
+      photoFileId: hospitalVisitorSteps.photoFileId,
       sortOrder: hospitalVisitorSteps.sortOrder,
     })
     .from(hospitalVisitorSteps)
@@ -66,7 +68,13 @@ export async function getPrimaryHospital(db: Database) {
       asc(hospitalVisitorSteps.stepNumber),
     )
 
-  return { ...profile, visitorSteps }
+  return {
+    ...profile,
+    visitorSteps: visitorSteps.map(({ photoFileId, ...step }) => ({
+      ...step,
+      imageUrl: publicMediaPath(photoFileId),
+    })),
+  }
 }
 
 export async function listHospitalDepartments(db: Database) {

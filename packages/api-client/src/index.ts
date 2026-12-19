@@ -16,3 +16,4 @@ export type {
 } from "@arogdisha/contracts"
 export { createAccountClient } from "./account"
 export { createMobileAuthClient } from "./mobile-auth"
+export { createMediaClient } from "./media"

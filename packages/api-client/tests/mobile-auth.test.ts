@@ -13,7 +13,7 @@ describe("mobile authentication transport", () => {
           timestamp: new Date().toISOString(),
           data: {
             accessToken: "fixture-jwt",
-            refreshToken: "99cb00ad-953d-479b-980c-fc89a947a6ad",
+            refreshToken: crypto.randomUUID(),
             expiresIn: 300,
             tokenType: "Bearer",
           },
@@ -38,7 +38,7 @@ describe("mobile authentication transport", () => {
     const result = await client.exchange({
       callbackURL,
       verifier: "x".repeat(43),
-      code: "0e8af5ab-d5c8-4ff3-8615-a78ec32df2ca",
+      code: crypto.randomUUID(),
     })
     expect(result.data.accessToken).toBe("fixture-jwt")
     const [, exchange] = fetcher.mock.calls[0]!

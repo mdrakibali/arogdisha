@@ -3,7 +3,10 @@ import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi"
 import { createMiddleware } from "hono/factory"
 
 import { sessionSecurity } from "../../../lib/auth/auth.config"
-import { requirePermission } from "../../../middleware/authorization"
+import {
+  hasPermission,
+  requirePermission,
+} from "../../../middleware/authorization"
 import { defaultHook } from "../../../middleware/defaultHook"
 import type { AppContext } from "../../../types/env"
 import {
@@ -15,6 +18,7 @@ import { catchAsyncWithDb } from "../../../utils/catchAsync"
 import { ApiError } from "../../../utils/apiError"
 import { MAX_R2_UPLOAD_BYTES } from "../../../utils/r2"
 import { uuidParamSchema } from "../../../validators/common.validator"
+import { loadPrivateMedia, mediaEtag } from "../../media/media.service"
 import { deleteAdminFile, uploadAdminFile } from "./admin-files.service"
 
 const FileUploadSchema = z
@@ -83,6 +87,30 @@ const uploadFileRoute = createRoute({
   },
 })
 
+const getFileRoute = createRoute({
+  method: "get",
+  path: "/{id}",
+  operationId: "getAdminFile",
+  security: sessionSecurity,
+  tags: ["Admin Media"],
+  summary: "Retrieve private verification evidence or unpublished media",
+  request: { params: uuidParamSchema },
+  responses: {
+    200: {
+      description: "Private media bytes",
+      content: {
+        "image/jpeg": { schema: { type: "string", format: "binary" } },
+        "image/png": { schema: { type: "string", format: "binary" } },
+        "image/webp": { schema: { type: "string", format: "binary" } },
+        "application/pdf": { schema: { type: "string", format: "binary" } },
+      },
+    },
+    304: { description: "Not modified" },
+    403: createErrorResponseSchema("এই কাজের জন্য আপনার অনুমতি নেই।"),
+    404: createErrorResponseSchema("ফাইল খুঁজে পাওয়া যায়নি।"),
+  },
+})
+
 const deleteFileRoute = createRoute({
   method: "delete",
   path: "/{id}",
@@ -118,6 +146,30 @@ adminFilesRouter.openapi(
       statusCode: 201,
       message: "ফাইল সফলভাবে আপলোড হয়েছে।",
       data,
+    })
+  }),
+)
+
+adminFilesRouter.openapi(
+  getFileRoute,
+  catchAsyncWithDb<typeof getFileRoute>(async (c) => {
+    const user = c.get("user")!
+    const { id } = c.req.valid("param")
+    const { record, object } = await loadPrivateMedia(c.get("db")!, c.env, id)
+    const canManage = hasPermission(user.role, "directory:manage")
+    const canVerify =
+      record.purpose === "VERIFICATION_EVIDENCE" &&
+      hasPermission(user.role, "verification:execute")
+    if (!canManage && !canVerify) throw ApiError.forbidden()
+    const etag = mediaEtag(record.id, record.sizeBytes)
+    c.header("ETag", etag)
+    c.header("Cache-Control", "private, no-store")
+    c.header("X-Content-Type-Options", "nosniff")
+    if (c.req.header("If-None-Match") === etag) return c.body(null, 304)
+    return c.body(object.body, 200, {
+      "Content-Type": record.mimeType,
+      "Content-Disposition":
+        record.mimeType === "application/pdf" ? "attachment" : "inline",
     })
   }),
 )

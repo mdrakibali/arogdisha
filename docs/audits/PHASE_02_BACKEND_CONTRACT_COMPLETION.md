@@ -122,3 +122,21 @@ The first modified media test used an unavailable Node fixture decoding helper. 
 | Frontend API integration | NOT_READY for staging | Isolated staging bindings and credentials, and a real credentialed browser handshake using the approved same-site origins. The local API and contracts are available for validation. |
 | Mobile authentication | NOT_READY end to end | Verified app-link assets and production app identity, live Google OAuth callback, and native device storage and lifecycle checks. |
 | Production deployment | NOT_READY | Separate bindings, cache-disabled Hyperdrive, private R2, secrets, dashboard settings, live monitoring, and the existing migration and healthcare data rollout gates. |
+
+## Backend pre-integration completion checkpoint
+
+Work continued from merged `develop` at `1259411` on `fix/backend-pre-integration-completion`. The interrupted GitGuardian finding was incident `43572532`: a Generic High Entropy Secret in `packages/api-client/tests/mobile-auth.test.ts`. The flagged value was a synthetic UUID fixture, not a live credential. Current source generates those test values with `crypto.randomUUID()`. The original fixture remains in Git history at `b7251ac`. No revocation is required. History rewriting was not performed.
+
+Public cache-aside coverage now includes bounded directory lists and stable profiles. Search text, weekday filters, doctor or clinic chambers, diagnostic prices, hospital fees, emergency contacts, homepage aggregates, authenticated requests and Admin responses stay uncached. Cache keys are versioned as `public-cache:v2` and include a per-group generation. Successful mutations bump the affected generations after the handler succeeds. KV remains eventually consistent.
+
+Admin traffic no longer shares the public directory limiter. Emergency and ambulance reads use a separate 600/minute policy. Camera-style image metadata is stripped before storage. Public photos are served from `GET /api/v1/media/{id}` only when attached to a published record. Private evidence uses `GET /api/v1/admin/files/{id}` with `no-store`.
+
+Local Wrangler used simulated KV, R2 and rate-limit bindings plus a Hyperdrive local connection to the configured remote database. Readiness succeeded. Cache miss then hit was observed for upazilas, clinics and the hospital profile. Auth POSTs returned 429 with `Retry-After: 60` after the configured ceiling. Several directory reads returned 500 because that remote database still has `is_sample` and lacks later relations such as `jwks`. Isolated PostgreSQL tests were skipped because no local `initdb`/`pg_ctl` binaries were available and portable downloads were blocked. No shared database was migrated.
+
+| Gate | Status | Remaining evidence |
+|---|---|---|
+| Backend local verification | CONDITIONALLY_READY | Isolated PostgreSQL migration and integrity run, plus a schema-current disposable database for full HTTP coverage. |
+| Frontend API integration | NOT_READY | Owner approval, schema-current isolated database, and a credentialed same-site browser handshake. |
+| Staging environment | NOT_READY | Isolated staging KV, Hyperdrive and R2 bindings. |
+| Mobile authentication | NOT_READY end to end | Verified app links, live Google callback and device checks. |
+| Production deployment | NOT_READY | Isolated production bindings, migrated database, secrets and dashboard gates. |

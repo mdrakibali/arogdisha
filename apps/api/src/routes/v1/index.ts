@@ -2,7 +2,11 @@ import { OpenAPIHono } from "@hono/zod-openapi"
 
 import { defaultHook } from "../../middleware/defaultHook"
 import { limitPublicReads } from "../../middleware/rate-limit"
-import { cachePublicCatalog } from "../../middleware/public-cache"
+import {
+  cachePublicCatalog,
+  invalidatePublicCatalog,
+} from "../../middleware/public-cache"
+import mediaRouter from "../../modules/media/media.routes"
 import adminRouter from "../../modules/admin/routes"
 import ambulancesRouter from "../../modules/ambulances/ambulances.routes"
 import bloodBanksRouter from "../../modules/blood-banks/blood-banks.routes"
@@ -26,6 +30,7 @@ import healthRouter from "./health.routes"
 const v1Router = new OpenAPIHono<AppContext>({ defaultHook })
 v1Router.use("*", limitPublicReads)
 v1Router.use("*", cachePublicCatalog)
+v1Router.use("*", invalidatePublicCatalog)
 
 v1Router.route("/", healthRouter)
 v1Router.route("/me", usersRouter)
@@ -41,6 +46,7 @@ v1Router.route("/pharmacies", pharmaciesRouter)
 v1Router.route("/ambulances", ambulancesRouter)
 v1Router.route("/emergency", emergencyRouter)
 v1Router.route("/tests", testsRouter)
+v1Router.route("/media", mediaRouter)
 v1Router.route("/search", searchRouter)
 v1Router.route("/reviews", reviewsRouter)
 v1Router.route("/contributions", contributionsRouter)

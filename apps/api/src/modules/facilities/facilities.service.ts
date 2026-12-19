@@ -12,6 +12,7 @@ import { ApiError } from "../../utils/apiError"
 import { buildPaginationMeta, getPaginationParams } from "../../utils/paginate"
 import { normalizeSearchQuery } from "../../utils/query"
 import { escapeLikePattern } from "../../utils/like"
+import { publicMediaPath } from "../../utils/public-media"
 
 const STALE_THRESHOLD_DAYS = 90
 
@@ -80,6 +81,7 @@ export async function listPublishedFacilities(
       verificationStatus: healthcareFacilities.verificationStatus,
       dghsCode: healthcareFacilities.dghsCode,
       phonePrimary: healthcareFacilities.phonePrimary,
+      photoFileId: healthcareFacilities.photoFileId,
     })
     .from(healthcareFacilities)
     .innerJoin(upazilas, eq(healthcareFacilities.upazilaId, upazilas.id))
@@ -108,6 +110,7 @@ export async function listPublishedFacilities(
       source: row.sourceName ?? "তথ্যসূত্র অপেক্ষমাণ",
       lastVerifiedAt: row.lastVerifiedAt?.toISOString() ?? null,
       isStale: isRecordStale(row.lastVerifiedAt),
+      imageUrl: publicMediaPath(row.photoFileId),
     })),
     meta: buildPaginationMeta(total, page, limit),
   }
@@ -155,6 +158,7 @@ export async function getPublishedFacilityBySlugOrId(
       googleMapsUrl: locations.googleMapsUrl,
       sourceName: informationSources.name,
       sourceUrl: informationSources.sourceUrl,
+      photoFileId: healthcareFacilities.photoFileId,
     })
     .from(healthcareFacilities)
     .innerJoin(upazilas, eq(healthcareFacilities.upazilaId, upazilas.id))
@@ -197,6 +201,7 @@ export async function getPublishedFacilityBySlugOrId(
     sourceUrl: row.sourceUrl ?? null,
     lastVerifiedAt: row.lastVerifiedAt?.toISOString() ?? null,
     isStale: isRecordStale(row.lastVerifiedAt),
+    imageUrl: publicMediaPath(row.photoFileId),
   }
 }
 

@@ -8,6 +8,7 @@ import { logger } from "../utils/logger"
 const policies = {
   directory: "LIMIT_DIRECTORY",
   search: "LIMIT_SEARCH",
+  emergency: "LIMIT_EMERGENCY",
   auth: "LIMIT_AUTH",
   review: "LIMIT_REVIEW",
   contribution: "LIMIT_CONTRIBUTION",
@@ -20,30 +21,40 @@ const policies = {
 } as const satisfies Record<string, keyof Bindings>
 
 type Policy = keyof typeof policies
+type Identity = "auto" | "ip" | "user"
+const failOpen = new Set<Policy>(["directory", "search", "emergency"])
 
-export async function enforceRateLimit(c: Context<AppContext>, policy: Policy) {
+function clientIdentity(c: Context<AppContext>, identity: Identity) {
+  const ip = c.req.raw.cf ? c.req.header("CF-Connecting-IP") : undefined
+  const user = c.get("user")
+  if (identity === "user" && user) return `user:${user.id}`
+  if (identity === "ip") return ip ? `ip:${ip}` : "anonymous"
+  return user ? `user:${user.id}` : ip ? `ip:${ip}` : "anonymous"
+}
+
+export async function enforceRateLimit(
+  c: Context<AppContext>,
+  policy: Policy,
+  identity: Identity = "auto",
+) {
   const binding = c.env?.[policies[policy]]
   const deployed =
     c.env?.APP_ENV === "production" || c.env?.APP_ENV === "staging"
   if (!binding && !deployed) return
 
-  // Cloudflare supplies the address on edge requests. Locally use one bucket.
-  // Never key a counter on query, body, arbitrary forwarding headers or URL.
-  const ip = c.req.raw.cf ? c.req.header("CF-Connecting-IP") : undefined
-  const user = c.get("user")
-  const key = user ? `user:${user.id}` : ip ? `ip:${ip}` : "anonymous"
+  const key = clientIdentity(c, identity)
   let outcome: RateLimitOutcome | undefined
   try {
     outcome = await binding?.limit({ key })
   } catch {
-    // The same failure policy applies to missing bindings and runtime errors.
+    // Missing bindings and runtime errors share the same failure policy.
   }
   if (!outcome) {
     logger.warn("Rate limit unavailable", {
       policy,
       requestId: c.get("requestId"),
     })
-    if (policy === "directory" || policy === "search") return
+    if (failOpen.has(policy)) return
     c.header("Retry-After", "60")
     throw ApiError.serviceUnavailable()
   }
@@ -63,31 +74,43 @@ export const rateLimit = (policy: Policy) =>
     await next()
   })
 
+function adminPolicy(c: Context<AppContext>): Policy {
+  if (c.req.method === "GET" || c.req.method === "HEAD") return "adminRead"
+  if (c.req.method === "POST" && c.req.path === "/api/v1/admin/files/upload")
+    return "upload"
+  return "adminWrite"
+}
+
 export const limitPublicReads = createMiddleware<AppContext>(
   async (c, next) => {
     if (c.req.method === "GET" || c.req.method === "HEAD") {
       const segment = c.req.path.split("/")[3]
-      if (
-        segment &&
-        !["emergency", "ambulances", "health", "ready", "admin"].includes(
-          segment,
-        ) &&
-        c.req.path !== "/api/v1/hospital/contacts"
-      ) {
-        await enforceRateLimit(c, segment === "search" ? "search" : "directory")
+      if (segment && !["health", "ready", "admin"].includes(segment)) {
+        if (
+          segment === "emergency" ||
+          segment === "ambulances" ||
+          c.req.path === "/api/v1/hospital/contacts"
+        )
+          await enforceRateLimit(c, "emergency")
+        else
+          await enforceRateLimit(
+            c,
+            segment === "search" ? "search" : "directory",
+          )
       }
     }
     await next()
   },
 )
 
+export const limitAdminPreAuth = createMiddleware<AppContext>(
+  async (c, next) => {
+    await enforceRateLimit(c, adminPolicy(c), "ip")
+    await next()
+  },
+)
+
 export const limitAdmin = createMiddleware<AppContext>(async (c, next) => {
-  const policy =
-    c.req.method === "GET" || c.req.method === "HEAD"
-      ? "adminRead"
-      : c.req.method === "POST" && c.req.path === "/api/v1/admin/files/upload"
-        ? "upload"
-        : "adminWrite"
-  await enforceRateLimit(c, policy)
+  await enforceRateLimit(c, adminPolicy(c), "user")
   await next()
 })

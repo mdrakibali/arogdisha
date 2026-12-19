@@ -5,7 +5,10 @@ import {
   uploadAdminFile,
 } from "../src/modules/admin/files/admin-files.service"
 import { deleteR2Object, putR2Object } from "../src/utils/r2"
-import { rejectImageMetadata } from "../src/utils/image-upload"
+import {
+  rejectImageMetadata,
+  sanitizeUploadedImage,
+} from "../src/utils/image-upload"
 import { databaseFixture } from "./helpers/pg-fixture"
 
 vi.mock("../src/utils/r2", async (importOriginal) => ({
@@ -105,7 +108,7 @@ describe("authorized admin media storage", () => {
     expect(deleteR2Object).not.toHaveBeenCalled()
   })
 
-  it("rejects embedded EXIF and PNG text chunks", () => {
+  it("strips embedded EXIF and PNG text chunks from camera-style uploads", () => {
     const jpegWithExif = Uint8Array.of(255, 216, 255, 225, 0, 2, 255, 217)
     const pngWithText = new Uint8Array(bytes.length + 12)
     pngWithText.set(bytes.subarray(0, 33))
@@ -115,5 +118,8 @@ describe("authorized admin media storage", () => {
       rejectImageMetadata("image/jpeg", jpegWithExif.buffer),
     ).toThrow()
     expect(() => rejectImageMetadata("image/png", pngWithText.buffer)).toThrow()
+    expect(sanitizeUploadedImage("image/png", bytes.buffer).byteLength).toBe(
+      bytes.byteLength,
+    )
   })
 })

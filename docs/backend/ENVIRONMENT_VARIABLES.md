@@ -19,8 +19,8 @@
 | `MOBILE_AUTH_CALLBACK_URLS` | Var (comma-separated) | Runtime | Optional exact non-HTTP app callbacks, such as `arogdisha://auth/callback`. No query, hash, or credentials. |
 | `MOBILE_AUTH_APP_LINK` | Var | Runtime | Exact HTTPS native return path. Leave unset until the real Android or iOS app association is verified. |
 | `CACHE` | KV binding | Runtime | Opt-in public catalog cache. Use isolated namespace IDs per environment. |
-| `LIMIT_*` | Native Rate Limiting bindings | Runtime | See policy names and ceilings in [backend security](SECURITY.md#worker-rate-limiting). Configure namespaces separately for each environment. |
-| `R2_BUCKET` | Private R2 binding | Runtime | Separate media bucket per environment. Disable public access. |
+| `LIMIT_*` | Native Rate Limiting bindings | Runtime | See policy names and ceilings in [backend security](SECURITY.md#worker-rate-limiting), including `LIMIT_EMERGENCY`. Configure namespaces separately for each environment. |
+| `R2_BUCKET` | Private R2 binding | Runtime | Development currently reuses the existing `arogdisha-media` bucket. Staging and production need separate private buckets. Disable public access. |
 | `TURNSTILE_SECRET_KEY` | Secret | Runtime | Optional Siteverify secret for cookie-authenticated browser community writes. |
 | `TURNSTILE_HOSTNAMES` | Var | Runtime | Comma-separated allowed widget hostnames paired with the Turnstile secret. |
 | `DATABASE_URL` | Secret (`.dev.vars` local only) | Local Dev Runtime | Isolated Neon `dev` branch or local Postgres URL. Never used in production Worker runtime. |
