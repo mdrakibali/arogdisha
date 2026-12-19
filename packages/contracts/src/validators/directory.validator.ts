@@ -52,6 +52,7 @@ export const HospitalFeeItemSchema = z
     counterLocation: z.string().nullable(),
     sourceName: z.string().nullable(),
     lastVerifiedAt: z.iso.datetime().nullable(),
+    isStale: z.boolean(),
   })
   .strict()
 
@@ -119,6 +120,9 @@ export const ClinicChamberItemSchema = z
     chamberName: z.string().min(1),
     serialPhone: z.string().nullable(),
     visitFeeBdt: z.string().nullable(),
+    sourceName: z.string().nullable(),
+    lastVerifiedAt: z.iso.datetime().nullable(),
+    isStale: z.boolean(),
     doctorId: z.string().min(1),
     doctorSlug: z.string().min(1),
     doctorName: z.string().min(1),

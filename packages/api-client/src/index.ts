@@ -12,5 +12,6 @@ export {
   type DirectoryListParams,
   type DoctorListParams,
   type TestListParams,
+  type TestPricesParams,
 } from "./directory"
 export { createAccountClient } from "./account"

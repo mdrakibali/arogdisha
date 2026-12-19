@@ -10,6 +10,7 @@ import {
   testPrices,
 } from "../../db/schema"
 import { ApiError } from "../../utils/apiError"
+import { publicChamberFee } from "../doctors/chambers.repository"
 import {
   getPublishedFacilityBySlugOrId,
   isRecordStale,
@@ -53,12 +54,14 @@ export async function assertPublishedClinicExists(
 export async function listClinicChambers(db: Database, clinicId: string) {
   await assertPublishedClinicExists(db, clinicId)
 
-  return db
+  const rows = await db
     .select({
       chamberId: doctorChambers.id,
       chamberName: doctorChambers.chamberName,
       serialPhone: doctorChambers.serialPhone,
-      visitFeeBdt: doctorChambers.visitFeeBdt,
+      visitFeeBdt: publicChamberFee,
+      sourceName: informationSources.name,
+      lastVerifiedAt: doctorChambers.lastVerifiedAt,
       doctorId: doctors.id,
       doctorSlug: doctors.slug,
       doctorName: doctors.fullName,
@@ -66,6 +69,10 @@ export async function listClinicChambers(db: Database, clinicId: string) {
     })
     .from(doctorChambers)
     .innerJoin(doctors, eq(doctorChambers.doctorId, doctors.id))
+    .leftJoin(
+      informationSources,
+      eq(doctorChambers.sourceId, informationSources.id),
+    )
     .where(
       and(
         eq(doctorChambers.facilityId, clinicId),
@@ -76,6 +83,12 @@ export async function listClinicChambers(db: Database, clinicId: string) {
       ),
     )
     .orderBy(asc(doctors.fullName))
+
+  return rows.map(({ lastVerifiedAt, ...row }) => ({
+    ...row,
+    lastVerifiedAt: lastVerifiedAt?.toISOString() ?? null,
+    isStale: isRecordStale(lastVerifiedAt),
+  }))
 }
 
 export async function listClinicTestPrices(db: Database, clinicId: string) {

@@ -74,6 +74,7 @@ function selectPrices(db: Database, condition: SQL | undefined) {
       facilityName: healthcareFacilities.name,
       testName: medicalTests.name,
       upazila: upazilas.slug,
+      archivedAt: testPrices.archivedAt,
     })
     .from(testPrices)
     .innerJoin(
@@ -90,6 +91,7 @@ function toAdminTestPriceItem(
     facilityName: string
     testName: string
     upazila: string
+    archivedAt: Date | null
   },
 ) {
   return {
@@ -97,6 +99,7 @@ function toAdminTestPriceItem(
     facilityName: row.facilityName,
     testName: row.testName,
     upazila: row.upazila,
+    archivedAt: row.archivedAt?.toISOString() ?? null,
   }
 }
 

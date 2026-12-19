@@ -28,14 +28,30 @@ function clientWithCapture() {
 describe("directory client query parameter names", () => {
   it("sends the API parameter names q and day for doctor lists", async () => {
     const { client, lastUrl } = clientWithCapture()
-    await client.getDoctors({ q: "হৃদরোগ", day: "SATURDAY", upazila: "sadar" })
+    await client.getDoctors({ q: "হৃদরোগ", day: "SAT", upazila: "sadar" })
     const url = lastUrl()
     expect(url.pathname).toBe("/api/v1/doctors")
     expect(url.searchParams.get("q")).toBe("হৃদরোগ")
-    expect(url.searchParams.get("day")).toBe("SATURDAY")
+    expect(url.searchParams.get("day")).toBe("SAT")
     expect(url.searchParams.get("upazila")).toBe("sadar")
     expect(url.searchParams.has("search")).toBe(false)
     expect(url.searchParams.has("weekday")).toBe(false)
+  })
+
+  it("sends the facility filter and sort options on both diagnostic comparison endpoints", async () => {
+    const { client, lastUrl } = clientWithCapture()
+    const facilityId = "12345678-1234-4abc-abcd-123456789abc"
+    const filters = { facilityId, sort: "facility", page: 2 } as const
+    await client.getTestPrices("test-id", filters)
+    expect(lastUrl().pathname).toBe("/api/v1/tests/test-id/prices")
+    expect(Object.fromEntries(lastUrl().searchParams)).toEqual({
+      facilityId,
+      sort: "facility",
+      page: "2",
+    })
+    await client.getTestFacilities("test-id", filters)
+    expect(lastUrl().pathname).toBe("/api/v1/tests/test-id/facilities")
+    expect(lastUrl().searchParams.get("facilityId")).toBe(facilityId)
   })
 
   it("omits empty and undefined parameters", async () => {

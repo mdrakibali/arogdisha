@@ -14,6 +14,7 @@ import {
   specialties,
 } from "../../../db/schema"
 import { ApiError } from "../../../utils/apiError"
+import { specialtyFields } from "./admin-catalog.service"
 import { assertSourceExists } from "./admin-directory-guards"
 import { toAdminRecord } from "./admin-response"
 
@@ -208,7 +209,7 @@ export async function createAdminSpecialty(
         iconName: input.iconName ?? null,
         description: input.description ?? null,
       })
-      .returning()
+      .returning(specialtyFields)
 
     await tx.insert(auditEvents).values({
       actorUserId,
@@ -218,16 +219,14 @@ export async function createAdminSpecialty(
     })
 
     if (!created) throw ApiError.internal("বিশেষজ্ঞতা তৈরি করা যায়নি।")
-    const { archivedAt: _, ...item } = created
-    return item
+    return created
   })
 }
 
 export async function listAdminSpecialties(db: Database) {
-  const rows = await db
-    .select()
+  return db
+    .select(specialtyFields)
     .from(specialties)
     .where(isNull(specialties.archivedAt))
     .orderBy(asc(specialties.name))
-  return rows.map(({ archivedAt: _, ...item }) => item)
 }

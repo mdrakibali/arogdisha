@@ -1,6 +1,8 @@
 import { ThakurgaonUpazilaSlugSchema } from "@arogdisha/contracts"
 import { z } from "@hono/zod-openapi"
 
+export { PaginationQuerySchema as paginationQuerySchema } from "@arogdisha/contracts"
+
 export const uuidParamSchema = z.object({
   id: z.uuid({ error: "সঠিক আইডি (UUID) প্রদান করুন।" }),
 })
@@ -13,11 +15,6 @@ export const slugParamSchema = z.object({
     .regex(/^[a-z0-9-]+$/, {
       error: "স্লাগে শুধুমাত্র ছোট হাতের অক্ষর, সংখ্যা ও হাইফেন থাকতে পারবে।",
     }),
-})
-
-export const paginationQuerySchema = z.object({
-  page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(100).default(20),
 })
 
 export const upazilaQuerySchema = z.object({

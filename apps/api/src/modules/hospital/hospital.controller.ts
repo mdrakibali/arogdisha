@@ -66,7 +66,10 @@ export const getHospitalDoctors = catchAsyncWithDb<
 >(async (c) => {
   const db = c.get("db")!
   const hospital = await getPrimaryHospital(db)
-  const result = await listPublishedDoctors(db, { facilityId: hospital.id })
+  const result = await listPublishedDoctors(db, {
+    ...c.req.valid("query"),
+    facilityId: hospital.id,
+  })
   return sendPaginatedResponse(c, {
     statusCode: 200,
     message: "হাসপাতালের ডাক্তার তালিকা পাওয়া গেছে।",

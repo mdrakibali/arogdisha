@@ -32,7 +32,7 @@ export const AdminEmergencyContactUpdateSchema =
       is247: z.boolean().optional(),
     })
     .refine(
-      ({ expectedVersion: _, ...changes }) => Object.keys(changes).length > 0,
+      (input) => Object.keys(input).some((key) => key !== "expectedVersion"),
       "Supply a contact change",
     )
 

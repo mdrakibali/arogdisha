@@ -64,5 +64,7 @@
 
 - `0003_funny_micromacro.sql` adds version columns to `ambulance_services` and `emergency_contacts` with a default of 1. Corrections and verification increment these counters. Ambulance Admin edits also increment the counter.
 - `0004_mushy_dexter_bennett.sql` enforces one active review per author, target type, and target ID. Existing soft-deleted reviews remain as history and do not consume the active slot.
+- Migrations 0005–0006 add child verification status and version fields, doctor provenance, and emergency contact verification and archive fields. The child backfill recognizes verification only when both the source and timestamp were already recorded.
+- Migration 0007 adds the per-user PostgreSQL write-budget table. Migration 0008 flags known synthetic doctors, ambulances, and emergency contacts. Migration 0009 adds archive timestamps to the specialty catalog, test catalog, and diagnostic prices without removing prior histories.
 
 Before applying migration 0004 to an existing database, check for duplicate groups over `author_user_id, target_type, target_id` where `deleted_at IS NULL`. Resolve any duplicates through an owner-approved data decision. PostgreSQL refuses the index if duplicates remain. Apply migrations before deploying application code that reads the new version columns.

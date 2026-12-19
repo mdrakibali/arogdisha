@@ -1,127 +1,52 @@
-# Phase 02 — Final Backend & Contract Completion
+# Phase 02 — Backend and Contract Completion
 
-## Recovery
+## Recovered checkpoint
 
-Started from synchronized `develop` at `5779ee5` on `fix/phase-02-backend-contract-completion`. The initial tree and index were clean. Git listed no additional worktrees or stashes. The fetched branches and reflogs contained no interrupted Phase 02 implementation. The two unreachable commits inspected were earlier discovery and requirements documentation. Existing `admin-completion-*` tests came from Phase 01 commit `42572fe`. The reported 13 new tests and Claude's audit, dashboard, and user-management changes could not be recovered. No Phase 02 report existed. An independent change to `apps/api/.dev.vars.example` appeared after recovery started and is preserved.
+The Phase 02 branch is `fix/phase-02-backend-contract-completion`, based on `5779ee5`. Git confirmed `7c5a786` is an ancestor. It contains the first checkpoint, including contribution staging and approval, private review identity, hospital section writes, the verification queue and migrations 0003–0004. Commit `384a8bf` added child verification and correction workflows, transactional write throttling, and migrations 0005–0007. During recovery, the branch advanced to `e450b92` outside this session. That commit captured the tracked and untracked work initially observed, including governance, additional directory operations, the authentication test clock fix, and migrations 0008–0009. The refreshed branch matched its remote and had a clean index and worktree before this session's edits.
 
-The repository acquired commit `7c5a786` during the session, containing the first implementation checkpoint and the independently edited `.dev.vars.example`. This session preserved that commit and did not create a commit, push, open a PR, merge, or deploy.
+## Workstream status
 
-## Workstream checklist
-
-| Workstream | Initial status and evidence in the baseline | Checkpoint status and remaining work |
+| Workstream | Status | Implementation and evidence |
 |---|---|---|
-| WS1 Contributions | PARTIALLY_COMPLETED. Staging, ownership, moderation, and audit paths existed. Approval supported a narrower payload than submission. | PARTIALLY_COMPLETED. Target validation, new-record creation, versioned ambulance/contact corrections, and owner moderation history implemented in contribution services and shared contracts. PostgreSQL covered concurrent approval and rollback. Chamber and blood-bank-fee corrections, existing-form field coverage, and admin queue/search details remain. |
-| WS2 Reviews | PARTIALLY_COMPLETED. Ownership, advisory duplicate lock, moderation, and approved-only ratings existed. Public responses read live Google names. | COMPLETED_AND_VERIFIED for the requested backend review lifecycle. Public names are generic, active uniqueness is enforced by PostgreSQL, and owner-only rejection reasons appear until resubmission. Existing edit-and-remoderate policy retained. Admin review screen target/search parity remains part of WS5. |
-| WS3 Verification | PARTIALLY_COMPLETED. Several parent-record actions and audit existed. | PARTIALLY_COMPLETED. Added typed scoped queue and explicit source existence validation. Real PostgreSQL checked scoped pagination. Child records, doctor provenance/timestamps, scoped source selection, and material edit invalidation across all paths remain. |
-| WS4a Hospital APIs | PARTIALLY_COMPLETED. Facility profile and public child reads existed. | PARTIALLY_COMPLETED. Added GET/PATCH for departments, services, steps, and fees; contacts use the existing facility edit. PostgreSQL verified a write and stale version rejection. Fee verification and hospital media coverage are open. |
-| WS4b Directory | PARTIALLY_COMPLETED. Phase 01 added ambulance, chamber, catalog, and detail APIs. | PARTIALLY_COMPLETED. Ambulance and emergency corrections now use version checks. Direct emergency management, blood-bank fees and remaining directory coverage need implementation and targeted tests. |
-| WS5 Contracts | PARTIALLY_COMPLETED. Shared envelope and typed directory reads existed. | PARTIALLY_COMPLETED. New hospital/verification operations and sources have shared schemas and client methods. Remaining unknown directory responses, admin queue filters/DTOs, and existing-screen coverage are open. |
-| WS6 Security | PARTIALLY_COMPLETED. RBAC, cookie origin validation and seed guards existed. | PARTIALLY_COMPLETED. Hardened CORS and configured-origin checks, protected public review identity, and verified scoped queue filtering. Rate limiting, deployed sample exclusion, and Cloudflare/OAuth environment separation remain. |
-| WS7 PostgreSQL | NOT_STARTED. Existing suites used mock DB fixtures. | PARTIALLY_COMPLETED. Disposable PostgreSQL 17 harness applies migrations and tests concurrent approvals, rollback, uniqueness, rating bounds, owner feedback, scoped reads, and hospital edits. Remaining audit integrity items and CI wiring need verification. |
-| WS8 Governance | PARTIALLY_COMPLETED. Audit, dashboard, and user APIs predated Phase 02. | PARTIALLY_COMPLETED. Existing governance, admin detail and OpenAPI suites passed 27 baseline tests. Reported 13 tests were unavailable. Audit filter/DTO gaps, dashboard visibility for delegated roles, and user-management parity remain. |
+| WS1 Contributions and corrections | COMPLETED | Staged new-record proposals and corrections, owner history, versioned decisions, scoped moderation, and transaction rollback. Child targets include chamber schedules, hospital fees, and blood-bank services. |
+| WS2 Reviews | COMPLETED | Approved-only public reviews and ratings, generic public author label, active-review uniqueness, owner-only rejection feedback, and scoped moderation. |
+| WS3 Doctor chamber verification | COMPLETED | Independent records carry source, timestamp, status, and version. A delegated doctor verifier can verify a chamber in scope and read its history. PostgreSQL covers stale decisions and the public fee's transition from unavailable to verified. |
+| WS4a Hospital fee verification | COMPLETED | Versioned, audited section writes and fee verification. Replaced or corrected fees require fresh evidence. PostgreSQL covers publication of verified amounts and rollback when audit insertion fails. |
+| WS4b Blood-bank service verification and directory writes | COMPLETED | Versioned blood-bank service editing and verification; emergency contact, facility service, chamber, catalog and test-price management. Public blood-bank fees become unavailable after a correction invalidates verification. Archive and test-price reactivation preserve price history. |
+| WS5 Shared contracts | COMPLETED | Phase 02 endpoints have shared DTOs and typed client methods. Hospital doctor pagination and diagnostic facility filters agree across the API, OpenAPI and client. Public chamber and hospital fees expose freshness. Admin diagnostic price detail exposes archive state. |
+| WS6 Security and WS8 Governance | COMPLETED | Local coverage includes session, origin and role enforcement, scoped verification and moderation, private owner history, audit filters, scoped dashboard and user management, and PostgreSQL-backed community write limits. Maintained public sample-data filtering from the recovered branch. |
+| WS7 PostgreSQL | COMPLETED | The local suite applied the full migration chain from empty and checked scoped reads, concurrent approval, uniqueness, lifecycle transitions, audit rollback, and histories. |
+| Authentication transport regression | COMPLETED | The recovered test fixes the fixture wall clock for JWT and session assertions while keeping I/O timers real. The transport suite passed in this session's runs with unchanged assertions. |
+| Production infrastructure and field data | EXTERNALLY_BLOCKED | Requires separately provisioned bindings, credentials, live staging validation and verified field data. |
 
-## Implemented fixes and API coverage updates
+## Coverage and changes in this session
 
-| API coverage from Phase 01 | Updated behavior | Open item |
-|---|---|---|
-| R-02 and A8, public reviews | Fixed author label `পরিচয় গোপন`; public DTO has no author identity. | Admin queue target and filter parity. |
-| R-04, R-05 and A8, contributions | Accepts validated new doctor, clinic/diagnostic, blood-bank, pharmacy and ambulance proposals. Existing-record approval handles doctor/facility, test price, ambulance, and emergency contacts. | Offer chamber and blood-bank-fee correction paths; map form fields in Phase 03. Test-price approvals still require a moderator-selected source. |
-| R-08 and A8, contributor history | `GET /api/v1/contributions/{id}` includes decisions, reasons and timestamps; owner-review list routes expose latest rejection feedback. | Retain read-only handling for finalized contributions. |
-| R-09 and A3, hospital editor | `GET/PATCH /api/v1/admin/facilities/{id}/hospital-sections` provides versioned section updates. The existing facility PATCH owns contacts and facility source. | Blood-bank service fees and end-to-end verification of hospital fees. |
-| R-10 and A9, verification | `GET /api/v1/admin/verification` is filtered and paginated. Sources GET/POST and verification POST now use typed responses and corresponding client methods. | Extend record types and source access as described in WS3. |
-| R-15 and A10, governance | Existing audit, dashboard and user routes retain the baseline permissions verified by focused suites. | Complete remaining audit/dashboard/user coverage before integration of those screens. |
+- Preserved the recovered write and verification workflows. Extended their PostgreSQL checks across public doctor and clinic chamber fees, hospital fees, and blood-bank service fees. A public numeric charge requires a source and qualifying verification timestamp, consistent with diagnostic prices. Missing or invalidated amounts are returned as `null`. Verification history and the public amount remain intact when the audit write fails.
+- Aligned shared query schemas with public directory routing and typed client inputs. `GET /api/v1/hospital/doctors` validates and honors `page` and `limit`. Both diagnostic comparison routes expose `facilityId` and their supported sort options. The generated OpenAPI is exercised alongside the client.
+- Admin price detail returns `archivedAt`; archived price history remains readable within scope while the facility exists as an active directory record. Price history under a soft-deleted facility returns 404. Catalog and emergency responses explicitly select or map their contract fields.
+- Fixed two recovered diagnostic-price regressions where mock query responses still followed the old query order and never exercised version conflict or audit rollback. The tests retain both assertions. Fixed seven lint errors inherited from the recovered branch by selecting contract fields explicitly and checking the emergency PATCH input for a change.
+- Endpoint details are in the [route inventory](../backend/API_ROUTES.md#phase-02-backend-completion-checkpoint) and [contract checkpoint](../backend/API_CONTRACTS.md#phase-02-backend-completion-checkpoint).
 
-### Implementation decisions
+## Database migrations
 
-- Public reviews keep the `authorName` field and use a fixed privacy label for every author. Rejected reviews can be edited and submitted for moderation again through the same owned record.
-- Hospital PATCH replaces each supplied section in one transaction. Omitted sections retain their rows. Replacement generates new row IDs and clears fee verification for replaced rows. Facility version checks guard the update, and the audit event records the names of affected sections.
-- Migrations 0003 and 0004 add record versions and a partial active-review unique index. The migration must be preceded by a duplicate-group check on existing shared data. No shared database was accessed.
-- Explicit HTTPS origins are required when staging or production supplies a CORS list. Local development and test retain HTTP origin support. Cookie-origin and session policies remain the existing baseline.
+The checkout contains migrations 0000–0009. Phase 02 added optimistic versions and active-review uniqueness (0003–0004), child provenance and emergency archive support (0005–0006), the community write budget (0007), sample flags (0008), and catalog/price archive markers (0009). This session used the existing schema and added no migration. The PostgreSQL suite applied all ten files to a fresh local cluster. A shared rollout still needs a backup and a duplicate-active-review check before 0004. Shared migration and seed execution require separate authorization.
 
-### Files
+## Verification
 
-- Added the Phase 02 report, migration SQL and snapshots for 0003/0004, contribution payload and hospital validator files, new-contribution and verification queue services, hospital-sections service, and PostgreSQL integration test.
-- Updated API configuration and CORS middleware; schema and migration journal; contribution, review, directory, and verification modules; focused admin OpenAPI, infrastructure, and community tests; contracts exports and validators; and the Admin client.
-- Updated root progress and backend route, contract, schema, and test documentation. The owner-side example environment change is present in the existing commit. No files removed.
+| Check | Result |
+|---|---|
+| `npm test -- --force` | Passed all six workspace tasks uncached. API 161, contracts 11, API client 15, UI 5, utilities 3, mock API 1. Includes authentication transport and RBAC, governance and moderation, public privacy, and OpenAPI checks. The 10 opt-in PostgreSQL tests ran separately. |
+| `npm test -w @arogdisha/api -- tests/postgres-integrity.test.ts` with `AROGDISHA_TEST_PG_BIN` set | All 10 tests passed on disposable PostgreSQL 17.12. All ten migrations applied, and child price publication, audit rollback, concurrency and archiving checks passed. |
+| `npm run format:check` | Passed. |
+| `npm run lint -- --force --output-logs=errors-only` | Passed all eight workspace tasks uncached. |
+| `npm run typecheck:config` and `turbo run typecheck --force --output-logs=errors-only` | Passed root config and all eight workspace tasks uncached. |
+| `npm run build -- --force --output-logs=errors-only` | Passed all three production builds uncached. API used the Wrangler dry run. |
+| `npm run db:check -w @arogdisha/api` and `git diff --check 5779ee5` | Passed migration metadata and whitespace checks. |
 
-### File inventory relative to the Phase 01 baseline
+The first regression run reproduced the two inherited diagnostic-price failures. The recovered authentication clock fix passed the baseline and concurrent runs. A later run alongside the production builds, type checks, lint and PostgreSQL exhausted Vitest's five-second deadline in four health and OpenAPI cases. The regression result in the table comes from running the same command independently with its existing timeouts and assertions. The initial PostgreSQL launch was blocked by sandbox process restrictions and then a missing library search path. The final run used the recovered local binaries and libraries with permission to start the disposable Unix-socket cluster.
 
-<details><summary>Created (11)</summary>
+## Readiness
 
-- `apps/api/drizzle/0003_funny_micromacro.sql`
-- `apps/api/drizzle/0004_mushy_dexter_bennett.sql`
-- `apps/api/drizzle/meta/0003_snapshot.json`
-- `apps/api/drizzle/meta/0004_snapshot.json`
-- `apps/api/src/modules/admin/directory/admin-hospital-sections.service.ts`
-- `apps/api/src/modules/admin/verification/verification-queue.service.ts`
-- `apps/api/src/modules/contributions/new-contribution.service.ts`
-- `apps/api/tests/postgres-integrity.test.ts`
-- `docs/audits/PHASE_02_BACKEND_CONTRACT_COMPLETION.md`
-- `packages/contracts/src/validators/admin-hospital.validator.ts`
-- `packages/contracts/src/validators/contribution-payload.validator.ts`
+**API integration readiness** `READY` for the approved Phase 02 backend scope. The existing hospital editor supports visitor-step media references with purpose validation. Public galleries, generalized restore screens, historical dashboard charts, and UI form mappings remain deferred to their separately approved scope. The owner controls when frontend integration starts.
 
-</details>
-
-<details><summary>Updated (34)</summary>
-
-- `DEVELOPMENT_PROGRESS.md`
-- `apps/api/.dev.vars.example`
-- `apps/api/drizzle/meta/_journal.json`
-- `apps/api/src/config/env.config.ts`
-- `apps/api/src/db/schema/ambulance.schema.ts`
-- `apps/api/src/db/schema/contributions.schema.ts`
-- `apps/api/src/middleware/cors.middleware.ts`
-- `apps/api/src/modules/admin/directory/admin-ambulances.service.ts`
-- `apps/api/src/modules/admin/directory/admin-directory-detail.routes.ts`
-- `apps/api/src/modules/admin/directory/admin-doctors.service.ts`
-- `apps/api/src/modules/admin/directory/admin-emergency.service.ts`
-- `apps/api/src/modules/admin/directory/admin-facilities.service.ts`
-- `apps/api/src/modules/admin/verification/admin-verification.routes.ts`
-- `apps/api/src/modules/admin/verification/admin-verification.service.ts`
-- `apps/api/src/modules/contributions/contribution-approval.service.ts`
-- `apps/api/src/modules/contributions/contribution-submission.service.ts`
-- `apps/api/src/modules/contributions/contribution-target.service.ts`
-- `apps/api/src/modules/contributions/contributions.dto.ts`
-- `apps/api/src/modules/contributions/contributions.repository.ts`
-- `apps/api/src/modules/contributions/contributions.service.ts`
-- `apps/api/src/modules/reviews/reviews.dto.ts`
-- `apps/api/src/modules/reviews/reviews.repository.ts`
-- `apps/api/src/modules/reviews/reviews.service.ts`
-- `apps/api/tests/admin-completion-openapi.test.ts`
-- `apps/api/tests/infra.test.ts`
-- `apps/api/tests/phase09b-community.test.ts`
-- `docs/backend/API_CONTRACTS.md`
-- `docs/backend/API_ROUTES.md`
-- `docs/backend/DATABASE_SCHEMA.md`
-- `docs/backend/TESTING_STRATEGY.md`
-- `packages/api-client/src/admin.ts`
-- `packages/contracts/src/index.ts`
-- `packages/contracts/src/validators/admin-governance.validator.ts`
-- `packages/contracts/src/validators/community.validator.ts`
-
-</details>
-
-<details><summary>Removed (0)</summary>
-
-None.
-
-</details>
-
-## Verification evidence
-
-- Baseline governance, admin detail reads, and OpenAPI focused suites passed 27 tests.
-- Post-migration focused community, moderation, and ambulance checks passed 29 tests. Focused infrastructure, admin, and community checks passed 20 tests.
-- `npm run format:check` passed.
-- `npm run lint -- --force --output-logs=errors-only` and `npm run typecheck:config && npx turbo run typecheck --force --output-logs=errors-only` passed all eight workspace tasks each.
-- `npm run test -- --force` passed all six workspace tasks on a serial retry after an auth transport test failed during the concurrent verification run. Counts were API 159, contracts 11, API client 13, UI 5, utilities 3, and mock API 1. The five opt-in PostgreSQL tests skipped in this run. The OpenAPI suite asserted the new route methods and typed response properties.
-- The opt-in PostgreSQL command in the [testing strategy](../backend/TESTING_STRATEGY.md) passed all five tests on PostgreSQL 17.12 with all five migrations applied to a fresh temporary cluster.
-- `npm run db:check -w @arogdisha/api` and `git diff 5779ee5 --check` passed.
-- `npm run build -- --force --output-logs=errors-only` passed all three production build tasks after approval for the local loopback listener. The API build was a Wrangler dry run.
-
-## Phase 03 gate and production deployment
-
-**API integration status** `NOT_READY`. Complete WS1 correction coverage, remaining verification and directory endpoints, shared response parity, and governance coverage. Re-run isolated PostgreSQL and all local checks for those changes. Then wire session and authorization, directory reads, account reads, and approved write flows in Phase 03. Web/Admin remain on their existing data sources in this checkpoint.
-
-**Production deployment is blocked separately.** Confirm distinct Hyperdrive and R2 bindings, verify live OAuth and same-site cookies, apply production write abuse controls, prove sample-data exclusion and confirm field-data provenance. This checkout's Wrangler file currently repeats the Hyperdrive and R2 identifiers across environments. No deployment or cloud infrastructure mutation was performed.
-
-**Recommended next unit** Complete verification for chambers, hospital fees, and blood-bank services, including scoped access and PostgreSQL tests. Then finish their corresponding correction and directory writes.
+**Production deployment readiness** `NOT_READY`. The Worker configuration reuses Hyperdrive and R2 bindings across environments. Separate those resources, configure and validate staging Google OAuth, same-site cookies, CORS and edge abuse controls, and verify shared migration rollout, sample exclusion and pilot healthcare provenance before production. No shared infrastructure was accessed or changed.

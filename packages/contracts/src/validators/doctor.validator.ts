@@ -49,6 +49,7 @@ export const DoctorChamberSummarySchema = z
     slots: z.array(DoctorChamberSlotSchema),
     sourceName: z.string().nullable().optional(),
     lastVerifiedAt: z.iso.datetime().nullable(),
+    isStale: z.boolean(),
   })
   .strict()
 

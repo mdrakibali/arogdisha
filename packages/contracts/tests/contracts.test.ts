@@ -290,6 +290,7 @@ describe("shared API contracts", () => {
         counterLocation: "বহির্বিভাগ কাউন্টার",
         sourceName: null,
         lastVerifiedAt: null,
+        isStale: true,
       }).success,
     ).toBe(true)
 

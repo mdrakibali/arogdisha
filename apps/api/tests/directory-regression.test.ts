@@ -103,6 +103,11 @@ describe("healthcare directory regression", () => {
     expect(response.status).toBe(400)
   })
 
+  it("validates hospital doctor pagination before DB access", async () => {
+    const response = await app.request("/api/v1/hospital/doctors?limit=101")
+    expect(response.status).toBe(400)
+  })
+
   it("keeps create defaults out of partial Admin updates", () => {
     expect(AdminDoctorUpdateSchema.parse({ fullName: "Demo doctor" })).toEqual({
       fullName: "Demo doctor",

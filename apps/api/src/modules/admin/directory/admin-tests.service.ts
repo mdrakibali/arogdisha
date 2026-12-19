@@ -16,6 +16,7 @@ import {
 } from "../../../db/schema"
 import { ApiError } from "../../../utils/apiError"
 import { updateTestPriceWithHistory } from "../../tests/price-history.service"
+import { medicalTestFields } from "./admin-catalog.service"
 import {
   assertDirectoryScope,
   facilityScopeCategory,
@@ -38,7 +39,7 @@ export async function createAdminMedicalTest(
         shortName: input.shortName ?? null,
         keywords: input.keywords ?? null,
       })
-      .returning()
+      .returning(medicalTestFields)
 
     await tx.insert(auditEvents).values({
       actorUserId: actor.id,
@@ -48,8 +49,7 @@ export async function createAdminMedicalTest(
     })
 
     if (!created) throw ApiError.internal("পরীক্ষা তৈরি করা যায়নি।")
-    const { archivedAt: _, ...item } = created
-    return item
+    return created
   })
 }
 
@@ -180,7 +180,12 @@ export async function listAdminTestPriceHistory(
       healthcareFacilities,
       eq(testPrices.facilityId, healthcareFacilities.id),
     )
-    .where(eq(testPrices.id, testPriceId))
+    .where(
+      and(
+        eq(testPrices.id, testPriceId),
+        isNull(healthcareFacilities.deletedAt),
+      ),
+    )
     .limit(1)
   if (!facility) throw ApiError.notFound("পরীক্ষার মূল্য রেকর্ডটি খুঁজে পাওয়া যায়নি।")
   await assertDirectoryScope(db, actor, {
@@ -202,12 +207,11 @@ export async function listAdminTestPriceHistory(
 }
 
 export async function listAdminMedicalTests(db: Database) {
-  const rows = await db
-    .select()
+  return db
+    .select(medicalTestFields)
     .from(medicalTests)
     .where(isNull(medicalTests.archivedAt))
     .orderBy(asc(medicalTests.name))
-  return rows.map(({ archivedAt: _, ...item }) => item)
 }
 
 export async function archiveAdminTestPrice(

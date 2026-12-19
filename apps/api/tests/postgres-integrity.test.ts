@@ -16,10 +16,14 @@ import { getAdminDashboardSummary } from "../src/modules/admin/dashboard/admin-d
 import { archiveAdminCatalogItem } from "../src/modules/admin/directory/admin-catalog.service"
 import {
   archiveAdminTestPrice,
+  listAdminTestPriceHistory,
   upsertAdminTestPrice,
 } from "../src/modules/admin/directory/admin-tests.service"
 import { listContributions } from "../src/modules/admin/moderation/moderation-queue.service"
-import { listAdminTestPrices } from "../src/modules/admin/directory/admin-test-prices.repository"
+import {
+  getAdminTestPrice,
+  listAdminTestPrices,
+} from "../src/modules/admin/directory/admin-test-prices.repository"
 import { consumeCommunityWrite } from "../src/middleware/community-write-limit"
 import { saveBloodBankServices } from "../src/modules/admin/directory/admin-blood-bank-services.service"
 import {
@@ -28,7 +32,11 @@ import {
   updateAdminEmergencyContact,
 } from "../src/modules/admin/directory/admin-emergency.service"
 import { executeVerificationDecision } from "../src/modules/admin/verification/admin-verification.service"
+import { listBloodBankFees } from "../src/modules/blood-banks/blood-banks.service"
+import { listClinicChambers } from "../src/modules/clinics/clinics.service"
+import { listPublishedDoctorChambers } from "../src/modules/doctors/doctors.service"
 import { listEmergencyContacts } from "../src/modules/emergency/emergency.service"
+import { listHospitalFees } from "../src/modules/hospital/hospital.service"
 import {
   getHospitalSections,
   updateHospitalSections,
@@ -368,9 +376,10 @@ describe.skipIf(!pgBin)("isolated PostgreSQL migrations and integrity", () => {
         doctorId: doctor!.id,
         chamberName: "Synthetic Chamber",
         upazilaId: area!.id,
+        visitFeeBdt: "100",
       })
       .returning()
-    const [hospital, bank] = await db
+    const [hospital, bank, clinic] = await db
       .insert(schema.healthcareFacilities)
       .values([
         {
@@ -387,11 +396,26 @@ describe.skipIf(!pgBin)("isolated PostgreSQL migrations and integrity", () => {
           slug: "verify-bank",
           publicationStatus: "PUBLISHED",
         },
+        {
+          upazilaId: area!.id,
+          facilityType: "clinic_diagnostic",
+          name: "Synthetic Chamber Clinic",
+          slug: "verify-chamber-clinic",
+          publicationStatus: "PUBLISHED",
+        },
       ])
       .returning()
+    await db
+      .update(schema.doctorChambers)
+      .set({ facilityId: clinic!.id })
+      .where(eq(schema.doctorChambers.id, chamber!.id))
     const [fee] = await db
       .insert(schema.hospitalFees)
-      .values({ facilityId: hospital!.id, serviceName: "Synthetic fee" })
+      .values({
+        facilityId: hospital!.id,
+        serviceName: "Synthetic fee",
+        feeBdt: "10",
+      })
       .returning()
     const [source] = await db
       .insert(schema.informationSources)
@@ -405,11 +429,24 @@ describe.skipIf(!pgBin)("isolated PostgreSQL migrations and integrity", () => {
       services: [
         {
           serviceName: "Synthetic Transfusion Service",
-          serviceFeeBdt: null,
+          serviceFeeBdt: "20",
           sourceId: source!.id,
         },
       ],
     })
+    const publicFees = async () => [
+      await listPublishedDoctorChambers(db, doctor!.id),
+      await listClinicChambers(db, clinic!.id),
+      await listHospitalFees(db),
+      await listBloodBankFees(db, bank!.id),
+    ]
+    const unavailable = { lastVerifiedAt: null, isStale: true }
+    expect(await publicFees()).toMatchObject([
+      [{ ...unavailable, visitFeeBdt: null }],
+      [{ ...unavailable, visitFeeBdt: null }],
+      [{ ...unavailable, feeBdt: null }],
+      [{ ...unavailable, serviceFeeBdt: null }],
+    ])
     const verifier = { id: "child-scoped-verifier", role: "VERIFIER" } as const
     await db.insert(schema.users).values({
       ...verifier,
@@ -463,6 +500,36 @@ describe.skipIf(!pgBin)("isolated PostgreSQL migrations and integrity", () => {
         }),
       )
     }
+    const fresh = { isStale: false, sourceName: source!.name }
+    expect(await publicFees()).toMatchObject([
+      [{ ...fresh, visitFeeBdt: "100.00" }],
+      [{ ...fresh, visitFeeBdt: "100.00" }],
+      [{ ...fresh, feeBdt: "10.00" }],
+      [{ ...fresh, serviceFeeBdt: "20.00" }],
+    ])
+    await db.execute(sql`alter table audit_events add constraint test_reject_verification
+      check (action <> 'VERIFY_PENDING') not valid`)
+    try {
+      await expect(
+        executeVerificationDecision(db, moderator, {
+          entityType: "hospital_fee",
+          entityId: fee!.id,
+          expectedVersion: 2,
+          verificationStatus: "PENDING",
+          reason: "Test verification rollback",
+        }),
+      ).rejects.toMatchObject({ cause: { code: "23514" } })
+      await expect(listHospitalFees(db)).resolves.toMatchObject([
+        { ...fresh, feeBdt: "10.00" },
+      ])
+      await expect(
+        listVerificationHistory(db, moderator, "hospital_fee", fee!.id),
+      ).resolves.toMatchObject([{ verificationStatus: "VERIFIED" }])
+    } finally {
+      await db.execute(
+        sql`alter table audit_events drop constraint test_reject_verification`,
+      )
+    }
 
     await expect(
       listVerificationHistory(db, verifier, "doctor_chamber", chamber!.id),
@@ -498,6 +565,9 @@ describe.skipIf(!pgBin)("isolated PostgreSQL migrations and integrity", () => {
       lastVerifiedAt: null,
       version: 3,
     })
+    await expect(listBloodBankFees(db, bank!.id)).resolves.toMatchObject([
+      { ...unavailable, serviceFeeBdt: null },
+    ])
     await expect(
       saveBloodBankServices(db, bank!.id, moderator.id, {
         expectedVersion: services.version,
@@ -657,6 +727,13 @@ describe.skipIf(!pgBin)("isolated PostgreSQL migrations and integrity", () => {
       archiveAdminCatalogItem(db, moderator, "medical_test", test!.id),
     ).rejects.toMatchObject({ statusCode: 409 })
     await archiveAdminTestPrice(db, moderator, created.id)
+    await expect(
+      getAdminTestPrice(db, moderator, created.id),
+    ).resolves.toMatchObject({
+      id: created.id,
+      archivedAt: expect.any(String),
+      version: 2,
+    })
     const archived = await listAdminTestPrices(db, moderator, {
       page: 1,
       limit: 10,
@@ -687,6 +764,18 @@ describe.skipIf(!pgBin)("isolated PostgreSQL migrations and integrity", () => {
     await expect(
       archiveAdminCatalogItem(db, moderator, "medical_test", test!.id),
     ).resolves.toMatchObject({ archived: true })
+    await expect(
+      listAdminTestPriceHistory(db, created.id, moderator),
+    ).resolves.toHaveLength(1)
+    await db
+      .update(schema.healthcareFacilities)
+      .set({ deletedAt: new Date() })
+      .where(eq(schema.healthcareFacilities.id, facility!.id))
+    await expect(
+      listAdminTestPriceHistory(db, created.id, moderator),
+    ).rejects.toMatchObject({
+      statusCode: 404,
+    })
   })
 
   it("archives emergency contacts without exposing them in public reads or accepting stale edits", async () => {

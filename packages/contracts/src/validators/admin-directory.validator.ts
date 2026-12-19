@@ -175,6 +175,7 @@ export const AdminTestPriceItemSchema = AdminTestPriceRecordSchema.extend({
   facilityName: z.string(),
   testName: z.string(),
   upazila: z.string(),
+  archivedAt: z.iso.datetime().nullable(),
 })
 
 export const AdminAmbulanceInputSchema = z

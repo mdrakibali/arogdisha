@@ -16,7 +16,7 @@ import {
 import { ApiError } from "../../../utils/apiError"
 import { assertDirectoryScope, type DirectoryActor } from "./directory-scope"
 
-const specialtyFields = {
+export const specialtyFields = {
   id: specialties.id,
   slug: specialties.slug,
   name: specialties.name,
@@ -24,7 +24,7 @@ const specialtyFields = {
   description: specialties.description,
 }
 
-const testFields = {
+export const medicalTestFields = {
   id: medicalTests.id,
   slug: medicalTests.slug,
   category: medicalTests.category,
@@ -49,7 +49,7 @@ function toSpecialtyItem(
 }
 
 function toTestItem(
-  row: Pick<typeof medicalTests.$inferSelect, keyof typeof testFields>,
+  row: Pick<typeof medicalTests.$inferSelect, keyof typeof medicalTestFields>,
 ): AdminMedicalTestItem {
   return {
     id: row.id,
@@ -111,7 +111,7 @@ export async function updateAdminSpecialty(
 
 export async function getAdminMedicalTest(db: Database, id: string) {
   const [row] = await db
-    .select(testFields)
+    .select(medicalTestFields)
     .from(medicalTests)
     .where(and(eq(medicalTests.id, id), isNull(medicalTests.archivedAt)))
     .limit(1)
@@ -144,7 +144,7 @@ export async function updateAdminMedicalTest(
         keywords: input.keywords,
       })
       .where(and(eq(medicalTests.id, id), isNull(medicalTests.archivedAt)))
-      .returning(testFields)
+      .returning(medicalTestFields)
     if (!updated) throw ApiError.notFound(testNotFound)
 
     await tx.insert(auditEvents).values({

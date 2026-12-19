@@ -3,6 +3,7 @@ import { WEEKDAY_LABEL_BN } from "@arogdisha/contracts"
 import type { Database } from "../../db"
 import { ApiError } from "../../utils/apiError"
 import { buildPaginationMeta, getPaginationParams } from "../../utils/paginate"
+import { isRecordStale } from "../facilities/facilities.service"
 import {
   findActiveChambersByDoctorId,
   findActiveSlotsByChamberIds,
@@ -71,6 +72,7 @@ export async function listDoctorChambers(db: Database, doctorId: string) {
     slots: slotsByChamber.get(ch.id) ?? [],
     sourceName: ch.sourceName ?? null,
     lastVerifiedAt: ch.lastVerifiedAt?.toISOString() ?? null,
+    isStale: isRecordStale(ch.lastVerifiedAt),
   }))
 }
 

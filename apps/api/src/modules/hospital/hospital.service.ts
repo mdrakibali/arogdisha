@@ -10,8 +10,10 @@ import {
   informationSources,
 } from "../../db/schema"
 import { ApiError } from "../../utils/apiError"
+import { publicVerifiedAmount } from "../../utils/public-verified-amount"
 import {
   getPublishedFacilityBySlugOrId,
+  isRecordStale,
   listFacilityServices,
 } from "../facilities/facilities.service"
 
@@ -85,7 +87,12 @@ export async function listHospitalFees(db: Database) {
     .select({
       id: hospitalFees.id,
       serviceName: hospitalFees.serviceName,
-      feeBdt: hospitalFees.feeBdt,
+      feeBdt: publicVerifiedAmount(
+        hospitalFees.feeBdt,
+        hospitalFees.sourceId,
+        hospitalFees.lastVerifiedAt,
+        hospitalFees.verificationStatus,
+      ),
       counterLocation: hospitalFees.counterLocation,
       lastVerifiedAt: hospitalFees.lastVerifiedAt,
       sourceName: informationSources.name,
@@ -105,6 +112,7 @@ export async function listHospitalFees(db: Database) {
     counterLocation: row.counterLocation ?? null,
     sourceName: row.sourceName ?? null,
     lastVerifiedAt: row.lastVerifiedAt?.toISOString() ?? null,
+    isStale: isRecordStale(row.lastVerifiedAt),
   }))
 }
 

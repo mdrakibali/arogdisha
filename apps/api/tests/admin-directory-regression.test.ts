@@ -52,6 +52,7 @@ describe("admin directory regression", () => {
           "Demo facility",
           "Demo test",
           "pirganj",
+          null,
         ],
       ],
       [{ count: "1" }],
@@ -69,6 +70,7 @@ describe("admin directory regression", () => {
       id,
       version: 4,
       verificationStatus: "VERIFIED",
+      archivedAt: null,
     })
     expect(result.meta.total).toBe(1)
     for (const entry of queries) {
@@ -96,7 +98,9 @@ describe("admin directory regression", () => {
     const { db, queries } = databaseFixture(
       [],
       [["clinic_diagnostic", id]],
+      [[newId]],
       [[id]],
+      [[id, 1, null]],
     )
 
     await expect(
@@ -115,6 +119,8 @@ describe("admin directory regression", () => {
     expect(queries.map(({ query }) => query)).toEqual([
       "begin",
       expect.stringContaining('select "facility_type", "upazila_id"'),
+      expect.stringContaining('from "medical_tests"'),
+      expect.stringContaining('from "information_sources"'),
       expect.stringContaining('from "test_prices"'),
       "rollback",
     ])
@@ -125,6 +131,8 @@ describe("admin directory regression", () => {
     const { db, queries } = databaseFixture(
       [],
       [["clinic_diagnostic", id]],
+      [[newId]],
+      [[id]],
       [],
       [
         [
@@ -140,6 +148,7 @@ describe("admin directory regression", () => {
           null,
           1,
           now,
+          null,
         ],
       ],
       new Error("test audit failure"),
@@ -160,6 +169,8 @@ describe("admin directory regression", () => {
     expect(queries.map(({ query }) => query)).toEqual([
       "begin",
       expect.stringContaining('select "facility_type", "upazila_id"'),
+      expect.stringContaining('from "medical_tests"'),
+      expect.stringContaining('from "information_sources"'),
       expect.stringContaining('from "test_prices"'),
       expect.stringContaining('insert into "test_prices"'),
       expect.stringContaining('insert into "audit_events"'),

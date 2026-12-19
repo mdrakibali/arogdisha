@@ -120,10 +120,17 @@ export async function createAdminEmergencyContact(
 }
 
 function contactItem(row: typeof emergencyContacts.$inferSelect) {
-  const { deletedAt: _, isSample: _sample, lastVerifiedAt, ...contact } = row
   return AdminEmergencyContactItemSchema.parse({
-    ...contact,
-    lastVerifiedAt: lastVerifiedAt?.toISOString() ?? null,
+    id: row.id,
+    title: row.title,
+    phone: row.phone,
+    category: row.category,
+    is247: row.is247,
+    upazilaId: row.upazilaId,
+    sourceId: row.sourceId,
+    verificationStatus: row.verificationStatus,
+    lastVerifiedAt: row.lastVerifiedAt?.toISOString() ?? null,
+    version: row.version,
   })
 }
 
