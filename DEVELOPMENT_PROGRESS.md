@@ -12,7 +12,7 @@
 
 ## Backend & Contract Completion — Phase 02
 
-The Phase 02 backend and contracts were recovered at `e450b92` on `fix/phase-02-backend-contract-completion`. API integration readiness is `READY` for the approved backend scope. Production deployment readiness is `NOT_READY`. See the [completion report](docs/audits/PHASE_02_BACKEND_CONTRACT_COMPLETION.md) for local verification and the separate production gates.
+The Phase 02 backend and contracts were consolidated into `develop`. Migration 0010 removes production fixture flags after archiving legacy flagged rows. API integration readiness is `READY` for the approved backend scope. Production deployment readiness is `NOT_READY`. See the [completion report](docs/audits/PHASE_02_BACKEND_CONTRACT_COMPLETION.md) for verification and the separate production gates.
 
 ## Current Snapshot (2026-12-18, pre-integration audit)
 

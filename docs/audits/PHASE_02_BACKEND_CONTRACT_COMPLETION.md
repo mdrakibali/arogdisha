@@ -53,6 +53,33 @@ The branch advanced to `9054d0f` outside this follow-up, capturing the earlier P
 - The contracts and typed client workspaces passed all 11 and 15 tests respectively. Lint and type checking passed for the API and both shared workspaces.
 - All 10 PostgreSQL integrity tests passed again on the disposable PostgreSQL 17.12 cluster.
 
+## Sample-field cleanup and develop consolidation
+
+- Removed `isSample` from facilities, doctors, ambulances, and emergency contacts, including schema definitions, query filters, mutation mapping, and seed records. Removed the clinic model marker and moved synthetic review data out of clinic and doctor domain types into their mock definitions. The Web prototype still labels its fictional reviews and prices. No replacement marker was added to a production model or API contract.
+- Migration 0010 soft-archives legacy flagged fixtures before removing their columns. It preserves IDs, relationships, and unflagged records. Development seeds accept only development or test environments and use local PostgreSQL connections. Fixture hospital writes use a dedicated slug, and the review seed respects active-review uniqueness. The [database notes](../backend/DATABASE_SCHEMA.md#phase-02-additive-migrations) describe rollout and rollback.
+- At the start, `develop` was at `5779ee5`. The Phase 02 worktree changes were subsequently captured at `41e3e4c` outside the consolidation commands, and the synchronized Phase 02 tip was merged locally into `develop` by fast-forward. No merge conflicts occurred. During verification, `6ec620c` appeared on local and remote `develop` outside the consolidation commands. Its implementation was preserved.
+
+| Branch or reference | Disposition |
+|---|---|
+| Local and remote `fix/phase-02-backend-contract-completion` | Same tip at `41e3e4c` after refresh. Merged once into `develop`. |
+| Local `docs/phase-00-initialization` | Already in `develop`; upstream had already been deleted. |
+| Stale remote references `chore/pre-integration-audit`, `chore/subagent-flash-lite-model`, `feature/admin-details-crud-and-editors`, `feature/admin-modals-and-a11y-polish`, `feature/wikipedia-contribute-reviews-media`, `fix/compliance-and-user-roles`, `refactor/enforce-rules-types-and-components` | Removed locally by the requested remote-reference prune because the branches were already absent on the remote. Every recorded tip was an ancestor of the starting `develop`. No unique work or duplicate merge was required. |
+
+There were no incomplete or incompatible live branches to exclude. After explicit approval and an ancestry check against `origin/develop`, the remote Phase 02 branch was deleted. A live remote listing then showed only `main` and `develop`. The local initialization and Phase 02 branches were retained. The local and remote `main` refs were left untouched.
+
+### Consolidation verification
+
+| Check | Result |
+|---|---|
+| `npm test -- --force` | Six uncached workspace tasks passed. API 161, contracts 11, typed client 15, UI 5, utilities 3, and mock API 1. Results include authentication, authorization, governance, security-oriented regressions, and OpenAPI. PostgreSQL tests ran separately. |
+| `npm test -w @arogdisha/api -- --silent=true tests/postgres-integrity.test.ts` | All 12 PostgreSQL tests passed. Includes a fresh migration chain, upgrade from 0009 with legacy rows, preservation of relationships, public visibility, local seed success, and refusal of a remote seed target. |
+| `npm run lint -- --force --output-logs=errors-only` and `npm run typecheck -- --force --output-logs=errors-only` | All eight lint and type-check tasks passed uncached, along with the root config type check. The first lint run identified one unused import from the removed filter. The follow-up removed it. |
+| `npm run build --workspace=apps/web`, `npm run build --workspace=apps/admin`, and `npm run build --workspace=apps/api` | Each production build passed individually. The API used the configured Wrangler dry run. |
+| `npm run build -- --force --output-logs=errors-only` | All three monorepo build tasks passed uncached. Shared workspaces have no standalone build scripts and were consumed by the application builds. |
+| `npm run format:check`, `npm run db:check -w @arogdisha/api`, and `git diff --check 5779ee5` | Passed formatting, migration metadata and whitespace checks. |
+
+The implementation and policy follow-up were pushed without force at `63d60f7`. A fresh fetch showed local and remote `develop` synchronized with zero commits ahead or behind. This report records that verified code state.
+
 ## Readiness
 
 **API integration readiness** `READY` for the approved Phase 02 backend scope. The existing hospital editor supports visitor-step media references with purpose validation. Public galleries, generalized restore screens, historical dashboard charts, and UI form mappings remain deferred to their separately approved scope. The owner controls when frontend integration starts.
