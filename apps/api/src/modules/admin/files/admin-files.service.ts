@@ -1,10 +1,17 @@
-import { eq } from "drizzle-orm"
+import { eq, sql } from "drizzle-orm"
 
 import type { Database } from "../../../db"
-import { auditEvents, files } from "../../../db/schema"
+import {
+  auditEvents,
+  doctors,
+  files,
+  healthcareFacilities,
+  hospitalVisitorSteps,
+} from "../../../db/schema"
 import type { Bindings } from "../../../types/env"
 import type { FilePurpose } from "../../../types/storage"
 import { ApiError } from "../../../utils/apiError"
+import { rejectImageMetadata } from "../../../utils/image-upload"
 import { logger } from "../../../utils/logger"
 import {
   buildR2ObjectKey,
@@ -29,14 +36,15 @@ export async function uploadAdminFile(
   ) {
     throw ApiError.badRequest("PDF কেবল যাচাইকরণ প্রমাণ হিসেবে গ্রহণযোগ্য।")
   }
-  if (purpose === "VERIFICATION_EVIDENCE" && env.R2_PUBLIC_URL) {
+  if (env.R2_PUBLIC_URL) {
     throw ApiError.serviceUnavailable(
-      "ব্যক্তিগত প্রমাণ সংরক্ষণের ব্যবস্থা কনফিগার করা হয়নি।",
+      "ব্যক্তিগত ফাইল সংরক্ষণের ব্যবস্থা কনফিগার করা হয়নি।",
     )
   }
 
   const buffer = await file.arrayBuffer()
   validateR2UploadContent(validated.mimeType, buffer)
+  rejectImageMetadata(validated.mimeType, buffer)
   const objectKey = buildR2ObjectKey(purpose, validated.extension)
   const originalName =
     file.name
@@ -77,7 +85,7 @@ export async function uploadAdminFile(
     }
   } catch (error) {
     await deleteR2Object(env, objectKey).catch(() => {
-      logger.error("Media upload cleanup failed", { objectKey })
+      logger.error("Media upload cleanup failed")
     })
     throw error
   }
@@ -89,20 +97,38 @@ export async function deleteAdminFile(
   actorUserId: string,
   id: string,
 ) {
-  return db.transaction(async (tx) => {
+  if (!env.R2_BUCKET || env.R2_PUBLIC_URL) throw ApiError.serviceUnavailable()
+  const objectKey = await db.transaction(async (tx) => {
     const [existing] = await tx
-      .delete(files)
+      .select({ objectKey: files.objectKey })
+      .from(files)
       .where(eq(files.id, id))
-      .returning({ objectKey: files.objectKey })
+      .for("update")
     if (!existing) throw ApiError.notFound("ফাইল খুঁজে পাওয়া যায়নি।")
 
+    const { rows } = await tx.execute<{ attached: boolean }>(sql`
+      select exists (select 1 from ${doctors} where ${doctors.photoFileId} = ${id})
+        or exists (select 1 from ${healthcareFacilities} where ${healthcareFacilities.photoFileId} = ${id})
+        or exists (select 1 from ${hospitalVisitorSteps} where ${hospitalVisitorSteps.photoFileId} = ${id})
+        as attached
+    `)
+    if (rows[0]?.attached)
+      throw ApiError.conflict("ব্যবহৃত ফাইলের সংযোগ সরানোর পর ফাইলটি মুছুন।")
+
+    await tx.delete(files).where(eq(files.id, id))
     await tx.insert(auditEvents).values({
       actorUserId,
       action: "FILE_DELETED",
       entityType: "file",
       entityId: id,
     })
-    await deleteR2Object(env, existing.objectKey)
-    return { id, deleted: true }
+    return existing.objectKey
   })
+  await deleteR2Object(env, objectKey).catch(() =>
+    logger.error("Media deletion requires reconciliation", {
+      fileId: id,
+      objectKey,
+    }),
+  )
+  return { id, deleted: true }
 }

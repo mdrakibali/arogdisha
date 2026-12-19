@@ -17,9 +17,14 @@ import {
   listFacilityServices,
 } from "../facilities/facilities.service"
 
-export async function getPrimaryHospital(db: Database) {
+export async function getPrimaryHospitalRecord(db: Database) {
   const [hospitalRow] = await db
-    .select({ id: healthcareFacilities.id, slug: healthcareFacilities.slug })
+    .select({
+      id: healthcareFacilities.id,
+      phonePrimary: healthcareFacilities.phonePrimary,
+      phoneSecondary: healthcareFacilities.phoneSecondary,
+      email: healthcareFacilities.email,
+    })
     .from(healthcareFacilities)
     .where(
       and(
@@ -34,7 +39,11 @@ export async function getPrimaryHospital(db: Database) {
   if (!hospitalRow) {
     throw ApiError.notFound("হাসপাতালের তথ্য পাওয়া যায়নি।")
   }
+  return hospitalRow
+}
 
+export async function getPrimaryHospital(db: Database) {
+  const hospitalRow = await getPrimaryHospitalRecord(db)
   const profile = await getPublishedFacilityBySlugOrId(
     db,
     { id: hospitalRow.id },
@@ -61,7 +70,7 @@ export async function getPrimaryHospital(db: Database) {
 }
 
 export async function listHospitalDepartments(db: Database) {
-  const hospital = await getPrimaryHospital(db)
+  const hospital = await getPrimaryHospitalRecord(db)
   return db
     .select({
       id: hospitalDepartments.id,
@@ -76,12 +85,12 @@ export async function listHospitalDepartments(db: Database) {
 }
 
 export async function listHospitalServices(db: Database) {
-  const hospital = await getPrimaryHospital(db)
+  const hospital = await getPrimaryHospitalRecord(db)
   return listFacilityServices(db, hospital.id)
 }
 
 export async function listHospitalFees(db: Database) {
-  const hospital = await getPrimaryHospital(db)
+  const hospital = await getPrimaryHospitalRecord(db)
   const rows = await db
     .select({
       id: hospitalFees.id,
@@ -116,7 +125,7 @@ export async function listHospitalFees(db: Database) {
 }
 
 export async function listHospitalContacts(db: Database) {
-  const hospital = await getPrimaryHospital(db)
+  const hospital = await getPrimaryHospitalRecord(db)
   const contacts = await db
     .select({
       id: emergencyContacts.id,

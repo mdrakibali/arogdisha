@@ -11,6 +11,7 @@ import { StatusCodes } from "http-status-codes"
 
 import { handleAuth } from "./lib/auth/auth-handler"
 import { validateRuntimeConfig } from "./config/env.config"
+import { validateApiRequest } from "./middleware/api-request"
 import { bodyLimitMiddleware } from "./middleware/bodyLimit.middleware"
 import { corsMiddleware } from "./middleware/cors.middleware"
 import { defaultHook } from "./middleware/defaultHook"
@@ -22,15 +23,36 @@ import type { AppContext } from "./types/env"
 
 const app = new OpenAPIHono<AppContext>({ defaultHook })
 
-app.use("*", requestId())
+app.use("*", requestId({ headerName: "" }))
+app.use("*", async (c, next) => {
+  c.header("X-Request-Id", c.get("requestId"))
+  await next()
+})
 app.use("*", requestLogger)
-app.use("*", secureHeaders())
+app.use(
+  "*",
+  secureHeaders({
+    strictTransportSecurity: false,
+    referrerPolicy: "no-referrer",
+    permissionsPolicy: { camera: [], microphone: [], geolocation: [] },
+  }),
+)
+app.use("*", async (c, next) => {
+  if (
+    c.env?.APP_ENV === "production" &&
+    new URL(c.req.url).protocol === "https:"
+  )
+    c.header("Strict-Transport-Security", "max-age=31536000")
+  if (c.req.path.startsWith("/api/")) c.header("Cache-Control", "no-store")
+  await next()
+})
 app.use("*", corsMiddleware)
 app.use("*", async (c, next) => {
   validateRuntimeConfig(c.env)
   await next()
 })
 app.use("/api/*", bodyLimitMiddleware)
+app.use("/api/*", validateApiRequest)
 
 app.onError(errorHandler)
 
@@ -102,15 +124,24 @@ app.doc("/openapi.json", {
 
 app.get(
   "/reference",
-  apiReference({
-    pageTitle: "Arogdisha API Reference",
-    sources: [
-      { title: "Application API", url: "/openapi.json" },
-      {
-        title: "Better Auth protocol",
-        url: "/api/auth/open-api/generate-schema",
-      },
-    ],
+  apiReference((c) => {
+    const nonce = crypto.randomUUID()
+    c.header("Cache-Control", "no-store")
+    c.header(
+      "Content-Security-Policy",
+      `default-src 'none'; script-src 'nonce-${nonce}' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'`,
+    )
+    return {
+      nonce,
+      pageTitle: "Arogdisha API Reference",
+      sources: [
+        { title: "Application API", url: "/openapi.json" },
+        {
+          title: "Better Auth protocol",
+          url: "/api/auth/open-api/generate-schema",
+        },
+      ],
+    }
   }),
 )
 

@@ -5,10 +5,53 @@
 - **Headers & Body Limits:** `secureHeaders()`, `bodyLimit` (1 MB JSON cap -> `413`), and Turnstile anti-bot middleware.
 - **SQL & Input Safety:** Parameterized Drizzle queries, Zod v4 validation (`defaultHook`), and `resolveSortColumn()` allowlist preventing arbitrary SQL column sorting.
 - **Error & Log Redaction:** Stack traces and raw PostgreSQL errors are never exposed in responses; `requestLogger` never logs `Authorization`, `Cookie`, `DATABASE_URL`, or raw request bodies.
-- **Rate Limiting:** Production distributed rate limiting requires Cloudflare WAF Rate Limiting Rules or KV (not in-memory `Map`).
+- **Rate Limiting:** Native Worker bindings provide edge limits. The PostgreSQL community budget provides atomic enforcement across locations.
 
 ## 2. Testing Strategy (Vitest)
 - **Unit & Route Tests (`apps/api/tests/`):** `app.request()` testing `/health`, `/api/v1/health`, `/api/v1/ready`, `/openapi.json`, CORS preflight/allowlist, body limits, env validation, sort allowlist, R2 upload validation, and Bangla error envelopes.
 - **Contract & Utility Tests:** `@arogdisha/contracts` and `@arogdisha/utils` Vitest suites.
 - **Live PostgreSQL Integration Tests:** Require an isolated Neon `dev` branch or local Postgres instance (explicitly reported as `NOT_EXECUTED` when absent).
 
+
+## Pre-integration controls
+
+### Worker rate limiting
+
+| Binding | Requests per 60 seconds | Scope |
+|---|---:|---|
+| `LIMIT_DIRECTORY` | 240 | Public reads and coarse pre-auth Admin and auth traffic |
+| `LIMIT_SEARCH` | 90 | Search reads |
+| `LIMIT_AUTH` | 35 | Auth writes including Google initiation, and session protocol reads |
+| `LIMIT_REVIEW` | 12 | Authenticated review writes |
+| `LIMIT_CONTRIBUTION` | 20 | Authenticated directory contribution writes |
+| `LIMIT_CORRECTION` | 12 | Additional ceiling on correction submissions and edits |
+| `LIMIT_UPLOAD` | 8 | Authorized media uploads |
+| `LIMIT_ADMIN_READ` | 240 | Authenticated Admin reads |
+| `LIMIT_ADMIN_WRITE` | 60 | Authenticated Admin writes |
+| `LIMIT_MOBILE_START` | 20 | Mobile browser initiation and completion |
+| `LIMIT_MOBILE_EXCHANGE` | 30 | Native exchange, renewal and revocation |
+
+Counters use the authenticated account when available, or Cloudflare's edge client IP. No client-supplied forwarding chain participates. Missing or failed bindings allow eligible public reads through and return 503 on sensitive operations in staging and production. Rejections return 429 and `Retry-After: 60`. Emergency contacts, ambulance information and health probes are exempt from the directory ceiling. The PostgreSQL community budget of 30 writes per minute per account remains atomic across locations. Complaints were removed from the product scope and have no submission route. Native Worker counters are approximate and local to a Cloudflare location. [Cloudflare native rate limiting](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/).
+
+### Worker caching
+
+The `CACHE` binding caches only credential-free GET responses for upazilas for up to 60 minutes, specialties for 120 seconds, and the first two default-size test catalog pages for 90 seconds. Test catalog keys include the validated category and page. Search, non-default pagination and sorts, private data, cookies, Admin responses, profiles, chamber schedules, hospital fees, clinic and blood-bank prices, emergency contacts, pharmacies and homepage aggregates bypass KV. Public healthcare directory records can change publication or verification state and remain live reads. The homepage includes emergency information.
+
+Catalog keys are versioned and finite. KV is a cache-aside layer. Missing, expired, or unavailable entries fall back to PostgreSQL. Successful Admin specialty and test-catalog mutations invalidate the corresponding keys after their database work commits. Corrections, moderation, verification and publication affecting uncached directory data read PostgreSQL on subsequent requests. KV invalidation is eventual and concurrent fills can temporarily retain a previous catalog result until expiry. Client and edge HTTP caches receive `no-store` on API responses. No second Cloudflare Cache API layer was added. [Cloudflare KV consistency](https://developers.cloudflare.com/kv/concepts/how-kv-works/).
+
+### Authentication, abuse and media
+
+- Cookie authentication keeps host-only HttpOnly SameSite=Lax cookies and checks origin for writes. Production HTTPS adds HSTS. The API reference uses a per-response CSP nonce. Requests reject repeated query keys, excessive page depth, unsupported bodies and ambiguous upload parts.
+- Google session creation still follows Better Auth OAuth state handling and rejects unverified Google emails. Accounts begin with the `USER` role. Account linking stays disabled. JWTs and native refresh credentials remain bound to a live, active account session. See [mobile authentication](MOBILE_AUTHENTICATION.md).
+- With Turnstile configured, cookie-authenticated browser review and contribution submissions and correction writes require `X-Turnstile-Token`. Siteverify must return success, the configured hostname, the expected action (`review`, `contribution` or `correction`), and a recent challenge timestamp. Provider errors fail closed. Bearer clients use the Worker ceilings and PostgreSQL budget. Turnstile's provider replay detection is eventually consistent and complements those controls. [Turnstile server validation](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/).
+- R2 should remain private, with public development and custom domain access disabled. Uploads are authorized and throttled, size- and signature-checked, and reject common image metadata containers. This is a container check, not image transcoding or PDF malware scanning. Evidence PDFs remain private attachments. To delete, the database first locks the metadata, rejects attached media, and commits the audit and metadata changes before deleting the object. Failed object deletion logs its generated key for private-bucket reconciliation. There is no automatic object sweep. Operators can confirm an orphan with a database lookup by object key before removing it with `npx wrangler r2 object delete bucket-name/object-key`.
+- Workers Observability uses application logs with generated request IDs, route templates and durations. Automatic invocation logs are disabled so raw OAuth and mobile callback URLs are excluded. Cache, rate-limit and database connection logs avoid payloads and credentials. Use `npx wrangler tail --env staging --format pretty` and `npx wrangler tail --env production --format pretty` for authorized checks after deployment.
+
+### Cloudflare dashboard gates
+
+1. In **SSL/TLS → Edge Certificates**, verify active certificates for the three application hostnames. Enable **Always Use HTTPS** only after reviewing the zone-wide impact and receiving production approval.
+2. In **Security → Security rules**, review the plan's managed WAF and rate-limiting rules. Scope any additional abuse rule to the API hostname and sensitive routes such as sign-in, native exchange, community writes and uploads. Test in staging and review Security Events. Keep emergency reads and Google callbacks out of browser challenge rules. Do not enable paid add-ons implicitly. [Cloudflare WAF dashboard](https://developers.cloudflare.com/waf/custom-rules/create-dashboard/).
+3. In **Cache → Cache Rules**, create a bypass rule on the API hostname for paths starting with `/api/`. Review rule order so a broader eligibility rule cannot override it. The Worker KV catalog cache still operates independently. [Cloudflare Cache Rules dashboard](https://developers.cloudflare.com/cache/how-to/cache-rules/create-dashboard/).
+4. In **Turnstile**, create a widget for the actual browser hostnames and arrange the action-specific token with the eventual frontend integration. Keep the secret in Wrangler secrets and add the hostname allowlist. No authentication initiation challenge is required while its native rate limit is in place.
+
+Queues, Cron and Durable Objects are deferred. Catalog invalidation tolerates bounded eventual consistency. The existing PostgreSQL database provides atomic community limits and mobile code consumption. Expired mobile verification records are cleaned in bounded batches during new native flows.

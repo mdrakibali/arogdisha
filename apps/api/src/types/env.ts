@@ -30,7 +30,20 @@ export interface Bindings {
   HYPERDRIVE?: Hyperdrive
   R2_BUCKET?: R2Bucket
   R2_PUBLIC_URL?: string
+  CACHE?: KVNamespace
+  LIMIT_DIRECTORY?: RateLimit
+  LIMIT_SEARCH?: RateLimit
+  LIMIT_AUTH?: RateLimit
+  LIMIT_REVIEW?: RateLimit
+  LIMIT_CONTRIBUTION?: RateLimit
+  LIMIT_CORRECTION?: RateLimit
+  LIMIT_UPLOAD?: RateLimit
+  LIMIT_ADMIN_READ?: RateLimit
+  LIMIT_ADMIN_WRITE?: RateLimit
+  LIMIT_MOBILE_START?: RateLimit
+  LIMIT_MOBILE_EXCHANGE?: RateLimit
   TURNSTILE_SECRET_KEY?: string
+  TURNSTILE_HOSTNAMES?: string
   BETTER_AUTH_SECRET?: string
   BETTER_AUTH_URL?: string
   GOOGLE_CLIENT_ID?: string
@@ -38,6 +51,7 @@ export interface Bindings {
   WEB_APP_URL?: string
   ADMIN_APP_URL?: string
   MOBILE_AUTH_CALLBACK_URLS?: string
+  MOBILE_AUTH_APP_LINK?: string
 }
 
 export interface Variables {

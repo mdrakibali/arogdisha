@@ -1,0 +1,287 @@
+import { Hono } from "hono"
+import { afterEach, describe, expect, it, vi } from "vitest"
+
+import { app } from "../src/app"
+import { errorHandler } from "../src/middleware/errorHandler.middleware"
+import {
+  cachePublicCatalog,
+  invalidatePublicCatalog,
+  publicCacheKey,
+} from "../src/middleware/public-cache"
+import { rateLimit } from "../src/middleware/rate-limit"
+import { verifyTurnstile } from "../src/middleware/turnstile.middleware"
+import { listHospitalFees } from "../src/modules/hospital/hospital.service"
+import type { AppContext, AuthUser } from "../src/types/env"
+import { databaseFixture } from "./helpers/pg-fixture"
+
+afterEach(() => vi.unstubAllGlobals())
+
+describe("edge rate limits", () => {
+  it("uses a coarse anonymous bucket without trusted edge metadata and returns Retry-After", async () => {
+    const limit = vi
+      .fn<RateLimit["limit"]>()
+      .mockResolvedValue({ success: false })
+    const response = await app.request(
+      "/api/auth/sign-in/social",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "CF-Connecting-IP": "192.0.2.1",
+          "X-Forwarded-For": "192.0.2.2",
+        },
+        body: "{}",
+      },
+      { LIMIT_AUTH: { limit } },
+    )
+    expect(limit).toHaveBeenCalledWith({ key: "anonymous" })
+    expect(response.status).toBe(429)
+    expect(response.headers.get("Retry-After")).toBe("60")
+    expect(await response.json()).toMatchObject({
+      error: { code: "TOO_MANY_REQUESTS" },
+    })
+  })
+
+  it("uses the authenticated principal across alternate paths and ignores request identifiers", async () => {
+    const protectedApp = new Hono<AppContext>()
+    const limit = vi
+      .fn<RateLimit["limit"]>()
+      .mockResolvedValue({ success: false })
+    protectedApp.onError(errorHandler)
+    protectedApp.use("*", async (c, next) => {
+      c.set("user", { id: "fixture-user" } as AuthUser)
+      await next()
+    })
+    protectedApp.use("*", rateLimit("correction"))
+    protectedApp.all("*", (c) => c.text("unexpected"))
+    for (const path of ["/records/a", "/records/b?userId=someone-else"]) {
+      const response = await protectedApp.request(
+        path,
+        { method: "PATCH" },
+        { LIMIT_CORRECTION: { limit } },
+      )
+      expect(response.status).toBe(429)
+    }
+    expect(limit.mock.calls).toEqual([
+      [{ key: "user:fixture-user" }],
+      [{ key: "user:fixture-user" }],
+    ])
+  })
+
+  it("fails closed for auth when the service is missing or rejects, while health stays open", async () => {
+    const request = {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    }
+    for (const binding of [
+      undefined,
+      { limit: vi.fn().mockRejectedValue(new Error("unavailable")) },
+    ]) {
+      const env = { APP_ENV: "staging", LIMIT_AUTH: binding }
+      const response = await app.request(
+        "/api/auth/sign-in/social",
+        request,
+        env,
+      )
+      expect(response.status).toBe(503)
+      expect((await app.request("/api/v1/health", undefined, env)).status).toBe(
+        200,
+      )
+    }
+  })
+})
+
+describe("bounded public catalog caching", () => {
+  function setup() {
+    const entries = new Map<string, string>()
+    const get = vi.fn(
+      async (key: string) => JSON.parse(entries.get(key) ?? "null") as unknown,
+    )
+    const put = vi.fn(async (key: string, value: string) => {
+      entries.set(key, value)
+    })
+    const remove = vi.fn(async (key: string) => {
+      entries.delete(key)
+    })
+    const cache = { get, put, delete: remove } as unknown as KVNamespace
+    const router = new Hono<AppContext>()
+    let version = 0
+    router.use("*", cachePublicCatalog)
+    router.use("/api/v1/admin/*", invalidatePublicCatalog)
+    router.get("/api/v1/tests", (c) => c.json({ version: ++version }))
+    router.get("/api/v1/specialties", (c) => {
+      c.header("Set-Cookie", "synthetic=1")
+      return c.json({ secret: true })
+    })
+    router.get("/api/v1/admin/tests", (c) => c.json({ private: true }))
+    router.patch("/api/v1/admin/tests/:id", (c) => c.json({ saved: true }))
+    return {
+      request: (path: string, init?: RequestInit) =>
+        router.request(path, init, { CACHE: cache }),
+      get,
+      put,
+      remove,
+      entries,
+    }
+  }
+
+  it("canonicalizes validated filters, separates variants and bounds keys", () => {
+    const key = (query: string) =>
+      publicCacheKey(new URL(`https://api.example.test/api/v1/tests?${query}`))
+        ?.key
+    expect(key("category=blood&page=2")).toBe(
+      key("page=02&category=blood&sort=name&limit=20"),
+    )
+    expect(key("page=1&category=blood")).not.toBe(key("page=2&category=blood"))
+    for (const query of [
+      "page=3",
+      "page=1&page=2",
+      "q=free-text",
+      "category=unknown",
+      "limit=40",
+    ])
+      expect(key(query)).toBeUndefined()
+  })
+
+  it("handles hits, enforced expiry and invalidation after a committed-success response", async () => {
+    const { request, entries, remove } = setup()
+    const path = "/api/v1/tests?category=blood&page=2"
+    expect(await (await request(path)).json()).toEqual({ version: 1 })
+    expect(await (await request(path)).json()).toEqual({ version: 1 })
+    const key = publicCacheKey(new URL(`https://api.example.test${path}`))!.key
+    entries.set(key, JSON.stringify({ expiresAt: 0, body: '{"version":1}' }))
+    expect(await (await request(path)).json()).toEqual({ version: 2 })
+    await request("/api/v1/admin/tests/id", { method: "PATCH" })
+    expect(remove).toHaveBeenCalledWith(key)
+    expect(await (await request(path)).json()).toEqual({ version: 3 })
+  })
+
+  it("bypasses private, credentialed and Set-Cookie responses and falls back on KV failure", async () => {
+    const { request, get, put } = setup()
+    await request("/api/v1/tests", { headers: { Cookie: "synthetic=1" } })
+    await request("/api/v1/tests", {
+      headers: { Authorization: "Bearer synthetic" },
+    })
+    await request("/api/v1/admin/tests")
+    expect(get).not.toHaveBeenCalled()
+    await request("/api/v1/specialties")
+    expect(put).not.toHaveBeenCalled()
+    get.mockRejectedValueOnce(new Error("unavailable"))
+    expect(await (await request("/api/v1/tests")).json()).toEqual({
+      version: 3,
+    })
+    expect(put).not.toHaveBeenCalled()
+  })
+})
+
+describe("browser and request hardening", () => {
+  it("loads hospital fees with two queries and applies the published-parent filter", async () => {
+    const { db, queries } = databaseFixture(
+      [["hospital-id", null, null, null]],
+      [],
+    )
+    await expect(listHospitalFees(db)).resolves.toEqual([])
+    expect(queries).toHaveLength(2)
+    expect(queries[0]?.params).toContain("PUBLISHED")
+    expect(queries[1]?.query).toContain('from "hospital_fees"')
+  })
+
+  it("serves the browser handoff only for the configured HTTPS app link", async () => {
+    const env = {
+      APP_ENV: "test",
+      BETTER_AUTH_URL: "https://api.example.test",
+      MOBILE_AUTH_APP_LINK: "https://app.example.test/auth/callback",
+    }
+    const url = new URL("/api/v1/mobile-auth/authorize", env.BETTER_AUTH_URL)
+    url.search = new URLSearchParams({
+      callbackURL: env.MOBILE_AUTH_APP_LINK,
+      challenge: "a".repeat(43),
+      state: "b".repeat(24),
+    }).toString()
+    expect((await app.request(url.href, undefined, env)).status).toBe(200)
+    url.searchParams.set(
+      "callbackURL",
+      "https://other.example.test/auth/callback",
+    )
+    expect((await app.request(url.href, undefined, env)).status).toBe(403)
+  })
+  it("rejects ambiguous queries, excessive offsets and unsupported payload types", async () => {
+    expect((await app.request("/api/v1/tests?page=1&page=2")).status).toBe(400)
+    expect((await app.request("/api/v1/doctors?page=1001")).status).toBe(400)
+    expect(
+      (
+        await app.request("/api/v1/contributions", {
+          method: "POST",
+          body: "text",
+        })
+      ).status,
+    ).toBe(415)
+  })
+
+  it("protects documentation with a per-response nonce and applies HSTS only on production HTTPS", async () => {
+    const response = await app.request("/reference")
+    const nonce = response.headers
+      .get("Content-Security-Policy")
+      ?.match(/'nonce-([^']+)'/)?.[1]
+    expect(nonce).toBeTruthy()
+    expect(await response.text()).toContain(`nonce="${nonce}"`)
+    const production = await app.request(
+      "https://api.arogdisha.app/health",
+      undefined,
+      { APP_ENV: "production" },
+    )
+    expect(production.headers.get("Strict-Transport-Security")).toBe(
+      "max-age=31536000",
+    )
+    expect(response.headers.has("Strict-Transport-Security")).toBe(false)
+  })
+
+  it("rejects Turnstile replay, wrong action and hostname, and fails closed on provider failure", async () => {
+    const router = new Hono<AppContext>()
+    router.onError(errorHandler)
+    router.post("/", async (c) => {
+      await verifyTurnstile(c, "review")
+      return c.text("accepted")
+    })
+    const env = {
+      TURNSTILE_SECRET_KEY: "synthetic",
+      TURNSTILE_HOSTNAMES: "arogdisha.app",
+    }
+    const request = () =>
+      router.request(
+        "/",
+        { method: "POST", headers: { "X-Turnstile-Token": "fixture" } },
+        env,
+      )
+    const response = {
+      success: true,
+      action: "review",
+      hostname: "arogdisha.app",
+      challenge_ts: new Date().toISOString(),
+    }
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(Response.json(response))
+      .mockResolvedValueOnce(
+        Response.json({
+          success: false,
+          "error-codes": ["timeout-or-duplicate"],
+        }),
+      )
+      .mockResolvedValueOnce(
+        Response.json({ ...response, action: "correction" }),
+      )
+      .mockResolvedValueOnce(
+        Response.json({ ...response, hostname: "different.example.test" }),
+      )
+      .mockResolvedValueOnce(
+        Response.json({ ...response, challenge_ts: "2020-01-01T00:00:00Z" }),
+      )
+      .mockRejectedValueOnce(new Error("provider unavailable"))
+    vi.stubGlobal("fetch", fetcher)
+    expect((await request()).status).toBe(200)
+    for (let i = 0; i < 4; i++) expect((await request()).status).toBe(403)
+    expect((await request()).status).toBe(503)
+  })
+})

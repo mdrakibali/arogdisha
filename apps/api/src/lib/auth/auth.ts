@@ -129,6 +129,13 @@ export function createAuth(env: Bindings, db: Database) {
               clientSecret: env.GOOGLE_CLIENT_SECRET,
               disableIdTokenSignIn: true,
               includeGrantedScopes: false,
+              mapProfileToUser: (profile) => {
+                if (profile.email_verified !== true)
+                  throw new APIError("FORBIDDEN", {
+                    message: "A verified Google email is required.",
+                  })
+                return {}
+              },
             },
           }
         : undefined,

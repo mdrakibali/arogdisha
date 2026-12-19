@@ -1,5 +1,6 @@
 import { AdminFileUploadResponseSchema } from "@arogdisha/contracts"
 import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi"
+import { createMiddleware } from "hono/factory"
 
 import { sessionSecurity } from "../../../lib/auth/auth.config"
 import { requirePermission } from "../../../middleware/authorization"
@@ -11,6 +12,7 @@ import {
   sendResponse,
 } from "../../../utils/apiResponse"
 import { catchAsyncWithDb } from "../../../utils/catchAsync"
+import { ApiError } from "../../../utils/apiError"
 import { MAX_R2_UPLOAD_BYTES } from "../../../utils/r2"
 import { uuidParamSchema } from "../../../validators/common.validator"
 import { deleteAdminFile, uploadAdminFile } from "./admin-files.service"
@@ -34,6 +36,23 @@ const FileUploadSchema = z
 
 const adminFilesRouter = new OpenAPIHono<AppContext>({ defaultHook })
 
+const requireMultipart = createMiddleware<AppContext>(async (c, next) => {
+  if (
+    c.req.header("content-type")?.split(";")[0].trim().toLowerCase() !==
+    "multipart/form-data"
+  ) {
+    throw new ApiError({
+      statusCode: 415,
+      code: "UNSUPPORTED_MEDIA_TYPE",
+      message: "ফাইল আপলোডের ধরন সঠিক নয়।",
+    })
+  }
+  const form = await c.req.formData()
+  if (form.getAll("file").length !== 1 || form.getAll("purpose").length > 1)
+    throw ApiError.badRequest("একটি ফাইল এবং সর্বোচ্চ একটি ফাইলের ধরন দিন।")
+  await next()
+})
+
 const uploadFileRoute = createRoute({
   method: "post",
   path: "/upload",
@@ -42,7 +61,10 @@ const uploadFileRoute = createRoute({
   tags: ["Admin Media"],
   summary:
     "Upload a public image or private verification evidence to Cloudflare R2",
-  middleware: [requirePermission("directory:manage")] as const,
+  middleware: [
+    requirePermission("directory:manage"),
+    requireMultipart,
+  ] as const,
   request: {
     body: {
       required: true,
@@ -56,6 +78,7 @@ const uploadFileRoute = createRoute({
     ),
     400: createErrorResponseSchema("অবৈধ ফাইল বা আকার।"),
     413: createErrorResponseSchema("অনুরোধের আকার নির্ধারিত সীমার চেয়ে বেশি।"),
+    415: createErrorResponseSchema("ফাইল আপলোডের ধরন সঠিক নয়।"),
     503: createErrorResponseSchema("ব্যক্তিগত প্রমাণ সংরক্ষণের ব্যবস্থা অনুপলব্ধ।"),
   },
 })
@@ -75,6 +98,7 @@ const deleteFileRoute = createRoute({
       "ফাইল মুছে ফেলা হয়েছে",
     ),
     404: createErrorResponseSchema("ফাইল খুঁজে পাওয়া যায়নি।"),
+    409: createErrorResponseSchema("ফাইলটি বর্তমানে ব্যবহৃত হচ্ছে।"),
   },
 })
 

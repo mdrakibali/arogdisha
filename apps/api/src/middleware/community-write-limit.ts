@@ -5,6 +5,8 @@ import type { Database } from "../db"
 import { communityWriteLimits } from "../db/schema"
 import type { AppContext } from "../types/env"
 import { ApiError } from "../utils/apiError"
+import { enforceRateLimit } from "./rate-limit"
+import { verifyTurnstile } from "./turnstile.middleware"
 
 const requestsPerMinute = 30
 
@@ -38,9 +40,31 @@ export const limitCommunityWrites = createMiddleware<AppContext>(
     const user = c.get("user")
     const db = c.get("db")
     if (!user || !db) throw ApiError.unauthorized()
+    const review = c.req.path.split("/")[3] === "reviews"
+    // A new correction is submitted through the contributions POST endpoint.
+    // Treat that POST as a shared ceiling before parsing or accepting its body.
+    await enforceRateLimit(c, review ? "review" : "contribution")
+    const correction =
+      !review &&
+      (c.req.method === "PATCH" ||
+        (c.req.method === "POST" &&
+          c.req.path === "/api/v1/contributions" &&
+          (await c.req.json<{ category?: unknown }>().catch(() => null))
+            ?.category === "correction"))
+    if (correction) await enforceRateLimit(c, "correction")
     if (!(await consumeCommunityWrite(db, user.id))) {
       c.header("Retry-After", "60")
       throw ApiError.tooManyRequests()
+    }
+    if (
+      !c.req.header("Authorization") &&
+      (c.req.method === "POST" || correction) &&
+      !c.req.path.endsWith("/withdraw")
+    ) {
+      await verifyTurnstile(
+        c,
+        review ? "review" : correction ? "correction" : "contribution",
+      )
     }
     await next()
   },

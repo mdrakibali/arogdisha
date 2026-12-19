@@ -31,6 +31,7 @@ export interface ApiRequestOptions {
   body?: unknown
   headers?: Record<string, string>
   signal?: AbortSignal
+  redirect?: RequestRedirect
 }
 
 export function createApiClient(config: ApiClientConfig) {
@@ -55,7 +56,7 @@ export function createApiClient(config: ApiClientConfig) {
       method: options.method ?? "GET",
       headers,
       credentials: usesAuthorization ? "omit" : credentials,
-      redirect: usesAuthorization ? "error" : "follow",
+      redirect: usesAuthorization ? "error" : (options.redirect ?? "follow"),
       signal: options.signal,
       ...(options.body !== undefined
         ? { body: JSON.stringify(options.body) }

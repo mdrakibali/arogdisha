@@ -44,7 +44,12 @@ export const corsMiddleware = cors({
     return isOriginAllowed(origin, c.env?.APP_ENV, configured) ? origin : null
   },
   allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  allowHeaders: ["Content-Type", "Authorization", "X-Request-Id"],
-  exposeHeaders: ["X-Request-Id"],
+  allowHeaders: [
+    "Content-Type",
+    "Authorization",
+    "X-Request-Id",
+    "X-Turnstile-Token",
+  ],
+  exposeHeaders: ["X-Request-Id", "Retry-After"],
   credentials: true,
 })
