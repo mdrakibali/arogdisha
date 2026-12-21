@@ -24,10 +24,19 @@ export default async function TestPriceDetailPage({
   const sort = queryValue(query.sort) === "facility" ? "facility" : "price"
   const facilityId = z.uuid().safeParse(queryValue(query.facilityId)).data
   const order = queryValue(query.order) === "desc" ? "desc" : "asc"
+  const published = queryValue(query.published) === "yes" ? "yes" : undefined
   const test = await getTest(slug)
   const [upazilas, result] = await Promise.all([
     getUpazilas(),
-    getTestPrices(test.id, { page, limit, upazila, sort, order, facilityId }),
+    getTestPrices(test.id, {
+      page,
+      limit,
+      upazila,
+      sort,
+      order,
+      facilityId,
+      published,
+    }),
   ])
   return (
     <TestPriceComparison
@@ -36,7 +45,7 @@ export default async function TestPriceDetailPage({
       result={result}
       upazilas={upazilas}
       pathname={`/test-prices/${encodeURIComponent(slug)}`}
-      query={{ ...query, upazila, sort, order, facilityId }}
+      query={{ ...query, upazila, sort, order, facilityId, published }}
     />
   )
 }

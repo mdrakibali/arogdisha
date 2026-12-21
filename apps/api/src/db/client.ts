@@ -12,9 +12,20 @@ export interface DatabaseConnection {
   close: () => Promise<void>
 }
 
+/**
+ * Pins `search_path=public` as a startup option. Neon's PgBouncer pooler
+ * (`*-pooler.*` hosts) rejects startup `options` with 08P01, so pooled
+ * connections keep the role's default search_path (`"$user", public`) instead.
+ * Direct and Hyperdrive-proxied connections still receive the pinned option.
+ */
+export function isPooledNeonHost(hostname: string) {
+  return /^[^.]+-pooler(\.[^.]+)*\.neon\.tech$/i.test(hostname)
+}
+
 export function withPublicSearchPath(connectionString: string) {
   try {
     const url = new URL(connectionString)
+    if (isPooledNeonHost(url.hostname)) return connectionString
     const options = url.searchParams.get("options")
     if (!options?.includes("search_path")) {
       url.searchParams.set(

@@ -1,5 +1,6 @@
 import {
   NewContributionPayloadSchemas,
+  ThakurgaonUpazilaSlugSchema,
   type ContributionSubmission,
 } from "@arogdisha/contracts"
 import { and, eq, inArray, isNull } from "drizzle-orm"
@@ -103,7 +104,7 @@ export async function publishNewContribution(
           doctorId: doctor.id,
           facilityId: facility.id,
           chamberName: facility.name,
-          upazilaSlug: facility.upazilaSlug,
+          upazilaSlug: ThakurgaonUpazilaSlugSchema.parse(facility.upazilaSlug),
           serialPhone: chamber.serialPhone,
           visitFeeBdt: chamber.visitFeeBdt,
           slots: chamber.slots,
@@ -127,9 +128,12 @@ export async function publishNewContribution(
   } else if (category !== "correction") {
     const input = NewContributionPayloadSchemas[category].safeParse(payload)
     if (input.success) {
-      const { services = [], ...facilityFields } = "services" in input.data
-        ? input.data
-        : { ...input.data, services: [] }
+      const { services: submitted, ...facilityFields } = {
+        services: undefined,
+        ...input.data,
+      }
+      const services: Array<{ serviceName: string; serviceFeeBdt: string | null }> =
+        submitted ?? []
       const facility = await createAdminFacility(tx, actorUserId, {
         ...facilityFields,
         facilityType: category === "clinic" ? "clinic_diagnostic" : category,

@@ -4,7 +4,7 @@
 - **Installed server:** `better-auth@1.7.30` on Hono / Cloudflare Workers. Protocol responses from `/api/auth/*` stay unwrapped.
 - **Provider:** Better Auth (`better-auth@^1.7.30`) with Drizzle PostgreSQL adapter & **Google OAuth**.
 - **Base Path:** `/api/auth/*` (protocol passthrough — preserves `Set-Cookie` and OAuth redirects).
-- **Google Callback URLs:** `http://localhost:8787/api/auth/callback/google`, `http://127.0.0.1:8787/api/auth/callback/google`, and `https://api.arogdisha.app/api/auth/callback/google`. Select one local hostname per flow and use it for all three development origins. Add the staging callback for its owner-confirmed API hostname.
+- **Google Callback URLs:** local development uses `http://127.0.0.1:8787/api/auth/callback/google` (the Web defaults and `.dev.vars.example` use `127.0.0.1`; `http://localhost:8787/api/auth/callback/google` is valid only if every local origin is switched to `localhost`), and `https://api.arogdisha.app/api/auth/callback/google`. Select one local hostname per flow and use it for all three development origins. Add the staging callback for its owner-confirmed API hostname.
 
 ---
 
@@ -52,3 +52,26 @@ sequenceDiagram
 `yourcr-backend` at `18e96373` uses Better Auth with the Drizzle PostgreSQL adapter, Google as a social provider, and the official bearer plugin. Its bearer credential is a signed database session, not a JWT. Arogdisha keeps that session model and adds the official JWT plugin for short-lived access tokens.
 
 Arogdisha keeps host-only cookies, OAuth state checks, Google-only sign-in, and account linking disabled. The native handoff uses the existing Better Auth session and requires a verified app link. See [mobile authentication](./MOBILE_AUTHENTICATION.md).
+
+---
+
+## 5. Deployed session topology (proposal — not implemented, needs owner approval)
+
+**Blocker.** The API session cookie is host-only on `api.arogdisha.app`. The browser never sends it to `arogdisha.app`, so Web Server Actions and server-rendered account pages cannot forward it. `authenticatedClients()` in `apps/web/lib/api-client.ts` therefore fails closed with `SESSION_TRANSPORT_UNAVAILABLE` whenever the Web and API hostnames differ. This guard stays in place.
+
+**Recommended: same-origin gateway on the Web origin.**
+
+1. The Web Worker routes `/api/auth/*` (Better Auth protocol) and the minimum required `/api/v1/*` paths to the API Worker through a Cloudflare service binding. Browser requests stay on `https://arogdisha.app`, so the cookie is first-party and host-only to `arogdisha.app`.
+2. Set `BETTER_AUTH_URL=https://arogdisha.app` for the Web-facing API instance, and register `https://arogdisha.app/api/auth/callback/google` in Google Cloud. `trustedOrigins` stays an exact list. The `Origin` check, state cookie, `SameSite=Lax`, `HttpOnly` and `Secure` stay unchanged.
+3. Server Actions read the cookie from the incoming request and forward it over the service binding, which is not publicly addressable. `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_WEB_URL` then share a hostname, so the existing guard passes without being edited.
+4. Admin keeps its own origin and its own gateway. Mobile keeps the bearer flow in [MOBILE_AUTHENTICATION.md](./MOBILE_AUTHENTICATION.md).
+
+| Option | Trade-off |
+| --- | --- |
+| Same-origin gateway (recommended) | Cookie isolation preserved, no parent-domain cookie. Needs a service binding, route rules and a second `BETTER_AUTH_URL` per surface. |
+| Parent-domain cookie (`Domain=arogdisha.app`) | Smallest change, but every subdomain (including Admin) receives user sessions. Weakens isolation. Needs an ADR. Not recommended. |
+| Bearer token in Web storage | Exposes session credentials to browser JavaScript. Rejected. |
+
+**Affected configuration.** Web `wrangler` config (service binding and routes), API `BETTER_AUTH_URL`, `WEB_APP_URL`, `CORS_ALLOWED_ORIGINS`, Turnstile hostnames, Google redirect URIs, and `NEXT_PUBLIC_API_URL`.
+
+**Staging verification before any production use.** Confirm in a real browser: the state cookie is set on the Web host and survives the Google round trip; the session cookie is `HttpOnly; Secure; SameSite=Lax` with no `Domain`; `/account` renders for a signed-in user and redirects when signed out; logout and `revoke-other-sessions` take effect on the next request; the API host is unreachable for session routes from the browser; Turnstile accepts the Web hostname; and the cross-origin write guard still rejects a forged `Origin`.
