@@ -91,11 +91,7 @@ export function TestPriceComparison({
         />
       </div>
       <TestPriceTable
-        rows={
-          publishedOnly
-            ? result.data.filter((row) => row.priceBdt !== null)
-            : result.data
-        }
+        rows={result.data}
         testSlug={test.slug}
         testName={test.shortName ?? test.name}
         onResetFilters={reset}

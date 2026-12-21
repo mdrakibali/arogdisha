@@ -1120,9 +1120,9 @@ describe.skipIf(!pgBin)("isolated PostgreSQL migrations and integrity", () => {
       facilityId: facility.id,
       serialPhone: "01700000000",
       visitFeeBdt: index === 0 ? "100" : null,
-      slots: [{ weekday: index === 0 ? "SAT" : "MON", startTimeDhaka: "09:00", endTimeDhaka: "11:00", isActive: true }],
+      slots: [{ weekday: index === 0 ? ("SAT" as const) : ("MON" as const), startTimeDhaka: "09:00", endTimeDhaka: "11:00", isActive: true }],
     }))
-    const proposals = [
+    const proposals: Array<Parameters<typeof createContribution>[2]> = [
       { category: "doctor", proposedPayload: { fullName: "Synthetic Parity Doctor", degrees: "MBBS", chambers } },
       { category: "clinic", proposedPayload: { name: "Synthetic Parity Clinic", upazilaSlug: "haripur", services: [
         { serviceName: "Synthetic General Service", serviceFeeBdt: null },
@@ -1133,13 +1133,15 @@ describe.skipIf(!pgBin)("isolated PostgreSQL migrations and integrity", () => {
       ] } },
       { category: "pharmacy", proposedPayload: { name: "Synthetic Parity Pharmacy", upazilaSlug: "haripur", licenseNo: "DGDA-FIXTURE", openingHours: "09:00 to 19:00" } },
       { category: "ambulance", proposedPayload: { name: "Synthetic Parity Ambulance", upazilaSlug: "haripur", coverageArea: "Haripur", publishedFareBdt: "500" } },
-    ] satisfies Array<Parameters<typeof createContribution>[2]>
+    ]
     for (const proposal of proposals) {
       const staged = await createContribution(db, authorId, proposal)
       const detail = await getMyContributionById(db, staged.id, authorId, "USER")
       expect(detail.proposedPayload).toEqual(proposal.proposedPayload)
       expect(detail.appliedAt).toBeNull()
-      const name = "fullName" in proposal.proposedPayload ? proposal.proposedPayload.fullName! : proposal.proposedPayload.name!
+      const name = String(
+        "fullName" in proposal.proposedPayload ? proposal.proposedPayload.fullName : proposal.proposedPayload.name,
+      )
       const liveBefore =
         proposal.category === "doctor" ? await db.select().from(schema.doctors).where(eq(schema.doctors.fullName, name)) :
         proposal.category === "ambulance" ? await db.select().from(schema.ambulanceServices).where(eq(schema.ambulanceServices.name, name)) :

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { resolveConnectionString, schema } from "../src/db"
+import { isPooledNeonHost, withPublicSearchPath } from "../src/db/client"
 
 describe("@arogdisha/api database connection and schema", () => {
   it("requires HYPERDRIVE in production and never falls back to DATABASE_URL", () => {
@@ -31,6 +32,21 @@ describe("@arogdisha/api database connection and schema", () => {
       "postgres://local:dev@127.0.0.1:5432/arogdisha_dev",
     )
     expect(devUrl).toContain("search_path")
+  })
+
+  it("skips the startup search_path option on Neon pooled hosts only", () => {
+    const pooled =
+      "postgresql://u:p@ep-a-b-pooler.c-5.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+    expect(
+      isPooledNeonHost("ep-a-b-pooler.c-5.ap-southeast-1.aws.neon.tech"),
+    ).toBe(true)
+    expect(isPooledNeonHost("ep-a-b.ap-southeast-1.aws.neon.tech")).toBe(false)
+    expect(withPublicSearchPath(pooled)).toBe(pooled)
+    const direct = withPublicSearchPath(
+      "postgresql://u:p@ep-a-b.ap-southeast-1.aws.neon.tech/neondb?sslmode=require",
+    )
+    expect(direct).toContain("search_path")
+    expect(direct).toContain("sslmode=require")
   })
 
   it("exports all 31 MVP tables", () => {

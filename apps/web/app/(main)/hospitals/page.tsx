@@ -8,12 +8,18 @@ import { HospitalOverviewSection } from "@/components/hospitals/hospital-overvie
 import { HospitalSectionNav } from "@/components/hospitals/hospital-section-nav"
 import { HospitalVisitorGuideSection } from "@/components/hospitals/hospital-visitor-guide-section"
 
-import { getHospital, getHospitalSections } from "@/services/hospital.service"
+import { HospitalUnavailable } from "@/components/hospitals/hospital-unavailable"
+import {
+  getHospitalIfPublished,
+  getHospitalSections,
+} from "@/services/hospital.service"
 import { parsePage, type RouteQuery } from "@/lib/route-query"
 
 export async function generateMetadata() {
-  const hospital = await getHospital()
-  return { title: `${hospital.name} | আরোগদিশা` }
+  const hospital = await getHospitalIfPublished()
+  return {
+    title: hospital ? `${hospital.name} | আরোগদিশা` : "হাসপাতাল | আরোগদিশা",
+  }
 }
 
 export default async function HospitalsPage({
@@ -22,10 +28,9 @@ export default async function HospitalsPage({
   searchParams: Promise<RouteQuery>
 }) {
   const query = await searchParams
-  const [record, sections] = await Promise.all([
-    getHospital(),
-    getHospitalSections(parsePage(query.page)),
-  ])
+  const record = await getHospitalIfPublished()
+  if (!record) return <HospitalUnavailable />
+  const sections = await getHospitalSections(parsePage(query.page))
 
   return (
     <>

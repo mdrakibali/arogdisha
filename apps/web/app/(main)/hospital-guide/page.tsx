@@ -3,7 +3,8 @@ import { GuidePreparationSection } from "@/components/hospital-guide/guide-prepa
 import { GuideQuickContactsSection } from "@/components/hospital-guide/guide-quick-contacts-section"
 import { GuideStepsSection } from "@/components/hospital-guide/guide-steps-section"
 import { HOSPITAL_GUIDE_CONTENT } from "@/constants/hospital-guide.constant"
-import { getHospital } from "@/services/hospital.service"
+import { HospitalUnavailable } from "@/components/hospitals/hospital-unavailable"
+import { getHospitalIfPublished } from "@/services/hospital.service"
 
 export const metadata = {
   title: "হাসপাতালে যাওয়ার গাইড | আরোগদিশা",
@@ -12,7 +13,8 @@ export const metadata = {
 } as const
 
 export default async function HospitalGuidePage() {
-  const hospital = await getHospital()
+  const hospital = await getHospitalIfPublished()
+  if (!hospital) return <HospitalUnavailable />
   const guide = HOSPITAL_GUIDE_CONTENT
 
   return (

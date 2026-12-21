@@ -33,6 +33,7 @@ export const TestListQuerySchema = DirectoryListQuerySchema.extend({
 export const TestPricesQuerySchema = PaginationQuerySchema.extend({
   upazila,
   facilityId: z.uuid().optional(),
+  published: z.literal("yes").optional(),
   sort: z.enum(["price", "facility"]).default("price"),
   order: order.default("asc"),
 })

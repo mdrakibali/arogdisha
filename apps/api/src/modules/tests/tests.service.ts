@@ -142,6 +142,9 @@ export async function listTestPricesByTestId(
   if (query.facilityId) {
     conditions.push(eq(healthcareFacilities.id, query.facilityId))
   }
+  if (query.published) {
+    conditions.push(sql`${publicTestPrice} IS NOT NULL`)
+  }
 
   const whereClause = and(...conditions)
 
