@@ -1,40 +1,28 @@
 "use client"
 
 import { useActionState, useState } from "react"
+import type { MeUserDto } from "@arogdisha/contracts"
 
 import { updateProfileAction } from "@/actions/account.action"
-import { useDemoAuth } from "@/hooks/use-demo-auth"
-import { signInDemoUser } from "@/lib/demo-auth"
-import { DEMO_ACCOUNT_USER } from "@/mocks/account.mock"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
 import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
 import { createInitialFormState } from "@arogdisha/ui/lib/form-data"
 import { Button } from "@arogdisha/ui/components/ui/button"
-import type { FormActionState } from "@arogdisha/ui/types/form.type"
 
-export function AccountProfileClient() {
+export function AccountProfileClient({
+  profile,
+}: {
+  profile: Pick<MeUserDto, "name" | "email">
+}) {
+  const { name, email } = profile
   const [editing, setEditing] = useState(false)
-  const demoUser = useDemoAuth()
   const [state, formAction, pending] = useActionState(
-    async (
-      prevState: FormActionState<Record<string, string>>,
-      formData: FormData,
-    ) => {
-      const res = await updateProfileAction(prevState, formData)
-      if (res.success && res.inputs?.displayName) {
-        signInDemoUser({
-          name: res.inputs.displayName,
-          email: demoUser?.email ?? DEMO_ACCOUNT_USER.email,
-        })
-      }
-      return res
-    },
+    updateProfileAction,
     createInitialFormState(),
   )
-  const currentName =
-    state.inputs?.displayName || demoUser?.name || DEMO_ACCOUNT_USER.name
-  const currentEmail = demoUser?.email ?? DEMO_ACCOUNT_USER.email
+  const currentName = state.success ? (state.inputs?.displayName ?? name) : name
+  const currentEmail = email
 
   return (
     <div className="space-y-4">
@@ -59,7 +47,7 @@ export function AccountProfileClient() {
               id="account-display-name"
               name="displayName"
               label="নাম"
-              defaultValue={currentName}
+              defaultValue={state.inputs?.displayName ?? currentName}
               error={state.errors?.displayName}
               required
             />

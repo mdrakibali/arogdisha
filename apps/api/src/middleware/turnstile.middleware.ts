@@ -30,7 +30,7 @@ export async function verifyTurnstile(c: Context<AppContext>, action: string) {
       {
         method: "POST",
         body: new URLSearchParams({ secret, response: token }),
-        redirect: "error",
+        redirect: "manual",
         signal: AbortSignal.timeout(3000),
       },
     )

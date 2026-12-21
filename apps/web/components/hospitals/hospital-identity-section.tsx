@@ -2,20 +2,32 @@ import Image from "next/image"
 import Link from "next/link"
 import { ExternalLink } from "lucide-react"
 
-import type { HospitalProfileData } from "@/types/hospital.type"
+import type { HospitalDetail } from "@arogdisha/contracts"
+import { publicMediaUrl } from "@/lib/api-client"
+import {
+  freshnessLabel,
+  unavailable,
+  verificationLabel,
+} from "@/lib/public-display"
 import { buildGoogleMapsDirectionsUrl } from "@arogdisha/utils"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
 
 interface HospitalIdentitySectionProps {
-  readonly hospital: HospitalProfileData
+  hospital: HospitalDetail
 }
 
 export function HospitalIdentitySection({
   hospital,
 }: HospitalIdentitySectionProps) {
-  const directionsUrl = buildGoogleMapsDirectionsUrl(hospital.mapsUrl)
+  const directionsUrl = buildGoogleMapsDirectionsUrl(
+    hospital.location?.googleMapsUrl,
+  )
 
+  const photo = publicMediaUrl(hospital.imageUrl)
+  const facts = hospital.dghsCode
+    ? [{ id: "dghs", label: "প্রতিষ্ঠান কোড", value: hospital.dghsCode }]
+    : []
   return (
     <section
       aria-labelledby="hospital-profile-heading"
@@ -32,7 +44,7 @@ export function HospitalIdentitySection({
           <span aria-hidden="true">/</span>
           <span>হাসপাতাল</span>
           <span aria-hidden="true">/</span>
-          <span className="text-foreground">ঠাকুরগাঁও জেনারেল হাসপাতাল</span>
+          <span className="text-foreground">{hospital.name}</span>
         </nav>
 
         <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
@@ -41,7 +53,7 @@ export function HospitalIdentitySection({
               variant="secondary"
               className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-primary"
             >
-              {hospital.badge}
+              {verificationLabel(hospital.verificationStatus)}
             </Badge>
 
             <h1
@@ -52,15 +64,15 @@ export function HospitalIdentitySection({
             </h1>
 
             <p className="text-base text-muted-foreground sm:text-lg">
-              {hospital.location}
+              {hospital.location?.address ?? hospital.upazilaName}
             </p>
 
             <p className="text-sm font-medium text-action sm:text-base">
-              {hospital.provenanceLabel}
+              {hospital.sourceName ?? unavailable}
             </p>
 
             <dl className="grid grid-cols-1 gap-4 pt-1 sm:grid-cols-3 sm:gap-6">
-              {hospital.registryFacts.map((fact) => (
+              {facts.map((fact) => (
                 <div key={fact.id} className="space-y-1">
                   <dt className="text-sm font-medium text-muted-foreground">
                     {fact.label}
@@ -93,7 +105,7 @@ export function HospitalIdentitySection({
                 variant="outline"
                 size="lg"
                 className="text-primary"
-                render={<Link href={hospital.guideHref} />}
+                render={<Link href={"/hospital-guide"} />}
               >
                 হাসপাতাল গাইড
               </Button>
@@ -111,8 +123,9 @@ export function HospitalIdentitySection({
           <div className="space-y-2 lg:col-span-5">
             <div className="relative aspect-[460/270] w-full overflow-hidden rounded-xl border border-border bg-background">
               <Image
-                src={hospital.imageSrc}
-                alt={hospital.imageAlt}
+                src={photo ?? "/images/hospitals/care-scene.png"}
+                unoptimized={Boolean(photo)}
+                alt={photo ? hospital.name : "স্বাস্থ্যসেবার প্রতীকী ছবি"}
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 460px"
@@ -120,17 +133,17 @@ export function HospitalIdentitySection({
               />
             </div>
             <p className="text-sm text-muted-foreground">
-              {hospital.imageCaption}
+              {photo ? "" : "প্রতীকী ছবি"}
             </p>
           </div>
         </div>
 
         <div className="flex flex-col gap-2 rounded-xl border border-border bg-background p-4 sm:flex-row sm:items-center sm:gap-4">
           <p className="shrink-0 text-base font-semibold text-primary sm:min-w-48">
-            {hospital.freshnessTitle}
+            তথ্য যাচাই
           </p>
           <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-            {hospital.freshnessBody}
+            {freshnessLabel(hospital.lastVerifiedAt, hospital.isStale)}
           </p>
         </div>
       </div>

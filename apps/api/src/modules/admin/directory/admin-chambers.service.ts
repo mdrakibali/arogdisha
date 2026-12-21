@@ -19,7 +19,7 @@ import {
 import { toAdminRecord } from "./admin-response"
 
 export async function createAdminChamber(
-  db: Database,
+  db: Pick<Database, "transaction">,
   actorUserId: string,
   input: AdminChamberInput,
 ) {

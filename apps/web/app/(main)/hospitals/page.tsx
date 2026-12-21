@@ -1,3 +1,5 @@
+import { HOSPITAL_SECTIONS } from "@/constants/hospital.constant"
+import { HospitalDirectorySections } from "@/components/hospitals/hospital-directory-sections"
 import { HospitalContactSection } from "@/components/hospitals/hospital-contact-section"
 import { HospitalFeedbackSection } from "@/components/hospitals/hospital-feedback-section"
 import { HospitalFeesSection } from "@/components/hospitals/hospital-fees-section"
@@ -5,26 +7,44 @@ import { HospitalIdentitySection } from "@/components/hospitals/hospital-identit
 import { HospitalOverviewSection } from "@/components/hospitals/hospital-overview-section"
 import { HospitalSectionNav } from "@/components/hospitals/hospital-section-nav"
 import { HospitalVisitorGuideSection } from "@/components/hospitals/hospital-visitor-guide-section"
-import { THAKURGAON_HOSPITAL_PROFILE } from "@/mocks/hospital.mock"
 
-export const metadata = {
-  title: "ঠাকুরগাঁও ২৫০ শয্যাবিশিষ্ট জেনারেল হাসপাতাল | আরোগদিশা",
-  description:
-    "ঠাকুরগাঁও ২৫০ শয্যাবিশিষ্ট জেনারেল হাসপাতালের সরকারি রেজিস্ট্রি তথ্য, টিকিট ও ফি, ভিজিটর গাইড, অবস্থান ও যোগাযোগ।",
-} as const
+import { getHospital, getHospitalSections } from "@/services/hospital.service"
+import { parsePage, type RouteQuery } from "@/lib/route-query"
 
-export default function HospitalsPage() {
-  const hospital = THAKURGAON_HOSPITAL_PROFILE
+export async function generateMetadata() {
+  const hospital = await getHospital()
+  return { title: `${hospital.name} | আরোগদিশা` }
+}
+
+export default async function HospitalsPage({
+  searchParams,
+}: {
+  searchParams: Promise<RouteQuery>
+}) {
+  const query = await searchParams
+  const [record, sections] = await Promise.all([
+    getHospital(),
+    getHospitalSections(parsePage(query.page)),
+  ])
 
   return (
     <>
-      <HospitalIdentitySection hospital={hospital} />
-      <HospitalSectionNav items={hospital.sectionNavItems} />
-      <HospitalOverviewSection hospital={hospital} />
-      <HospitalFeesSection hospital={hospital} />
-      <HospitalVisitorGuideSection hospital={hospital} />
-      <HospitalContactSection hospital={hospital} />
-      <HospitalFeedbackSection hospital={hospital} />
+      <HospitalIdentitySection hospital={record} />
+      <HospitalSectionNav items={HOSPITAL_SECTIONS} />
+      <HospitalOverviewSection hospital={record} contacts={sections.contacts} />
+      <HospitalDirectorySections
+        departments={sections.departments}
+        doctors={sections.doctors}
+        services={sections.services}
+        query={query}
+      />
+      <HospitalFeesSection fees={sections.fees} />
+      <HospitalVisitorGuideSection
+        hospital={record}
+        departments={sections.departments}
+      />
+      <HospitalContactSection hospital={record} contacts={sections.contacts} />
+      <HospitalFeedbackSection hospital={record} />
     </>
   )
 }

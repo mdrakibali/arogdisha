@@ -1,3 +1,5 @@
+import { AccountAccessNotice } from "@/components/account/account-access-notice"
+import { getAccountSessions, requireProfile } from "@/services/account.service"
 import { AccountSettingsClient } from "@/components/account/account-settings-client"
 import { AccountShell } from "@/components/account/account-shell"
 
@@ -6,7 +8,11 @@ export const metadata = {
   description: "অ্যাকাউন্ট, সেশন ও গোপনীয়তা নিয়ন্ত্রণ করুন।",
 } as const
 
-export default function AccountSettingsPage() {
+export default async function AccountSettingsPage() {
+  const session = await requireProfile("/account/settings")
+  if (session.status !== "active")
+    return <AccountAccessNotice status={session.status} />
+  const sessions = await getAccountSessions()
   return (
     <AccountShell
       activeId="settings"
@@ -14,7 +20,7 @@ export default function AccountSettingsPage() {
       title="অ্যাকাউন্ট সেটিংস"
       description="অ্যাকাউন্ট, সেশন ও গোপনীয়তা নিয়ন্ত্রণ করুন।"
     >
-      <AccountSettingsClient />
+      <AccountSettingsClient sessions={sessions} />
     </AccountShell>
   )
 }

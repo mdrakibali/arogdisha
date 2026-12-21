@@ -10,7 +10,7 @@ import {
   Stethoscope,
 } from "lucide-react"
 
-import { HOME_CATEGORY_ITEMS } from "@/mocks/home.mock"
+import { HOME_CATEGORY_ITEMS } from "@/constants/home.constant"
 import type { CategoryIconName } from "@/types/home.type"
 
 function renderCategoryIcon(icon: CategoryIconName) {

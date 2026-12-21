@@ -1,21 +1,22 @@
-import { PublicReviewsSection } from "@/components/shared/public-reviews-section"
-import type { PublicReviewsSectionProps } from "@/types/review.type"
-
-type ClinicReviewsSectionProps = Pick<
-  PublicReviewsSectionProps,
-  "approvedReviews" | "demoReviews"
->
+import type { ClinicDetailWithServices } from "@arogdisha/contracts"
+import { EntityReviews } from "@/components/shared/entity-reviews"
+import type { RouteQuery } from "@/lib/route-query"
 
 export function ClinicReviewsSection({
-  approvedReviews,
-  demoReviews,
-}: ClinicReviewsSectionProps) {
+  clinic,
+  pathname,
+  query,
+}: {
+  clinic: ClinicDetailWithServices
+  pathname: string
+  query: RouteQuery
+}) {
   return (
-    <PublicReviewsSection
-      approvedReviews={approvedReviews}
-      demoReviews={demoReviews}
-      headingId="clinic-reviews-heading"
-      showReviewActions
+    <EntityReviews
+      type="clinic_diagnostic"
+      id={clinic.id}
+      pathname={pathname}
+      query={query}
     />
   )
 }

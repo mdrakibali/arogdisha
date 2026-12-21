@@ -4,7 +4,7 @@ import { Check } from "lucide-react"
 import type { HospitalGuideData } from "@/types/hospital-guide.type"
 
 interface GuidePreparationSectionProps {
-  readonly guide: HospitalGuideData
+  guide: Omit<HospitalGuideData, "steps">
 }
 
 export function GuidePreparationSection({

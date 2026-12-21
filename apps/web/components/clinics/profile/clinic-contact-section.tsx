@@ -5,10 +5,11 @@ import {
   CardTitle,
 } from "@arogdisha/ui/components/ui/card"
 
-import type { ClinicContactDetails } from "@/types/clinic.type"
+import type { ClinicDetailWithServices } from "@arogdisha/contracts"
+import { unavailable } from "@/lib/public-display"
 
 type ClinicContactSectionProps = {
-  readonly contact: ClinicContactDetails
+  contact: ClinicDetailWithServices
 }
 
 export function ClinicContactSection({ contact }: ClinicContactSectionProps) {
@@ -16,7 +17,7 @@ export function ClinicContactSection({ contact }: ClinicContactSectionProps) {
     <section aria-label="ঠিকানা ও যোগাযোগ" className="bg-muted py-9 md:py-12">
       <div className="container flex flex-col gap-4">
         <p className="text-sm text-muted-foreground" role="note">
-          উপজেলা ও ইমেইল সরকারি রেজিস্ট্রি থেকে; ফোন ও সময়সূচি ডেমো।
+          প্রতিষ্ঠানের প্রকাশিত যোগাযোগ ও সময়সূচি।
         </p>
         <div className="grid gap-4 md:grid-cols-2">
           <Card>
@@ -27,15 +28,19 @@ export function ClinicContactSection({ contact }: ClinicContactSectionProps) {
               <dl className="space-y-3 text-base text-foreground">
                 <div>
                   <dt className="font-semibold text-primary">ঠিকানা</dt>
-                  <dd>{contact.address}</dd>
+                  <dd>{contact.location?.address ?? unavailable}</dd>
                 </div>
                 <div>
                   <dt className="font-semibold text-primary">ফোন</dt>
-                  <dd className="break-words">{contact.phoneDisplay}</dd>
+                  <dd className="break-words">
+                    {[contact.phonePrimary, contact.phoneSecondary]
+                      .filter(Boolean)
+                      .join(" · ") || unavailable}
+                  </dd>
                 </div>
                 <div>
                   <dt className="font-semibold text-primary">রেজিস্ট্রি ইমেইল</dt>
-                  <dd className="break-all">{contact.email}</dd>
+                  <dd className="break-all">{contact.email ?? unavailable}</dd>
                 </div>
               </dl>
             </CardContent>
@@ -43,13 +48,13 @@ export function ClinicContactSection({ contact }: ClinicContactSectionProps) {
 
           <Card>
             <CardHeader>
-              <CardTitle>সময় ও নিবন্ধন</CardTitle>
+              <CardTitle>খোলার সময়</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 text-base text-foreground">
-              <p className="font-semibold text-primary">প্রতিদিন খোলা</p>
-              <p>{contact.openingHours}</p>
+              <p className="font-semibold text-primary">প্রকাশিত সময়সূচি</p>
+              <p>{contact.openingHours ?? unavailable}</p>
               <p className="text-sm text-muted-foreground">
-                সময়সূচি নমুনা মাত্র; প্রকৃত লাইসেন্স ও নিবন্ধন যাচাই করা হয়নি।
+                যাওয়ার আগে সময় নিশ্চিত করুন।
               </p>
             </CardContent>
           </Card>

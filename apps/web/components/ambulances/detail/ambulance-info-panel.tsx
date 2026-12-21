@@ -1,13 +1,15 @@
+import { feeLabel, phoneHref, unavailable } from "@/lib/public-display"
 import Link from "next/link"
 
-import type { AmbulanceDetailProfile } from "@/types/ambulance.type"
+import type { AmbulanceSummary } from "@arogdisha/contracts"
 import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
 
 type AmbulanceInfoPanelProps = {
-  readonly profile: AmbulanceDetailProfile
+  profile: AmbulanceSummary
 }
 
 export function AmbulanceInfoPanel({ profile }: AmbulanceInfoPanelProps) {
+  const phone = phoneHref(profile.phonePrimary)
   return (
     <>
       <section aria-labelledby="ambulance-info-heading" className="py-10">
@@ -35,7 +37,7 @@ export function AmbulanceInfoPanel({ profile }: AmbulanceInfoPanelProps) {
                   সেবার এলাকা
                 </dt>
                 <dd className="text-base font-semibold leading-snug text-primary sm:text-lg">
-                  {profile.serviceAreaNote}
+                  {profile.coverageArea ?? unavailable}
                 </dd>
               </div>
 
@@ -44,15 +46,15 @@ export function AmbulanceInfoPanel({ profile }: AmbulanceInfoPanelProps) {
                   যোগাযোগ
                 </dt>
                 <dd className="text-base font-semibold leading-snug text-primary sm:text-lg">
-                  {profile.phone ? (
+                  {phone ? (
                     <Link
-                      href={`tel:${profile.phone}`}
+                      href={phone}
                       className="underline-offset-4 hover:underline"
                     >
-                      {profile.contactDetail}
+                      {profile.phonePrimary ?? unavailable}
                     </Link>
                   ) : (
-                    profile.contactDetail
+                    (profile.phonePrimary ?? unavailable)
                   )}
                 </dd>
               </div>
@@ -62,7 +64,7 @@ export function AmbulanceInfoPanel({ profile }: AmbulanceInfoPanelProps) {
                   গাড়ির ধরন
                 </dt>
                 <dd className="text-base font-semibold leading-snug text-primary sm:text-lg">
-                  {profile.vehicleType}
+                  {profile.vehicleType ?? unavailable}
                 </dd>
               </div>
 
@@ -71,7 +73,7 @@ export function AmbulanceInfoPanel({ profile }: AmbulanceInfoPanelProps) {
                   প্রকাশিত ভাড়া
                 </dt>
                 <dd className="text-base font-semibold leading-snug text-primary sm:text-lg">
-                  {profile.publishedFare}
+                  {feeLabel(profile.publishedFareBdt)}
                 </dd>
               </div>
             </dl>
@@ -91,9 +93,9 @@ export function AmbulanceInfoPanel({ profile }: AmbulanceInfoPanelProps) {
               সেবা গ্রহণের আগে সরাসরি যোগাযোগ করে নিশ্চিত করুন।
             </p>
             <div className="flex flex-col gap-2.5 pt-1">
-              {profile.phone ? (
+              {phone ? (
                 <LinkButton
-                  href={`tel:${profile.phone}`}
+                  href={phone}
                   variant="action"
                   size="lg"
                   className="w-full text-sm font-semibold sm:w-[220px] sm:text-base"

@@ -1,6 +1,12 @@
+import { z } from "zod"
+import { WeekdaySchema } from "@arogdisha/contracts"
 import { DoctorDirectoryClient } from "@/components/doctors/doctor-directory-client"
-import { DoctorSourceSection } from "@/components/doctors/doctor-source-section"
-import { DOCTOR_DIRECTORY_ITEMS } from "@/mocks/doctor.mock"
+import { directoryQuery, queryValue, type RouteQuery } from "@/lib/route-query"
+import { getDoctors } from "@/services/doctor.service"
+import {
+  getSpecialties,
+  getUpazilas,
+} from "@/services/directory-lookups.service"
 
 export const metadata = {
   title: "ডাক্তার খুঁজুন | আরোগদিশা",
@@ -8,11 +14,48 @@ export const metadata = {
     "ঠাকুরগাঁও জেলার বিশেষজ্ঞ ডাক্তারদের চেম্বার, যোগ্যতা ও প্রকাশিত সময়সূচি অনুযায়ী খুঁজুন।",
 } as const
 
-export default function DoctorsPage() {
+export default async function DirectoryPage({
+  searchParams,
+}: {
+  searchParams: Promise<RouteQuery>
+}) {
+  const query = await searchParams
+  const filters = directoryQuery(query)
+  const [upazilas, specialties] = await Promise.all([
+    getUpazilas(),
+    getSpecialties(),
+  ])
+  const specialty = specialties.find(
+    (item) => item.slug === queryValue(query.specialty),
+  )?.slug
+  const parsedDay = WeekdaySchema.safeParse(queryValue(query.day))
+  const day = parsedDay.success ? parsedDay.data : undefined
+  const sort = queryValue(query.sort) === "createdAt" ? "createdAt" : "name"
+  const facilityId = z.uuid().safeParse(queryValue(query.facilityId)).data
+  const order = queryValue(query.order) === "desc" ? "desc" : "asc"
+  const result = await getDoctors({
+    ...filters,
+    specialty,
+    day,
+    sort,
+    order,
+    facilityId,
+  })
   return (
-    <>
-      <DoctorDirectoryClient doctors={DOCTOR_DIRECTORY_ITEMS} />
-      <DoctorSourceSection />
-    </>
+    <DoctorDirectoryClient
+      key={JSON.stringify(query)}
+      items={result.data}
+      meta={result.meta}
+      query={{
+        ...query,
+        specialty,
+        day,
+        sort: query.sort ? sort : undefined,
+        order: query.order ? order : undefined,
+        facilityId,
+      }}
+      upazilas={upazilas}
+      specialties={specialties}
+    />
   )
 }

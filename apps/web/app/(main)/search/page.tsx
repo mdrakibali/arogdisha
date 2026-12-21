@@ -1,24 +1,39 @@
 import { GlobalSearchClient } from "@/components/search/global-search-client"
-import { GLOBAL_SEARCH_ITEMS } from "@/mocks/search.mock"
+import { SEARCH_CATEGORIES } from "@/constants/search.constant"
+import { getUpazilas } from "@/services/directory-lookups.service"
+import { searchDirectory } from "@/services/search.service"
 
 export const metadata = {
   title: "স্বাস্থ্যসেবা অনুসন্ধান | আরোগদিশা",
-  description:
-    "হাসপাতাল, ডাক্তার, ডায়াগনস্টিক, পরীক্ষা, ফার্মেসি ও ব্লাড ব্যাংক এক জায়গায় খুঁজুন।",
+  description: "স্বাস্থ্যসেবার প্রকাশিত তথ্য এক জায়গায় খুঁজুন।",
 } as const
 
 interface SearchPageProps {
-  readonly searchParams?: Promise<{ q?: string; area?: string }>
+  readonly searchParams: Promise<Record<string, string | string[] | undefined>>
 }
 
 export default async function SearchPage({ searchParams }: SearchPageProps) {
-  const resolved = searchParams ? await searchParams : undefined
+  const { q, area, type } = await searchParams
+  const query = typeof q === "string" ? q.trim().slice(0, 100) : ""
+  const category =
+    SEARCH_CATEGORIES.find((item) => item.id === type)?.id ?? "all"
+  const upazilas = await getUpazilas()
+  const selectedArea =
+    upazilas.find((item) => item.slug === area)?.slug ?? "all"
+  const results = await searchDirectory(
+    query,
+    category === "all" ? undefined : category,
+    selectedArea === "all" ? undefined : selectedArea,
+  )
 
   return (
     <GlobalSearchClient
-      items={GLOBAL_SEARCH_ITEMS}
-      initialQuery={resolved?.q}
-      initialArea={resolved?.area}
+      key={JSON.stringify([query, category, selectedArea])}
+      items={results}
+      initialQuery={query}
+      initialArea={selectedArea}
+      activeCategory={category}
+      upazilas={upazilas}
     />
   )
 }

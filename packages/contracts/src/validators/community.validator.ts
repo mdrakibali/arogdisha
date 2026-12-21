@@ -3,6 +3,9 @@ import { z } from "zod"
 import { ContributeCategorySchema } from "./common.validator"
 import {
   CorrectionPayloadSchemas,
+  ContributionChamberSchema,
+  ContributionClinicServiceSchema,
+  ContributionServiceSchema,
   NewContributionPayloadSchemas,
 } from "./contribution-payload.validator"
 import { AdminChamberInputSchema } from "./admin-directory.validator"
@@ -115,6 +118,9 @@ export const SafeContributionPayloadValueSchema = z.union([
   z.null(),
   z.array(z.string().trim().max(120)).max(20),
   AdminChamberInputSchema.shape.slots.unwrap(),
+  z.array(ContributionChamberSchema).max(12),
+  z.array(ContributionClinicServiceSchema).max(20),
+  z.array(ContributionServiceSchema).max(20),
 ])
 
 export const ContributionSubmissionSchema = z
@@ -178,8 +184,16 @@ function validateContributionPayload(
   payload: unknown,
   context: z.RefinementCtx,
 ) {
-  if (schema?.safeParse(payload).success) return
-  context.addIssue({
+  const result = schema?.safeParse(payload)
+  if (result?.success) return
+  for (const issue of result?.error.issues ?? []) {
+    context.addIssue({
+      code: "custom",
+      path: ["proposedPayload", ...issue.path],
+      message: issue.message,
+    })
+  }
+  if (!result) context.addIssue({
     code: "custom",
     path: ["proposedPayload"],
     message: "এই রেকর্ডের জন্য অনুমোদিত প্রস্তাবিত তথ্য দিন।",

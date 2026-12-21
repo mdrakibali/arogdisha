@@ -1,117 +1,96 @@
 "use client"
 
-import { useMemo, useState } from "react"
-
+import type {
+  AmbulanceSummary,
+  PaginationMeta,
+  UpazilaItem,
+} from "@arogdisha/contracts"
 import { AmbulanceDirectoryCard } from "@/components/ambulances/ambulance-directory-card"
 import { AmbulanceDirectoryIntro } from "@/components/ambulances/ambulance-directory-intro"
-import { AmbulanceFilterSidebar } from "@/components/ambulances/ambulance-filter-sidebar"
 import { AmbulanceSourceSection } from "@/components/ambulances/ambulance-source-section"
-import { toggleFilterValue } from "@/lib/filter-utils"
-import {
-  AMBULANCE_AREA_FILTERS,
-  AMBULANCE_AREA_OPTIONS,
-  AMBULANCE_INFO_FILTERS,
-} from "@/mocks/ambulance.mock"
-import type { AmbulanceDetailProfile } from "@/types/ambulance.type"
 import { Button } from "@arogdisha/ui/components/ui/button"
+import { FilterSidebar } from "@/components/shared/filter-sidebar"
+import { DirectoryPagination } from "@/components/shared/directory-pagination"
+import { useDirectoryFilters } from "@/hooks/use-directory-filters"
+import type { RouteQuery } from "@/lib/route-query"
+import { FormInput } from "@arogdisha/ui/components/common/form-input"
+import { FormSelect } from "@arogdisha/ui/components/common/form-select"
 
-type AmbulanceDirectoryClientProps = {
-  readonly items: readonly AmbulanceDetailProfile[]
-}
-
-export function AmbulanceDirectoryClient({
+export function AmbulanceDirectoryResults({
   items,
-}: AmbulanceDirectoryClientProps) {
-  const [searchQuery, setSearchQuery] = useState("")
-  const [submittedQuery, setSubmittedQuery] = useState("")
-  const [selectedArea, setSelectedArea] = useState("all")
-  const [draftAreas, setDraftAreas] = useState<string[]>([])
-  const [draftInfo, setDraftInfo] = useState<string[]>([])
-  const [appliedAreas, setAppliedAreas] = useState<string[]>([])
-  const [appliedInfo, setAppliedInfo] = useState<string[]>([])
-
-  function applySidebarFilters() {
-    setAppliedAreas(draftAreas)
-    setAppliedInfo(draftInfo)
-  }
-
-  function resetFilters() {
-    setSearchQuery("")
-    setSubmittedQuery("")
-    setSelectedArea("all")
-    setDraftAreas([])
-    setDraftInfo([])
-    setAppliedAreas([])
-    setAppliedInfo([])
-  }
-
-  const activeQuery = (searchQuery || submittedQuery).trim().toLowerCase()
-
-  const filteredItems = useMemo(() => {
-    return items.filter((item) => {
-      if (
-        activeQuery &&
-        !`${item.name} ${item.area} ${item.contactSummary}`
-          .toLowerCase()
-          .includes(activeQuery)
-      ) {
-        return false
-      }
-      if (selectedArea !== "all" && item.areaKey !== selectedArea) {
-        return false
-      }
-      if (
-        appliedAreas.length > 0 &&
-        !appliedAreas.some((area) =>
-          area === "other-upazila"
-            ? item.areaKey !== "sadar"
-            : item.areaKey === area,
-        )
-      ) {
-        return false
-      }
-      if (appliedInfo.includes("contact") && !item.hasContact) {
-        return false
-      }
-      if (appliedInfo.includes("fare") && !item.hasFare) {
-        return false
-      }
-      if (appliedInfo.includes("vehicle-type") && !item.hasVehicleType) {
-        return false
-      }
-      return true
-    })
-  }, [activeQuery, appliedAreas, appliedInfo, items, selectedArea])
-
+  meta,
+  query,
+  upazilas,
+}: {
+  items: AmbulanceSummary[]
+  meta: PaginationMeta
+  query: RouteQuery
+  upazilas: UpazilaItem[]
+}) {
+  const filters = useDirectoryFilters("/ambulances", query, upazilas)
   return (
     <div className="bg-background">
       <AmbulanceDirectoryIntro
-        searchQuery={searchQuery}
-        selectedArea={selectedArea}
-        areaOptions={AMBULANCE_AREA_OPTIONS}
-        onSearchQueryChange={(value) => {
-          setSearchQuery(value)
-          if (!value.trim()) setSubmittedQuery("")
-        }}
-        onAreaChange={setSelectedArea}
-        onSearchSubmit={() => setSubmittedQuery(searchQuery)}
+        searchQuery={filters.searchQuery}
+        selectedArea={filters.selectedArea}
+        areaOptions={filters.areaOptions}
+        onSearchQueryChange={filters.setSearchQuery}
+        onAreaChange={filters.setSelectedArea}
+        onSearchSubmit={() => filters.apply()}
       />
 
       <section aria-labelledby="ambulance-list-heading" className="py-10">
         <div className="container grid items-start gap-6 lg:grid-cols-12">
-          <AmbulanceFilterSidebar
-            areaOptions={AMBULANCE_AREA_FILTERS}
-            infoOptions={AMBULANCE_INFO_FILTERS}
-            selectedAreas={draftAreas}
-            selectedInfo={draftInfo}
-            onToggleArea={(id) =>
-              setDraftAreas((prev) => toggleFilterValue(prev, id))
+          <FilterSidebar
+            ariaLabel="তালিকার ফিল্টার"
+            groups={[filters.areaGroup]}
+            onApply={() => filters.apply()}
+            onReset={filters.reset}
+            extraFields={
+              <>
+                <FormInput
+                  label="গাড়ির ধরন"
+                  value={filters.value("vehicleType")}
+                  onChange={(event) =>
+                    filters.setFilter("vehicleType", event.target.value)
+                  }
+                  maxLength={60}
+                />
+                <FormInput
+                  label="সেবার এলাকা"
+                  value={filters.value("coverageArea")}
+                  onChange={(event) =>
+                    filters.setFilter("coverageArea", event.target.value)
+                  }
+                  maxLength={120}
+                />
+                <FormSelect
+                  id="ambulance-sort"
+                  name="sort"
+                  label="সাজান"
+                  value={filters.value("sort")}
+                  onValueChange={(value) => filters.setFilter("sort", value)}
+                  options={[
+                    { value: "", label: "সাধারণ ক্রম" },
+                    { value: "name", label: "নাম" },
+                    { value: "fare", label: "ভাড়া" },
+                    { value: "verified", label: "যাচাই" },
+                  ]}
+                />
+                <FormSelect
+                  id="ambulance-order"
+                  name="order"
+                  label="ক্রম"
+                  value={filters.value("order")}
+                  onValueChange={(value) => filters.setFilter("order", value)}
+                  options={[
+                    { value: "", label: "সাধারণ ক্রম" },
+                    { value: "asc", label: "ঊর্ধ্বক্রম" },
+                    { value: "desc", label: "নিম্নক্রম" },
+                  ]}
+                />
+              </>
             }
-            onToggleInfo={(id) =>
-              setDraftInfo((prev) => toggleFilterValue(prev, id))
-            }
-            onApply={applySidebarFilters}
-            onReset={resetFilters}
           />
 
           <div className="space-y-4 lg:col-span-9">
@@ -127,9 +106,9 @@ export function AmbulanceDirectoryClient({
               </p>
             </div>
 
-            {filteredItems.length > 0 ? (
+            {items.length > 0 ? (
               <div className="space-y-4">
-                {filteredItems.map((item) => (
+                {items.map((item) => (
                   <AmbulanceDirectoryCard key={item.id} item={item} />
                 ))}
               </div>
@@ -145,7 +124,7 @@ export function AmbulanceDirectoryClient({
                   type="button"
                   variant="outline"
                   size="lg"
-                  onClick={resetFilters}
+                  onClick={filters.reset}
                   className="mt-4 text-primary"
                 >
                   ফিল্টার রিসেট করুন
@@ -167,11 +146,22 @@ export function AmbulanceDirectoryClient({
                 সময়, যোগাযোগ ও সেবার তথ্য পরিবর্তন হতে পারে।
               </p>
             </aside>
+            <DirectoryPagination
+              pathname="/ambulances"
+              meta={meta}
+              query={query}
+            />
           </div>
         </div>
       </section>
 
-      <AmbulanceSourceSection />
+      <AmbulanceSourceSection
+        sourceLabel={
+          Array.from(
+            new Set(items.map((item) => item.sourceName).filter(Boolean)),
+          ).join(" · ") || "উৎস প্রকাশিত হয়নি"
+        }
+      />
     </div>
   )
 }

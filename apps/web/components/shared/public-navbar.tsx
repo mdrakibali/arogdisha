@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { usePathname, useRouter } from "next/navigation"
+import { usePathname } from "next/navigation"
 import { ChevronDown, MapPin } from "lucide-react"
 
 import { cn } from "cn"
@@ -15,8 +15,8 @@ import {
   PRIMARY_NAV_LINKS,
   UTILITY_BAR_CONFIG,
 } from "@/constants/navigation.constant"
-import { useDemoAuth } from "@/hooks/use-demo-auth"
-import { signOutDemoUser } from "@/lib/demo-auth"
+import { signOutWeb } from "@/lib/auth-client"
+import type { NavbarUser } from "@/types/account.type"
 import { isRouteActive } from "@/lib/navigation"
 import {
   AlertDialog,
@@ -36,26 +36,28 @@ import {
   DropdownMenuTrigger,
 } from "@arogdisha/ui/components/ui/dropdown-menu"
 
-export function PublicNavbar() {
+export function PublicNavbar({ user }: { user: NavbarUser | null }) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false)
   const pathname = usePathname()
-  const router = useRouter()
-  const demoUser = useDemoAuth()
+  const [logoutError, setLogoutError] = useState(false)
 
   function requestLogout() {
     setMobileOpen(false)
     setLogoutDialogOpen(true)
   }
 
-  function confirmLogout() {
-    signOutDemoUser()
-    setLogoutDialogOpen(false)
-    router.push("/")
+  async function confirmLogout() {
+    setLogoutError(!(await signOutWeb("/")))
   }
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border bg-background/95 backdrop-blur-xs">
+      {logoutError ? (
+        <p role="alert" className="container py-2 text-destructive">
+          লগ আউট করা যায়নি। আবার চেষ্টা করুন।
+        </p>
+      ) : null}
       <div className="border-b border-border bg-muted/70">
         <div className="container flex min-h-10 flex-wrap items-center justify-between gap-2 py-1.5 text-xs sm:text-sm">
           <div className="flex items-center gap-1.5 font-medium text-primary">
@@ -154,11 +156,11 @@ export function PublicNavbar() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <NavbarUserMenu user={demoUser} onLogout={requestLogout} />
+          <NavbarUserMenu user={user} onLogout={requestLogout} />
           <NavbarMobileDrawer
             open={mobileOpen}
             onOpenChange={setMobileOpen}
-            user={demoUser}
+            user={user}
             onLogout={requestLogout}
           />
         </div>

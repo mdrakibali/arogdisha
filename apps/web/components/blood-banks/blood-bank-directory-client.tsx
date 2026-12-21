@@ -1,117 +1,52 @@
 "use client"
 
-import { useMemo, useState } from "react"
-
+import type {
+  PublicFacilityListItem,
+  PaginationMeta,
+  UpazilaItem,
+} from "@arogdisha/contracts"
 import { BloodBankDirectoryCard } from "@/components/blood-banks/blood-bank-directory-card"
 import { BloodBankDirectoryIntro } from "@/components/blood-banks/blood-bank-directory-intro"
-import { BloodBankFilterSidebar } from "@/components/blood-banks/blood-bank-filter-sidebar"
 import { BloodBankPhotoFeature } from "@/components/blood-banks/blood-bank-photo-feature"
 import { BloodBankSourceSection } from "@/components/blood-banks/blood-bank-source-section"
-import { toggleFilterValue } from "@/lib/filter-utils"
-import {
-  BLOOD_BANK_AREA_FILTERS,
-  BLOOD_BANK_AREA_OPTIONS,
-  BLOOD_BANK_TYPE_FILTERS,
-} from "@/mocks/blood-bank.mock"
-import type { BloodBankDirectoryItem } from "@/types/blood-bank.type"
 import { Button } from "@arogdisha/ui/components/ui/button"
+import { FilterSidebar } from "@/components/shared/filter-sidebar"
+import { DirectoryPagination } from "@/components/shared/directory-pagination"
+import { useDirectoryFilters } from "@/hooks/use-directory-filters"
+import type { RouteQuery } from "@/lib/route-query"
 
-type BloodBankDirectoryClientProps = {
-  readonly items: readonly BloodBankDirectoryItem[]
-}
-
-export function BloodBankDirectoryClient({
+export function BloodBankDirectoryResults({
   items,
-}: BloodBankDirectoryClientProps) {
-  const [searchQuery, setSearchQuery] = useState("")
-  const [submittedQuery, setSubmittedQuery] = useState("")
-  const [selectedArea, setSelectedArea] = useState("all")
-  const [draftAreas, setDraftAreas] = useState<string[]>([])
-  const [draftTypes, setDraftTypes] = useState<string[]>([])
-  const [appliedAreas, setAppliedAreas] = useState<string[]>([])
-  const [appliedTypes, setAppliedTypes] = useState<string[]>([])
-
-  function applySidebarFilters() {
-    setAppliedAreas(draftAreas)
-    setAppliedTypes(draftTypes)
-  }
-
-  function resetFilters() {
-    setSearchQuery("")
-    setSubmittedQuery("")
-    setSelectedArea("all")
-    setDraftAreas([])
-    setDraftTypes([])
-    setAppliedAreas([])
-    setAppliedTypes([])
-  }
-
-  const activeQuery = (searchQuery || submittedQuery).trim().toLowerCase()
-
-  const filteredItems = useMemo(() => {
-    return items.filter((item) => {
-      if (
-        activeQuery &&
-        !`${item.name} ${item.area} ${item.dghsCode}`
-          .toLowerCase()
-          .includes(activeQuery)
-      ) {
-        return false
-      }
-      if (selectedArea !== "all" && item.areaKey !== selectedArea) {
-        return false
-      }
-      if (
-        appliedAreas.length > 0 &&
-        !appliedAreas.some((area) =>
-          area === "other-upazila"
-            ? item.areaKey !== "sadar"
-            : item.areaKey === area,
-        )
-      ) {
-        return false
-      }
-      if (
-        appliedTypes.length > 0 &&
-        !appliedTypes.includes(item.facilityType)
-      ) {
-        return false
-      }
-      return true
-    })
-  }, [activeQuery, appliedAreas, appliedTypes, items, selectedArea])
-
+  meta,
+  query,
+  upazilas,
+}: {
+  items: PublicFacilityListItem[]
+  meta: PaginationMeta
+  query: RouteQuery
+  upazilas: UpazilaItem[]
+}) {
+  const filters = useDirectoryFilters("/blood-banks", query, upazilas)
   return (
     <div className="bg-background">
       <BloodBankDirectoryIntro
-        searchQuery={searchQuery}
-        selectedArea={selectedArea}
-        areaOptions={BLOOD_BANK_AREA_OPTIONS}
-        onSearchQueryChange={(value) => {
-          setSearchQuery(value)
-          if (!value.trim()) setSubmittedQuery("")
-        }}
-        onAreaChange={setSelectedArea}
-        onSearchSubmit={() => setSubmittedQuery(searchQuery)}
+        searchQuery={filters.searchQuery}
+        selectedArea={filters.selectedArea}
+        areaOptions={filters.areaOptions}
+        onSearchQueryChange={filters.setSearchQuery}
+        onAreaChange={filters.setSelectedArea}
+        onSearchSubmit={() => filters.apply()}
       />
 
       <BloodBankPhotoFeature />
 
       <section aria-labelledby="blood-bank-list-heading" className="py-10">
         <div className="container grid items-start gap-6 lg:grid-cols-12">
-          <BloodBankFilterSidebar
-            areaOptions={BLOOD_BANK_AREA_FILTERS}
-            typeOptions={BLOOD_BANK_TYPE_FILTERS}
-            selectedAreas={draftAreas}
-            selectedTypes={draftTypes}
-            onToggleArea={(id) =>
-              setDraftAreas((prev) => toggleFilterValue(prev, id))
-            }
-            onToggleType={(id) =>
-              setDraftTypes((prev) => toggleFilterValue(prev, id))
-            }
-            onApply={applySidebarFilters}
-            onReset={resetFilters}
+          <FilterSidebar
+            ariaLabel="তালিকার ফিল্টার"
+            groups={[filters.areaGroup]}
+            onApply={() => filters.apply()}
+            onReset={filters.reset}
           />
 
           <div className="space-y-4 lg:col-span-9">
@@ -127,9 +62,9 @@ export function BloodBankDirectoryClient({
               </p>
             </div>
 
-            {filteredItems.length > 0 ? (
+            {items.length > 0 ? (
               <div className="space-y-4">
-                {filteredItems.map((item) => (
+                {items.map((item) => (
                   <BloodBankDirectoryCard key={item.id} item={item} />
                 ))}
               </div>
@@ -145,7 +80,7 @@ export function BloodBankDirectoryClient({
                   type="button"
                   variant="outline"
                   size="lg"
-                  onClick={resetFilters}
+                  onClick={filters.reset}
                   className="mt-4 text-primary"
                 >
                   ফিল্টার রিসেট করুন
@@ -167,11 +102,22 @@ export function BloodBankDirectoryClient({
                 সময়, যোগাযোগ ও সেবার তথ্য পরিবর্তন হতে পারে।
               </p>
             </aside>
+            <DirectoryPagination
+              pathname="/blood-banks"
+              meta={meta}
+              query={query}
+            />
           </div>
         </div>
       </section>
 
-      <BloodBankSourceSection />
+      <BloodBankSourceSection
+        sourceLabel={
+          Array.from(
+            new Set(items.map((item) => item.source).filter(Boolean)),
+          ).join(" · ") || "উৎস প্রকাশিত হয়নি"
+        }
+      />
     </div>
   )
 }

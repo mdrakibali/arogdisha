@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { TurnstileField } from "@/components/shared/turnstile-field"
 
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { FormCheckbox } from "@arogdisha/ui/components/common/form-checkbox"
@@ -29,6 +30,7 @@ export function ContributeSourceConsent({
         name="sourceText"
         label="তথ্যের উৎস / প্রমাণ"
         rows={3}
+        maxLength={300}
         defaultValue={state.inputs?.sourceText ?? ""}
         placeholder={sourcePlaceholder}
         error={state.errors?.sourceText}
@@ -44,6 +46,7 @@ export function ContributeSourceConsent({
         required
       />
 
+      <TurnstileField action="contribution" key={state.timestamp} />
       <FormAlert state={state} />
 
       <div className="flex flex-wrap items-center gap-3 pt-1">

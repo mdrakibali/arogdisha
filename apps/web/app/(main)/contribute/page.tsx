@@ -8,7 +8,7 @@ import {
   Users,
 } from "lucide-react"
 
-import { CONTRIBUTE_CATEGORIES } from "@/mocks/contribute.mock"
+import { CONTRIBUTE_CATEGORIES } from "@/constants/contribute.constant"
 import type { ContributeCategoryId } from "@/types/contribute.type"
 import { Button } from "@arogdisha/ui/components/ui/button"
 

@@ -1,97 +1,33 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import type {
+  PublicFacilityListItem,
+  PaginationMeta,
+  UpazilaItem,
+} from "@arogdisha/contracts"
 import Link from "next/link"
 import { SearchX } from "lucide-react"
-
-import {
-  PHARMACY_AREA_FILTERS,
-  PHARMACY_AREA_OPTIONS,
-  PHARMACY_INFO_FILTERS,
-} from "@/mocks/pharmacy.mock"
-import type { FilterGroupConfig } from "@/types/filter.type"
-import type { PharmacyProfile } from "@/types/pharmacy.type"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import { DirectorySearch } from "@/components/shared/directory-search"
-import { FilterSidebar } from "@/components/shared/filter-sidebar"
 import { PharmacyDirectoryCard } from "@/components/pharmacies/pharmacy-directory-card"
 import { SourceAttributionSection } from "@/components/shared/source-attribution-section"
+import { FilterSidebar } from "@/components/shared/filter-sidebar"
+import { DirectoryPagination } from "@/components/shared/directory-pagination"
+import { useDirectoryFilters } from "@/hooks/use-directory-filters"
+import type { RouteQuery } from "@/lib/route-query"
 
-type PharmacyDirectoryClientProps = {
-  readonly items: readonly PharmacyProfile[]
-}
-
-export function PharmacyDirectoryClient({
+export function PharmacyDirectoryResults({
   items,
-}: PharmacyDirectoryClientProps) {
-  const [searchQuery, setSearchQuery] = useState("")
-  const [selectedArea, setSelectedArea] = useState("all")
-  const [selectedAreas, setSelectedAreas] = useState<string[]>([])
-  const [selectedPublished, setSelectedPublished] = useState<string[]>([])
-  const [appliedSearch, setAppliedSearch] = useState("")
-  const [appliedAreas, setAppliedAreas] = useState<string[]>([])
-  const [appliedPublished, setAppliedPublished] = useState<string[]>([])
-
-  const filteredItems = useMemo(() => {
-    const query = appliedSearch.trim().toLowerCase()
-    return items.filter((item) => {
-      if (query) {
-        const matchesQuery =
-          item.name.toLowerCase().includes(query) ||
-          item.address.toLowerCase().includes(query) ||
-          item.areaLabel.toLowerCase().includes(query) ||
-          item.licenseNo.toLowerCase().includes(query)
-        if (!matchesQuery) return false
-      }
-      if (selectedArea !== "all" && item.areaKey !== selectedArea) {
-        return false
-      }
-      if (appliedAreas.length > 0 && !appliedAreas.includes(item.areaKey)) {
-        return false
-      }
-      if (appliedPublished.includes("hours") && !item.hasPublishedHours) {
-        return false
-      }
-      if (appliedPublished.includes("phone") && !item.hasPublishedPhone) {
-        return false
-      }
-      return true
-    })
-  }, [items, appliedSearch, selectedArea, appliedAreas, appliedPublished])
-
-  function resetAll() {
-    setSearchQuery("")
-    setSelectedArea("all")
-    setSelectedAreas([])
-    setSelectedPublished([])
-    setAppliedSearch("")
-    setAppliedAreas([])
-    setAppliedPublished([])
-  }
-
-  const filterGroups: readonly FilterGroupConfig[] = [
-    {
-      id: "area",
-      title: "এলাকা",
-      options: PHARMACY_AREA_FILTERS,
-      selectedIds: selectedAreas,
-      onToggle: (id: string) =>
-        setSelectedAreas((prev) =>
-          prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
-        ),
-    },
-    {
-      id: "published",
-      title: "প্রকাশিত তথ্য",
-      options: PHARMACY_INFO_FILTERS,
-      selectedIds: selectedPublished,
-      onToggle: (id: string) =>
-        setSelectedPublished((prev) =>
-          prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
-        ),
-    },
-  ]
-
+  meta,
+  query,
+  upazilas,
+}: {
+  items: PublicFacilityListItem[]
+  meta: PaginationMeta
+  query: RouteQuery
+  upazilas: UpazilaItem[]
+}) {
+  const filters = useDirectoryFilters("/pharmacies", query, upazilas)
   return (
     <>
       <DirectorySearch
@@ -100,28 +36,22 @@ export function PharmacyDirectoryClient({
         title="ফার্মেসি খুঁজুন"
         description="কাছাকাছি ফার্মেসির ঠিকানা ও প্রকাশিত খোলার সময়।"
         searchLabel="প্রতিষ্ঠানের নাম বা এলাকা লিখুন"
-        searchQuery={searchQuery}
-        selectedArea={selectedArea}
-        areaOptions={PHARMACY_AREA_OPTIONS}
-        onSearchQueryChange={(value) => {
-          setSearchQuery(value)
-          if (!value.trim()) setAppliedSearch("")
-        }}
-        onAreaChange={setSelectedArea}
-        onSearchSubmit={() => setAppliedSearch(searchQuery)}
+        searchQuery={filters.searchQuery}
+        selectedArea={filters.selectedArea}
+        areaOptions={filters.areaOptions}
+        onSearchQueryChange={filters.setSearchQuery}
+        onAreaChange={filters.setSelectedArea}
+        onSearchSubmit={() => filters.apply()}
         contributeHref="/contribute/pharmacy"
       />
 
       <section aria-labelledby="pharmacy-list-heading" className="py-10">
         <div className="container grid items-start gap-6 lg:grid-cols-12">
           <FilterSidebar
-            ariaLabel="ফার্মেসি ফিল্টার"
-            groups={filterGroups}
-            onApply={() => {
-              setAppliedAreas(selectedAreas)
-              setAppliedPublished(selectedPublished)
-            }}
-            onReset={resetAll}
+            ariaLabel="তালিকার ফিল্টার"
+            groups={[filters.areaGroup]}
+            onApply={() => filters.apply()}
+            onReset={filters.reset}
           />
 
           <div className="space-y-4 lg:col-span-9">
@@ -137,9 +67,9 @@ export function PharmacyDirectoryClient({
               </p>
             </div>
 
-            {filteredItems.length > 0 ? (
+            {items.length > 0 ? (
               <div className="space-y-4">
-                {filteredItems.map((item) => (
+                {items.map((item) => (
                   <PharmacyDirectoryCard key={item.id} item={item} />
                 ))}
               </div>
@@ -155,11 +85,16 @@ export function PharmacyDirectoryClient({
                 <p className="text-base text-muted-foreground">
                   অনুসন্ধান বা ফিল্টার পরিবর্তন করে আবার চেষ্টা করুন।
                 </p>
-                <Button type="button" variant="outline" onClick={resetAll}>
+                <Button type="button" variant="outline" onClick={filters.reset}>
                   সব ফিল্টার মুছুন
                 </Button>
               </div>
             )}
+            <DirectoryPagination
+              pathname="/pharmacies"
+              meta={meta}
+              query={query}
+            />
           </div>
         </div>
       </section>
@@ -193,8 +128,10 @@ export function PharmacyDirectoryClient({
 
       <SourceAttributionSection
         headingId="pharmacy-source-heading"
-        sourceLabel="Social Bangla — DGDA তালিকা থেকে সংগৃহীত তৃতীয় পক্ষের তথ্য"
-        sourceUrl="https://dgda.gov.bd/"
+        sourceLabel={
+          Array.from(new Set(items.map((item) => item.source))).join(" · ") ||
+          "উৎস প্রকাশিত হয়নি"
+        }
         muted={false}
       />
     </>

@@ -11,13 +11,13 @@
     "deploy:dry-run": "vinext-cloudflare deploy --dry-run",
     "start": "vite preview --host 127.0.0.1 --port 3000 --strictPort",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
   },
   "dependencies": {
     "@arogdisha/api-client": "*",
     "@arogdisha/contracts": "*",
     "@arogdisha/design-tokens": "*",
-    "@arogdisha/mock-api": "*",
     "@arogdisha/ui": "*",
     "@arogdisha/utils": "*",
     "lucide-react": "^1.87.0",

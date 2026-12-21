@@ -1,39 +1,23 @@
 import Link from "next/link"
-
-import { Button } from "@arogdisha/ui/components/ui/button"
-
-type ContributeSuccessCardProps = {
-  readonly entityName: string
-  readonly onSubmitAnother: () => void
-}
+import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
+import type { FormActionState } from "@arogdisha/ui/types/form.type"
 
 export function ContributeSuccessCard({
-  entityName,
-  onSubmitAnother,
-}: ContributeSuccessCardProps) {
+  state,
+}: {
+  state: FormActionState<Record<string, string>>
+}) {
   return (
-    <div className="space-y-4">
-      <div className="rounded-xl border border-action/30 bg-accent p-5 text-primary">
-        <h2 className="text-xl font-bold">
-          ধন্যবাদ! {entityName}-এর তথ্য পর্যালোচনার জন্য জমা হয়েছে।
-        </h2>
-        <p className="mt-1.5 text-base text-muted-foreground">
-          ডুপ্লিকেট ও উৎস যাচাই এবং অনুমোদনের পর তথ্যটি আরোগদিশায় প্রকাশিত হবে।
-        </p>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="button" variant="action" onClick={onSubmitAnother}>
-          আরেকটি তথ্য জমা দিন
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          render={<Link href="/contribute" />}
+    <div className="space-y-3">
+      <FormAlert state={state} />
+      {state.inputs?.id ? (
+        <Link
+          className="text-action underline"
+          href={`/account/contributions/${encodeURIComponent(state.inputs.id)}`}
         >
-          নতুন তথ্য দিন পাতায় ফিরে যান
-        </Button>
-      </div>
+          জমা দেওয়া তথ্য দেখুন
+        </Link>
+      ) : null}
     </div>
   )
 }

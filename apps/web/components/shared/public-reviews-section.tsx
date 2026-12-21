@@ -1,38 +1,30 @@
-"use client"
-
-import { useState } from "react"
 import { Star } from "lucide-react"
 
-import { ReviewSubmissionForm } from "@/components/shared/review-submission-form"
 import { toBengaliNumber } from "@arogdisha/utils"
-import type { PublicReviewsSectionProps } from "@/types/review.type"
+import type { PublishedReviewItem, RatingSummary } from "@arogdisha/contracts"
+import type { ReactNode } from "react"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
-import { Button } from "@arogdisha/ui/components/ui/button"
 
 export function PublicReviewsSection({
   approvedReviews,
-  demoReviews,
+  summary,
   headingId,
-  showReviewActions = false,
-}: PublicReviewsSectionProps) {
-  const [isFormOpen, setIsFormOpen] = useState(false)
-  const visibleReviews = demoReviews ?? approvedReviews
-  const counts: Record<1 | 2 | 3 | 4 | 5, number> = {
-    1: 0,
-    2: 0,
-    3: 0,
-    4: 0,
-    5: 0,
-  }
-  let totalRating = 0
-
-  for (const review of visibleReviews) {
-    counts[review.rating] += 1
-    totalRating += review.rating
-  }
-
-  const total = visibleReviews.length
-  const average = total > 0 ? (totalRating / total).toFixed(1) : null
+  children,
+  filters,
+}: {
+  approvedReviews: readonly PublishedReviewItem[]
+  summary: RatingSummary
+  headingId: string
+  children?: ReactNode
+  filters?: ReactNode
+}) {
+  const counts = summary.distribution
+  const total = summary.totalReviews
+  const average = summary.averageRating?.toFixed(1) ?? null
+  const date = new Intl.DateTimeFormat("bn-BD", {
+    dateStyle: "medium",
+    timeZone: "Asia/Dhaka",
+  })
 
   return (
     <section
@@ -50,27 +42,10 @@ export function PublicReviewsSection({
               রেটিং ও মানুষের রিভিউ
             </h2>
             <p className="text-base text-muted-foreground">
-              {demoReviews !== undefined
-                ? "ডেমো রেটিং ও রিভিউ — বাস্তব ব্যবহারকারীর অভিজ্ঞতা নয়।"
-                : "কেবল অনুমোদিত রিভিউ থেকে রেটিং গণনা করা হয়।"}
+              কেবল অনুমোদিত রিভিউ থেকে রেটিং গণনা করা হয়।
             </p>
           </div>
-          {showReviewActions && (
-            <Button
-              type="button"
-              variant="action"
-              size="lg"
-              aria-expanded={isFormOpen}
-              onClick={() => setIsFormOpen((prev) => !prev)}
-            >
-              রিভিউ লিখুন
-            </Button>
-          )}
         </div>
-
-        {showReviewActions && isFormOpen ? (
-          <ReviewSubmissionForm onClose={() => setIsFormOpen(false)} />
-        ) : null}
 
         <div className="grid items-start gap-6 lg:grid-cols-12">
           <div className="flex flex-col gap-3 rounded-xl border border-border bg-background p-6 lg:col-span-4">
@@ -99,8 +74,7 @@ export function PublicReviewsSection({
               ))}
             </div>
             <p className="text-base font-medium text-muted-foreground">
-              {toBengaliNumber(total)}টি{" "}
-              {demoReviews !== undefined ? "ডেমো" : "অনুমোদিত"} রিভিউ
+              {toBengaliNumber(total)}টি অনুমোদিত রিভিউ
             </p>
             <div className="flex flex-col gap-2 pt-1">
               {([5, 4, 3, 2, 1] as const).map((starKey) => {
@@ -132,34 +106,14 @@ export function PublicReviewsSection({
           </div>
 
           <div className="flex flex-col gap-4 rounded-xl border border-border bg-background p-6 lg:col-span-8">
-            <h3 className="text-2xl font-bold text-primary">
-              {demoReviews !== undefined ? "ডেমো রিভিউ" : "প্রকাশিত রিভিউ"}
-            </h3>
-            {visibleReviews.length === 0 ? (
-              <div className="flex flex-col items-start gap-3">
-                <p className="text-base text-muted-foreground">
-                  {showReviewActions
-                    ? "এখনো কোনো অনুমোদিত রিভিউ প্রকাশিত হয়নি। আপনার অভিজ্ঞতা থাকলে প্রথম রিভিউ লিখুন।"
-                    : "এখনো কোনো অনুমোদিত রিভিউ প্রকাশিত হয়নি। রিভিউ জমা দেওয়ার সুবিধা চালু হলে জানানো হবে।"}
-                </p>
-                {showReviewActions && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="lg"
-                    onClick={() => {
-                      setIsFormOpen(true)
-                      document
-                        .getElementById("reviews")
-                        ?.scrollIntoView({ behavior: "smooth" })
-                    }}
-                  >
-                    প্রথম রিভিউ লিখুন
-                  </Button>
-                )}
-              </div>
+            <h3 className="text-2xl font-bold text-primary">প্রকাশিত রিভিউ</h3>
+            {filters}
+            {approvedReviews.length === 0 ? (
+              <p className="text-base text-muted-foreground">
+                এই পৃষ্ঠায় কোনো অনুমোদিত রিভিউ নেই।
+              </p>
             ) : (
-              visibleReviews.map((review) => (
+              approvedReviews.map((review) => (
                 <article
                   key={review.id}
                   className="flex flex-col gap-2 rounded-xl border border-border bg-muted/50 p-4"
@@ -169,10 +123,12 @@ export function PublicReviewsSection({
                       <span className="text-base font-semibold text-primary sm:text-lg">
                         {review.authorName}
                       </span>
-                      <Badge variant="secondary">{review.visitContext}</Badge>
+                      {review.visitContext ? (
+                        <Badge variant="secondary">{review.visitContext}</Badge>
+                      ) : null}
                     </div>
                     <span className="text-sm text-muted-foreground">
-                      {review.createdAtLabel}
+                      {date.format(new Date(review.publishedAt))}
                     </span>
                   </div>
                   <div
@@ -199,10 +155,10 @@ export function PublicReviewsSection({
           </div>
         </div>
 
+        {children}
         <p className="text-sm text-muted-foreground sm:text-base">
-          {demoReviews !== undefined
-            ? "এগুলো UI পরীক্ষার জন্য কাল্পনিক রিভিউ; বাস্তব চিকিৎসক, প্রতিষ্ঠান বা চিকিৎসার মূল্যায়ন নয়।"
-            : "রিভিউ চিকিৎসার গুণমানের প্রমাণ নয়। প্রকাশের আগে প্রতিটি রিভিউ যাচাই করা হয়।"}
+          রিভিউ চিকিৎসার গুণমানের প্রমাণ নয়। প্রকাশের আগে প্রতিটি রিভিউ যাচাই করা
+          হয়।
         </p>
       </div>
     </section>

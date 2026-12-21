@@ -1,3 +1,7 @@
+import type { MeUserDto } from "@arogdisha/contracts"
+
+export type NavbarUser = Pick<MeUserDto, "name" | "email">
+
 export type AccountNavId = "profile" | "reviews" | "contributions" | "settings"
 
 export type ContributionStatus = "needs-revision" | "pending" | "approved"

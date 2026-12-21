@@ -1,36 +1,67 @@
 "use client"
 
-import { ImageUploadDropzone } from "@arogdisha/ui/components/common/image-upload-dropzone"
+import { useState } from "react"
+import { WEEKDAY_LABEL_BN, WeekdaySchema, ContributionChamberSchema }
+from "@arogdisha/contracts"
+import type { z } from "zod"
 import { toggleFilterValue } from "@/lib/filter-utils"
-import {
-  CHAMBER_FACILITY_OPTIONS,
-  WEEKDAY_OPTIONS,
-} from "@/mocks/contribute.mock"
-import type { DoctorChamberDraft } from "@/types/contribute.type"
+import type { DoctorChamberDraft, SelectOption } from "@/types/contribute.type"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
 import { FormSelect } from "@arogdisha/ui/components/common/form-select"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import { Checkbox } from "@arogdisha/ui/components/ui/checkbox"
-import { Label } from "@arogdisha/ui/components/ui/label"
+import { FieldLegend, FieldSet } from "@arogdisha/ui/components/ui/field"
 
-type DoctorChamberListFieldsProps = {
-  readonly chambers: readonly DoctorChamberDraft[]
-  readonly onAdd: () => void
-  readonly onRemove: (id: string) => void
-  readonly onUpdate: (
-    id: string,
-    patch: Partial<Omit<DoctorChamberDraft, "id">>,
-  ) => void
-}
+type Chamber = z.output<typeof ContributionChamberSchema>
+type Draft = DoctorChamberDraft & { originalSlots?: Chamber["slots"] }
 
-export function DoctorChamberListFields({
-  chambers,
-  onAdd,
-  onRemove,
-  onUpdate,
-}: DoctorChamberListFieldsProps) {
+const newChamber = (id: string): Draft => ({
+  id, facilityId: "", weekdays: [], startTime: "", endTime: "",
+  serialPhone: "", visitFee: "", effectiveNote: "",
+})
+
+export function DoctorChamberListFields({ facilities, initial }: {
+  facilities: readonly SelectOption[]
+  initial?: readonly Chamber[]
+}) {
+  const [chambers, setChambers] = useState<Draft[]>(() =>
+    initial?.length ? initial.map((row, index) => ({
+      ...newChamber(`chamber-${index}`),
+      facilityId: row.facilityId,
+      weekdays: [...new Set(row.slots.filter((slot) => slot.isActive).map((slot) => slot.weekday))],
+      startTime: row.slots[0]?.startTimeDhaka.slice(0, 5) ?? "",
+      endTime: row.slots[0]?.endTimeDhaka.slice(0, 5) ?? "",
+      serialPhone: row.serialPhone ?? "",
+      visitFee: row.visitFeeBdt ?? "",
+      effectiveNote: row.evidence ?? "",
+      originalSlots: row.slots,
+    })) : [newChamber("chamber-initial")],
+  )
+
+  function onUpdate(id: string, patch: Partial<DoctorChamberDraft>) {
+    setChambers((rows) => rows.map((row) => row.id === id ? {
+      ...row,
+      ...patch,
+      originalSlots: "weekdays" in patch || "startTime" in patch || "endTime" in patch ? undefined : row.originalSlots,
+    } : row))
+  }
+
+  const payload = chambers.flatMap((row) => {
+    if (!row.facilityId && !row.weekdays.length && !row.startTime && !row.endTime &&
+      !row.serialPhone && !row.visitFee && !row.effectiveNote) return []
+    return [{
+      facilityId: row.facilityId,
+      serialPhone: row.serialPhone || undefined,
+      visitFeeBdt: row.visitFee.trim() || null,
+      evidence: row.effectiveNote || undefined,
+      slots: row.originalSlots ?? row.weekdays.map((weekday) => ({
+        weekday, startTimeDhaka: row.startTime, endTimeDhaka: row.endTime, isActive: true,
+      })),
+    }]
+  })
   return (
     <div className="space-y-4 rounded-xl border border-border bg-muted/60 p-4 sm:p-5">
+      <input type="hidden" name="chambers" value={JSON.stringify(payload)} />
       {chambers.map((chamber, index) => (
         <div
           key={chamber.id}
@@ -45,7 +76,7 @@ export function DoctorChamberListFields({
                 type="button"
                 variant="ghost"
                 size="sm"
-                onClick={() => onRemove(chamber.id)}
+                onClick={() => setChambers((rows) => rows.filter((row) => row.id !== chamber.id))}
                 className="text-destructive hover:text-destructive"
               >
                 মুছুন
@@ -58,37 +89,37 @@ export function DoctorChamberListFields({
             name={`chambers[${index}].facilityId`}
             label="প্রতিষ্ঠান"
             placeholder="বিদ্যমান প্রতিষ্ঠান নির্বাচন করুন"
-            options={CHAMBER_FACILITY_OPTIONS}
+            options={facilities}
             value={chamber.facilityId}
             onValueChange={(value) =>
               onUpdate(chamber.id, { facilityId: value })
             }
           />
 
-          <div className="space-y-2">
-            <Label>সাপ্তাহিক দিন</Label>
+          <FieldSet className="space-y-2">
+            <FieldLegend>সাপ্তাহিক দিন</FieldLegend>
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-7">
-              {WEEKDAY_OPTIONS.map((day) => (
+              {WeekdaySchema.options.map((day) => (
                 <label
-                  key={day.value}
+                  key={day}
                   className="flex cursor-pointer items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 text-sm font-medium text-foreground"
                 >
                   <Checkbox
-                    checked={chamber.weekdays.includes(day.value)}
+                    checked={chamber.weekdays.includes(day)}
                     onCheckedChange={() =>
                       onUpdate(chamber.id, {
                         weekdays: toggleFilterValue(
                           chamber.weekdays,
-                          day.value,
+                          day,
                         ),
                       })
                     }
                   />
-                  <span>{day.label}</span>
+                  <span>{WEEKDAY_LABEL_BN[day]}</span>
                 </label>
               ))}
             </div>
-          </div>
+          </FieldSet>
 
           <div className="grid gap-3 sm:grid-cols-2">
             <FormInput
@@ -99,7 +130,7 @@ export function DoctorChamberListFields({
               onChange={(event) =>
                 onUpdate(chamber.id, { startTime: event.target.value })
               }
-              placeholder="সময় নির্বাচন"
+              type="time"
             />
 
             <FormInput
@@ -110,7 +141,7 @@ export function DoctorChamberListFields({
               onChange={(event) =>
                 onUpdate(chamber.id, { endTime: event.target.value })
               }
-              placeholder="সময় নির্বাচন"
+              type="time"
             />
           </div>
 
@@ -149,14 +180,7 @@ export function DoctorChamberListFields({
             placeholder="নোটিশ বা অফিশিয়াল লিংক"
           />
 
-          <ImageUploadDropzone
-            id={`${chamber.id}-photos`}
-            name={`chambers[${index}].photos`}
-            label="এই চেম্বারের ছবি (ঐচ্ছিক, একাধিক)"
-            hint="চেম্বারের সাইনবোর্ড বা ভেতরের পরিবেশের একাধিক ছবি (সর্বোচ্চ ৪টি)"
-            multiple
-            maxFiles={4}
-          />
+
         </div>
       ))}
 
@@ -164,7 +188,8 @@ export function DoctorChamberListFields({
         type="button"
         variant="outline"
         size="lg"
-        onClick={onAdd}
+        disabled={chambers.length >= 12}
+        onClick={() => setChambers((rows) => [...rows, newChamber(crypto.randomUUID())])}
         className="w-full text-base font-semibold text-primary"
       >
         + আরও চেম্বার যোগ করুন

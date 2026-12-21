@@ -4,7 +4,7 @@ export interface PharmacyProfile {
   readonly id: string
   readonly slug: string
   readonly name: string
-  readonly areaKey: PharmacyArea
+  readonly areaKey: string
   readonly areaLabel: string
   readonly address: string
   readonly openingHours: string

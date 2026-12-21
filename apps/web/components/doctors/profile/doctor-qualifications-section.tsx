@@ -1,4 +1,5 @@
-import type { DoctorProfileDetail } from "@/types/doctor.type"
+import type { DoctorDetail } from "@arogdisha/contracts"
+import { unavailable } from "@/lib/public-display"
 import {
   Table,
   TableBody,
@@ -9,7 +10,7 @@ import {
 } from "@arogdisha/ui/components/ui/table"
 
 interface DoctorQualificationsSectionProps {
-  readonly doctor: DoctorProfileDetail
+  doctor: DoctorDetail
 }
 
 export function DoctorQualificationsSection({
@@ -17,8 +18,16 @@ export function DoctorQualificationsSection({
 }: DoctorQualificationsSectionProps) {
   const rows = [
     { id: "degrees", label: "শিক্ষাগত যোগ্যতা", value: doctor.degrees },
-    { id: "reg", label: "নিবন্ধন নম্বর", value: doctor.registrationNumber },
-    { id: "workplace", label: "কর্মস্থল", value: doctor.workplace },
+    {
+      id: "reg",
+      label: "নিবন্ধন নম্বর",
+      value: doctor.bmdcRegistration ?? unavailable,
+    },
+    {
+      id: "workplace",
+      label: "কর্মস্থল",
+      value: doctor.workplace ?? unavailable,
+    },
   ] as const
 
   return (

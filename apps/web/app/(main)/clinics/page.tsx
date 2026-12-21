@@ -1,5 +1,8 @@
-import { ClinicDirectoryClient } from "@/components/clinics/clinic-directory-client"
-import { CLINIC_DIRECTORY_ITEMS } from "@/mocks/clinic.mock"
+import { ClinicDirectoryCard } from "@/components/clinics/clinic-directory-card"
+import { ClinicDirectoryResults } from "@/components/clinics/clinic-directory-client"
+import { directoryQuery, type RouteQuery } from "@/lib/route-query"
+import { getClinics } from "@/services/clinic.service"
+import { getUpazilas } from "@/services/directory-lookups.service"
 
 export const metadata = {
   title: "ক্লিনিক ও ডায়াগনস্টিক খুঁজুন | আরোগদিশা",
@@ -7,6 +10,29 @@ export const metadata = {
     "ঠাকুরগাঁও জেলার ক্লিনিক ও ডায়াগনস্টিক সেন্টারের সেবা ও প্রকাশিত তথ্য দেখুন।",
 } as const
 
-export default function ClinicsPage() {
-  return <ClinicDirectoryClient clinics={CLINIC_DIRECTORY_ITEMS} />
+export default async function DirectoryPage({
+  searchParams,
+}: {
+  searchParams: Promise<RouteQuery>
+}) {
+  const query = await searchParams
+  const filters = directoryQuery(query)
+
+  const [result, upazilas] = await Promise.all([
+    getClinics(filters),
+    getUpazilas(),
+  ])
+  return (
+    <ClinicDirectoryResults
+      key={JSON.stringify(query)}
+      empty={result.data.length === 0}
+      meta={result.meta}
+      query={query}
+      upazilas={upazilas}
+    >
+      {result.data.map((clinic) => (
+        <ClinicDirectoryCard key={clinic.id} clinic={clinic} />
+      ))}
+    </ClinicDirectoryResults>
+  )
 }

@@ -1,12 +1,17 @@
-import type { ClinicTestPrice } from "@/types/clinic.type"
+import Link from "next/link"
+import { feeLabel, freshnessLabel } from "@/lib/public-display"
+import type { ClinicTestPriceItemSchema } from "@arogdisha/contracts"
+import type { z } from "zod"
 import { LinkButton } from "@arogdisha/ui/components/ui/button"
 
 interface ClinicTestPricesSectionProps {
-  readonly tests: readonly ClinicTestPrice[]
+  tests: z.infer<typeof ClinicTestPriceItemSchema>[]
+  slug: string
 }
 
 export function ClinicTestPricesSection({
   tests,
+  slug,
 }: ClinicTestPricesSectionProps) {
   return (
     <section
@@ -20,35 +25,42 @@ export function ClinicTestPricesSection({
             id="clinic-test-prices-heading"
             className="text-2xl font-bold text-primary sm:text-3xl"
           >
-            সেবা, পরীক্ষা ও ডেমো মূল্য
+            পরীক্ষা ও প্রকাশিত মূল্য
           </h2>
           <p className="text-base text-muted-foreground">
-            নমুনা পরীক্ষার মূল্য বাংলাদেশি টাকায়।
-          </p>
-          <p className="text-sm text-muted-foreground">
-            পরীক্ষাগুলোও কেবল নকশার উদাহরণ; প্রতিষ্ঠানের সেবার তালিকা নয়।
+            পরীক্ষার প্রকাশিত মূল্য বাংলাদেশি টাকায়।
           </p>
         </div>
 
+        {!tests.length ? <p>প্রকাশিত পরীক্ষার ফি পাওয়া যায়নি।</p> : null}
         <div className="space-y-3 md:hidden">
           {tests.map((test) => (
             <article
-              key={test.testName}
+              key={test.id}
               className="space-y-1.5 rounded-xl border border-border bg-card p-4"
             >
               <div className="flex items-start justify-between gap-2">
                 <h3 className="text-base font-semibold text-primary">
-                  {test.testName}
+                  <Link
+                    href={`/corrections?type=test_price&slug=${encodeURIComponent(slug)}&item=${encodeURIComponent(test.id)}`}
+                    className="text-action underline"
+                  >
+                    {test.testName}
+                  </Link>
                   {test.method ? ` (${test.method})` : ""}
                 </h3>
                 <span className="shrink-0 text-sm font-bold text-action">
-                  {test.priceBdt === null || test.unit === null
-                    ? "তথ্য পাওয়া যায়নি"
-                    : `৳${test.priceBdt} / ${test.unit}`}
+                  {feeLabel(test.priceBdt)}
+                  {test.unit ? ` / ${test.unit}` : ""}
                 </span>
               </div>
               <p className="text-xs text-muted-foreground">
-                উৎস ও যাচাই: ডেমো তথ্য
+                {[
+                  test.sourceName,
+                  freshnessLabel(test.lastVerifiedAt, test.isStale),
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
               </p>
             </article>
           ))}
@@ -56,14 +68,16 @@ export function ClinicTestPricesSection({
 
         <div className="hidden overflow-x-auto rounded-xl border border-border md:block">
           <table className="w-full table-fixed border-collapse text-left">
-            <caption className="sr-only">পরীক্ষার নাম, ডেমো মূল্য এবং উৎস</caption>
+            <caption className="sr-only">
+              পরীক্ষার নাম, প্রকাশিত মূল্য এবং উৎস
+            </caption>
             <thead className="bg-muted text-sm font-semibold text-primary sm:text-base">
               <tr>
                 <th scope="col" className="w-[42%] px-3 py-3 sm:px-4">
                   পরীক্ষা
                 </th>
                 <th scope="col" className="w-[28%] px-3 py-3 sm:px-4">
-                  ডেমো মূল্য
+                  প্রকাশিত মূল্য
                 </th>
                 <th scope="col" className="w-[30%] px-3 py-3 sm:px-4">
                   উৎস ও যাচাই
@@ -72,21 +86,30 @@ export function ClinicTestPricesSection({
             </thead>
             <tbody>
               {tests.map((test) => (
-                <tr key={test.testName} className="border-t border-border">
+                <tr key={test.id} className="border-t border-border">
                   <th
                     scope="row"
                     className="break-words px-3 py-3 text-sm font-medium text-foreground sm:px-4 sm:text-base"
                   >
-                    {test.testName}
+                    <Link
+                      href={`/corrections?type=test_price&slug=${encodeURIComponent(slug)}&item=${encodeURIComponent(test.id)}`}
+                      className="text-action underline"
+                    >
+                      {test.testName}
+                    </Link>
                     {test.method ? ` (${test.method})` : ""}
                   </th>
                   <td className="break-words px-3 py-3 text-sm text-muted-foreground sm:px-4 sm:text-base">
-                    {test.priceBdt === null || test.unit === null
-                      ? "তথ্য পাওয়া যায়নি"
-                      : `৳${test.priceBdt} / ${test.unit}`}
+                    {feeLabel(test.priceBdt)}
+                    {test.unit ? ` / ${test.unit}` : ""}
                   </td>
                   <td className="break-words px-3 py-3 text-sm text-muted-foreground sm:px-4 sm:text-base">
-                    ডেমো তথ্য
+                    {[
+                      test.sourceName,
+                      freshnessLabel(test.lastVerifiedAt, test.isStale),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </td>
                 </tr>
               ))}
@@ -95,7 +118,7 @@ export function ClinicTestPricesSection({
         </div>
 
         <p className="text-sm text-muted-foreground sm:text-base">
-          এই মূল্যগুলো নকশা পরীক্ষার জন্য। বাস্তব ফি প্রতিষ্ঠানের কাছে নিশ্চিত করুন।
+          যাওয়ার আগে সংশ্লিষ্ট প্রতিষ্ঠানে ফি নিশ্চিত করুন।
         </p>
         <div className="flex flex-wrap gap-3">
           <LinkButton href="/clinics" variant="outline" size="lg">

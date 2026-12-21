@@ -23,6 +23,8 @@ export interface ClinicDirectoryItem {
   readonly dghsCode: string | null
   readonly hasPublishedPrice: boolean
   readonly isVerified: boolean
+  readonly verificationLabel: string
+  readonly sourceLabel: string
   readonly imageSrc: string
   readonly imageAlt: string
   readonly mapsUrl: string | null
@@ -42,10 +44,13 @@ export interface ClinicProfileDetail extends ClinicDirectoryItem {
 }
 
 export interface ClinicTestPrice {
+  readonly id: string
+  readonly correctionHref: string
   readonly testName: string
   readonly method: string | null
-  readonly priceBdt: number | null
+  readonly priceBdt: string | null
   readonly unit: string | null
   readonly source: string | null
   readonly lastVerifiedAt: string | null
+  readonly isStale: boolean
 }

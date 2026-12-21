@@ -1,6 +1,14 @@
 import { DoctorDirectoryCard } from "@/components/doctors/doctor-directory-card"
-import { DOCTOR_SORT_OPTIONS } from "@/mocks/doctor.mock"
-import type { DoctorDirectoryItem, DoctorSortOption } from "@/types/doctor.type"
+import type { DoctorSummary, PaginationMeta } from "@arogdisha/contracts"
+import { DirectoryPagination } from "@/components/shared/directory-pagination"
+import type { RouteQuery } from "@/lib/route-query"
+
+const sortOptions = [
+  { value: "name:asc", label: "নাম (ক–হ)" },
+  { value: "name:desc", label: "নাম (হ–ক)" },
+  { value: "createdAt:desc", label: "সর্বশেষ যোগ" },
+  { value: "createdAt:asc", label: "আগে যোগ হয়েছে" },
+] as const
 import { Button } from "@arogdisha/ui/components/ui/button"
 import {
   Select,
@@ -11,14 +19,18 @@ import {
 } from "@arogdisha/ui/components/ui/select"
 
 interface DoctorDirectoryResultsProps {
-  readonly doctors: readonly DoctorDirectoryItem[]
-  readonly sortBy: DoctorSortOption["value"]
-  readonly onSortByChange: (value: DoctorSortOption["value"]) => void
+  readonly doctors: readonly DoctorSummary[]
+  readonly meta: PaginationMeta
+  readonly query: RouteQuery
+  readonly sortBy: string
+  readonly onSortByChange: (value: string) => void
   readonly onReset: () => void
 }
 
 export function DoctorDirectoryResults({
   doctors,
+  meta,
+  query,
   sortBy,
   onSortByChange,
   onReset,
@@ -35,7 +47,7 @@ export function DoctorDirectoryResults({
         <Select
           value={sortBy}
           onValueChange={(value) => {
-            if (value === "name" || value === "specialty") {
+            if (value) {
               onSortByChange(value)
             }
           }}
@@ -45,12 +57,12 @@ export function DoctorDirectoryResults({
             className="h-11 min-w-44 rounded-lg border-border bg-background px-4 text-base font-semibold text-primary"
           >
             <SelectValue>
-              {DOCTOR_SORT_OPTIONS.find((option) => option.value === sortBy)
-                ?.label ?? "নাম অনুযায়ী"}
+              {sortOptions.find((option) => option.value === sortBy)?.label ??
+                "নাম অনুযায়ী"}
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
-            {DOCTOR_SORT_OPTIONS.map((option) => (
+            {sortOptions.map((option) => (
               <SelectItem key={option.value} value={option.value}>
                 {option.label}
               </SelectItem>
@@ -62,7 +74,7 @@ export function DoctorDirectoryResults({
       {doctors.length === 0 ? (
         <div className="space-y-3 rounded-xl border border-border bg-muted p-6 text-center">
           <p className="text-lg font-semibold text-primary">
-            নির্বাচিত ফিল্টার অনুযায়ী কোনো ডাক্তার পাওয়া যায়নি।
+            নির্বাচিত ফিল্টার অনুযায়ী কোনো প্রকাশিত ফলাফল পাওয়া যায়নি।
           </p>
           <Button type="button" variant="outline" onClick={onReset}>
             ফিল্টার রিসেট করুন
@@ -85,20 +97,12 @@ export function DoctorDirectoryResults({
         </p>
       </div>
 
-      <nav
-        aria-label="পৃষ্ঠা নেভিগেশন"
-        className="flex items-center justify-center gap-2.5 pt-1"
-      >
-        <Button variant="outline" size="lg" className="text-primary" disabled>
-          পূর্ববর্তী
-        </Button>
-        <Button variant="action" size="lg" className="w-14" aria-current="page">
-          ১
-        </Button>
-        <Button variant="outline" size="lg" className="text-primary" disabled>
-          পরবর্তী
-        </Button>
-      </nav>
+      <DirectoryPagination
+        showSinglePage
+        pathname="/doctors"
+        query={query}
+        meta={meta}
+      />
     </div>
   )
 }

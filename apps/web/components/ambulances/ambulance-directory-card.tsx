@@ -1,11 +1,12 @@
+import { unavailable } from "@/lib/public-display"
 import Link from "next/link"
 import { Ambulance } from "lucide-react"
 
-import type { AmbulanceDetailProfile } from "@/types/ambulance.type"
+import type { AmbulanceSummary } from "@arogdisha/contracts"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
 type AmbulanceDirectoryCardProps = {
-  readonly item: AmbulanceDetailProfile
+  item: AmbulanceSummary
 }
 
 export function AmbulanceDirectoryCard({ item }: AmbulanceDirectoryCardProps) {
@@ -20,10 +21,10 @@ export function AmbulanceDirectoryCard({ item }: AmbulanceDirectoryCardProps) {
           {item.name}
         </h3>
         <p className="text-base text-muted-foreground sm:text-lg">
-          {item.area}
+          {item.upazilaName}
         </p>
         <p className="text-base font-medium text-foreground">
-          {item.contactSummary}
+          {item.phonePrimary ?? unavailable}
         </p>
       </div>
 

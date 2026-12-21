@@ -1,12 +1,18 @@
-import type { HospitalProfileData } from "@/types/hospital.type"
+import type {
+  HospitalDetail,
+  HospitalDepartmentItem,
+} from "@arogdisha/contracts"
+import { toBengaliNumber } from "@arogdisha/utils"
 import { LinkButton } from "@arogdisha/ui/components/ui/button"
 
 interface HospitalVisitorGuideSectionProps {
-  readonly hospital: HospitalProfileData
+  hospital: HospitalDetail
+  departments: HospitalDepartmentItem[]
 }
 
 export function HospitalVisitorGuideSection({
   hospital,
+  departments,
 }: HospitalVisitorGuideSectionProps) {
   return (
     <section
@@ -31,11 +37,11 @@ export function HospitalVisitorGuideSection({
           <ol className="space-y-3 lg:col-span-7">
             {hospital.visitorSteps.map((step) => (
               <li
-                key={step.stepNumber}
+                key={toBengaliNumber(step.stepNumber)}
                 className="flex items-center gap-4 rounded-xl border border-border bg-background p-4"
               >
                 <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-accent text-lg font-bold text-primary">
-                  {step.stepNumber}
+                  {toBengaliNumber(step.stepNumber)}
                 </span>
                 <div className="space-y-0.5">
                   <h3 className="text-lg font-semibold text-primary sm:text-xl">
@@ -61,20 +67,22 @@ export function HospitalVisitorGuideSection({
             </h3>
 
             <dl className="divide-y divide-border border-t border-border">
-              {hospital.buildingFields.map((field) => (
-                <div key={field.id} className="space-y-1 py-3">
-                  <dt className="text-sm font-medium text-muted-foreground">
-                    {field.label}
-                  </dt>
-                  <dd className="text-lg font-semibold text-primary">
-                    {field.value}
-                  </dd>
-                </div>
-              ))}
+              {departments
+                .filter((department) => department.floorOrBuilding)
+                .map((field) => (
+                  <div key={field.id} className="space-y-1 py-3">
+                    <dt className="text-sm font-medium text-muted-foreground">
+                      {field.name}
+                    </dt>
+                    <dd className="text-lg font-semibold text-primary">
+                      {field.floorOrBuilding}
+                    </dd>
+                  </div>
+                ))}
             </dl>
 
             <LinkButton
-              href={hospital.guideHref}
+              href={"/hospital-guide"}
               variant="outline"
               size="lg"
               className="w-full"

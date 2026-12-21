@@ -3,7 +3,7 @@ import Link from "next/link"
 type SourceAttributionSectionProps = {
   readonly headingId: string
   readonly sourceLabel: string
-  readonly sourceUrl: string
+  readonly sourceUrl?: string
   readonly freshnessNote?: string
   readonly muted?: boolean
 }
@@ -12,7 +12,7 @@ export function SourceAttributionSection({
   headingId,
   sourceLabel,
   sourceUrl,
-  freshnessNote = "তথ্য সংগ্রহ: ১৬ ডিসেম্বর ২০২৬ · সরাসরি ফোনে বা মাঠপর্যায়ে যাচাই করা হয়নি।",
+  freshnessNote,
   muted = true,
 }: SourceAttributionSectionProps) {
   return (
@@ -28,18 +28,24 @@ export function SourceAttributionSection({
           তথ্যের উৎস
         </h2>
         <p className="text-base font-medium">
-          <Link
-            href={sourceUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="text-action underline-offset-4 hover:underline"
-          >
-            {sourceLabel}
-          </Link>
+          {sourceUrl ? (
+            <Link
+              href={sourceUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="text-action underline-offset-4 hover:underline"
+            >
+              {sourceLabel}
+            </Link>
+          ) : (
+            sourceLabel
+          )}
         </p>
-        <p className="text-sm text-muted-foreground sm:text-base">
-          {freshnessNote}
-        </p>
+        {freshnessNote ? (
+          <p className="text-sm text-muted-foreground sm:text-base">
+            {freshnessNote}
+          </p>
+        ) : null}
       </div>
     </section>
   )

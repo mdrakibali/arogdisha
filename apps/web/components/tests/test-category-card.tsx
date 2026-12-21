@@ -1,19 +1,23 @@
 import Link from "next/link"
 
-import type { MedicalTestCategoryGroup } from "@/types/test.type"
+import type { MedicalTestCatalogItem } from "@arogdisha/contracts"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
 type TestCategoryCardProps = {
-  readonly category: MedicalTestCategoryGroup
+  readonly category: {
+    id: string
+    title: string
+    tests: readonly MedicalTestCatalogItem[]
+  }
   readonly selectedArea: string
 }
 
 function buildCompareHref(testSlug: string, selectedArea: string): string {
   if (selectedArea && selectedArea !== "all") {
-    const params = new URLSearchParams({ area: selectedArea })
-    return `/test-prices/${testSlug}?${params.toString()}`
+    const params = new URLSearchParams({ upazila: selectedArea })
+    return `/test-prices/${encodeURIComponent(testSlug)}?${params.toString()}`
   }
-  return `/test-prices/${testSlug}`
+  return `/test-prices/${encodeURIComponent(testSlug)}`
 }
 
 export function TestCategoryCard({
