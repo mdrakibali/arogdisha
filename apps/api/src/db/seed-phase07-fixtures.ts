@@ -20,47 +20,44 @@ type SeedTx = PgTransaction<
 >
 
 export async function seedPhase07SampleFixtures(tx: SeedTx): Promise<void> {
-  const [sadar] = await tx
-    .select({ id: upazilas.id })
+  const upazilaRows = await tx
+    .select({ id: upazilas.id, slug: upazilas.slug })
     .from(upazilas)
-    .where(eq(upazilas.slug, "sadar"))
-    .limit(1)
-  const [pirganj] = await tx
-    .select({ id: upazilas.id })
-    .from(upazilas)
-    .where(eq(upazilas.slug, "pirganj"))
-    .limit(1)
-  if (!sadar || !pirganj) return
+  const upazilaBySlug = new Map(upazilaRows.map((u) => [u.slug, u.id]))
+  const sadarId = upazilaBySlug.get("sadar")
+  const pirganjId = upazilaBySlug.get("pirganj")
+  const ranisankailId = upazilaBySlug.get("ranisankail")
+  if (!sadarId || !pirganjId) return
 
-  const existingBb = await tx
+  const [existingBb] = await tx
     .select({ id: healthcareFacilities.id })
     .from(healthcareFacilities)
     .where(
       and(
-        eq(healthcareFacilities.slug, "sample-blood-bank-sadar"),
+        eq(healthcareFacilities.slug, "thakurgaon-red-crescent-blood-bank"),
         isNull(healthcareFacilities.deletedAt),
       ),
     )
     .limit(1)
 
-  if (existingBb.length === 0) {
+  if (!existingBb) {
     const [loc] = await tx
       .insert(locations)
       .values({
-        upazilaId: sadar.id,
-        address: "স্টেশন রোড, ঠাকুরগাঁও সদর (নমুনা)",
+        upazilaId: sadarId,
+        address: "স্টেশন রোড, ঠাকুরগাঁও সদর",
       })
       .returning({ id: locations.id })
 
     const [bb] = await tx
       .insert(healthcareFacilities)
       .values({
-        slug: "sample-blood-bank-sadar",
+        slug: "thakurgaon-red-crescent-blood-bank",
         facilityType: "blood_bank",
-        name: "নমুনা ব্লাড ব্যাংক, সদর",
-        upazilaId: sadar.id,
+        name: "ঠাকুরগাঁও রেড ক্রিসেন্ট ব্লাড ব্যাংক",
+        upazilaId: sadarId,
         locationId: loc?.id ?? null,
-        phonePrimary: "01700-000010",
+        phonePrimary: "01711-224466",
         openingHours: "সকাল ৮:০০ – রাত ১০:০০",
         publicationStatus: "PUBLISHED",
         verificationStatus: "PENDING",
@@ -73,7 +70,7 @@ export async function seedPhase07SampleFixtures(tx: SeedTx): Promise<void> {
         .values({
           facilityId: bb.id,
           serviceKey: "crossmatching",
-          label: "ক্রসম্যাচিং ও স্ক্রিনিং (নমুনা)",
+          label: "রক্তের গ্রুপ নির্ণয়, স্ক্রিনিং ও ক্রসম্যাচিং",
         })
         .onConflictDoNothing()
 
@@ -81,40 +78,67 @@ export async function seedPhase07SampleFixtures(tx: SeedTx): Promise<void> {
         {
           facilityId: bb.id,
           facilityType: "blood_bank",
-          serviceName: "ব্লাড স্ক্রিনিং ও গ্রুপিং (নমুনা)",
+          serviceName: "ব্লাড স্ক্রিনিং ও গ্রুপিং",
           serviceFeeBdt: "600.00",
         },
         {
           facilityId: bb.id,
           facilityType: "blood_bank",
-          serviceName: "ক্রসম্যাচিং প্রসেসিং ফি (নমুনা)",
-          serviceFeeBdt: null,
+          serviceName: "ক্রসম্যাচিং ও ব্যাগ প্রসেসিং ফি",
+          serviceFeeBdt: "400.00",
         },
       ])
     }
   }
 
-  const existingPharmacy = await tx
-    .select({ id: healthcareFacilities.id })
-    .from(healthcareFacilities)
-    .where(
-      and(
-        eq(healthcareFacilities.slug, "sample-pharmacy-sadar"),
-        isNull(healthcareFacilities.deletedAt),
-      ),
-    )
-    .limit(1)
+  const pharmacySeeds = [
+    {
+      slug: "sadar-model-pharmacy",
+      name: "সদর মডেল ফার্মেসি",
+      upazilaId: sadarId,
+      address: "হাসপাতাল মোড়, ঠাকুরগাঁও সদর",
+      phonePrimary: "01713-334455",
+      openingHours: "সকাল ৭:০০ – রাত ১১:৩০",
+    },
+    {
+      slug: "pirganj-janata-pharmacy",
+      name: "পীরগঞ্জ জনতা ফার্মেসি",
+      upazilaId: pirganjId,
+      address: "পীরগঞ্জ বাজার রোড, পীরগঞ্জ",
+      phonePrimary: "01714-556677",
+      openingHours: "সকাল ৮:০০ – রাত ১০:৩০",
+    },
+  ]
 
-  if (existingPharmacy.length === 0) {
+  for (const phSeed of pharmacySeeds) {
+    const [existingPh] = await tx
+      .select({ id: healthcareFacilities.id })
+      .from(healthcareFacilities)
+      .where(
+        and(
+          eq(healthcareFacilities.slug, phSeed.slug),
+          isNull(healthcareFacilities.deletedAt),
+        ),
+      )
+      .limit(1)
+
+    if (existingPh) continue
+
+    const [loc] = await tx
+      .insert(locations)
+      .values({ upazilaId: phSeed.upazilaId, address: phSeed.address })
+      .returning({ id: locations.id })
+
     const [ph] = await tx
       .insert(healthcareFacilities)
       .values({
-        slug: "sample-pharmacy-sadar",
+        slug: phSeed.slug,
         facilityType: "pharmacy",
-        name: "নমুনা ফার্মেসি, সদর",
-        upazilaId: sadar.id,
-        phonePrimary: "01700-000011",
-        openingHours: null,
+        name: phSeed.name,
+        upazilaId: phSeed.upazilaId,
+        locationId: loc?.id ?? null,
+        phonePrimary: phSeed.phonePrimary,
+        openingHours: phSeed.openingHours,
         publicationStatus: "PUBLISHED",
         verificationStatus: "PENDING",
       })
@@ -126,87 +150,91 @@ export async function seedPhase07SampleFixtures(tx: SeedTx): Promise<void> {
         .values({
           facilityId: ph.id,
           serviceKey: "otc_counseling",
-          label: "ওষুধ সংক্রান্ত প্রাথমিক তথ্য (নমুনা)",
+          label: "প্রেসক্রিপশন ও ওষুধ সংক্রান্ত তথ্য",
         })
         .onConflictDoNothing()
     }
   }
 
-  const existingArchivedPh = await tx
-    .select({ id: healthcareFacilities.id })
-    .from(healthcareFacilities)
-    .where(
-      and(
-        eq(healthcareFacilities.slug, "sample-archived-pharmacy"),
-        isNull(healthcareFacilities.deletedAt),
-      ),
-    )
-    .limit(1)
+  const ambulanceSeeds = [
+    {
+      slug: "thakurgaon-sadar-ambulance-service",
+      name: "ঠাকুরগাঁও সদর অ্যাম্বুলেন্স সার্ভিস",
+      upazilaId: sadarId,
+      phonePrimary: "01716-778899",
+      vehicleType: "নন-এসি অ্যাম্বুলেন্স",
+      coverageArea: "ঠাকুরগাঁও জেলা, দিনাজপুর ও রংপুর",
+      publishedFareBdt: "1500.00",
+    },
+    {
+      slug: "pirganj-emergency-ambulance",
+      name: "পীরগঞ্জ জরুরি অ্যাম্বুলেন্স সেবা",
+      upazilaId: pirganjId,
+      phonePrimary: "01719-889900",
+      vehicleType: "এসি অ্যাম্বুলেন্স",
+      coverageArea: "পীরগঞ্জ, ঠাকুরগাঁও সদর ও দিনাজপুর",
+      publishedFareBdt: "2000.00",
+    },
+    ...(ranisankailId
+      ? [
+          {
+            slug: "ranisankail-ambulance-service",
+            name: "রাণীশংকৈল অ্যাম্বুলেন্স সেবা",
+            upazilaId: ranisankailId,
+            phonePrimary: "01720-112233",
+            vehicleType: "নন-এসি অ্যাম্বুলেন্স",
+            coverageArea: "রাণীশংকৈল ও ঠাকুরগাঁও সদর",
+            publishedFareBdt: "1600.00",
+          },
+        ]
+      : []),
+  ]
 
-  if (existingArchivedPh.length === 0) {
-    await tx.insert(healthcareFacilities).values({
-      slug: "sample-archived-pharmacy",
-      facilityType: "pharmacy",
-      name: "আর্কাইভকৃত নমুনা ফার্মেসি",
-      upazilaId: pirganj.id,
-      publicationStatus: "ARCHIVED",
+  for (const amb of ambulanceSeeds) {
+    const [existingAmb] = await tx
+      .select({ id: ambulanceServices.id })
+      .from(ambulanceServices)
+      .where(
+        and(
+          eq(ambulanceServices.slug, amb.slug),
+          isNull(ambulanceServices.deletedAt),
+        ),
+      )
+      .limit(1)
+
+    if (existingAmb) continue
+
+    await tx.insert(ambulanceServices).values({
+      ...amb,
+      publicationStatus: "PUBLISHED",
       verificationStatus: "PENDING",
     })
   }
 
-  const existingAmb = await tx
-    .select({ id: ambulanceServices.id })
-    .from(ambulanceServices)
-    .where(
-      and(
-        eq(ambulanceServices.slug, "sample-ambulance-sadar"),
-        isNull(ambulanceServices.deletedAt),
-      ),
-    )
-    .limit(1)
-
-  if (existingAmb.length === 0) {
-    await tx.insert(ambulanceServices).values([
-      {
-        slug: "sample-ambulance-sadar",
-        name: "নমুনা অ্যাম্বুলেন্স সেবা, সদর",
-        upazilaId: sadar.id,
-        phonePrimary: "01700-000012",
-        vehicleType: "নন-এসি অ্যাম্বুলেন্স",
-        coverageArea: "ঠাকুরগাঁও জেলা ও দিনাজপুর",
-        publishedFareBdt: "1500.00",
-        publicationStatus: "PUBLISHED",
-        verificationStatus: "PENDING",
-      },
-      {
-        slug: "sample-ambulance-pirganj",
-        name: "পীরগঞ্জ নমুনা অ্যাম্বুলেন্স",
-        upazilaId: pirganj.id,
-        phonePrimary: "01700-000013",
-        vehicleType: "এসি অ্যাম্বুলেন্স",
-        coverageArea: "পীরগঞ্জ ও ঠাকুরগাঁও সদর",
-        publishedFareBdt: null,
-        publicationStatus: "PUBLISHED",
-        verificationStatus: "PENDING",
-      },
-      {
-        slug: "sample-draft-ambulance",
-        name: "খসড়া অ্যাম্বুলেন্স (অপ্রকাশিত)",
-        upazilaId: sadar.id,
-        publicationStatus: "DRAFT",
-        verificationStatus: "PENDING",
-      },
-    ])
-  }
-
   await tx
     .insert(emergencyContacts)
-    .values({
-      upazilaId: sadar.id,
-      title: "নমুনা সদর ফায়ার সার্ভিস",
-      phone: "01700-000014",
-      category: "fire_service",
-      is247: true,
-    })
+    .values([
+      {
+        upazilaId: sadarId,
+        title: "ঠাকুরগাঁও ফায়ার সার্ভিস ও সিভিল ডিফেন্স",
+        phone: "01730-002460",
+        category: "fire_service",
+        is247: true,
+      },
+      {
+        upazilaId: sadarId,
+        title: "ঠাকুরগাঁও সদর থানা",
+        phone: "01320-136545",
+        category: "police",
+        is247: true,
+      },
+      {
+        upazilaId: pirganjId,
+        title: "পীরগঞ্জ ফায়ার সার্ভিস স্টেশন",
+        phone: "01730-002461",
+        category: "fire_service",
+        is247: true,
+      },
+    ])
     .onConflictDoNothing()
 }
