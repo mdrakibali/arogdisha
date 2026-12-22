@@ -39,6 +39,18 @@ export function withPublicSearchPath(connectionString: string) {
   }
 }
 
+export function stripChannelBinding(connectionString: string): string {
+  try {
+    const url = new URL(connectionString)
+    url.searchParams.delete("channel_binding")
+    return url.toString()
+  } catch {
+    return connectionString
+      .replace(/([?&])channel_binding=[^&]*(&|$)/g, "$1")
+      .replace(/[?&]$/, "")
+  }
+}
+
 export function resolveConnectionString(env?: Bindings): string {
   const appEnv = env?.APP_ENV ?? "development"
   const hyperdriveUrl = env?.HYPERDRIVE?.connectionString
@@ -49,7 +61,7 @@ export function resolveConnectionString(env?: Bindings): string {
         "[Database] HYPERDRIVE binding is required in non-development environments.",
       )
     }
-    return withPublicSearchPath(hyperdriveUrl)
+    return withPublicSearchPath(stripChannelBinding(hyperdriveUrl))
   }
 
   const localUrl =
@@ -63,17 +75,19 @@ export function resolveConnectionString(env?: Bindings): string {
     )
   }
 
-  return withPublicSearchPath(localUrl)
+  return withPublicSearchPath(stripChannelBinding(localUrl))
 }
 
 export async function createDatabaseConnection(
   env?: Bindings,
 ): Promise<DatabaseConnection> {
   const connectionString = resolveConnectionString(env)
+  const isDevOrTest =
+    (env?.APP_ENV ?? "development") === "development" || env?.APP_ENV === "test"
   const client = new Client({
     connectionString,
-    connectionTimeoutMillis: 5000,
-    query_timeout: 8000,
+    connectionTimeoutMillis: isDevOrTest ? 15000 : 5000,
+    query_timeout: isDevOrTest ? 15000 : 8000,
   })
   try {
     await client.connect()

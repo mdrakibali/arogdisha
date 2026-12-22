@@ -10,14 +10,63 @@ import { TestDirectoryIntro } from "@/components/tests/test-directory-intro"
 import { DirectoryPagination } from "@/components/shared/directory-pagination"
 import { useDirectoryFilters } from "@/hooks/use-directory-filters"
 import type { RouteQuery } from "@/lib/route-query"
-import { FormSelect } from "@arogdisha/ui/components/common/form-select"
 import { Button } from "@arogdisha/ui/components/ui/button"
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@arogdisha/ui/components/ui/select"
 
 const categoryOptions = [
   { value: "blood", label: "রক্ত পরীক্ষা" },
   { value: "imaging", label: "ইমেজিং পরীক্ষা" },
   { value: "other", label: "অন্যান্য পরীক্ষা" },
 ] as const
+
+function InlineFilterSelect({
+  id,
+  name,
+  ariaLabel,
+  value,
+  options,
+  onValueChange,
+}: {
+  id: string
+  name: string
+  ariaLabel: string
+  value: string
+  options: readonly { value: string; label: string }[]
+  onValueChange: (value: string) => void
+}) {
+  return (
+    <Select
+      name={name}
+      items={options}
+      value={value}
+      onValueChange={(next) => onValueChange(next ?? "")}
+    >
+      <SelectTrigger
+        id={id}
+        aria-label={ariaLabel}
+        className="min-h-11 w-full cursor-pointer bg-background"
+      >
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectGroup>
+          {options.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectGroup>
+      </SelectContent>
+    </Select>
+  )
+}
 
 export function TestDirectoryResults({
   items,
@@ -51,49 +100,54 @@ export function TestDirectoryResults({
 
       <section aria-labelledby="tests-catalogue-heading" className="py-10">
         <div className="container space-y-6">
-          <div className="space-y-1.5">
-            <h2
-              id="tests-catalogue-heading"
-              className="text-2xl font-bold leading-tight text-primary sm:text-3xl"
-            >
-              পরীক্ষাসমূহ
-            </h2>
-            <p className="text-base text-muted-foreground sm:text-lg">
-              পরীক্ষার ধরন অনুযায়ী তালিকা।
-            </p>
-          </div>
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div className="space-y-1.5">
+              <h2
+                id="tests-catalogue-heading"
+                className="text-2xl font-bold leading-tight text-primary sm:text-3xl"
+              >
+                পরীক্ষাসমূহ
+              </h2>
+              <p className="text-base text-muted-foreground sm:text-lg">
+                পরীক্ষার ধরন অনুযায়ী তালিকা।
+              </p>
+            </div>
 
-          <div className="flex flex-wrap gap-3">
-            <FormSelect
-              id="tests-category"
-              name="category"
-              label="পরীক্ষার ধরন"
-              value={filters.value("category")}
-              onValueChange={(category) => filters.apply({ category })}
-              options={[{ value: "", label: "সব পরীক্ষা" }, ...categoryOptions]}
-            />
-            <FormSelect
-              id="tests-sort"
-              name="sort"
-              label="সাজান"
-              value={filters.value("sort") || "name"}
-              onValueChange={(sort) => filters.apply({ sort })}
-              options={[
-                { value: "name", label: "নাম" },
-                { value: "category", label: "ধরন" },
-              ]}
-            />
-            <FormSelect
-              id="tests-order"
-              name="order"
-              label="ক্রম"
-              value={filters.value("order") || "asc"}
-              onValueChange={(order) => filters.apply({ order })}
-              options={[
-                { value: "asc", label: "ঊর্ধ্বক্রম" },
-                { value: "desc", label: "নিম্নক্রম" },
-              ]}
-            />
+            <div className="grid gap-3 sm:grid-cols-3 lg:min-w-[460px]">
+              <InlineFilterSelect
+                id="tests-category"
+                name="category"
+                ariaLabel="পরীক্ষার ধরন"
+                value={filters.value("category")}
+                onValueChange={(category) => filters.apply({ category })}
+                options={[
+                  { value: "", label: "সব পরীক্ষা" },
+                  ...categoryOptions,
+                ]}
+              />
+              <InlineFilterSelect
+                id="tests-sort"
+                name="sort"
+                ariaLabel="সাজান"
+                value={filters.value("sort") || "name"}
+                onValueChange={(sort) => filters.apply({ sort })}
+                options={[
+                  { value: "name", label: "সাজান: নাম" },
+                  { value: "category", label: "সাজান: ধরন" },
+                ]}
+              />
+              <InlineFilterSelect
+                id="tests-order"
+                name="order"
+                ariaLabel="ক্রম"
+                value={filters.value("order") || "asc"}
+                onValueChange={(order) => filters.apply({ order })}
+                options={[
+                  { value: "asc", label: "ক্রম: ঊর্ধ্বক্রম" },
+                  { value: "desc", label: "ক্রম: নিম্নক্রম" },
+                ]}
+              />
+            </div>
           </div>
           {categories.length > 0 ? (
             <div className="space-y-6">

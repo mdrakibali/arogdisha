@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev --port 8787 --ip 127.0.0.1",
+    "dev": "tsx scripts/dev.ts",
     "build": "wrangler deploy --dry-run --outdir dist",
     "deploy": "wrangler deploy",
     "lint": "eslint .",
@@ -13,9 +13,9 @@
     "cf-typegen": "wrangler types",
     "db:generate": "drizzle-kit generate",
     "db:check": "drizzle-kit check",
-    "db:migrate": "drizzle-kit migrate",
-    "db:seed": "tsx src/db/seed.ts",
-    "db:studio": "drizzle-kit studio"
+    "db:migrate": "NODE_OPTIONS=\"--no-network-family-autoselection\" drizzle-kit migrate",
+    "db:seed": "NODE_OPTIONS=\"--no-network-family-autoselection\" tsx src/db/seed.ts",
+    "db:studio": "NODE_OPTIONS=\"--no-network-family-autoselection\" drizzle-kit studio"
   },
   "dependencies": {
     "@arogdisha/contracts": "*",
