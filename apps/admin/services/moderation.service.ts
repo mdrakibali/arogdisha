@@ -1,0 +1,21 @@
+import "server-only"
+
+import { ContributeCategorySchema } from "@arogdisha/contracts"
+import { ContributionStatusSchema } from "@arogdisha/contracts/validators/contribution"
+import { ReviewStatusSchema, ReviewTargetTypeSchema } from "@arogdisha/contracts/validators/community"
+import { adminQuery, type AdminSearchParams } from "@/lib/admin-query"
+import { getAdminData } from "@/services/session.service"
+
+export async function getReviews(searchParams: AdminSearchParams) {
+  const { get, page, limit, q, upazila } = await adminQuery(searchParams)
+  const status = ReviewStatusSchema.safeParse(get("status"))
+  const target = ReviewTargetTypeSchema.safeParse(get("category"))
+  return getAdminData((api) => api.getReviews(page, limit, status.data, { q, upazila, targetType: target.data }), "/reviews")
+}
+
+export async function getSubmissions(searchParams: AdminSearchParams) {
+  const { get, page, limit, q, upazila } = await adminQuery(searchParams)
+  const status = ContributionStatusSchema.safeParse(get("status"))
+  const category = ContributeCategorySchema.safeParse(get("category"))
+  return getAdminData((api) => api.getContributions(page, limit, status.data, { q, upazila, category: category.data }), "/submissions")
+}

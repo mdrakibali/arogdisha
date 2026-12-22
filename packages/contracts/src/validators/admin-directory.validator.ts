@@ -49,6 +49,7 @@ export const AdminDoctorUpdateSchema = AdminDoctorInputSchema.partial()
   .extend({
     specialtyIds: specialtyIdsSchema.optional(),
     publicationStatus: PublicationStatusSchema.optional(),
+    expectedVersion: z.number().int().positive().optional(),
   })
   .strict()
 
@@ -122,6 +123,8 @@ export const AdminFacilityInputSchema = z
     openingHours: z.string().trim().max(200).nullable().optional(),
     dghsCode: z.string().trim().max(60).nullable().optional(),
     licenseNo: z.string().trim().max(80).nullable().optional(),
+    photoFileId: z.uuid().nullable().optional(),
+    imageAlt: z.string().trim().max(160).nullable().optional(),
     publicationStatus: PublicationStatusSchema.default("DRAFT"),
     sourceId: z.uuid().nullable().optional(),
   })
@@ -131,7 +134,10 @@ export const AdminFacilityUpdateSchema = AdminFacilityInputSchema.omit({
   facilityType: true,
 })
   .partial()
-  .extend({ publicationStatus: PublicationStatusSchema.optional() })
+  .extend({
+    publicationStatus: PublicationStatusSchema.optional(),
+    expectedVersion: z.number().int().positive().optional(),
+  })
   .strict()
 
 export const AdminMedicalTestInputSchema = z

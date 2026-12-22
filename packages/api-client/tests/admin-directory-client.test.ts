@@ -247,3 +247,18 @@ describe("admin directory completion client", () => {
     )
   })
 })
+
+
+it("passes catalog search and pagination through the shared client", async () => {
+  const fetcher = vi.fn().mockResolvedValue(envelope(
+    [{ id, slug: "synthetic", name: "Test specialty", description: null, iconName: null }],
+    pageMeta,
+  ))
+  const { data, meta } = await createAdminClient({ baseUrl, fetcher }).searchSpecialties({ q: "50%_" })
+  expect(fetcher).toHaveBeenCalledWith(
+    `${baseUrl}/api/v1/admin/specialties/search?page=1&limit=20&q=50%25_`,
+    expect.objectContaining({ method: "GET" }),
+  )
+  expect(data[0]?.id).toBe(id)
+  expect(meta).toEqual(pageMeta)
+})

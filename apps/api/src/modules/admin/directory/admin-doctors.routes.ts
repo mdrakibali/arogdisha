@@ -1,3 +1,4 @@
+import { AdminArchiveInputSchema } from "@arogdisha/contracts"
 import {
   AdminDoctorMutationSchema,
   AdminSpecialtyItemSchema,
@@ -108,7 +109,10 @@ const archiveDoctorRoute = createRoute({
   tags: ["Admin Doctors"],
   summary: "Soft-archive a doctor profile",
   middleware: [requirePermission("doctor:manage")] as const,
-  request: { params: uuidParamSchema },
+  request: {
+    params: uuidParamSchema,
+    body: { required: false, content: { "application/json": { schema: AdminArchiveInputSchema } } },
+  },
   responses: {
     200: createApiResponseSchema(
       z.object({ id: z.string(), archived: z.boolean() }),
@@ -205,7 +209,7 @@ adminDoctorsRouter.openapi(
   archiveDoctorRoute,
   catchAsyncWithDb<typeof archiveDoctorRoute>(async (c) => {
     const { id } = c.req.valid("param")
-    const data = await archiveAdminDoctor(c.get("db")!, id, c.get("user")!.id)
+    const data = await archiveAdminDoctor(c.get("db")!, id, c.get("user")!.id, c.req.valid("json")?.reason)
     return sendResponse(c, {
       statusCode: 200,
       message: "ডাক্তার আর্কাইভ হয়েছে।",

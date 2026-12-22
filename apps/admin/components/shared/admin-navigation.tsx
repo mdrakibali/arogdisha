@@ -25,6 +25,7 @@ import {
 } from "lucide-react"
 
 import { ADMIN_NAV_GROUPS } from "@/constants/navigation.constant"
+import { webUrl } from "@/lib/api-configuration"
 import { isAdminRouteActive } from "@/lib/navigation"
 import type { AdminNavIconId } from "@/types/admin.type"
 import { Button } from "@arogdisha/ui/components/ui/button"
@@ -184,7 +185,7 @@ export function AdminNavigation({ pathname }: { readonly pathname: string }) {
           </div>
         </Link>
         <Link
-          href="http://127.0.0.1:3000"
+          href={webUrl || "/"}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="মূল ওয়েবসাইট দেখুন"

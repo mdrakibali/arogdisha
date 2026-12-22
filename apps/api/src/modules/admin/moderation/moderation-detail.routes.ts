@@ -1,5 +1,5 @@
 import {
-  AdminContributionQueueItemSchema,
+  AdminContributionDetailSchema,
   AdminReviewQueueItemSchema,
 } from "@arogdisha/contracts"
 import { createRoute, OpenAPIHono } from "@hono/zod-openapi"
@@ -53,7 +53,7 @@ const contributionDetail = createRoute({
   request: { params: uuidParamSchema },
   responses: {
     ...errors,
-    200: createApiResponseSchema(AdminContributionQueueItemSchema),
+    200: createApiResponseSchema(AdminContributionDetailSchema),
   },
 })
 

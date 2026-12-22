@@ -1,19 +1,15 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useState } from "react"
 import { Search } from "lucide-react"
 
 import { ContributorUserCard } from "@/components/contributors/contributor-user-card"
 import { UserDetailDrawer } from "@/components/contributors/user-detail-drawer"
-import {
-  ACCOUNT_STATUS_OPTIONS,
-  ACCOUNT_TYPE_OPTIONS,
-  USER_STATUS_META,
-} from "@/constants/contributors.constant"
-import type {
-  ManagedUserAccountStatus,
-  ManagedUserRecord,
-} from "@/types/admin.type"
+import { USER_ROLES, type AccountStatus, type AdminUserSummary, type PaginationMeta } from "@arogdisha/contracts"
+import { changeUserStatus } from "@/actions/users.action"
+import { AdminPagination } from "@/components/shared/admin-pagination"
+import { statusBadge } from "@/lib/admin-display"
+import { useAdminFilters } from "@/lib/use-admin-filters"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -35,58 +31,34 @@ import {
 } from "@arogdisha/ui/components/ui/select"
 import { Textarea } from "@arogdisha/ui/components/ui/textarea"
 
-export function ContributorsManagementClient({
-  initialUsers,
-}: {
-  readonly initialUsers: readonly ManagedUserRecord[]
+const ACCOUNT_TYPE_OPTIONS = [{ value: "all", label: "সব ভূমিকা" }, ...USER_ROLES.map((value) => ({ value, label: value }))]
+const ACCOUNT_STATUS_OPTIONS = [{ value: "all", label: "সব অবস্থা" },
+  { value: "ACTIVE", label: "সক্রিয়" }, { value: "SUSPENDED", label: "স্থগিত" }]
+
+export function ContributorsManagementClient({ users, meta }: {
+  users: AdminUserSummary[]
+  meta: PaginationMeta
 }) {
-  const [users, setUsers] = useState<readonly ManagedUserRecord[]>(initialUsers)
-  const [search, setSearch] = useState("")
-  const [statusFilter, setStatusFilter] = useState("all")
-  const [typeFilter, setTypeFilter] = useState("all")
-  const [pendingAction, setPendingAction] = useState<{
-    user: ManagedUserRecord
-    nextStatus: ManagedUserAccountStatus
-  } | null>(null)
+  const filters = useAdminFilters()
+  const [pendingAction, setPendingAction] = useState<{ user: AdminUserSummary; nextStatus: AccountStatus } | null>(null)
   const [actionReason, setActionReason] = useState("")
   const [feedback, setFeedback] = useState<string | null>(null)
-  const [activeUser, setActiveUser] = useState<ManagedUserRecord | null>(null)
+  const [inProgress, setInProgress] = useState(false)
+  const [activeId, setActiveId] = useState<string | null>(null)
+  const activeUser = users.find(({ id }) => id === activeId) ?? null
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase()
-    return users.filter((u) => {
-      if (q) {
-        const match =
-          u.name.toLowerCase().includes(q) ||
-          u.email.toLowerCase().includes(q) ||
-          u.area.toLowerCase().includes(q)
-        if (!match) return false
-      }
-      if (statusFilter !== "all" && u.accountStatus !== statusFilter) {
-        return false
-      }
-      if (typeFilter !== "all" && u.accountType !== typeFilter) {
-        return false
-      }
-      return true
+  async function confirmStatusChange() {
+    if (!pendingAction || inProgress) return
+    setInProgress(true)
+    const result = await changeUserStatus(pendingAction.user.id, {
+      status: pendingAction.nextStatus, reason: actionReason,
     })
-  }, [users, search, statusFilter, typeFilter])
-
-  function confirmStatusChange() {
-    if (!pendingAction) return
-    setUsers((prev) =>
-      prev.map((u) =>
-        u.id === pendingAction.user.id
-          ? { ...u, accountStatus: pendingAction.nextStatus }
-          : u,
-      ),
-    )
-    const statusLabel = USER_STATUS_META[pendingAction.nextStatus].label
-    setFeedback(
-      `${pendingAction.user.name}-এর অ্যাকাউন্ট অবস্থা "${statusLabel}" করা হয়েছে (ডেমো)।`,
-    )
-    setPendingAction(null)
-    setActionReason("")
+    setFeedback(result.message ?? null)
+    if (result.status === "success") {
+      setPendingAction(null)
+      setActionReason("")
+    }
+    setInProgress(false)
   }
 
   return (
@@ -98,8 +70,8 @@ export function ContributorsManagementClient({
             aria-hidden="true"
           />
           <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            value={filters.search}
+            onChange={(e) => filters.setSearch(e.target.value)}
             aria-label="ব্যবহারকারী খুঁজুন"
             placeholder="নাম, ইমেইল বা এলাকা খুঁজুন"
             className="pl-9"
@@ -108,9 +80,9 @@ export function ContributorsManagementClient({
 
         <Select
           items={ACCOUNT_TYPE_OPTIONS}
-          value={typeFilter}
+          value={filters.params.get("role") ?? "all"}
           onValueChange={(val) => {
-            if (val) setTypeFilter(val)
+            if (val) filters.update("role", val)
           }}
         >
           <SelectTrigger
@@ -130,9 +102,9 @@ export function ContributorsManagementClient({
 
         <Select
           items={ACCOUNT_STATUS_OPTIONS}
-          value={statusFilter}
+          value={filters.params.get("status") ?? "all"}
           onValueChange={(val) => {
-            if (val) setStatusFilter(val)
+            if (val) filters.update("status", val)
           }}
         >
           <SelectTrigger
@@ -151,7 +123,7 @@ export function ContributorsManagementClient({
         </Select>
       </div>
 
-      {feedback ? (
+      {feedback && !pendingAction ? (
         <p
           role="status"
           className="rounded-lg border border-action/30 bg-accent px-4 py-2.5 text-sm font-medium text-primary"
@@ -160,7 +132,7 @@ export function ContributorsManagementClient({
         </p>
       ) : null}
 
-      {filtered.length === 0 ? (
+      {users.length === 0 ? (
         <div className="rounded-xl border border-border bg-card p-8 text-center">
           <p className="text-sm text-muted-foreground">
             নির্বাচিত ফিল্টারে কোনো ব্যবহারকারী পাওয়া যায়নি।
@@ -169,10 +141,7 @@ export function ContributorsManagementClient({
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => {
-              setSearch("")
-              setStatusFilter("all")
-            }}
+            onClick={filters.reset}
             className="mt-3 text-primary"
           >
             ফিল্টার রিসেট করুন
@@ -180,47 +149,43 @@ export function ContributorsManagementClient({
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
-          {filtered.map((user) => (
+          {users.map((user) => (
             <ContributorUserCard
               key={user.id}
               user={user}
-              onViewDetails={setActiveUser}
+              onViewDetails={(target) => setActiveId(target.id)}
               onStatusAction={(target, nextStatus) =>
-                setPendingAction({ user: target, nextStatus })
+                (setFeedback(null), setPendingAction({ user: target, nextStatus }))
               }
             />
           ))}
         </div>
       )}
 
+      <AdminPagination meta={meta} changeLimit={(value) => filters.update("limit", value)} />
+
       <UserDetailDrawer
         user={activeUser}
-        statusLabel={
-          activeUser ? USER_STATUS_META[activeUser.accountStatus].label : ""
-        }
-        statusClassName={
-          activeUser ? USER_STATUS_META[activeUser.accountStatus].className : ""
-        }
         open={activeUser !== null}
         onOpenChange={(open) => {
-          if (!open) setActiveUser(null)
+          if (!open) setActiveId(null)
         }}
         onStatusAction={(user, nextStatus) =>
-          setPendingAction({ user, nextStatus })
+          (setFeedback(null), setPendingAction({ user, nextStatus }))
         }
       />
 
       <AlertDialog
         open={Boolean(pendingAction)}
         onOpenChange={(open) => {
-          if (!open) setPendingAction(null)
+          if (!open && !inProgress) { setPendingAction(null); setFeedback(null); setActionReason("") }
         }}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle className="text-lg font-bold text-primary">
               {pendingAction
-                ? `${pendingAction.user.name}-কে "${USER_STATUS_META[pendingAction.nextStatus].label}" করতে চান?`
+                ? `${pendingAction.user.name}-কে "${statusBadge(pendingAction.nextStatus).label}" করতে চান?`
                 : ""}
             </AlertDialogTitle>
             <AlertDialogDescription className="text-sm text-muted-foreground">
@@ -232,18 +197,20 @@ export function ContributorsManagementClient({
             value={actionReason}
             onChange={(e) => setActionReason(e.target.value)}
             rows={2}
-            placeholder="কারণ লিখুন (ঐচ্ছিক)"
+            placeholder="কারণ লিখুন (আবশ্যক)"
           />
 
+          {feedback && <p role="alert" className="text-sm text-destructive">{feedback}</p>}
           <AlertDialogFooter>
-            <AlertDialogCancel>বাতিল করুন</AlertDialogCancel>
+            <AlertDialogCancel disabled={inProgress}>বাতিল করুন</AlertDialogCancel>
             <AlertDialogAction
               variant={
-                pendingAction?.nextStatus === "active"
+                pendingAction?.nextStatus === "ACTIVE"
                   ? "action"
                   : "destructive"
               }
-              onClick={confirmStatusChange}
+              disabled={inProgress || actionReason.trim().length < 3}
+              onClick={(event) => { event.preventDefault(); void confirmStatusChange() }}
             >
               নিশ্চিত করুন
             </AlertDialogAction>

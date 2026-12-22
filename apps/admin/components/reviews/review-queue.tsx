@@ -1,0 +1,151 @@
+"use client"
+
+import Link from "next/link"
+import { ExternalLink } from "lucide-react"
+
+import type { PaginationMeta } from "@arogdisha/contracts"
+import type { AdminReviewQueueItemSchema } from "@arogdisha/contracts/validators/community"
+import type { z } from "zod"
+import { AdminPagination } from "@/components/shared/admin-pagination"
+import { exportAdminCsv, statusBadge } from "@/lib/admin-display"
+import { reviewTarget } from "@/lib/moderation-display"
+import { useAdminFilters } from "@/lib/use-admin-filters"
+import { AdminStatusBadge } from "@/components/shared/admin-status-badge"
+import { AdminToolbar } from "@/components/shared/admin-toolbar"
+import { Button } from "@arogdisha/ui/components/ui/button"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@arogdisha/ui/components/ui/table"
+import { Tabs, TabsList, TabsTrigger } from "@arogdisha/ui/components/ui/tabs"
+
+const CATEGORY_TABS = [
+  { id: "all", label: "সব ধরন" },
+  { id: "doctor", label: "ডাক্তার" },
+  { id: "clinic_diagnostic", label: "ক্লিনিক" },
+  { id: "blood_bank", label: "ব্লাড ব্যাংক" },
+] as const
+
+export function ReviewQueue({ data, meta }: { data: z.output<typeof AdminReviewQueueItemSchema>[]; meta: PaginationMeta }) {
+  const filters = useAdminFilters()
+  const category = filters.params.get("category") ?? "all"
+  return (
+    <div className="space-y-6">
+      <div className="space-y-1">
+        <h1 className="text-2xl font-bold text-primary sm:text-3xl">
+          রেটিং ও রিভিউ
+        </h1>
+        <p className="text-sm text-muted-foreground sm:text-base">
+          প্রতিটি রিভিউ নির্দিষ্ট ডাক্তার, ক্লিনিক বা ব্লাড ব্যাংকের সাথে যুক্ত; অনুমোদনের
+          পরই সংশ্লিষ্ট পাবলিক প্রোফাইলের রেটিংয়ে যুক্ত হয়।
+        </p>
+      </div>
+
+      <div className="space-y-5 rounded-xl border border-border bg-card p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-1">
+            <h2 className="text-xl font-bold text-primary">
+              প্রতিষ্ঠান ও ডাক্তারভিত্তিক রিভিউ কিউ
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              অনুমোদিত রিভিউ সংশ্লিষ্ট সেবার পাবলিক প্রোফাইলে প্রকাশিত হয়।
+            </p>
+          </div>
+
+          <Tabs
+            value={category}
+            onValueChange={(value) => {
+              const matched = CATEGORY_TABS.find((t) => t.id === value)
+              if (matched) filters.update("category", matched.id)
+            }}
+          >
+            <TabsList aria-label="রিভিউ ক্যাটাগরি ফিল্টার" className="min-h-11">
+              {CATEGORY_TABS.map((tab) => (
+                <TabsTrigger
+                  key={tab.id}
+                  value={tab.id}
+                  className="min-h-9 px-3"
+                >
+                  {tab.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+        </div>
+
+        <AdminToolbar
+          searchPlaceholder="ডাক্তার, ক্লিনিক বা রিভিউ আইডি খুঁজুন"
+          searchValue={filters.search}
+          onSearchChange={filters.setSearch}
+          statusValue={filters.params.get("status") ?? "all"}
+          statusOptions={[{ value: "all", label: "সব অবস্থা" }, ...["PENDING", "APPROVED", "REJECTED"].map((value) => ({ value, label: statusBadge(value).label }))]}
+          onStatusChange={(value) => filters.update("status", value)}
+          areaValue={filters.params.get("area") ?? "all"}
+          onAreaChange={(value) => filters.update("area", value)}
+          onExport={() => exportAdminCsv("reviews.csv", [["আইডি", "লক্ষ্য", "রেটিং", "অবস্থা"], ...data.map((item) => [item.id, reviewTarget(item).name, String(item.rating), statusBadge(item.status).label])])}
+        />
+
+        <div className="overflow-x-auto rounded-lg border border-border">
+          <Table>
+            <TableHeader className="bg-muted/70">
+              <TableRow>
+                <TableHead>রিভিউ</TableHead>
+                <TableHead>নির্দিষ্ট ডাক্তার / প্রতিষ্ঠান</TableHead>
+                <TableHead>ধরন</TableHead>
+                <TableHead>রেটিং</TableHead>
+                <TableHead>অবস্থা</TableHead>
+                <TableHead className="text-right">কার্যক্রম</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {data.length === 0 && <TableRow><TableCell colSpan={6}>কোনো রিভিউ পাওয়া যায়নি।</TableCell></TableRow>}
+              {data.map((item) => {
+                const target = reviewTarget(item)
+                return (
+                <TableRow key={item.id}>
+                  <TableCell className="font-semibold text-primary">
+                    {item.authorName}
+                  </TableCell>
+                  <TableCell>
+                    {target.url ? <Link
+                      href={target.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 font-medium text-action underline-offset-4 hover:underline"
+                    >
+                      <span>{target.name}</span>
+                      <ExternalLink className="size-3.5" aria-hidden="true" />
+                    </Link> : target.name}
+                  </TableCell>
+                  <TableCell>{target.title}</TableCell>
+                  <TableCell>{item.rating}</TableCell>
+                  <TableCell>
+                    <AdminStatusBadge
+                      {...statusBadge(item.status)}
+                    />
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="text-primary"
+                      render={<Link href={`/reviews/${item.id}`} />}
+                    >
+                      পর্যালোচনা করুন
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              )})}
+            </TableBody>
+          </Table>
+        </div>
+
+        <AdminPagination meta={meta} changeLimit={(value) => filters.update("limit", value)} />
+      </div>
+    </div>
+  )
+}

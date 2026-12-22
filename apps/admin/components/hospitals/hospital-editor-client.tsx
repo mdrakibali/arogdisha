@@ -1,13 +1,17 @@
 "use client"
 
-import { useState } from "react"
+import { useActionState, useState } from "react"
 import Link from "next/link"
 import { ArrowLeft, Plus, Trash2 } from "lucide-react"
 
-import {
-  AdminFacilityForm,
-  type AdminFacilityInitialData,
-} from "@/components/shared/admin-facility-form"
+import { HospitalFeesForm } from "@/components/hospitals/hospital-fees-form"
+import { AdminFacilityForm } from "@/components/shared/admin-facility-form"
+import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
+import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
+import { saveHospitalSection } from "@/actions/hospital.action"
+import type { AdminActionState } from "@/lib/admin-action"
+import type { AdminFacilityDetail, AdminHospitalSectionsSchema, AdminSourceItemSchema, AdminVerificationHistoryItemSchema } from "@arogdisha/contracts"
+import type { z } from "zod"
 import type {
   HospitalDepartmentDraft,
   HospitalVisitorStepDraft,
@@ -26,29 +30,29 @@ import {
 export function HospitalEditorClient({
   title,
   description,
-  initialData,
+  record,
+  sections,
+  history,
+  sources = [],
 }: {
-  readonly title: string
-  readonly description: string
-  readonly initialData?: AdminFacilityInitialData
+  title: string
+  description: string
+  record?: AdminFacilityDetail
+  sections?: z.output<typeof AdminHospitalSectionsSchema>
+  sources?: z.output<typeof AdminSourceItemSchema>[]
+  history?: z.output<typeof AdminVerificationHistoryItemSchema>[]
 }) {
-  const [departments, setDepartments] = useState<HospitalDepartmentDraft[]>([
-    {
-      id: "dept-1",
-      name: "মেডিসিন বহির্বিভাগ",
-      floorOrBuilding: "নিচতলা, কক্ষ ১০৪",
-      opdHours: "সকাল ৮:০০ – দুপুর ২:৩০",
-    },
-  ])
-  const [steps, setSteps] = useState<HospitalVisitorStepDraft[]>([
-    {
-      id: "step-1",
-      stepNumber: "১",
-      title: "টিকিট কাউন্টার থেকে ওপিডি টিকিট সংগ্রহ",
-      description:
-        "মূল ফটকের বাম পাশের কাউন্টার থেকে নির্ধারিত ফি দিয়ে টিকিট নিন।",
-    },
-  ])
+  const [departments, setDepartments] = useState<HospitalDepartmentDraft[]>(
+    sections?.departments.map((item) => ({
+      ...item, floorOrBuilding: item.floorOrBuilding ?? "", opdHours: item.opdHours ?? "",
+    })) ?? [],
+  )
+  const [steps, setSteps] = useState<HospitalVisitorStepDraft[]>(
+    sections?.visitorSteps.map((item) => ({ ...item, stepNumber: String(item.stepNumber) })) ?? [],
+  )
+  const initial: AdminActionState = { status: "idle" }
+  const [departmentState, departmentAction] = useActionState(saveHospitalSection.bind(null, record?.id, "departments"), initial)
+  const [guideState, guideAction] = useActionState(saveHospitalSection.bind(null, record?.id, "visitorSteps"), initial)
 
   return (
     <div className="space-y-6">
@@ -79,12 +83,17 @@ export function HospitalEditorClient({
             description={description}
             nameLabel="হাসপাতালের নাম"
             namePlaceholder="যেমন: ২৫০ শয্যা বিশিষ্ট জেনারেল হাসপাতাল, ঠাকুরগাঁও"
-            initialData={initialData}
+            kind="hospital"
+            record={record}
+            history={history}
           />
         </TabsContent>
 
         <TabsContent value="departments" className="space-y-4">
-          <div className="space-y-5 rounded-xl border border-border bg-card p-6">
+          <form action={departmentAction} className="space-y-5 rounded-xl border border-border bg-card p-6">
+            <input type="hidden" name="version" value={sections?.version ?? ""} />
+            <input type="hidden" name="count" value={departments.length} />
+            {departmentState.message && <FormAlert variant={departmentState.status === "error" ? "error" : "success"} message={departmentState.message} />}
             <div className="flex items-center justify-between gap-3">
               <div>
                 <h2 className="text-lg font-bold text-primary">
@@ -145,7 +154,7 @@ export function HospitalEditorClient({
                       placeholder="সকাল ৮:০০ – দুপুর ২:৩০"
                     />
                   </div>
-                  {departments.length > 1 ? (
+                  {departments.length > 0 ? (
                     <Button
                       type="button"
                       variant="ghost"
@@ -170,11 +179,17 @@ export function HospitalEditorClient({
               label="হাসপাতালের সময়সূচি চার্ট (SVG বা ছবি)"
               allowSvg
             />
-          </div>
+            <SubmitButton disabled={!record} label="সংরক্ষণ করুন" pendingLabel="সংরক্ষণ হচ্ছে..." />
+            {!record && <p className="text-sm text-muted-foreground">আগে হাসপাতালের মূল রেকর্ড সংরক্ষণ করুন।</p>}
+          </form>
+          {sections && <HospitalFeesForm key={sections.version} sections={sections} sources={sources} />}
         </TabsContent>
 
         <TabsContent value="guide" className="space-y-4">
-          <div className="space-y-5 rounded-xl border border-border bg-card p-6">
+          <form action={guideAction} className="space-y-5 rounded-xl border border-border bg-card p-6">
+            <input type="hidden" name="version" value={sections?.version ?? ""} />
+            <input type="hidden" name="count" value={steps.length} />
+            {guideState.message && <FormAlert variant={guideState.status === "error" ? "error" : "success"} message={guideState.message} />}
             <div className="flex items-center justify-between gap-3">
               <div>
                 <h2 className="text-lg font-bold text-primary">
@@ -212,6 +227,7 @@ export function HospitalEditorClient({
                 key={step.id}
                 className="space-y-4 rounded-lg border border-border p-4"
               >
+                <input type="hidden" name={`stepId-${index}`} value={step.id} />
                 <div className="grid gap-4 sm:grid-cols-4">
                   <FormInput
                     id={`step-num-${step.id}`}
@@ -229,7 +245,7 @@ export function HospitalEditorClient({
                         placeholder="যেমন: টিকিট সংগ্রহ"
                       />
                     </div>
-                    {steps.length > 1 ? (
+                    {steps.length > 0 ? (
                       <Button
                         type="button"
                         variant="ghost"
@@ -263,7 +279,9 @@ export function HospitalEditorClient({
                 />
               </div>
             ))}
-          </div>
+            <SubmitButton disabled={!record} label="সংরক্ষণ করুন" pendingLabel="সংরক্ষণ হচ্ছে..." />
+            {!record && <p className="text-sm text-muted-foreground">আগে হাসপাতালের মূল রেকর্ড সংরক্ষণ করুন।</p>}
+          </form>
         </TabsContent>
       </Tabs>
     </div>

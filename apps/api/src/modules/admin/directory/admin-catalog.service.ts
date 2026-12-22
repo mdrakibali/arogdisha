@@ -163,6 +163,7 @@ export function archiveAdminCatalogItem(
   actor: DirectoryActor,
   kind: "specialty" | "medical_test",
   id: string,
+  reason?: string,
 ) {
   return db.transaction(async (tx) => {
     await assertDirectoryScope(tx, actor)
@@ -195,6 +196,7 @@ export function archiveAdminCatalogItem(
         kind === "specialty" ? "SPECIALTY_ARCHIVED" : "MEDICAL_TEST_ARCHIVED",
       entityType: kind,
       entityId: id,
+      ...(reason ? { metadata: { reason } } : {}),
     })
     return { id, archived: true as const }
   })

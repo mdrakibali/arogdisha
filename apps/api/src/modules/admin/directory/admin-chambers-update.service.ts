@@ -55,6 +55,7 @@ export async function updateAdminChamber(
         upazilaId: doctorChambers.upazilaId,
         locationId: doctorChambers.locationId,
         facilityId: doctorChambers.facilityId,
+        version: doctorChambers.version,
       })
       .from(doctorChambers)
       .where(eq(doctorChambers.id, chamberId))
@@ -62,6 +63,9 @@ export async function updateAdminChamber(
       .for("update")
     if (!existing) throw ApiError.notFound(notFoundMessage)
 
+    if (input.expectedVersion !== undefined && input.expectedVersion !== existing.version) {
+      throw ApiError.conflict("চেম্বারের রেকর্ডটি পরিবর্তিত হয়েছে।")
+    }
     await assertSourceExists(tx, input.sourceId)
     const upazilaId =
       input.upazilaSlug !== undefined

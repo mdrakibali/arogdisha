@@ -11,6 +11,7 @@ import type { z } from "zod"
 import { moderationDecisions } from "../../../db/schema"
 import type { Database } from "../../../db"
 import { delegatedScopeFilter } from "../../../middleware/authorization"
+import { containsPattern } from "../../../utils/like"
 import { ApiError } from "../../../utils/apiError"
 import {
   buildPaginationMeta,
@@ -119,10 +120,12 @@ export async function listVerificationQueue(
   const status = query.verificationStatus
     ? sql`record.verification_status = ${query.verificationStatus}`
     : sql`record.verification_status <> 'VERIFIED'`
+  const pattern = containsPattern(query.q)
   const from = sql`
     from (${records}) record
     left join upazilas area on area.id = record.upazila_id
     where ${scope} and ${status}
+      ${pattern ? sql`and record.name ilike ${pattern}` : sql.empty()}
       ${query.entityType ? sql`and record.entity_type = ${query.entityType}` : sql.empty()}
       ${query.upazila ? sql`and area.slug = ${query.upazila}` : sql.empty()}
   `

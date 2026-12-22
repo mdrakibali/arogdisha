@@ -227,6 +227,7 @@ export async function archiveAdminAmbulance(
   db: Database,
   id: string,
   actorUserId: string,
+  reason?: string,
 ) {
   return db.transaction(async (tx) => {
     const [archived] = await tx
@@ -248,6 +249,7 @@ export async function archiveAdminAmbulance(
       action: "AMBULANCE_ARCHIVED",
       entityType: "ambulance",
       entityId: id,
+      ...(reason ? { metadata: { reason } } : {}),
     })
 
     return { id, archived: true }

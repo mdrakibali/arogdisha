@@ -12,13 +12,9 @@ import {
   YAxis,
 } from "recharts"
 
-import {
-  ADMIN_ENTITY_VERIFICATION_STATS,
-  ADMIN_VISIT_LOGIN_TREND,
-} from "@/mocks/admin.mock"
-import { Badge } from "@arogdisha/ui/components/ui/badge"
-
-export function OverviewAnalyticsCharts() {
+export function OverviewAnalyticsCharts({ verified, pending }: { verified?: number; pending?: number }) {
+  const verification = verified === undefined && pending === undefined
+    ? [] : [{ category: verified === undefined ? "যাচাই কিউ" : "প্রতিষ্ঠান", verified, pending }]
   return (
     <section
       aria-label="ভিজিট ও যাচাই পরিসংখ্যান"
@@ -34,42 +30,21 @@ export function OverviewAnalyticsCharts() {
               পাবলিক সাইটে দৈনিক ভিজিট এবং Google প্রবেশের তুলনামূলক প্রবণতা।
             </p>
           </div>
-          <Badge variant="secondary" className="bg-accent text-primary">
-            ডেমো এনালিটিক্স
-          </Badge>
         </div>
-
-        <div className="h-64 w-full">
+        <div className="relative h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart
-              data={[...ADMIN_VISIT_LOGIN_TREND]}
-              margin={{ top: 8, right: 12, left: -16, bottom: 0 }}
-            >
+            <AreaChart data={[]} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-              <XAxis
-                dataKey="day"
-                tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
-              />
+              <XAxis dataKey="day" tick={{ fontSize: 12, fill: "var(--muted-foreground)" }} />
               <YAxis tick={{ fontSize: 12, fill: "var(--muted-foreground)" }} />
               <Tooltip />
-              <Area
-                type="monotone"
-                dataKey="visits"
-                name="ভিজিট"
-                stroke="var(--primary)"
-                fill="var(--accent)"
-                strokeWidth={2}
-              />
-              <Area
-                type="monotone"
-                dataKey="logins"
-                name="Google লগইন"
-                stroke="var(--action)"
-                fill="var(--chart-2)"
-                strokeWidth={2}
-              />
+              <Area type="monotone" dataKey="visits" name="ভিজিট" stroke="var(--primary)" fill="var(--accent)" strokeWidth={2} />
+              <Area type="monotone" dataKey="logins" name="Google লগইন" stroke="var(--action)" fill="var(--chart-2)" strokeWidth={2} />
             </AreaChart>
           </ResponsiveContainer>
+          <p className="pointer-events-none absolute inset-0 grid place-items-center px-4 text-center text-sm text-muted-foreground">
+            ভিজিট ও লগইনের দৈনিক পরিসংখ্যান উপলব্ধ নয়।
+          </p>
         </div>
       </article>
 
@@ -83,15 +58,12 @@ export function OverviewAnalyticsCharts() {
               বিভাগ অনুযায়ী যাচাইকৃত ও যাচাই বাকি রেকর্ড।
             </p>
           </div>
-          <Badge variant="secondary" className="bg-muted text-muted-foreground">
-            ডেমো
-          </Badge>
         </div>
 
         <div className="h-64 w-full">
-          <ResponsiveContainer width="100%" height="100%">
+          {verification.length === 0 ? <p className="text-sm text-muted-foreground">যাচাইয়ের পরিসংখ্যান উপলব্ধ নয়।</p> : <ResponsiveContainer width="100%" height="100%">
             <BarChart
-              data={[...ADMIN_ENTITY_VERIFICATION_STATS]}
+              data={verification}
               margin={{ top: 8, right: 8, left: -20, bottom: 0 }}
             >
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
@@ -114,7 +86,7 @@ export function OverviewAnalyticsCharts() {
                 radius={[4, 4, 0, 0]}
               />
             </BarChart>
-          </ResponsiveContainer>
+          </ResponsiveContainer>}
         </div>
       </article>
     </section>

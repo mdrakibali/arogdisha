@@ -4,16 +4,11 @@ import { useActionState, useState } from "react"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 
-import {
-  type AdminFormState,
-  submitFacilityEditorAction,
-} from "@/actions/admin.action"
-import {
-  ADMIN_AREA_FILTER_OPTIONS,
-  ADMIN_FACILITY_SELECT_OPTIONS,
-  ADMIN_MEDICAL_TEST_OPTIONS,
-} from "@/constants/navigation.constant"
-import type { AdminTestPriceFormProps } from "@/types/admin.type"
+import { saveTestPrice } from "@/actions/price.action"
+import type { AdminActionState } from "@/lib/admin-action"
+import { formatAdminDate } from "@/lib/admin-display"
+import { ADMIN_AREA_FILTER_OPTIONS } from "@/constants/navigation.constant"
+import type { getPriceEditor } from "@/services/price.service"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
 import { FormSelect } from "@arogdisha/ui/components/common/form-select"
@@ -29,19 +24,22 @@ const AREA_OPTIONS = ADMIN_AREA_FILTER_OPTIONS.filter(
 export function AdminTestPriceForm({
   title,
   description,
-  initialData,
-}: AdminTestPriceFormProps) {
-  const initialState: AdminFormState = { status: "idle" }
+  price,
+  tests,
+  facilities,
+  history,
+}: Awaited<ReturnType<typeof getPriceEditor>> & { title: string; description: string }) {
+  const initialState: AdminActionState = { status: "idle" }
   const [state, formAction] = useActionState(
-    submitFacilityEditorAction,
+    saveTestPrice.bind(null, price?.id),
     initialState,
   )
-  const [area, setArea] = useState(initialData?.areaKey ?? "sadar")
+  const [area, setArea] = useState(price?.upazila ?? "sadar")
   const [testSlug, setTestSlug] = useState<string>(
-    ADMIN_MEDICAL_TEST_OPTIONS[0].value,
+    price?.testId ?? "",
   )
   const [facilityId, setFacilityId] = useState<string>(
-    ADMIN_FACILITY_SELECT_OPTIONS[0].value,
+    price?.facilityId ?? "",
   )
 
   return (
@@ -50,7 +48,7 @@ export function AdminTestPriceForm({
         items={[
           { label: "ওভারভিউ", href: "/" },
           { label: "পরীক্ষার মূল্য", href: "/test-prices" },
-          { label: initialData ? "সম্পাদনা" : "নতুন যোগ" },
+          { label: price ? "সম্পাদনা" : "নতুন যোগ" },
         ]}
       />
 
@@ -75,11 +73,20 @@ export function AdminTestPriceForm({
         </Button>
       </div>
 
+      {!price && <form method="get" className="flex flex-wrap items-end gap-2">
+        <FormInput id="price-facility-search" name="facility" label="প্রতিষ্ঠান খুঁজুন" />
+        <Button type="submit" variant="outline">খুঁজুন</Button>
+      </form>}
       <form
         action={formAction}
         className="space-y-5 rounded-xl border border-border bg-card p-6"
         noValidate
       >
+        {price && <>
+          <input type="hidden" name="version" value={price.version} />
+          <input type="hidden" name="name" value={price.testId} />
+          <input type="hidden" name="facilityId" value={price.facilityId} />
+        </>}
         {state.status !== "idle" && state.message ? (
           <FormAlert
             variant={state.status === "success" ? "success" : "error"}
@@ -95,7 +102,8 @@ export function AdminTestPriceForm({
             required
             value={testSlug}
             onValueChange={setTestSlug}
-            options={ADMIN_MEDICAL_TEST_OPTIONS}
+            options={tests.map((test) => ({ value: test.id, label: test.name }))}
+            disabled={!!price}
             error={state.errors?.name}
           />
 
@@ -105,12 +113,20 @@ export function AdminTestPriceForm({
             label="প্রতিষ্ঠান"
             required
             value={facilityId}
-            onValueChange={setFacilityId}
-            options={ADMIN_FACILITY_SELECT_OPTIONS}
+            onValueChange={(id) => {
+              setFacilityId(id)
+              const facility = facilities.find((entry) => entry.id === id)
+              if (facility) setArea(facility.upazila)
+            }}
+            options={price
+              ? [{ value: price.facilityId, label: price.facilityName }]
+              : facilities.map(({ id, name }) => ({ value: id, label: name }))}
+            disabled={!!price}
           />
         </div>
 
         <FormSelect
+          disabled
           id="tp-area"
           name="area"
           label="এলাকা / উপজেলা"
@@ -126,8 +142,7 @@ export function AdminTestPriceForm({
             id="tp-address"
             name="address"
             label="প্রকাশিত মূল্য (টাকা — না থাকলে 'তথ্য পাওয়া যায়নি')"
-            required
-            defaultValue={initialData?.priceBdt ?? ""}
+            defaultValue={price?.priceBdt ?? ""}
             placeholder="যেমন: ৪৫০"
             error={state.errors?.address}
           />
@@ -136,7 +151,7 @@ export function AdminTestPriceForm({
             id="tp-date"
             name="registryCode"
             label="কার্যকর তারিখ (ঐচ্ছিক)"
-            defaultValue={initialData?.effectiveDate ?? ""}
+            defaultValue={""}
             placeholder="যেমন: ২০২৬-১২-০১"
           />
         </div>
@@ -145,9 +160,9 @@ export function AdminTestPriceForm({
           id="tp-source"
           name="sourceNote"
           label="তথ্যের উৎস ও যাচাই নোট"
-          required
+          required={!price?.sourceId}
           rows={3}
-          defaultValue={initialData?.sourceNote ?? ""}
+          defaultValue={""}
           placeholder="প্রতিষ্ঠানের মূল্য তালিকা বা রসিদের বিবরণ লিখুন"
           error={state.errors?.sourceNote}
         />
@@ -157,6 +172,17 @@ export function AdminTestPriceForm({
           pendingLabel="সংরক্ষণ হচ্ছে..."
         />
       </form>
+      {price && <section className="space-y-3 rounded-xl border border-border bg-card p-6">
+        <h2 className="text-lg font-bold text-primary">মূল্য পরিবর্তন ইতিহাস</h2>
+        {history.length === 0 && <p className="text-sm text-muted-foreground">পরিবর্তনের ইতিহাস নেই।</p>}
+        <ul className="space-y-2">
+          {history.map((entry) => (
+            <li key={entry.id} className="rounded-lg border border-border p-3 text-sm">
+              {formatAdminDate(entry.recordedAt)} · {entry.previousPriceBdt ?? "তথ্য পাওয়া যায়নি"} → {entry.newPriceBdt ?? "তথ্য পাওয়া যায়নি"}
+            </li>
+          ))}
+        </ul>
+      </section>}
     </div>
   )
 }

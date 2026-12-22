@@ -59,6 +59,7 @@ import {
   AdminDelegationListItemSchema,
 } from "@arogdisha/contracts/validators/admin-governance"
 import {
+  AdminContributionDetailSchema,
   AdminContributionQueueItemSchema,
   AdminReviewQueueItemSchema,
   ContributionApprovalInputSchema,
@@ -277,23 +278,23 @@ export function createAdminClient(config: ApiClientConfig) {
         "/api/v1/admin/tests",
         envelopeOf(z.array(AdminMedicalTestItemSchema)),
       ),
-    archiveSpecialty: (id: string) =>
+    archiveSpecialty: (id: string, reason?: string) =>
       request(
         `/api/v1/admin/specialties/${encodeURIComponent(id)}`,
         envelopeOf(AdminArchivedResultSchema),
-        { method: "DELETE" },
+        { method: "DELETE", body: reason ? { reason } : undefined },
       ),
-    archiveMedicalTest: (id: string) =>
+    archiveMedicalTest: (id: string, reason?: string) =>
       request(
         `/api/v1/admin/tests/${encodeURIComponent(id)}`,
         envelopeOf(AdminArchivedResultSchema),
-        { method: "DELETE" },
+        { method: "DELETE", body: reason ? { reason } : undefined },
       ),
-    archiveTestPrice: (id: string) =>
+    archiveTestPrice: (id: string, reason?: string) =>
       request(
         `/api/v1/admin/test-prices/${encodeURIComponent(id)}`,
         envelopeOf(AdminArchivedResultSchema),
-        { method: "DELETE" },
+        { method: "DELETE", body: reason ? { reason } : undefined },
       ),
     getTestPriceHistory: (id: string) =>
       request(
@@ -450,7 +451,7 @@ export function createAdminClient(config: ApiClientConfig) {
     getContributionById: (id: string) =>
       request(
         `/api/v1/admin/contributions/${encodeURIComponent(id)}`,
-        envelopeOf(AdminContributionQueueItemSchema),
+        envelopeOf(AdminContributionDetailSchema),
       ),
 
     approveReview: (

@@ -1,3 +1,4 @@
+import { AdminArchiveInputSchema } from "@arogdisha/contracts"
 import {
   PaginationQuerySchema,
   AdminArchivedResultSchema,
@@ -257,7 +258,10 @@ const archivePriceRoute = createRoute({
   security: sessionSecurity,
   tags: ["Admin Prices"],
   middleware: [requirePermission("test_price:manage")] as const,
-  request: { params: uuidParamSchema },
+  request: {
+    params: uuidParamSchema,
+    body: { required: false, content: { "application/json": { schema: AdminArchiveInputSchema } } },
+  },
   responses: {
     200: createApiResponseSchema(
       AdminArchivedResultSchema,
@@ -273,6 +277,7 @@ adminTestsRouter.openapi(
       c.get("db")!,
       c.get("user")!,
       c.req.valid("param").id,
+      c.req.valid("json")?.reason,
     )
     return sendResponse(c, {
       statusCode: 200,

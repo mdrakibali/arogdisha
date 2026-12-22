@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation"
 import { ArrowUpRight } from "lucide-react"
 
 import { AdminNavigation } from "@/components/shared/admin-navigation"
+import { webUrl } from "@/lib/api-configuration"
 import { findActiveAdminNavItem } from "@/lib/navigation"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import {
@@ -59,7 +60,7 @@ export function AdminShell({ children }: { readonly children: ReactNode }) {
             className="gap-1.5 text-primary"
             render={
               <Link
-                href="http://127.0.0.1:3000"
+                href={webUrl || "/"}
                 target="_blank"
                 rel="noopener noreferrer"
               />

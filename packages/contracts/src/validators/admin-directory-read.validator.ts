@@ -34,9 +34,16 @@ const listQuery = {
   publicationStatus: PublicationStatusSchema.optional(),
 }
 
+export const AdminCatalogSearchQuerySchema = z.object({
+  page: listQuery.page,
+  limit: listQuery.limit,
+  q: listQuery.q,
+})
+
 export const AdminDoctorListQuerySchema = z.object({
   ...listQuery,
   specialtyId: z.uuid().optional(),
+  upazila: ThakurgaonUpazilaSlugSchema.optional(),
   verificationStatus: VerificationStatusSchema.optional(),
 })
 
@@ -52,6 +59,10 @@ export const AdminAmbulanceListQuerySchema = z.object({
   upazila: ThakurgaonUpazilaSlugSchema.optional(),
   vehicleType: z.string().trim().max(80).optional(),
   verificationStatus: VerificationStatusSchema.optional(),
+})
+
+export const AdminArchiveInputSchema = z.strictObject({
+  reason: z.string().trim().min(3).max(400).optional(),
 })
 
 export const AdminArchiveResultSchema = z
@@ -129,6 +140,7 @@ export const AdminChamberUpdateSchema = AdminChamberInputSchema.omit({
     isPrimary: z.boolean().optional(),
     isActive: z.boolean().optional(),
     slots: z.array(AdminChamberSlotInputSchema).max(21).optional(),
+    expectedVersion: z.number().int().positive().optional(),
   })
   .strict()
   .refine(hasAnyKey, nonEmptyUpdate)

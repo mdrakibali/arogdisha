@@ -73,14 +73,6 @@ export const ADMIN_AREA_FILTER_OPTIONS = [
   { value: "haripur", label: "হরিপুর" },
 ] as const
 
-export const ADMIN_SPECIALTY_OPTIONS = [
-  { value: "medicine", label: "মেডিসিন" },
-  { value: "gynecology", label: "গাইনি ও প্রসূতি" },
-  { value: "pediatrics", label: "শিশু রোগ" },
-  { value: "cardiology", label: "হৃদরোগ" },
-  { value: "orthopedics", label: "অর্থোপেডিকস" },
-] as const
-
 export const ADMIN_SPECIALTY_ICON_OPTIONS = [
   { value: "stethoscope", label: "স্টেথোস্কোপ (মেডিসিন)" },
   { value: "heart-pulse", label: "হৃদস্পন্দন (হৃদরোগ)" },
@@ -98,17 +90,3 @@ export const ADMIN_TEST_CATEGORY_OPTIONS = [
   { value: "other", label: "অন্যান্য পরীক্ষা (Other)" },
 ] as const
 
-export const ADMIN_MEDICAL_TEST_OPTIONS = [
-  { value: "cbc", label: "সম্পূর্ণ রক্ত পরীক্ষা (CBC)" },
-  { value: "ecg", label: "ইসিজি (ECG)" },
-  { value: "blood-sugar", label: "রক্তের শর্করা (Blood Sugar)" },
-  { value: "ultrasonography", label: "আল্ট্রাসনোগ্রাফি (USG)" },
-] as const
-
-export const ADMIN_FACILITY_SELECT_OPTIONS = [
-  { value: "sample-clinic-1", label: "নমুনা ডায়াগনস্টিক সেন্টার (কাল্পনিক)" },
-  {
-    value: "sample-hospital-1",
-    label: "২৫০ শয্যা বিশিষ্ট জেনারেল হাসপাতাল, ঠাকুরগাঁও",
-  },
-] as const

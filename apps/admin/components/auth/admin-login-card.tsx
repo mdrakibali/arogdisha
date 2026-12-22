@@ -9,9 +9,9 @@ import { getSafeRedirectPath } from "@arogdisha/api-client"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
-export function AdminLoginCard() {
+export function AdminLoginCard({ available, failed }: { available: boolean; failed?: boolean }) {
   const [isLoading, setIsLoading] = useState(false)
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [errorMessage, setErrorMessage] = useState<string | null>(failed ? "Google লগইন সম্পন্ন হয়নি। আবার চেষ্টা করুন।" : null)
 
   async function handleGoogleSignIn() {
     setIsLoading(true)
@@ -19,23 +19,19 @@ export function AdminLoginCard() {
     try {
       const params = new URLSearchParams(window.location.search)
       const nextPath = getSafeRedirectPath(params.get("next"), "/")
-      const callbackURL = `${window.location.origin}${nextPath}`
-
+      const callbackURL = new URL(nextPath, window.location.origin)
+      if (callbackURL.origin !== window.location.origin) throw new Error("Unexpected login redirect")
       const result = await adminAuthClient.signIn.social({
         provider: "google",
-        callbackURL,
+        callbackURL: callbackURL.href,
+        errorCallbackURL: `${window.location.origin}/login?oauthError=1`,
       })
-
-      if (result?.error) {
-        setErrorMessage(
-          "Google লগইন শুরু করা যায়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।",
-        )
-      }
+      if (!result?.error) return
     } catch {
-      setErrorMessage("সার্ভারের সাথে সংযোগ করা যায়নি।")
-    } finally {
-      setIsLoading(false)
+      // Keep the current login card visible if OAuth does not start.
     }
+    setErrorMessage("Google লগইন শুরু করা যায়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।")
+    setIsLoading(false)
   }
 
   return (
@@ -49,6 +45,10 @@ export function AdminLoginCard() {
         </p>
       </div>
 
+      {!available ? (
+        <FormAlert variant="error" message="এই পরিবেশে অ্যাডমিন লগইন উপলব্ধ নয়।" />
+      ) : null}
+
       {errorMessage ? (
         <FormAlert variant="error" message={errorMessage} />
       ) : null}
@@ -57,7 +57,7 @@ export function AdminLoginCard() {
         type="button"
         variant="action"
         size="lg"
-        disabled={isLoading}
+        disabled={isLoading || !available}
         onClick={handleGoogleSignIn}
         className="w-full"
       >

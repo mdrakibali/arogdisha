@@ -16,6 +16,8 @@ const expected: Record<string, string[]> = {
   "/api/v1/admin/chambers": ["post"],
   "/api/v1/admin/chambers/{id}": ["patch", "delete"],
   "/api/v1/admin/specialties": ["get", "post"],
+  "/api/v1/admin/specialties/search": ["get"],
+  "/api/v1/admin/tests/search": ["get"],
   "/api/v1/admin/specialties/{id}": ["get", "patch", "delete"],
   "/api/v1/admin/tests": ["get", "post"],
   "/api/v1/admin/tests/{id}": ["get", "patch", "delete"],
@@ -31,6 +33,7 @@ const expected: Record<string, string[]> = {
   "/api/v1/admin/dashboard": ["get"],
   "/api/v1/admin/users": ["get"],
   "/api/v1/admin/contributions": ["get"],
+  "/api/v1/admin/contributions/{id}": ["get"],
   "/api/v1/admin/reviews": ["get"],
 }
 

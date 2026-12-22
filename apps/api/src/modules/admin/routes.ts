@@ -7,6 +7,7 @@ import type { AppContext } from "../../types/env"
 import adminAuditRouter from "./audit/admin-audit.routes"
 import adminDashboardRouter from "./dashboard/admin-dashboard.routes"
 import adminAmbulancesRouter from "./directory/admin-ambulances.routes"
+import adminCatalogSearchRouter from "./directory/admin-catalog-search.routes"
 import adminCatalogRouter from "./directory/admin-catalog.routes"
 import adminContextualDirectoryRouter from "./directory/admin-contextual-directory.routes"
 import adminDirectoryDetailRouter from "./directory/admin-directory-detail.routes"
@@ -31,6 +32,7 @@ adminRouter.route("/files", adminFilesRouter)
 adminRouter.route("/", adminDirectoryDetailRouter)
 adminRouter.route("/", adminContextualDirectoryRouter)
 adminRouter.route("/", adminAmbulancesRouter)
+adminRouter.route("/", adminCatalogSearchRouter)
 adminRouter.route("/", adminCatalogRouter)
 adminRouter.route("/", adminDoctorsRouter)
 adminRouter.route("/", adminFacilitiesRouter)

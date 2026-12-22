@@ -2,11 +2,12 @@
 
 import { useActionState, useState } from "react"
 
-import {
-  type AdminFormState,
-  submitVerificationAction,
-} from "@/actions/admin.action"
-import { ADMIN_VERIFICATION_RECORD } from "@/mocks/admin.mock"
+import { submitVerification } from "@/actions/verification.action"
+import type { AdminActionState } from "@/lib/admin-action"
+import { formatAdminDate } from "@/lib/admin-display"
+import type { AdminVerificationQueueItemSchema, AdminSourceItemSchema } from "@arogdisha/contracts"
+import type { z } from "zod"
+import { FormSelect } from "@arogdisha/ui/components/common/form-select"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { FormTextarea } from "@arogdisha/ui/components/common/form-textarea"
 import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
@@ -20,10 +21,18 @@ const VERIFICATION_CHECKS = [
   { id: "license", label: "প্রযোজ্য ক্ষেত্রে লাইসেন্স নিশ্চিত" },
 ] as const
 
-export function RecordVerificationClient() {
-  const initialState: AdminFormState = { status: "idle" }
+export function RecordVerificationClient({ record, sources }: {
+  record: z.output<typeof AdminVerificationQueueItemSchema>
+  sources: z.output<typeof AdminSourceItemSchema>[]
+}) {
+  const [source, setSource] = useState(record.sourceId ?? "")
+
+  const initialState: AdminActionState = { status: "idle" }
   const [state, formAction] = useActionState(
-    submitVerificationAction,
+    submitVerification.bind(null, {
+      entityType: record.entityType, entityId: record.entityId,
+      expectedVersion: record.version, sourceId: record.sourceId,
+    }),
     initialState,
   )
   const [checkedIds, setCheckedIds] = useState<string[]>([])
@@ -44,7 +53,7 @@ export function RecordVerificationClient() {
         <div className="space-y-1">
           <h2 className="text-xl font-bold text-primary">প্রতিষ্ঠানের রেকর্ড</h2>
           <p className="text-sm text-muted-foreground">
-            {ADMIN_VERIFICATION_RECORD.facilityName}
+            {record.name}
           </p>
         </div>
 
@@ -52,29 +61,32 @@ export function RecordVerificationClient() {
           <div className="flex justify-between gap-4 py-3 text-sm">
             <dt className="text-muted-foreground">প্রকাশিত যোগাযোগ</dt>
             <dd className="font-semibold text-primary">
-              {ADMIN_VERIFICATION_RECORD.publishedContact}
+              {"—"}
             </dd>
           </div>
           <div className="flex justify-between gap-4 py-3 text-sm">
             <dt className="text-muted-foreground">রেজিস্ট্রি কোড</dt>
             <dd className="font-semibold text-primary">
-              {ADMIN_VERIFICATION_RECORD.registryCode}
+              {"—"}
             </dd>
           </div>
           <div className="flex justify-between gap-4 py-3 text-sm">
             <dt className="text-muted-foreground">সরকারি উৎস</dt>
             <dd className="font-semibold text-primary">
-              {ADMIN_VERIFICATION_RECORD.officialSource}
+              {record.sourceName ?? "—"}
             </dd>
           </div>
           <div className="flex justify-between gap-4 py-3 text-sm">
             <dt className="text-muted-foreground">সর্বশেষ মাঠপর্যায়ের যাচাই</dt>
             <dd className="font-medium text-muted-foreground">
-              {ADMIN_VERIFICATION_RECORD.lastVerification}
+              {formatAdminDate(record.lastVerifiedAt)}
             </dd>
           </div>
         </dl>
 
+        <FormSelect id="verification-source" name="sourceId" label="তথ্যসূত্র"
+          value={source} onValueChange={setSource}
+          options={sources.map(({ id, name }) => ({ value: id, label: name }))} />
         <FormTextarea
           id="verification-evidence"
           name="evidenceNotes"
@@ -142,6 +154,7 @@ export function RecordVerificationClient() {
           <SubmitButton
             name="intent"
             value="approve"
+            disabled={!source || checkedIds.length !== VERIFICATION_CHECKS.length}
             className="w-full"
             label="চেক করা ক্ষেত্র অনুমোদন করুন"
             pendingLabel="অনুমোদন হচ্ছে..."

@@ -1,21 +1,15 @@
 "use client"
 
-import { useEffect } from "react"
 import Link from "next/link"
 import { AlertTriangle, Home, RotateCcw } from "lucide-react"
 
 import { Button } from "@arogdisha/ui/components/ui/button"
 
 type AdminErrorPageProps = {
-  readonly error: Error & { digest?: string }
   readonly reset: () => void
 }
 
-export default function AdminErrorPage({ error, reset }: AdminErrorPageProps) {
-  useEffect(() => {
-    console.error("Arogdisha admin error:", error)
-  }, [error])
-
+export default function AdminErrorPage({ reset }: AdminErrorPageProps) {
   return (
     <div className="mx-auto max-w-lg space-y-5 rounded-2xl border border-border bg-card p-8 text-center">
       <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-destructive/10 text-destructive">

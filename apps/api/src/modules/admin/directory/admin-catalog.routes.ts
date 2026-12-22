@@ -1,3 +1,4 @@
+import { AdminArchiveInputSchema } from "@arogdisha/contracts"
 import { AdminArchivedResultSchema } from "@arogdisha/contracts"
 import {
   AdminMedicalTestItemSchema,
@@ -174,7 +175,10 @@ const archiveSpecialtyRoute = createRoute({
   security: sessionSecurity,
   tags: ["Admin Catalog"],
   middleware: [requirePermission("doctor:manage")] as const,
-  request: { params: uuidParamSchema },
+  request: {
+    params: uuidParamSchema,
+    body: { required: false, content: { "application/json": { schema: AdminArchiveInputSchema } } },
+  },
   responses: {
     200: createApiResponseSchema(
       AdminArchivedResultSchema,
@@ -192,6 +196,7 @@ adminCatalogRouter.openapi(
       c.get("user")!,
       "specialty",
       c.req.valid("param").id,
+      c.req.valid("json")?.reason,
     )
     return sendResponse(c, {
       statusCode: 200,
@@ -208,7 +213,10 @@ const archiveMedicalTestRoute = createRoute({
   security: sessionSecurity,
   tags: ["Admin Catalog"],
   middleware: [requirePermission("test_price:manage")] as const,
-  request: { params: uuidParamSchema },
+  request: {
+    params: uuidParamSchema,
+    body: { required: false, content: { "application/json": { schema: AdminArchiveInputSchema } } },
+  },
   responses: {
     200: createApiResponseSchema(
       AdminArchivedResultSchema,
@@ -226,6 +234,7 @@ adminCatalogRouter.openapi(
       c.get("user")!,
       "medical_test",
       c.req.valid("param").id,
+      c.req.valid("json")?.reason,
     )
     return sendResponse(c, {
       statusCode: 200,

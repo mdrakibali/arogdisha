@@ -15,7 +15,7 @@ import {
 } from "../../../db/schema"
 import { ApiError } from "../../../utils/apiError"
 import { specialtyFields } from "./admin-catalog.service"
-import { assertSourceExists } from "./admin-directory-guards"
+import { assertDirectoryImage, assertSourceExists } from "./admin-directory-guards"
 import { toAdminRecord } from "./admin-response"
 
 export async function assertActiveSpecialties(
@@ -40,6 +40,7 @@ export async function createAdminDoctor(
   return db.transaction(async (tx) => {
     await assertSourceExists(tx, input.sourceId)
     await assertActiveSpecialties(tx, input.specialtyIds)
+    await assertDirectoryImage(tx, input.photoFileId, "DOCTOR_PHOTO")
     const [created] = await tx
       .insert(doctors)
       .values({
@@ -93,7 +94,11 @@ export async function updateAdminDoctor(
       .for("update")
     if (!existing) throw ApiError.notFound("ডাক্তারের তথ্য খুঁজে পাওয়া যায়নি।")
 
+    if (input.expectedVersion !== undefined && input.expectedVersion !== existing.version) {
+      throw ApiError.conflict("ডাক্তারের রেকর্ডটি পরিবর্তিত হয়েছে।")
+    }
     await assertSourceExists(tx, input.sourceId)
+    if (input.photoFileId !== existing.photoFileId) await assertDirectoryImage(tx, input.photoFileId, "DOCTOR_PHOTO")
     if (input.specialtyIds)
       await assertActiveSpecialties(tx, input.specialtyIds)
 
@@ -168,6 +173,7 @@ export async function archiveAdminDoctor(
   db: Database,
   doctorId: string,
   actorUserId: string,
+  reason?: string,
 ) {
   return db.transaction(async (tx) => {
     const [archived] = await tx
@@ -189,6 +195,7 @@ export async function archiveAdminDoctor(
       action: "DOCTOR_ARCHIVED",
       entityType: "doctor",
       entityId: doctorId,
+      ...(reason ? { metadata: { reason } } : {}),
     })
 
     return { id: doctorId, archived: true }

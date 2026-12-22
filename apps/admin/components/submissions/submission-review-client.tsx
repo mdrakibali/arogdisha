@@ -4,11 +4,12 @@ import { useActionState, useState } from "react"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 
-import {
-  type AdminFormState,
-  submitReviewModerationAction,
-} from "@/actions/admin.action"
-import type { AdminSubmissionRow } from "@/types/admin.type"
+import { moderateContribution } from "@/actions/moderation.action"
+import type { AdminActionState } from "@/lib/admin-action"
+import { formatAdminDate, statusBadge } from "@/lib/admin-display"
+import { contributionTitle } from "@/lib/moderation-display"
+import type { AdminContributionDetailSchema } from "@arogdisha/contracts/validators/community"
+import type { z } from "zod"
 import { AdminStatusBadge } from "@/components/shared/admin-status-badge"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
@@ -20,7 +21,7 @@ import { Checkbox } from "@arogdisha/ui/components/ui/checkbox"
 import { Label } from "@arogdisha/ui/components/ui/label"
 
 type SubmissionReviewClientProps = {
-  readonly submission: AdminSubmissionRow
+  submission: z.output<typeof AdminContributionDetailSchema>
 }
 
 const REVIEW_CHECKS = [
@@ -33,9 +34,9 @@ const REVIEW_CHECKS = [
 export function SubmissionReviewClient({
   submission,
 }: SubmissionReviewClientProps) {
-  const initialState: AdminFormState = { status: "idle" }
+  const initialState: AdminActionState = { status: "idle" }
   const [state, formAction] = useActionState(
-    submitReviewModerationAction,
+    moderateContribution.bind(null, submission.id, submission.version),
     initialState,
   )
   const [checkedIds, setCheckedIds] = useState<string[]>([])
@@ -52,7 +53,7 @@ export function SubmissionReviewClient({
         items={[
           { label: "ওভারভিউ", href: "/" },
           { label: "নতুন তথ্য ও সংশোধন", href: "/submissions" },
-          { label: submission.title },
+          { label: contributionTitle(submission) },
         ]}
       />
 
@@ -87,16 +88,13 @@ export function SubmissionReviewClient({
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h2 className="text-xl font-bold text-primary">
-                {submission.title}
+                {contributionTitle(submission)}
               </h2>
               <p className="text-sm text-muted-foreground">
-                {submission.kindLabel}
+                {submission.category}
               </p>
             </div>
-            <AdminStatusBadge
-              status={submission.status}
-              label={submission.statusLabel}
-            />
+            <AdminStatusBadge {...statusBadge(submission.status)} />
           </div>
 
           <FormInput
@@ -104,25 +102,30 @@ export function SubmissionReviewClient({
             name="entityType"
             label="জমা দেওয়া তথ্যের ধরন"
             readOnly
-            defaultValue={submission.kindLabel}
+            defaultValue={submission.category}
           />
 
           <FormTextarea
             id="sub-evidence"
             name="redactedText"
             label="প্রস্তাবিত পরিবর্তন ও প্রমাণ"
-            required
-            rows={3}
-            defaultValue={submission.changeSummary}
+            readOnly
+            rows={7}
+            defaultValue={submission.proposedPayload ? JSON.stringify(submission.proposedPayload, null, 2) : ""}
             error={state.errors?.redactedText}
           />
 
+          {submission.conflict && <FormAlert variant="error" message="মূল রেকর্ড পরিবর্তিত হয়েছে। অনুমোদনের আগে সংশোধন চাইতে হবে।" />}
+          <p className="text-sm text-muted-foreground">
+            প্রস্তাবের ভিত্তি সংস্করণ {submission.baseVersion ?? "—"} · বর্তমান সংস্করণ {submission.currentTargetVersion ?? "—"}
+          </p>
+          {submission.sourceNote && <p className="text-sm text-muted-foreground">{submission.sourceNote}</p>}
           <FormInput
             id="sub-duplicate"
             name="duplicateCheck"
-            label="ডুপ্লিকেট মিল যাচাই"
+            label="বিদ্যমান রেকর্ড"
             readOnly
-            defaultValue="বিদ্যমান রেকর্ডের সাথে কোনো হুবহু ডুপ্লিকেট পাওয়া যায়নি"
+            defaultValue={submission.targetName ?? submission.targetEntityId ?? "—"}
           />
         </div>
 
@@ -168,13 +171,15 @@ export function SubmissionReviewClient({
             <Button
               variant="outline"
               className="w-full text-primary"
-              render={<Link href="/clinics/new" />}
+              render={submission.targetEntityType === "doctor" && submission.targetEntityId ? <Link href={`/doctors/${submission.targetEntityId}`} /> : undefined}
+              disabled={submission.targetEntityType !== "doctor" || !submission.targetEntityId}
             >
               রেকর্ড এডিটর খুলুন
             </Button>
             <SubmitButton
               name="decision"
               value="approve"
+              disabled={submission.status !== "PENDING" || submission.conflict || checkedIds.length !== REVIEW_CHECKS.length}
               className="w-full"
               label="অনুমোদন ও প্রকাশ করুন"
               pendingLabel="প্রকাশ হচ্ছে..."
@@ -182,14 +187,27 @@ export function SubmissionReviewClient({
             <SubmitButton
               name="decision"
               value="changes"
+              disabled={submission.status !== "PENDING"}
               variant="outline"
               className="w-full text-primary"
               label="সংশোধন চান"
               pendingLabel="পাঠানো হচ্ছে..."
             />
+            <SubmitButton name="decision" value="reject" variant="destructive"
+              disabled={submission.status !== "PENDING"} label="বাতিল করুন" pendingLabel="সংরক্ষণ হচ্ছে..." />
           </div>
         </aside>
       </form>
+      <section className="space-y-3 rounded-xl border border-border bg-card p-6">
+        <h2 className="text-lg font-bold text-primary">মডারেশনের ইতিহাস</h2>
+        {submission.appliedAt && <p className="text-sm text-muted-foreground">প্রকাশিত হয়েছে {formatAdminDate(submission.appliedAt)}</p>}
+        {submission.moderationHistory.length === 0 && <p className="text-sm text-muted-foreground">এখনও কোনো সিদ্ধান্ত নেই।</p>}
+        <ul className="space-y-2">
+          {submission.moderationHistory.map((decision, index) => <li key={`${decision.createdAt}-${index}`} className="rounded-lg border border-border p-3 text-sm">
+            <AdminStatusBadge {...statusBadge(decision.decision)} /> · {formatAdminDate(decision.createdAt)} · {decision.reason}
+          </li>)}
+        </ul>
+      </section>
     </div>
   )
 }

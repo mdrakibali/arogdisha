@@ -4,10 +4,10 @@ import { useActionState, useState } from "react"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 
-import {
-  type AdminFormState,
-  submitFacilityEditorAction,
-} from "@/actions/admin.action"
+import type { AdminAmbulanceItem, AdminBloodBankServicesSchema, AdminFacilityDetail, AdminVerificationHistoryItemSchema } from "@arogdisha/contracts"
+import type { z } from "zod"
+import { saveFacility } from "@/actions/facility.action"
+import type { AdminActionState } from "@/lib/admin-action"
 import { ADMIN_AREA_FILTER_OPTIONS } from "@/constants/navigation.constant"
 import { AdminFacilityHistoryTab } from "@/components/shared/admin-facility-history-tab"
 import { AdminFacilityServicesTab } from "@/components/shared/admin-facility-services-tab"
@@ -26,16 +26,6 @@ import {
   TabsTrigger,
 } from "@arogdisha/ui/components/ui/tabs"
 
-export interface AdminFacilityInitialData {
-  readonly name: string
-  readonly areaKey: string
-  readonly address: string
-  readonly registryCode?: string
-  readonly phone?: string
-  readonly mapsUrl?: string
-  readonly sourceNote?: string
-}
-
 type AdminFacilityFormProps = {
   readonly backHref: string
   readonly backLabel: string
@@ -45,7 +35,10 @@ type AdminFacilityFormProps = {
   readonly nameLabel: string
   readonly namePlaceholder: string
   readonly codeLabel?: string
-  readonly initialData?: AdminFacilityInitialData
+  record?: AdminFacilityDetail | AdminAmbulanceItem
+  kind: AdminFacilityDetail["facilityType"] | "ambulance"
+  bloodBank?: z.output<typeof AdminBloodBankServicesSchema>
+  history?: z.output<typeof AdminVerificationHistoryItemSchema>[]
 }
 
 const AREA_OPTIONS = ADMIN_AREA_FILTER_OPTIONS.filter(
@@ -61,14 +54,19 @@ export function AdminFacilityForm({
   nameLabel,
   namePlaceholder,
   codeLabel = "DGHS / নিবন্ধন কোড",
-  initialData,
+  record,
+  kind,
+  history,
+  bloodBank,
 }: AdminFacilityFormProps) {
-  const initialState: AdminFormState = { status: "idle" }
+  const initialState: AdminActionState = { status: "idle" }
+  const [facilityKind, setFacilityKind] = useState(kind)
+  const [status, setStatus] = useState(record?.publicationStatus ?? "DRAFT")
   const [state, formAction] = useActionState(
-    submitFacilityEditorAction,
+    saveFacility.bind(null, facilityKind, record?.id),
     initialState,
   )
-  const [area, setArea] = useState(initialData?.areaKey ?? "sadar")
+  const [area, setArea] = useState(record?.upazilaSlug ?? "sadar")
 
   return (
     <div className="space-y-6">
@@ -76,7 +74,7 @@ export function AdminFacilityForm({
         items={[
           { label: "ওভারভিউ", href: "/" },
           { label: breadcrumbSectionLabel ?? backLabel, href: backHref },
-          { label: initialData ? "সম্পাদনা" : "নতুন যোগ" },
+          { label: record ? "সম্পাদনা" : "নতুন যোগ" },
         ]}
       />
 
@@ -102,7 +100,7 @@ export function AdminFacilityForm({
       </div>
 
       <Tabs defaultValue="info" className="space-y-4">
-        {initialData ? (
+        {record ? (
           <TabsList className="flex flex-wrap">
             <TabsTrigger value="info">তথ্য ও ছবি</TabsTrigger>
             <TabsTrigger value="services">সেবা ও মূল্য</TabsTrigger>
@@ -116,6 +114,7 @@ export function AdminFacilityForm({
             className="space-y-5 rounded-xl border border-border bg-card p-6"
             noValidate
           >
+            {record && "version" in record && <input type="hidden" name="version" value={record.version} />}
             {state.status !== "idle" && state.message ? (
               <FormAlert
                 variant={state.status === "success" ? "success" : "error"}
@@ -123,13 +122,19 @@ export function AdminFacilityForm({
               />
             ) : null}
 
+            {!record && backHref === "/pharmacies-ambulances" && (
+              <FormSelect id="facility-kind" name="facilityKind" label="সেবার ধরন"
+                value={facilityKind}
+                onValueChange={(value) => { if (value === "pharmacy" || value === "ambulance") setFacilityKind(value) }}
+                options={[{ value: "pharmacy", label: "ফার্মেসি" }, { value: "ambulance", label: "অ্যাম্বুলেন্স" }]} />
+            )}
             <div className="grid gap-5 sm:grid-cols-2">
               <FormInput
                 id="facility-name"
                 name="name"
                 label={nameLabel}
                 required
-                defaultValue={initialData?.name ?? ""}
+                defaultValue={record?.name ?? ""}
                 placeholder={namePlaceholder}
                 error={state.errors?.name}
               />
@@ -151,7 +156,7 @@ export function AdminFacilityForm({
               name="address"
               label="পূর্ণ ঠিকানা"
               required
-              defaultValue={initialData?.address ?? ""}
+              defaultValue={(record && ("location" in record ? record.location?.address : record.address)) ?? ""}
               placeholder="রাস্তার নাম, এলাকা ও ঠাকুরগাঁও"
               error={state.errors?.address}
             />
@@ -160,8 +165,8 @@ export function AdminFacilityForm({
               <FormInput
                 id="facility-code"
                 name="registryCode"
-                label={codeLabel}
-                defaultValue={initialData?.registryCode ?? ""}
+                label={facilityKind === "ambulance" ? "যানবাহনের ধরন" : codeLabel}
+                defaultValue={(record && ("location" in record ? record.dghsCode ?? record.licenseNo : record.vehicleType)) ?? ""}
                 placeholder="যেমন: 10026956"
                 error={state.errors?.registryCode}
               />
@@ -170,7 +175,7 @@ export function AdminFacilityForm({
                 id="facility-phone"
                 name="phone"
                 label="প্রকাশিত ফোন নম্বর (ঐচ্ছিক)"
-                defaultValue={initialData?.phone ?? ""}
+                defaultValue={record?.phonePrimary ?? ""}
                 placeholder="যেমন: ০১৭১২-০০০০০০"
                 error={state.errors?.phone}
               />
@@ -180,7 +185,7 @@ export function AdminFacilityForm({
               id="facility-maps-url"
               name="mapsUrl"
               label="Google Maps লিঙ্ক (ঐচ্ছিক)"
-              defaultValue={initialData?.mapsUrl ?? ""}
+              defaultValue={(record && "location" in record ? record.location?.googleMapsUrl : null) ?? ""}
               placeholder="https://www.google.com/maps/..."
               error={state.errors?.mapsUrl}
             />
@@ -191,7 +196,7 @@ export function AdminFacilityForm({
               label="তথ্যের উৎস ও যাচাই নোট"
               required
               rows={3}
-              defaultValue={initialData?.sourceNote ?? ""}
+              defaultValue={""}
               placeholder="DGHS রেজিস্ট্রি বা প্রতিষ্ঠানের প্রকাশিত উৎসের বিবরণ লিখুন"
               error={state.errors?.sourceNote}
             />
@@ -214,6 +219,14 @@ export function AdminFacilityForm({
               />
             </div>
 
+            <FormSelect id="facility-publication" name="publicationStatus" label="প্রকাশনার অবস্থা"
+              value={status}
+              onValueChange={(value) => { if (value === "DRAFT" || value === "PUBLISHED" || value === "ARCHIVED") setStatus(value) }}
+              options={[
+                { value: "DRAFT", label: "খসড়া" },
+                { value: "PUBLISHED", label: "প্রকাশিত" },
+                ...(record?.publicationStatus === "ARCHIVED" ? [{ value: "ARCHIVED", label: "আর্কাইভ" }] : []),
+              ]} />
             <div className="pt-1">
               <SubmitButton
                 label="সংরক্ষণ ও যাচাই কিউতে পাঠান"
@@ -223,13 +236,13 @@ export function AdminFacilityForm({
           </form>
         </TabsContent>
 
-        {initialData ? (
+        {record ? (
           <>
             <TabsContent value="services">
-              <AdminFacilityServicesTab />
+              <AdminFacilityServicesTab key={`services-${"version" in record ? record.version : record.id}-${bloodBank?.version}`} record={record} bloodBank={bloodBank} />
             </TabsContent>
             <TabsContent value="history">
-              <AdminFacilityHistoryTab />
+              <AdminFacilityHistoryTab entries={history} />
             </TabsContent>
           </>
         ) : null}

@@ -1,3 +1,4 @@
+import { AdminArchiveInputSchema } from "@arogdisha/contracts"
 import {
   AdminAmbulanceItemSchema,
   AdminAmbulanceListQuerySchema,
@@ -92,7 +93,10 @@ const archiveRoute = createRoute({
   tags: ["Admin Ambulances"],
   summary: "Soft-archive an ambulance service",
   middleware: [requirePermission("directory:manage")] as const,
-  request: { params: uuidParamSchema },
+  request: {
+    params: uuidParamSchema,
+    body: { required: false, content: { "application/json": { schema: AdminArchiveInputSchema } } },
+  },
   responses: {
     200: createApiResponseSchema(
       AdminArchiveResultSchema,
@@ -151,6 +155,7 @@ adminAmbulancesRouter.openapi(
       c.get("db")!,
       c.req.valid("param").id,
       c.get("user")!.id,
+      c.req.valid("json")?.reason,
     )
     return sendResponse(c, {
       statusCode: 200,

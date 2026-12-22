@@ -1,5 +1,6 @@
 import {
   ThakurgaonUpazilaSlugSchema,
+  ContributionTargetEntityTypeSchema,
   type AdminContributionQueueQuerySchema,
   type AdminReviewQueueQuerySchema,
 } from "@arogdisha/contracts"
@@ -24,6 +25,8 @@ import {
   buildPaginationMeta,
   getPaginationParams,
 } from "../../../utils/paginate"
+import { listContributionDecisions } from "../../contributions/contributions.repository"
+import { getPublishedTargetVersion } from "../../contributions/contribution-target.service"
 import { toContributionSummary } from "../../contributions/contributions.dto"
 import { toMyReviewItem } from "../../reviews/reviews.dto"
 import {
@@ -126,7 +129,19 @@ export async function getModerationContribution(
     and(eq(contributions.id, id), contributionScope(db, actor)),
   )
   if (!row) throw ApiError.notFound("অবদান খুঁজে পাওয়া যায়নি।")
-  return contributionDto(row)
+  const target = ContributionTargetEntityTypeSchema.safeParse(row.row.targetEntityType)
+  const targetId = row.row.targetEntityId
+  const [moderationHistory, currentTargetVersion] = await Promise.all([
+    listContributionDecisions(db, id),
+    target.success && targetId ? getPublishedTargetVersion(db, target.data, targetId) : undefined,
+  ])
+  return {
+    ...contributionDto(row),
+    moderationHistory,
+    appliedAt: row.appliedAt?.toISOString() ?? null,
+    currentTargetVersion: currentTargetVersion ?? null,
+    conflict: row.baseVersion !== null && !!targetId && !row.appliedAt && row.baseVersion !== currentTargetVersion,
+  }
 }
 
 function reviewQuery(db: Database) {
@@ -143,6 +158,7 @@ function contributionQuery(db: Database) {
       submittedByName: users.name,
       proposedPayload: stagedRevisions.proposedPayload,
       baseVersion: stagedRevisions.baseVersion,
+      appliedAt: stagedRevisions.appliedAt,
       ...contributionTargetFields(db),
     })
     .from(contributions)

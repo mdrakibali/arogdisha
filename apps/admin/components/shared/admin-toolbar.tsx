@@ -22,9 +22,11 @@ type AdminToolbarProps = {
   readonly searchValue: string
   readonly onSearchChange: (value: string) => void
   readonly statusValue: string
-  readonly onStatusChange: (value: string) => void
+  readonly onStatusChange?: (value: string) => void
   readonly areaValue: string
-  readonly onAreaChange: (value: string) => void
+  readonly onAreaChange?: (value: string) => void
+  statusOptions?: ReadonlyArray<{ value: string; label: string }>
+  areaOptions?: ReadonlyArray<{ value: string; label: string }>
   readonly addLabel?: string
   readonly addHref?: string
   readonly onExport?: () => void
@@ -38,6 +40,8 @@ export function AdminToolbar({
   onStatusChange,
   areaValue,
   onAreaChange,
+  statusOptions = ADMIN_STATUS_FILTER_OPTIONS,
+  areaOptions = ADMIN_AREA_FILTER_OPTIONS,
   addLabel,
   addHref,
   onExport,
@@ -60,10 +64,11 @@ export function AdminToolbar({
         </div>
 
         <Select
-          items={ADMIN_STATUS_FILTER_OPTIONS}
+          items={statusOptions}
+          disabled={!onStatusChange}
           value={statusValue}
           onValueChange={(value) => {
-            if (value) onStatusChange(value)
+            if (value) onStatusChange?.(value)
           }}
         >
           <SelectTrigger
@@ -73,7 +78,7 @@ export function AdminToolbar({
             <SelectValue placeholder="সব অবস্থা" />
           </SelectTrigger>
           <SelectContent>
-            {ADMIN_STATUS_FILTER_OPTIONS.map((option) => (
+            {statusOptions.map((option) => (
               <SelectItem key={option.value} value={option.value}>
                 {option.label}
               </SelectItem>
@@ -82,10 +87,11 @@ export function AdminToolbar({
         </Select>
 
         <Select
-          items={ADMIN_AREA_FILTER_OPTIONS}
+          items={areaOptions}
+          disabled={!onAreaChange}
           value={areaValue}
           onValueChange={(value) => {
-            if (value) onAreaChange(value)
+            if (value) onAreaChange?.(value)
           }}
         >
           <SelectTrigger
@@ -95,7 +101,7 @@ export function AdminToolbar({
             <SelectValue placeholder="সব এলাকা" />
           </SelectTrigger>
           <SelectContent>
-            {ADMIN_AREA_FILTER_OPTIONS.map((option) => (
+            {areaOptions.map((option) => (
               <SelectItem key={option.value} value={option.value}>
                 {option.label}
               </SelectItem>
@@ -110,6 +116,7 @@ export function AdminToolbar({
           variant="outline"
           size="default"
           onClick={onExport}
+          disabled={!onExport}
           className="gap-2 text-primary"
         >
           <Download className="size-4" aria-hidden="true" />

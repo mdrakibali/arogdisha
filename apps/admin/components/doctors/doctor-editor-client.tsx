@@ -4,17 +4,10 @@ import { useActionState, useState } from "react"
 import Link from "next/link"
 import { ArrowLeft, Plus } from "lucide-react"
 
-import {
-  type AdminFormState,
-  submitDoctorEditorAction,
-} from "@/actions/admin.action"
+import { saveDoctor } from "@/actions/doctor.action"
 import { DoctorChamberEditorCard } from "@/components/doctors/doctor-chamber-editor-card"
-import { ADMIN_SPECIALTY_OPTIONS } from "@/constants/navigation.constant"
-import { createEmptyChamber } from "@/lib/doctor-editor"
-import type {
-  AdminChamberDraft,
-  DoctorEditorClientProps,
-} from "@/types/admin.type"
+import type { AdminActionState } from "@/lib/admin-action"
+import type { AdminDoctorDetail, AdminSpecialtyItem } from "@arogdisha/contracts"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
 import { FormSelect } from "@arogdisha/ui/components/common/form-select"
@@ -23,21 +16,20 @@ import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
 import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
-export function DoctorEditorClient({ initialData }: DoctorEditorClientProps) {
-  const initialState: AdminFormState = { status: "idle" }
-  const [state, formAction] = useActionState(
-    submitDoctorEditorAction,
-    initialState,
-  )
-  const [chambers, setChambers] = useState<readonly AdminChamberDraft[]>(
-    initialData?.chambers ?? [createEmptyChamber(1)],
-  )
-  const [specialty, setSpecialty] = useState(
-    initialData?.specialty ?? ADMIN_SPECIALTY_OPTIONS[0].value,
-  )
+export function DoctorEditorClient({ initialData, specialties }: {
+  initialData?: AdminDoctorDetail
+  specialties: AdminSpecialtyItem[]
+}) {
+  const [state, formAction] = useActionState(saveDoctor.bind(null, initialData?.id), {
+    status: "idle",
+  } satisfies AdminActionState)
+  const [adding, setAdding] = useState(false)
+  const [specialty, setSpecialty] = useState(initialData?.specialties[0]?.id ?? "")
 
   return (
+    <div className="space-y-6">
     <form action={formAction} className="space-y-6" noValidate>
+      {initialData && <input type="hidden" name="version" value={initialData.version} />}
       <PageBreadcrumb
         items={[
           { label: "ওভারভিউ", href: "/" },
@@ -80,6 +72,7 @@ export function DoctorEditorClient({ initialData }: DoctorEditorClientProps) {
             label="যাচাইয়ের জন্য জমা দিন"
             pendingLabel="জমা হচ্ছে..."
           />
+          {initialData && <SubmitButton name="intent" value="publish" label="প্রকাশ করুন" pendingLabel="প্রকাশ হচ্ছে..." />}
         </div>
       </div>
 
@@ -126,7 +119,7 @@ export function DoctorEditorClient({ initialData }: DoctorEditorClientProps) {
             required
             value={specialty}
             onValueChange={setSpecialty}
-            options={ADMIN_SPECIALTY_OPTIONS}
+            options={specialties.map(({ id, name }) => ({ value: id, label: name }))}
             error={state.errors?.specialty}
           />
           <FormInput
@@ -134,7 +127,7 @@ export function DoctorEditorClient({ initialData }: DoctorEditorClientProps) {
             name="qualifications"
             label="যোগ্যতা ও ডিগ্রি"
             required
-            defaultValue={initialData?.qualifications ?? ""}
+            defaultValue={initialData?.degrees ?? ""}
             placeholder="এমবিবিএস, এফসিপিএস..."
             error={state.errors?.qualifications}
           />
@@ -150,7 +143,7 @@ export function DoctorEditorClient({ initialData }: DoctorEditorClientProps) {
             id="doc-source-url"
             name="sourceUrl"
             label="তথ্যের উৎস"
-            defaultValue={initialData?.sourceUrl ?? ""}
+            defaultValue={""}
             placeholder="পাবলিক উৎস লিঙ্ক"
             error={state.errors?.sourceUrl}
           />
@@ -164,6 +157,7 @@ export function DoctorEditorClient({ initialData }: DoctorEditorClientProps) {
         />
       </section>
 
+      </form>
       <section aria-labelledby="chambers-heading" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -182,30 +176,22 @@ export function DoctorEditorClient({ initialData }: DoctorEditorClientProps) {
             variant="outline"
             size="sm"
             className="gap-1.5 text-primary"
-            onClick={() =>
-              setChambers((prev) => [
-                ...prev,
-                createEmptyChamber(prev.length + 1),
-              ])
-            }
+            disabled={!initialData || adding}
+            onClick={() => setAdding(true)}
           >
             <Plus className="size-4" aria-hidden="true" />
             <span>আরেকটি চেম্বার যোগ করুন</span>
           </Button>
         </div>
 
-        {chambers.map((chamber, index) => (
-          <DoctorChamberEditorCard
-            key={chamber.id}
-            chamber={chamber}
-            index={index}
-            canRemove={chambers.length > 1}
-            onRemove={(id) =>
-              setChambers((prev) => prev.filter((item) => item.id !== id))
-            }
-          />
+        {!initialData && <p className="text-sm text-muted-foreground">চেম্বার যোগ করতে আগে ডাক্তারের প্রোফাইল সংরক্ষণ করুন।</p>}
+        {initialData?.chambers.map((chamber, index) => (
+          <DoctorChamberEditorCard key={`${chamber.id}-${chamber.version}`} chamber={chamber} index={index}
+            doctorId={initialData.id} />
         ))}
+        {initialData && adding && <DoctorChamberEditorCard index={initialData.chambers.length}
+          doctorId={initialData.id} onRemove={() => setAdding(false)} />}
       </section>
-    </form>
+    </div>
   )
 }

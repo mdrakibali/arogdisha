@@ -12,7 +12,7 @@ import {
   locations,
   upazilas,
 } from "../../../db/schema"
-import { assertSourceExists } from "./admin-directory-guards"
+import { assertDirectoryImage, assertSourceExists } from "./admin-directory-guards"
 import { resolveFacilityLocation } from "./facility-location.service"
 import { ApiError } from "../../../utils/apiError"
 import { toAdminRecord } from "./admin-response"
@@ -33,6 +33,8 @@ export async function createAdminFacility(
     if (input.googleMapsUrl && !input.address) {
       throw ApiError.badRequest("মানচিত্রের লিংকের সাথে ঠিকানা প্রদান করুন।")
     }
+    await assertSourceExists(tx, input.sourceId)
+    await assertDirectoryImage(tx, input.photoFileId, "FACILITY_PHOTO")
     let locationId: string | null = null
     if (input.address) {
       const [loc] = await tx
@@ -61,6 +63,8 @@ export async function createAdminFacility(
         openingHours: input.openingHours ?? null,
         dghsCode: input.dghsCode ?? null,
         licenseNo: input.licenseNo ?? null,
+        photoFileId: input.photoFileId ?? null,
+        imageAlt: input.imageAlt ?? null,
         publicationStatus: input.publicationStatus,
         sourceId: input.sourceId ?? null,
       })
@@ -87,6 +91,8 @@ function pickFacilityUpdates(input: AdminFacilityUpdate) {
     openingHours,
     dghsCode,
     licenseNo,
+    photoFileId,
+    imageAlt,
     publicationStatus,
     sourceId,
   } = input
@@ -99,6 +105,8 @@ function pickFacilityUpdates(input: AdminFacilityUpdate) {
     openingHours,
     dghsCode,
     licenseNo,
+    photoFileId,
+    imageAlt,
     publicationStatus,
     sourceId,
   }
@@ -124,7 +132,11 @@ export async function updateAdminFacility(
       .for("update")
     if (!existing) throw ApiError.notFound("প্রতিষ্ঠান খুঁজে পাওয়া যায়নি।")
 
+    if (input.expectedVersion !== undefined && input.expectedVersion !== existing.version) {
+      throw ApiError.conflict("প্রতিষ্ঠানের রেকর্ডটি পরিবর্তিত হয়েছে।")
+    }
     await assertSourceExists(tx, input.sourceId)
+    if (input.photoFileId !== existing.photoFileId) await assertDirectoryImage(tx, input.photoFileId, "FACILITY_PHOTO")
     let upazilaId = existing.upazilaId
     if (input.upazilaSlug !== undefined) {
       const [upazila] = await tx
@@ -185,6 +197,7 @@ export async function archiveAdminFacility(
   db: Database,
   facilityId: string,
   actorUserId: string,
+  reason?: string,
 ) {
   return db.transaction(async (tx) => {
     const [archived] = await tx
@@ -211,6 +224,7 @@ export async function archiveAdminFacility(
       action: "FACILITY_ARCHIVED",
       entityType: "healthcare_facility",
       entityId: facilityId,
+      ...(reason ? { metadata: { reason } } : {}),
     })
 
     return { id: facilityId, archived: true }

@@ -15,10 +15,9 @@ import {
   Stethoscope,
 } from "lucide-react"
 
-import {
-  type AdminFormState,
-  submitFacilityEditorAction,
-} from "@/actions/admin.action"
+import { saveCatalogItem } from "@/actions/catalog.action"
+import type { AdminActionState } from "@/lib/admin-action"
+import type { AdminMedicalTestItem, AdminSpecialtyItem } from "@arogdisha/contracts"
 import {
   ADMIN_SPECIALTY_ICON_OPTIONS,
   ADMIN_TEST_CATEGORY_OPTIONS,
@@ -48,16 +47,16 @@ export function CatalogItemForm({
   backLabel,
   title,
   description,
-  initialValues,
-}: CatalogItemFormProps) {
-  const [state, formAction] = useActionState(submitFacilityEditorAction, {
+  item,
+}: CatalogItemFormProps & { item?: AdminMedicalTestItem | AdminSpecialtyItem }) {
+  const [state, formAction] = useActionState(saveCatalogItem.bind(null, kind, item?.id), {
     status: "idle",
-  } satisfies AdminFormState)
+  } satisfies AdminActionState)
   const [category, setCategory] = useState<string>(
-    initialValues?.category ?? "blood",
+    item && "category" in item ? item.category : "blood",
   )
   const [iconName, setIconName] = useState<string>(
-    initialValues?.iconName ?? "stethoscope",
+    (item && "iconName" in item ? item.iconName : null) ?? "stethoscope",
   )
 
   const PreviewIcon =
@@ -69,7 +68,7 @@ export function CatalogItemForm({
         items={[
           { label: "ওভারভিউ", href: "/" },
           { label: backLabel, href: backHref },
-          { label: initialValues ? "সম্পাদনা" : "নতুন যোগ" },
+          { label: item ? "সম্পাদনা" : "নতুন যোগ" },
         ]}
       />
 
@@ -111,19 +110,13 @@ export function CatalogItemForm({
           name="name"
           label={kind === "specialty" ? "বিশেষজ্ঞতার নাম" : "টেস্টের নাম"}
           required
-          defaultValue={initialValues?.name ?? ""}
+          defaultValue={item?.name ?? ""}
           placeholder={
             kind === "specialty"
               ? "যেমন: মেডিসিন ও হৃদরোগ"
               : "যেমন: সম্পূর্ণ রক্ত পরীক্ষা (CBC)"
           }
           error={state.errors?.name}
-        />
-
-        <input
-          type="hidden"
-          name="address"
-          value={kind === "specialty" ? "specialty" : "medical-test"}
         />
 
         {kind === "specialty" ? (
@@ -152,7 +145,7 @@ export function CatalogItemForm({
               id="cat-desc"
               name="sourceNote"
               label="সংক্ষিপ্ত বিবরণ (ঐচ্ছিক)"
-              defaultValue={initialValues?.description ?? ""}
+              defaultValue={item && "description" in item ? item.description ?? "" : ""}
               placeholder="যেমন: জ্বর, ডায়াবেটিস ও সাধারণ রোগের চিকিৎসা"
             />
           </div>
@@ -172,7 +165,7 @@ export function CatalogItemForm({
               id="cat-short"
               name="sourceNote"
               label="সংক্ষিপ্ত নাম (ঐচ্ছিক)"
-              defaultValue={initialValues?.shortName ?? ""}
+              defaultValue={item && "shortName" in item ? item.shortName ?? "" : ""}
               placeholder="যেমন: CBC"
             />
           </div>
@@ -180,7 +173,7 @@ export function CatalogItemForm({
 
         <div className="flex justify-end">
           <SubmitButton
-            label={initialValues ? "আপডেট সংরক্ষণ করুন" : "তালিকায় যোগ করুন"}
+            label={item ? "আপডেট সংরক্ষণ করুন" : "তালিকায় যোগ করুন"}
             pendingLabel="সংরক্ষণ হচ্ছে..."
           />
         </div>

@@ -21,6 +21,8 @@ export function AdminArchiveDialog({
   targetName,
   onOpenChange,
   onConfirm,
+  pending,
+  error,
 }: AdminArchiveDialogProps) {
   const [reason, setReason] = useState("")
 
@@ -53,16 +55,18 @@ export function AdminArchiveDialog({
           />
         </div>
 
+        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <AlertDialogFooter>
-          <AlertDialogCancel>বাতিল</AlertDialogCancel>
+          <AlertDialogCancel disabled={pending}>বাতিল</AlertDialogCancel>
           <AlertDialogAction
-            onClick={() => {
+            disabled={pending}
+            onClick={(event) => {
+              event.preventDefault()
               onConfirm(reason)
-              setReason("")
             }}
             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
           >
-            হ্যাঁ, আর্কাইভ করুন
+            {pending ? "আর্কাইভ হচ্ছে..." : "হ্যাঁ, আর্কাইভ করুন"}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

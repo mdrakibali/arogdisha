@@ -1,100 +1,75 @@
 "use client"
 
+import { useActionState, useState } from "react"
 import { Trash2 } from "lucide-react"
-
-import type { DoctorChamberEditorCardProps } from "@/types/admin.type"
+import { WEEKDAY_LABEL_BN, type AdminChamberItem } from "@arogdisha/contracts"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
+import { FormSelect } from "@arogdisha/ui/components/common/form-select"
 import { FormTimePicker } from "@arogdisha/ui/components/common/form-time-picker"
 import { ImageUploadDropzone } from "@arogdisha/ui/components/common/image-upload-dropzone"
+import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
+import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { Button } from "@arogdisha/ui/components/ui/button"
+import { Checkbox } from "@arogdisha/ui/components/ui/checkbox"
 
-export function DoctorChamberEditorCard({
-  chamber,
-  index,
-  canRemove,
-  onRemove,
-}: DoctorChamberEditorCardProps) {
+import { saveChamber } from "@/actions/doctor.action"
+import { ADMIN_AREA_FILTER_OPTIONS } from "@/constants/navigation.constant"
+import type { AdminActionState } from "@/lib/admin-action"
+
+export function DoctorChamberEditorCard({ chamber, doctorId, index, onRemove }: {
+  chamber?: AdminChamberItem
+  doctorId: string
+  index: number
+  onRemove?: () => void
+}) {
+  const [state, formAction] = useActionState(saveChamber.bind(null, doctorId, chamber?.id), {
+    status: "idle",
+  } satisfies AdminActionState)
+  const [area, setArea] = useState(chamber?.upazilaSlug ?? "")
+  const prefix = chamber?.id ?? "new-chamber"
+  if (!chamber && state.savedId) return null
+
   return (
-    <div className="space-y-4 rounded-xl border border-border bg-card p-6">
+    <form action={formAction} className="space-y-4 rounded-xl border border-border bg-card p-6">
+      <input type="hidden" name="version" value={chamber?.version ?? ""} />
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <h3 className="text-lg font-bold text-primary">চেম্বার {index + 1}</h3>
-          <Badge
-            variant="secondary"
-            className={
-              chamber.isPrimary
-                ? "bg-accent text-primary"
-                : "bg-muted text-muted-foreground"
-            }
-          >
-            {chamber.isPrimary ? "প্রাথমিক" : "অতিরিক্ত"}
+          <Badge variant="secondary" className={chamber?.isPrimary ? "bg-accent text-primary" : "bg-muted text-muted-foreground"}>
+            {chamber?.isPrimary ? "প্রাথমিক" : chamber?.isActive === false ? "নিষ্ক্রিয়" : "অতিরিক্ত"}
           </Badge>
         </div>
-        {canRemove ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label="চেম্বার সরান"
-            onClick={() => onRemove(chamber.id)}
-          >
-            <Trash2 className="size-4 text-destructive" />
-          </Button>
-        ) : null}
+        {onRemove && <Button type="button" variant="ghost" size="icon-sm" aria-label="চেম্বার সরান" onClick={onRemove}>
+          <Trash2 className="size-4 text-destructive" />
+        </Button>}
       </div>
-
+      {state.message && <FormAlert variant={state.status === "error" ? "error" : "success"} message={state.message} />}
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormInput
-          id={`${chamber.id}-facility`}
-          name={`chamber_${index}_facility`}
-          label="প্রতিষ্ঠান / চেম্বার"
-          defaultValue={chamber.facilityName}
-          placeholder="যেমন: সেবা হাসপাতাল এন্ড ডায়াগনস্টিক"
-        />
-        <FormInput
-          id={`${chamber.id}-days`}
-          name={`chamber_${index}_days`}
-          label="বারসমূহ"
-          defaultValue={chamber.days}
-          placeholder="যেমন: শনি–বৃহস্পতি"
-        />
-        <FormTimePicker
-          id={`${chamber.id}-start`}
-          name={`chamber_${index}_start`}
-          label="শুরুর সময়"
-          defaultValue={chamber.startTime}
-        />
-        <FormTimePicker
-          id={`${chamber.id}-end`}
-          name={`chamber_${index}_end`}
-          label="শেষের সময়"
-          defaultValue={chamber.endTime}
-        />
-        <FormInput
-          id={`${chamber.id}-fee`}
-          name={`chamber_${index}_fee`}
-          label="ভিজিট ফি / সিরিয়াল ফোন"
-          defaultValue={chamber.feeAndPhone}
-          placeholder="প্রকাশিত ফি ও যোগাযোগ"
-        />
-        <FormInput
-          id={`${chamber.id}-source`}
-          name={`chamber_${index}_source`}
-          label="কার্যকর তারিখ ও উৎস"
-          defaultValue={chamber.sourceAndDate}
-          placeholder="সময়সূচির উৎস ও তারিখ"
-        />
+        <FormInput id={`${prefix}-facility`} name="facility" label="প্রতিষ্ঠান / চেম্বার" defaultValue={chamber?.chamberName} />
+        <FormSelect id={`${prefix}-area`} name="area" label="এলাকা / উপজেলা" value={area} onValueChange={setArea}
+          options={ADMIN_AREA_FILTER_OPTIONS.filter(({ value }) => value !== "all")} />
+        <FormInput id={`${prefix}-days`} name="days" label="বারসমূহ"
+          placeholder="শনিবার, সোমবার" hint="সময়সূচি বদলাতে কমা দিয়ে পূর্ণ দিনের নাম লিখুন।" />
+        <FormTimePicker id={`${prefix}-start`} name="start" label="শুরুর সময়" defaultValue={chamber?.slots[0]?.startTimeDhaka.slice(0, 5)} />
+        <FormTimePicker id={`${prefix}-end`} name="end" label="শেষের সময়" defaultValue={chamber?.slots[0]?.endTimeDhaka.slice(0, 5)} />
+        <FormInput id={`${prefix}-fee`} name="fee" label="ভিজিট ফি" defaultValue={chamber?.visitFeeBdt ?? ""} />
+        <FormInput id={`${prefix}-phone`} name="phone" label="সিরিয়াল ফোন" defaultValue={chamber?.serialPhone ?? ""} />
+        <FormInput id={`${prefix}-source`} name="source" label="কার্যকর তারিখ ও উৎস" placeholder="সময়সূচির উৎস ও তারিখ" />
       </div>
-
-      <ImageUploadDropzone
-        id={`${chamber.id}-photos`}
-        name={`chamber_${index}_photos`}
-        label="এই চেম্বারের ছবি (ঐচ্ছিক, একাধিক)"
-        hint="চেম্বার বা সাইনবোর্ডের একাধিক ছবি (সর্বোচ্চ ৪টি)"
-        multiple
-        maxFiles={4}
-      />
-    </div>
+      <label className="flex items-center gap-2 text-sm">
+        <Checkbox name="primary" defaultChecked={chamber?.isPrimary ?? index === 0} /> প্রাথমিক চেম্বার
+      </label>
+      {chamber?.slots.length ? <ul className="text-sm text-muted-foreground">
+        {chamber.slots.map((slot) => <li key={slot.id}>{WEEKDAY_LABEL_BN[slot.weekday]} · {slot.startTimeDhaka.slice(0, 5)}–{slot.endTimeDhaka.slice(0, 5)}</li>)}
+      </ul> : null}
+      <ImageUploadDropzone id={`${prefix}-photos`} name="photos" label="এই চেম্বারের ছবি (ঐচ্ছিক, একাধিক)"
+        hint="চেম্বার বা সাইনবোর্ডের একাধিক ছবি (সর্বোচ্চ ৪টি)" multiple maxFiles={4} />
+      <div className="flex flex-wrap gap-2">
+        <SubmitButton label="চেম্বার সংরক্ষণ করুন" pendingLabel="সংরক্ষণ হচ্ছে..." />
+        {chamber?.isActive && <SubmitButton name="chamberIntent" value="deactivate" variant="outline"
+          label="চেম্বার নিষ্ক্রিয় করুন" pendingLabel="সংরক্ষণ হচ্ছে..." />}
+      </div>
+    </form>
   )
 }

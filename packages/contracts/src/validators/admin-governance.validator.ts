@@ -104,6 +104,7 @@ export const AdminVerificationResultSchema = AdminVerificationInputSchema.pick({
 })
 
 export const AdminVerificationQueueQuerySchema = z.strictObject({
+  q: z.string().trim().max(120).optional(),
   entityType: AdminVerificationInputSchema.shape.entityType.optional(),
   verificationStatus: VerificationStatusSchema.optional(),
   upazila: ThakurgaonUpazilaSlugSchema.optional(),

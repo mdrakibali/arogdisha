@@ -218,6 +218,7 @@ export async function archiveAdminTestPrice(
   db: Database,
   actor: DirectoryActor,
   id: string,
+  reason?: string,
 ) {
   return db.transaction(async (tx) => {
     const [price] = await tx
@@ -258,6 +259,7 @@ export async function archiveAdminTestPrice(
       entityId: id,
       entityType: "test_price",
       action: "TEST_PRICE_ARCHIVED",
+      ...(reason ? { metadata: { reason } } : {}),
     })
     return { id, archived: true as const }
   })

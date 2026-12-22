@@ -1,3 +1,4 @@
+import { AdminArchiveInputSchema } from "@arogdisha/contracts"
 import {
   AdminFacilityMutationSchema,
   AdminAmbulanceMutationSchema,
@@ -110,7 +111,10 @@ const archiveFacilityRoute = createRoute({
   tags: ["Admin Facilities"],
   summary: "Soft-archive a healthcare facility",
   middleware: [requirePermission("directory:manage")] as const,
-  request: { params: uuidParamSchema },
+  request: {
+    params: uuidParamSchema,
+    body: { required: false, content: { "application/json": { schema: AdminArchiveInputSchema } } },
+  },
   responses: {
     200: createApiResponseSchema(
       z.object({ id: z.string(), archived: z.boolean() }),
@@ -214,7 +218,7 @@ adminFacilitiesRouter.openapi(
   archiveFacilityRoute,
   catchAsyncWithDb<typeof archiveFacilityRoute>(async (c) => {
     const { id } = c.req.valid("param")
-    const data = await archiveAdminFacility(c.get("db")!, id, c.get("user")!.id)
+    const data = await archiveAdminFacility(c.get("db")!, id, c.get("user")!.id, c.req.valid("json")?.reason)
     return sendResponse(c, {
       statusCode: 200,
       message: "প্রতিষ্ঠান আর্কাইভ হয়েছে।",

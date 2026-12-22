@@ -319,3 +319,7 @@ export const AdminContributionQueueItemSchema =
     proposedPayload: z.record(z.string(), z.unknown()).nullable(),
     baseVersion: z.number().int().positive().nullable(),
   })
+
+export const AdminContributionDetailSchema = AdminContributionQueueItemSchema.extend(
+  ContributionDetailSchema.pick({ moderationHistory: true, appliedAt: true, currentTargetVersion: true, conflict: true }).shape,
+).strict()

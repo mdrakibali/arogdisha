@@ -2,17 +2,20 @@
 
 import { Ban, CheckCircle2, Eye, PauseCircle } from "lucide-react"
 
-import { USER_STATUS_META } from "@/constants/contributors.constant"
-import type { ContributorUserCardProps } from "@/types/admin.type"
-import { Badge } from "@arogdisha/ui/components/ui/badge"
+import { AdminStatusBadge } from "@/components/shared/admin-status-badge"
+import { statusBadge } from "@/lib/admin-display"
+import type { AccountStatus, AdminUserSummary } from "@arogdisha/contracts"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
 export function ContributorUserCard({
   user,
   onViewDetails,
   onStatusAction,
-}: ContributorUserCardProps) {
-  const meta = USER_STATUS_META[user.accountStatus]
+}: {
+  user: AdminUserSummary
+  onViewDetails: (user: AdminUserSummary) => void
+  onStatusAction: (user: AdminUserSummary, status: AccountStatus) => void
+}) {
 
   return (
     <article className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-card p-5">
@@ -21,16 +24,16 @@ export function ContributorUserCard({
           <div>
             <h2 className="text-lg font-bold text-primary">{user.name}</h2>
             <p className="text-xs text-muted-foreground sm:text-sm">
-              {user.email} · {user.area}
+              {user.email}
             </p>
           </div>
-          <Badge className={meta.className}>{meta.label}</Badge>
+          <AdminStatusBadge {...statusBadge(user.status)} />
         </div>
 
         <p className="text-xs text-muted-foreground">
-          মোট অবদান: {user.contributionsCount}টি · ধরন:{" "}
+          মোট অবদান: {user.contributionsCount ?? "—"} · ধরন:{" "}
           <span className="font-semibold text-primary">
-            {user.accountType === "admin" ? "অ্যাডমিন" : "ব্যবহারকারী"}
+            {user.role}
           </span>
         </p>
       </div>
@@ -48,44 +51,45 @@ export function ContributorUserCard({
             <span>বিস্তারিত</span>
           </Button>
 
-          {user.accountStatus !== "active" ? (
+          {user.status !== "ACTIVE" ? (
             <Button
               type="button"
               variant="outline"
               size="sm"
               className="gap-1.5 text-action"
-              onClick={() => onStatusAction(user, "active")}
+              onClick={() => onStatusAction(user, "ACTIVE")}
             >
               <CheckCircle2 className="size-3.5" aria-hidden="true" />
               <span>পুনরায় সক্রিয় করুন</span>
             </Button>
           ) : null}
 
-          {user.accountStatus !== "suspended" ? (
+          {user.status !== "SUSPENDED" ? (
             <Button
               type="button"
               variant="outline"
               size="sm"
               className="gap-1.5 text-status-pending"
-              onClick={() => onStatusAction(user, "suspended")}
+              onClick={() => onStatusAction(user, "SUSPENDED")}
             >
               <PauseCircle className="size-3.5" aria-hidden="true" />
               <span>সাময়িক স্থগিত</span>
             </Button>
           ) : null}
 
-          {user.accountStatus !== "blocked" ? (
+          {(
             <Button
               type="button"
               variant="outline"
               size="sm"
               className="gap-1.5 text-destructive"
-              onClick={() => onStatusAction(user, "blocked")}
+              disabled
+              title="অ্যাকাউন্টের পৃথক ব্লক অবস্থা উপলব্ধ নয়"
             >
               <Ban className="size-3.5" aria-hidden="true" />
               <span>ব্লক করুন</span>
             </Button>
-          ) : null}
+          )}
         </div>
       </div>
     </article>

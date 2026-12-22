@@ -2,7 +2,10 @@
 
 import { Ban, CheckCircle2, PauseCircle } from "lucide-react"
 
-import type { UserDetailDrawerProps } from "@/types/admin.type"
+import type { AccountStatus, AdminUserSummary } from "@arogdisha/contracts"
+import { UserRoleForm } from "@/components/contributors/user-role-form"
+import { AdminStatusBadge } from "@/components/shared/admin-status-badge"
+import { statusBadge } from "@/lib/admin-display"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import {
@@ -16,12 +19,15 @@ import {
 
 export function UserDetailDrawer({
   user,
-  statusLabel,
-  statusClassName,
   open,
   onOpenChange,
   onStatusAction,
-}: UserDetailDrawerProps) {
+}: {
+  user: AdminUserSummary | null
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  onStatusAction: (user: AdminUserSummary, status: AccountStatus) => void
+}) {
   if (!user) return null
 
   return (
@@ -29,9 +35,9 @@ export function UserDetailDrawer({
       <DialogContent className="sm:max-w-lg">
         <DialogHeader className="border-b border-border pb-3">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge className={statusClassName}>{statusLabel}</Badge>
+            <AdminStatusBadge {...statusBadge(user.status)} />
             <Badge variant="secondary">
-              {user.accountType === "admin" ? "অ্যাডমিন" : "ব্যবহারকারী"}
+              {user.role}
             </Badge>
           </div>
           <DialogTitle className="text-xl font-bold text-primary">
@@ -44,27 +50,26 @@ export function UserDetailDrawer({
           <div className="rounded-lg border border-border bg-muted/40 p-3">
             <dt className="text-xs text-muted-foreground">এলাকা / উপজেলা</dt>
             <dd className="mt-0.5 text-sm font-semibold text-foreground">
-              {user.area}
+              —
             </dd>
           </div>
           <div className="rounded-lg border border-border bg-muted/40 p-3">
             <dt className="text-xs text-muted-foreground">মোট অবদান</dt>
             <dd className="mt-0.5 text-sm font-semibold text-foreground">
-              {user.contributionsCount}টি তথ্য / সংশোধন প্রস্তাব
+              {user.contributionsCount ?? "—"} তথ্য / সংশোধন প্রস্তাব
             </dd>
           </div>
           <div className="rounded-lg border border-border bg-muted/40 p-3 sm:col-span-2">
             <dt className="text-xs text-muted-foreground">অ্যাকাউন্টের ধরন</dt>
             <dd className="mt-0.5 text-sm font-semibold text-foreground">
-              {user.accountType === "admin"
-                ? "অ্যাডমিন (Admin)"
-                : "ব্যবহারকারী (User)"}
+              {user.role}
             </dd>
           </div>
         </dl>
 
+        <UserRoleForm key={`${user.id}-${user.role}`} user={user} />
         <DialogFooter className="border-t border-border pt-3 sm:flex-wrap sm:justify-end">
-          {user.accountStatus !== "active" ? (
+          {user.status !== "ACTIVE" ? (
             <Button
               type="button"
               variant="outline"
@@ -72,14 +77,14 @@ export function UserDetailDrawer({
               className="gap-1.5 text-action"
               onClick={() => {
                 onOpenChange(false)
-                onStatusAction(user, "active")
+                onStatusAction(user, "ACTIVE")
               }}
             >
               <CheckCircle2 className="size-3.5" aria-hidden="true" />
               <span>পুনরায় সক্রিয়</span>
             </Button>
           ) : null}
-          {user.accountStatus !== "suspended" ? (
+          {user.status !== "SUSPENDED" ? (
             <Button
               type="button"
               variant="outline"
@@ -87,28 +92,16 @@ export function UserDetailDrawer({
               className="gap-1.5 text-status-pending"
               onClick={() => {
                 onOpenChange(false)
-                onStatusAction(user, "suspended")
+                onStatusAction(user, "SUSPENDED")
               }}
             >
               <PauseCircle className="size-3.5" aria-hidden="true" />
               <span>সাময়িক স্থগিত</span>
             </Button>
           ) : null}
-          {user.accountStatus !== "blocked" ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="gap-1.5 text-destructive"
-              onClick={() => {
-                onOpenChange(false)
-                onStatusAction(user, "blocked")
-              }}
-            >
-              <Ban className="size-3.5" aria-hidden="true" />
-              <span>ব্লক করুন</span>
-            </Button>
-          ) : null}
+          <Button type="button" variant="outline" size="sm" disabled title="অ্যাকাউন্টের পৃথক ব্লক অবস্থা উপলব্ধ নয়">
+            <Ban className="size-3.5" aria-hidden="true" /> ব্লক করুন
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

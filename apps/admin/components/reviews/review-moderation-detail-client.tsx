@@ -4,11 +4,12 @@ import { useActionState, useState } from "react"
 import Link from "next/link"
 import { ArrowLeft, ExternalLink } from "lucide-react"
 
-import {
-  type AdminFormState,
-  submitReviewModerationAction,
-} from "@/actions/admin.action"
-import type { AdminReviewDetail } from "@/types/admin.type"
+import { moderateReview } from "@/actions/moderation.action"
+import type { AdminActionState } from "@/lib/admin-action"
+import { statusBadge } from "@/lib/admin-display"
+import { reviewTarget } from "@/lib/moderation-display"
+import type { AdminReviewQueueItemSchema } from "@arogdisha/contracts/validators/community"
+import type { z } from "zod"
 import { AdminStatusBadge } from "@/components/shared/admin-status-badge"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
@@ -20,7 +21,7 @@ import { Checkbox } from "@arogdisha/ui/components/ui/checkbox"
 import { Label } from "@arogdisha/ui/components/ui/label"
 
 type ReviewModerationDetailClientProps = {
-  readonly review: AdminReviewDetail
+  review: z.output<typeof AdminReviewQueueItemSchema>
 }
 
 const MODERATION_CHECKS = [
@@ -33,12 +34,14 @@ const MODERATION_CHECKS = [
 export function ReviewModerationDetailClient({
   review,
 }: ReviewModerationDetailClientProps) {
-  const initialState: AdminFormState = { status: "idle" }
+  const initialState: AdminActionState = { status: "idle" }
   const [state, formAction] = useActionState(
-    submitReviewModerationAction,
+    moderateReview.bind(null, review.id, review.updatedAt),
     initialState,
   )
   const [checkedIds, setCheckedIds] = useState<string[]>([])
+
+  const target = reviewTarget(review)
 
   function toggleCheck(id: string) {
     setCheckedIds((prev) =>
@@ -85,40 +88,37 @@ export function ReviewModerationDetailClient({
         <div className="space-y-5 rounded-xl border border-border bg-card p-6 lg:col-span-7">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="space-y-1">
-              <h2 className="text-xl font-bold text-primary">{review.title}</h2>
-              <p className="text-sm text-muted-foreground">{review.notice}</p>
+              <h2 className="text-xl font-bold text-primary">{review.authorName}</h2>
+              <p className="text-sm text-muted-foreground">{review.rejectionFeedback?.reason}</p>
             </div>
-            <AdminStatusBadge
-              status={review.status}
-              label={review.statusLabel}
-            />
+            <AdminStatusBadge {...statusBadge(review.status)} />
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-accent/50 px-4 py-3 text-sm">
             <div>
               <span className="text-muted-foreground">
-                সংশ্লিষ্ট {review.entityType}:{" "}
+                সংশ্লিষ্ট {target.title}:{" "}
               </span>
               <span className="font-bold text-primary">
-                {review.targetName}
+                {target.name}
               </span>
             </div>
-            <Link
-              href={review.targetWebUrl}
+            {target.url && <Link
+              href={target.url}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1 font-semibold text-action underline-offset-4 hover:underline"
             >
               <span>ওয়েবসাইটে প্রোফাইল দেখুন</span>
               <ExternalLink className="size-3.5" aria-hidden="true" />
-            </Link>
+            </Link>}
           </div>
 
           <div className="space-y-2 rounded-lg border border-border bg-muted/50 p-4">
             <p className="text-lg font-bold text-primary">
-              রেটিং: {review.ratingLabel}
+              রেটিং: {review.rating}
             </p>
-            <p className="text-base text-foreground">{review.rawComment}</p>
+            <p className="text-base text-foreground">{review.comment}</p>
           </div>
 
           <FormTextarea
@@ -127,17 +127,20 @@ export function ReviewModerationDetailClient({
             label="ব্যক্তিগত তথ্য বাদ দিয়ে প্রকাশিতব্য টেক্সট"
             required
             rows={3}
-            defaultValue={review.redactedText}
+            defaultValue={review.redactedComment ?? review.comment}
             placeholder="ব্যক্তিগত শনাক্তকারী তথ্য ছাড়া রিভিউ টেক্সট"
             error={state.errors?.redactedText}
           />
 
+          <label className="flex items-center gap-2 text-sm">
+            <Checkbox name="removeVisitContext" value="on" /> প্রকাশ থেকে ভিজিটের প্রসঙ্গ বাদ দিন
+          </label>
           <FormInput
             id="entity-chamber"
             name="entityAndChamber"
             label="নির্বাচিত প্রতিষ্ঠান / ডাক্তার ও চেম্বার"
             readOnly
-            defaultValue={review.entityAndChamber}
+            defaultValue={review.visitContext ?? target.name}
           />
         </div>
 
@@ -188,6 +191,7 @@ export function ReviewModerationDetailClient({
             <SubmitButton
               name="decision"
               value="approve"
+              disabled={review.status !== "PENDING" || checkedIds.length !== MODERATION_CHECKS.length}
               className="w-full"
               label="অনুমোদন ও প্রকাশ করুন"
               pendingLabel="প্রকাশ হচ্ছে..."
@@ -195,6 +199,7 @@ export function ReviewModerationDetailClient({
             <SubmitButton
               name="decision"
               value="changes"
+              disabled={review.status !== "PENDING"}
               variant="outline"
               className="w-full text-primary"
               label="সংশোধন চান"
@@ -203,6 +208,7 @@ export function ReviewModerationDetailClient({
             <SubmitButton
               name="decision"
               value="reject"
+              disabled={review.status !== "PENDING"}
               variant="destructive"
               className="w-full"
               label="বাতিল / ব্যক্তিগত রাখুন"

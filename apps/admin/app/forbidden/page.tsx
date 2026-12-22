@@ -1,6 +1,4 @@
-import Link from "next/link"
-
-import { Button } from "@arogdisha/ui/components/ui/button"
+import { SwitchAccountButton } from "@/components/auth/switch-account-button"
 
 export default function AdminForbiddenPage() {
   return (
@@ -13,9 +11,7 @@ export default function AdminForbiddenPage() {
         নেই।
       </p>
       <div className="flex justify-center gap-3 pt-2">
-        <Button variant="outline" render={<Link href="/login" />}>
-          অন্য অ্যাকাউন্টে প্রবেশ করুন
-        </Button>
+        <SwitchAccountButton />
       </div>
     </div>
   )

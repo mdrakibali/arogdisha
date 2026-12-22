@@ -261,3 +261,34 @@ describe("admin list filters", () => {
     )
   })
 })
+
+describe("Admin catalog search", () => {
+  const endpoint = "/api/v1/admin/specialties/search"
+
+  it("requires authentication and the directory-specific permission", async () => {
+    expect((await app.request(endpoint, {}, testEnv)).status).toBe(401)
+    mount("USER")
+    expect((await get(endpoint)).status).toBe(403)
+  })
+
+  it("validates paging before querying", async () => {
+    const { queries } = mount("ADMIN")
+    expect((await get(`${endpoint}?limit=101`)).status).toBe(400)
+    expect(queries).toHaveLength(0)
+  })
+
+  it("paginates active matching rows and counts the same filtered records", async () => {
+    const { queries } = mount("ADMIN", [[sampleId, "synthetic", "Test_20%", null, null]], [[3]])
+    const response = await get(`${endpoint}?page=2&limit=1&q=20%25_`)
+    expect(response.status).toBe(200)
+    expect(await response.json()).toMatchObject({
+      data: [{ id: sampleId, slug: "synthetic" }],
+      meta: { page: 2, limit: 1, total: 3, totalPages: 3, hasMore: true },
+    })
+    expect(queries).toHaveLength(2)
+    for (const query of queries) {
+      expect(query.query).toContain('"specialties"."archived_at" is null')
+      expect(query.params).toContain(String.raw`%20\%\_%`)
+    }
+  })
+})
