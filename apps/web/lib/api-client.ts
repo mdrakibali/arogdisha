@@ -49,7 +49,9 @@ function requestConfig(
         }
       }
 
-      const deadline = AbortSignal.timeout(8_000)
+      const deadline = AbortSignal.timeout(
+        process.env.NODE_ENV === "production" ? 8_000 : 20_000,
+      )
       const signal = init?.signal
         ? AbortSignal.any([deadline, init.signal])
         : deadline
