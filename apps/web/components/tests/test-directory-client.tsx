@@ -51,49 +51,54 @@ export function TestDirectoryResults({
 
       <section aria-labelledby="tests-catalogue-heading" className="py-10">
         <div className="container space-y-6">
-          <div className="space-y-1.5">
-            <h2
-              id="tests-catalogue-heading"
-              className="text-2xl font-bold leading-tight text-primary sm:text-3xl"
-            >
-              পরীক্ষাসমূহ
-            </h2>
-            <p className="text-base text-muted-foreground sm:text-lg">
-              পরীক্ষার ধরন অনুযায়ী তালিকা।
-            </p>
-          </div>
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div className="space-y-1.5">
+              <h2
+                id="tests-catalogue-heading"
+                className="text-2xl font-bold leading-tight text-primary sm:text-3xl"
+              >
+                পরীক্ষাসমূহ
+              </h2>
+              <p className="text-base text-muted-foreground sm:text-lg">
+                পরীক্ষার ধরন অনুযায়ী তালিকা।
+              </p>
+            </div>
 
-          <div className="flex flex-wrap gap-3">
-            <FormSelect
-              id="tests-category"
-              name="category"
-              label="পরীক্ষার ধরন"
-              value={filters.value("category")}
-              onValueChange={(category) => filters.apply({ category })}
-              options={[{ value: "", label: "সব পরীক্ষা" }, ...categoryOptions]}
-            />
-            <FormSelect
-              id="tests-sort"
-              name="sort"
-              label="সাজান"
-              value={filters.value("sort") || "name"}
-              onValueChange={(sort) => filters.apply({ sort })}
-              options={[
-                { value: "name", label: "নাম" },
-                { value: "category", label: "ধরন" },
-              ]}
-            />
-            <FormSelect
-              id="tests-order"
-              name="order"
-              label="ক্রম"
-              value={filters.value("order") || "asc"}
-              onValueChange={(order) => filters.apply({ order })}
-              options={[
-                { value: "asc", label: "ঊর্ধ্বক্রম" },
-                { value: "desc", label: "নিম্নক্রম" },
-              ]}
-            />
+            <div className="grid gap-3 rounded-xl border border-border bg-muted/40 p-3 sm:grid-cols-3 lg:min-w-[520px]">
+              <FormSelect
+                id="tests-category"
+                name="category"
+                label="পরীক্ষার ধরন"
+                value={filters.value("category")}
+                onValueChange={(category) => filters.apply({ category })}
+                options={[
+                  { value: "", label: "সব পরীক্ষা" },
+                  ...categoryOptions,
+                ]}
+              />
+              <FormSelect
+                id="tests-sort"
+                name="sort"
+                label="সাজান"
+                value={filters.value("sort") || "name"}
+                onValueChange={(sort) => filters.apply({ sort })}
+                options={[
+                  { value: "name", label: "নাম" },
+                  { value: "category", label: "ধরন" },
+                ]}
+              />
+              <FormSelect
+                id="tests-order"
+                name="order"
+                label="ক্রম"
+                value={filters.value("order") || "asc"}
+                onValueChange={(order) => filters.apply({ order })}
+                options={[
+                  { value: "asc", label: "ঊর্ধ্বক্রম" },
+                  { value: "desc", label: "নিম্নক্রম" },
+                ]}
+              />
+            </div>
           </div>
           {categories.length > 0 ? (
             <div className="space-y-6">

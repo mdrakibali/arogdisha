@@ -38,11 +38,11 @@ export function TestCategoryCard({
         {category.title}
       </h3>
 
-      <ul>
+      <ul className="divide-y divide-border border-t border-border">
         {category.tests.map((test) => (
           <li
             key={test.id}
-            className="flex flex-col gap-3 border-t border-border py-3 sm:flex-row sm:items-center sm:justify-between sm:px-2.5"
+            className="flex flex-col gap-3 py-3 transition-colors hover:bg-muted/40 sm:flex-row sm:items-center sm:justify-between sm:px-2.5"
           >
             <span className="text-lg font-medium leading-snug text-foreground sm:text-xl">
               {test.name}
