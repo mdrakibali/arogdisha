@@ -1,104 +1,135 @@
 "use client"
 
-import { useState } from "react"
-import Link from "next/link"
-
-import type { AccountReviewItem } from "@/types/account.type"
+import { ConfirmActionDialog } from "@arogdisha/ui/components/common/confirm-action-dialog"
 import { Button } from "@arogdisha/ui/components/ui/button"
-import { Tabs, TabsList, TabsTrigger } from "@arogdisha/ui/components/ui/tabs"
 
-type AccountReviewsClientProps = {
-  readonly items: readonly AccountReviewItem[]
+import { useActionState, useRef } from "react"
+import type { MyReviewItem } from "@arogdisha/contracts"
+
+import { deleteReviewAction, updateReviewAction } from "@/actions/review.action"
+import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
+import { FormInput } from "@arogdisha/ui/components/common/form-input"
+import { FormTextarea } from "@arogdisha/ui/components/common/form-textarea"
+import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
+import { createInitialFormState } from "@arogdisha/ui/lib/form-data"
+
+const reviewStatus = {
+  PENDING: "পর্যালোচনাধীন",
+  APPROVED: "অনুমোদিত",
+  REJECTED: "প্রত্যাখ্যাত",
+} satisfies Record<MyReviewItem["status"], string>
+
+const targetLabel = {
+  doctor: "ডাক্তার",
+  clinic_diagnostic: "ক্লিনিক",
+  blood_bank: "ব্লাড ব্যাংক",
 }
 
-const REVIEW_TABS = [
-  { id: "all", label: "সব" },
-  { id: "pending", label: "পর্যালোচনাধীন" },
-  { id: "completed", label: "সম্পন্ন" },
-] as const
-
-export function AccountReviewsClient({ items }: AccountReviewsClientProps) {
-  const [activeTab, setActiveTab] = useState<"all" | "pending" | "completed">(
-    "all",
+function AccountReview({ item }: { item: MyReviewItem }) {
+  const withdrawForm = useRef<HTMLFormElement>(null)
+  const [edit, update, editing] = useActionState(
+    updateReviewAction,
+    createInitialFormState(),
   )
-
-  const filtered =
-    activeTab === "all"
-      ? items
-      : items.filter((item) => item.status === activeTab)
-
+  const [remove, withdraw, removing] = useActionState(
+    deleteReviewAction,
+    createInitialFormState(),
+  )
+  const date = new Intl.DateTimeFormat("bn-BD", {
+    dateStyle: "medium",
+    timeZone: "Asia/Dhaka",
+  })
   return (
-    <div className="space-y-4">
-      <div className="space-y-1">
-        <h2 className="text-2xl font-bold text-primary">আমার মতামত</h2>
-        <p className="text-base text-muted-foreground">
-          জমা দেওয়া সেবার অভিজ্ঞতার অবস্থা দেখুন।
-        </p>
+    <article className="space-y-3 rounded-xl border border-border bg-card p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-semibold text-primary">
+          {targetLabel[item.targetType]} · {reviewStatus[item.status]}
+        </h2>
+        <time dateTime={item.updatedAt}>
+          {date.format(new Date(item.updatedAt))}
+        </time>
       </div>
-
-      <Tabs
-        value={activeTab}
-        onValueChange={(value) => {
-          if (value === "all" || value === "pending" || value === "published") {
-            setActiveTab(value)
-          }
-        }}
-      >
-        <TabsList aria-label="রিভিউ অবস্থা ফিল্টার" className="min-h-11">
-          {REVIEW_TABS.map((tab) => (
-            <TabsTrigger key={tab.id} value={tab.id} className="min-h-9 px-4">
-              {tab.label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
-
-      {filtered.length > 0 ? (
-        <div className="space-y-4">
-          {filtered.map((item) => (
-            <article
-              key={item.id}
-              className="space-y-2 rounded-xl border border-border bg-card p-5"
+      <p>{new Intl.NumberFormat("bn-BD").format(item.rating)} / ৫</p>
+      <p>{item.comment}</p>
+      {item.rejectionFeedback ? (
+        <p className="text-muted-foreground">{item.rejectionFeedback.reason}</p>
+      ) : null}
+      <details>
+        <summary className="cursor-pointer text-action">রিভিউ সম্পাদনা</summary>
+        <form action={update} className="mt-3 space-y-3">
+          <input name="id" type="hidden" value={item.id} />
+          <FormInput
+            label="রেটিং (১ থেকে ৫)"
+            name="rating"
+            type="number"
+            min={1}
+            max={5}
+            required
+            defaultValue={edit.inputs?.rating ?? item.rating}
+            error={edit.errors?.rating}
+          />
+          <FormInput
+            label="সেবার অভিজ্ঞতা"
+            name="visitContext"
+            maxLength={160}
+            defaultValue={edit.inputs?.visitContext ?? item.visitContext ?? ""}
+            error={edit.errors?.visitContext}
+          />
+          <FormTextarea
+            label="মন্তব্য"
+            name="comment"
+            minLength={10}
+            maxLength={1000}
+            required
+            defaultValue={edit.inputs?.comment ?? item.comment}
+            error={edit.errors?.comment}
+          />
+          <FormAlert state={edit} />
+          <SubmitButton
+            label="পরিবর্তন জমা দিন"
+            pendingLabel="জমা হচ্ছে…"
+            pending={editing || removing}
+          />
+        </form>
+      </details>
+      <form action={withdraw} ref={withdrawForm} className="space-y-3">
+        <input name="id" type="hidden" value={item.id} />
+        <FormAlert state={remove} />
+        <ConfirmActionDialog
+          trigger={
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={removing || editing}
             >
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-lg font-semibold text-primary">
-                  {item.targetName}
-                </h3>
-                <span className="text-sm text-muted-foreground">
-                  {item.dateLabel}
-                </span>
-              </div>
-              <p className="text-base text-foreground">{item.comment}</p>
-            </article>
-          ))}
-        </div>
-      ) : (
-        <div className="space-y-3 rounded-xl border border-border bg-card p-6">
-          <h3 className="text-xl font-semibold text-primary">
-            এখনো কোনো তথ্য জমা দেননি
-          </h3>
-          <p className="text-base text-muted-foreground">
-            জমা দেওয়ার পর এই তালিকায় তার অবস্থা দেখা যাবে।
-          </p>
-          <Button
-            variant="outline"
-            size="lg"
-            className="text-primary"
-            render={<Link href="/doctors" />}
-          >
-            ডাক্তার খুঁজুন
-          </Button>
-        </div>
-      )}
+              রিভিউ সরান
+            </Button>
+          }
+          title="রিভিউ সরান"
+          description="এই রিভিউটি সরিয়ে ফেলতে চান?"
+          confirmLabel="নিশ্চিত করুন"
+          variant="destructive"
+          onConfirm={() => withdrawForm.current?.requestSubmit()}
+        />
+      </form>
+    </article>
+  )
+}
 
-      <p className="text-sm text-muted-foreground">
-        পর্যালোচনাধীন · অতিরিক্ত তথ্য প্রয়োজন · সম্পন্ন
-      </p>
-      <p className="text-sm font-medium text-action">
-        <Link href="/account/contributions" className="hover:underline">
-          রেকর্ড: জমা দেওয়া তথ্যের অবস্থা দেখুন
-        </Link>
-      </p>
+export function AccountReviewsClient({
+  items,
+}: {
+  items: readonly MyReviewItem[]
+}) {
+  return items.length ? (
+    <div className="space-y-4">
+      {items.map((item) => (
+        <AccountReview key={item.id} item={item} />
+      ))}
     </div>
+  ) : (
+    <p className="rounded-xl border border-border bg-card p-5">
+      এই পৃষ্ঠায় কোনো রিভিউ নেই।
+    </p>
   )
 }

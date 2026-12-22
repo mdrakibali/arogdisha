@@ -2,7 +2,9 @@
 
 This file is the authoritative central instruction entry point for all AI coding agents operating in the **Arogdisha** repository.
 
-> **Authority & Precedence:** `.agents/rules/` (`00` through `17`) are the single source of truth for engineering, monorepo boundaries, TypeScript, component, security, testing, accessibility, and healthcare data rules. If a skill conflicts with `.agents/rules/`, **`.agents/rules/` win**. See [.agents/README.md](./.agents/README.md) for Antigravity, Codex, and Claude Code discovery compatibility (root [CLAUDE.md](./CLAUDE.md) points here without duplicating rules).
+> **Host note:** Claude Code auto-loads only this file (via `CLAUDE.md`). `.agents/rules/`, `.agents/skills/`, and `.agents/agents/` are **not** auto-discovered there; read the relevant rule files explicitly before acting (see [.agents/README.md](./.agents/README.md)).
+>
+> **Authority & Precedence:** `.agents/rules/` (`00` through `19`) are the single source of truth for engineering, monorepo boundaries, TypeScript, component, security, testing, accessibility, and healthcare data rules. If a skill conflicts with `.agents/rules/`, **`.agents/rules/` win**. See [.agents/README.md](./.agents/README.md) for Antigravity, Codex, and Claude Code discovery compatibility (root [CLAUDE.md](./CLAUDE.md) points here without duplicating rules).
 
 ---
 
@@ -18,7 +20,7 @@ Before starting any task, agents **must** read the relevant sections of:
 6. [SECURITY.md](./SECURITY.md)
 7. Relevant phase-specific documentation under [docs/](./docs/README.md)
 8. Backend architecture & audit documentation under [docs/backend/](./docs/backend/ARCHITECTURE.md) (`ARCHITECTURE.md`, `REFERENCE_REPOSITORY_AUDIT.md`, `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_PROGRESS.md`)
-9. Applicable rules under `.agents/rules/` (`00-overview.md` through `17-monorepo-boundaries.md`)
+9. Applicable rules under `.agents/rules/` (`00-overview.md` through `19-database-migrations.md`)
 
 ---
 
@@ -52,16 +54,18 @@ When the user **explicitly requests `Fast Implementation Mode`** for a task, the
 - **Components, Imports & Quality:** [09-components.md](./.agents/rules/09-components.md), [10-imports-exports.md](./.agents/rules/10-imports-exports.md), [11-error-formatting-env.md](./.agents/rules/11-error-formatting-env.md)
 - **Git, Domain & Assurance:** [12-git-workflow.md](./.agents/rules/12-git-workflow.md), [13-healthcare-data-moderation.md](./.agents/rules/13-healthcare-data-moderation.md), [14-testing-qa.md](./.agents/rules/14-testing-qa.md)
 - **Orchestration & Accessibility:** [15-agent-orchestration.md](./.agents/rules/15-agent-orchestration.md), [16-accessibility-responsive.md](./.agents/rules/16-accessibility-responsive.md)
+- **Backend & Data:** [18-backend-architecture.md](./.agents/rules/18-backend-architecture.md), [19-database-migrations.md](./.agents/rules/19-database-migrations.md)
 
 ### Agent Selection (`.agents/agents/`)
 
 | Agent | Role & Write Scope | When to Invoke |
 | --- | --- | --- |
 | `architect` | Read-only | Workspace ownership, dependency direction, contracts, runtime compatibility, route ownership, ADRs |
+| `backend-engineer` | Scoped writes: `apps/api`, `packages/contracts`, `packages/api-client` (never frontends) | Hono routes/services, Drizzle schema & migrations, auth/RBAC rules, contracts, backend tests |
 | `ui-ux` | Scoped UI writes | App-owned UI vs. shared web primitives, Figma, tokens, Bengali `Baloo Da 2`, WCAG 2.2 AA |
 | `debugger` | Diagnostic / minimal fix | Workspace-scoped build, runtime, TypeScript, lint, or test failures + regression tests |
-| `reviewer` | Read-only (evidence-based) | Cross-workspace imports, server-only leakage, duplicate contracts, strict types, duplication, and tests |
-| `verifier` | Read-only (command checks) | Affected-workspace and repository-wide format, lint, typecheck, tests, builds, a11y, and links |
+| `reviewer` | Read-only (evidence-based) | Cross-workspace imports, server-only leakage, duplicate contracts, API-contract drift, strict types, duplication, and tests |
+| `verifier` | Read-only (command checks) | Affected-workspace and repository-wide format, lint, typecheck, tests, builds, a11y, links, and doc-sync |
 | `security-reviewer` | Read-only (evidence-based) | Google Auth, RBAC, IDOR, ownership, XSS/CSRF/injection, PII/NID/medical exclusion, secret isolation |
 | `healthcare-data-verifier` | Read-only (evidence-based) | `BR-030`–`BR-037` (no blood sales, multi-chamber independence, approved-only ratings, no maps/ETA, no fabrication) |
 
@@ -77,9 +81,12 @@ When the user **explicitly requests `Fast Implementation Mode`** for a task, the
 | Audit Core Web Vitals & asset performance | [web-perf](./.agents/skills/web-perf/SKILL.md) |
 | Define or validate shared TypeScript/Zod API contracts | [api-contracts](./.agents/skills/api-contracts/SKILL.md) |
 | Verify healthcare data provenance & multi-chamber/blood-bank rules | [healthcare-data-verification](./.agents/skills/healthcare-data-verification/SKILL.md) |
-| Implement/review contributions, staged edits, reviews & complaints | [content-moderation](./.agents/skills/content-moderation/SKILL.md) |
+| Implement/review contributions, staged edits & reviews (the Complaints module is removed from current scope: no route, table, or contract; do not re-introduce without an owner decision) | [content-moderation](./.agents/skills/content-moderation/SKILL.md) |
 | Audit WCAG 2.2 AA & Bengali `Baloo Da 2` accessibility | [accessibility-audit](./.agents/skills/accessibility-audit/SKILL.md) |
 | Audit Google Auth, RBAC, ownership & secret hygiene | [security-audit](./.agents/skills/security-audit/SKILL.md) |
+| Add/change Hono API modules, routes, services, api-client methods | [backend-api-development](./.agents/skills/backend-api-development/SKILL.md) |
+| Change Drizzle schema, generate/verify migrations, seeds | [database-migrations](./.agents/skills/database-migrations/SKILL.md) |
+| Assess API-integration and Cloudflare deployment readiness | [release-readiness](./.agents/skills/release-readiness/SKILL.md) |
 | Draft Conventional Commits (respecting Section 8) | [git-commit](./.agents/skills/git-commit/SKILL.md) |
 | Terse prose or terse review comments on explicit request | [caveman](./.agents/skills/caveman/SKILL.md), [caveman-review](./.agents/skills/caveman-review/SKILL.md) |
 
@@ -88,14 +95,14 @@ When the user **explicitly requests `Fast Implementation Mode`** for a task, the
 ## 4. Permission Boundaries & Escalation Criteria
 
 - **Autonomous within task scope:** Reading files, creating/editing files within the authorized phase, running read-only subagents in parallel, running local checks, creating a task branch from `develop`, committing task files, pushing the branch, and opening a PR targeting `develop`.
-- **Must escalate and stop:** Unmerged prerequisite gates, ambiguous product/legal requirements, requests touching `main` or production deployment, unapproved dependencies or future-phase scaffolding, destructive Git commands, missing credentials/authentication, or failing checks that cannot be resolved within task scope.
+- **Must escalate and stop:** Unmerged prerequisite gates, ambiguous product/legal requirements, requests touching `main` or production deployment, unapproved dependencies or unapproved scaffolding, destructive Git commands, missing credentials/authentication, or failing checks that cannot be resolved within task scope.
 
 ---
 
 ## 5. Development Discipline
 
 - **Follow the approved phase:** Work strictly within the active approved phase in `DEVELOPMENT_PROGRESS.md` and `PROJECT_ROADMAP.md`.
-- **No premature implementation:** Do not implement future phases (e.g., do not scaffold apps, install dependencies, or build backend schemas before their designated phase).
+- **No premature implementation:** Do not implement unapproved phases (e.g., do not start frontend-to-API integration, remove the Web/Admin mock layer, scaffold `apps/mobile`, or add dependencies/schemas/features outside the owner-approved task; see `DEVELOPMENT_PROGRESS.md` and `docs/backend/DEVELOPMENT_PROGRESS.md`).
 - **No unapproved dependencies:** Do not add packages, frameworks, or external services without explicit approval and compatibility validation.
 - **No unnecessary abstractions:** Keep solutions simple, clear, and proportional to validated requirements.
 - **No duplication:** Do not create duplicate modules, types, or duplicate documentation.
@@ -107,11 +114,14 @@ When the user **explicitly requests `Fast Implementation Mode`** for a task, the
 
 ## 6. Engineering Standards
 
-*(Applies when application engineering begins in Phase 04+; detailed in `.agents/rules/`)*
+*(Applies to all application code in `apps/web`, `apps/admin`, `apps/api`, and `packages/*`; detailed in `.agents/rules/`)*
 
 - Write clean, maintainable, modular code.
 - Target a maximum of approximately **250 lines per authored source file** when practical; document justified exceptions.
+- Give each source file a meaningful responsibility. Keep related logic together and split large files by behavior or use case. Avoid forwarding modules and artificial splits made only to meet the line target.
+- Define shared schemas and their derived types in the owning package. Import them directly from its canonical public exports and use the same names across workspaces. Use re-exports for intentional public entry points and compatibility where needed. Avoid pass-through files, redundant aliases, and duplicate type definitions. Check all consumers before removing an internal module.
 - Separate UI components, domain types, constants, validation schemas, and business logic cleanly.
+- Keep sample, test, demo, mock, and placeholder markers out of production tables, domain models, and API contracts. Keep fixtures and factories in development or test code and restrict fixture seeds to isolated local databases. Preserve real publication, verification, provenance, moderation, and audit fields.
 - Centralize design tokens; avoid hard-coded styles and embedded business/healthcare data inside UI components.
 - Optimize rendering and avoid unnecessary re-renders.
 - Maintain strict boundaries between frontend and backend; keep frontend apps decoupled from database implementation details.

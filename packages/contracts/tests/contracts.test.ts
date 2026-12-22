@@ -218,6 +218,7 @@ describe("shared API contracts", () => {
         facilityName: "নমুনা ডায়াগনস্টিক",
         upazila: "Thakurgaon Sadar",
         priceBdt: "400.00",
+        currency: "BDT",
         verificationStatus: "VERIFIED",
         lastVerifiedAt: "2026-12-18T05:00:00.000Z",
       }).success,
@@ -290,6 +291,7 @@ describe("shared API contracts", () => {
         counterLocation: "বহির্বিভাগ কাউন্টার",
         sourceName: null,
         lastVerifiedAt: null,
+        isStale: true,
       }).success,
     ).toBe(true)
 

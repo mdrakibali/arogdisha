@@ -1,5 +1,8 @@
-import { AdminAuditEventItemSchema } from "@arogdisha/contracts"
-import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi"
+import {
+  AdminAuditEventItemSchema,
+  AdminAuditEventsQuerySchema,
+} from "@arogdisha/contracts"
+import { OpenAPIHono, createRoute } from "@hono/zod-openapi"
 
 import { sessionSecurity } from "../../../lib/auth/auth.config"
 import { requirePermission } from "../../../middleware/authorization"
@@ -11,15 +14,6 @@ import {
 } from "../../../utils/apiResponse"
 import * as auditController from "./admin-audit.controller"
 
-const AuditEventsQuerySchema = z.object({
-  actorUserId: z.string().trim().max(128).optional(),
-  action: z.string().trim().max(128).optional(),
-  entityType: z.string().trim().max(128).optional(),
-  entityId: z.string().trim().max(128).optional(),
-  page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(100).default(20),
-})
-
 export const listAuditEventsRoute = createRoute({
   method: "get",
   path: "/",
@@ -28,7 +22,7 @@ export const listAuditEventsRoute = createRoute({
   tags: ["Admin Audit"],
   summary: "List append-only administrative audit events",
   middleware: [requirePermission("audit:read")] as const,
-  request: { query: AuditEventsQuerySchema },
+  request: { query: AdminAuditEventsQuerySchema },
   responses: {
     200: createPaginatedApiResponseSchema(
       AdminAuditEventItemSchema,

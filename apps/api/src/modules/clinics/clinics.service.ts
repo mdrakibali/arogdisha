@@ -11,12 +11,15 @@ import {
 } from "../../db/schema"
 import { ApiError } from "../../utils/apiError"
 import {
+  publicChamberFee,
+  publicTestPrice,
+} from "../../utils/public-verified-amount"
+import {
   getPublishedFacilityBySlugOrId,
   isRecordStale,
   listFacilityServices,
 } from "../facilities/facilities.service"
 
-import { publicTestPrice } from "../tests/public-test-price"
 export async function getClinicBySlug(db: Database, slug: string) {
   const facility = await getPublishedFacilityBySlugOrId(
     db,
@@ -52,12 +55,14 @@ export async function assertPublishedClinicExists(
 export async function listClinicChambers(db: Database, clinicId: string) {
   await assertPublishedClinicExists(db, clinicId)
 
-  return db
+  const rows = await db
     .select({
       chamberId: doctorChambers.id,
       chamberName: doctorChambers.chamberName,
       serialPhone: doctorChambers.serialPhone,
-      visitFeeBdt: doctorChambers.visitFeeBdt,
+      visitFeeBdt: publicChamberFee,
+      sourceName: informationSources.name,
+      lastVerifiedAt: doctorChambers.lastVerifiedAt,
       doctorId: doctors.id,
       doctorSlug: doctors.slug,
       doctorName: doctors.fullName,
@@ -65,6 +70,10 @@ export async function listClinicChambers(db: Database, clinicId: string) {
     })
     .from(doctorChambers)
     .innerJoin(doctors, eq(doctorChambers.doctorId, doctors.id))
+    .leftJoin(
+      informationSources,
+      eq(doctorChambers.sourceId, informationSources.id),
+    )
     .where(
       and(
         eq(doctorChambers.facilityId, clinicId),
@@ -74,6 +83,12 @@ export async function listClinicChambers(db: Database, clinicId: string) {
       ),
     )
     .orderBy(asc(doctors.fullName))
+
+  return rows.map(({ lastVerifiedAt, ...row }) => ({
+    ...row,
+    lastVerifiedAt: lastVerifiedAt?.toISOString() ?? null,
+    isStale: isRecordStale(lastVerifiedAt),
+  }))
 }
 
 export async function listClinicTestPrices(db: Database, clinicId: string) {
@@ -94,7 +109,14 @@ export async function listClinicTestPrices(db: Database, clinicId: string) {
       sourceName: informationSources.name,
     })
     .from(testPrices)
-    .innerJoin(medicalTests, eq(testPrices.testId, medicalTests.id))
+    .innerJoin(
+      medicalTests,
+      and(
+        eq(testPrices.testId, medicalTests.id),
+        isNull(medicalTests.archivedAt),
+        isNull(testPrices.archivedAt),
+      ),
+    )
     .leftJoin(
       informationSources,
       eq(testPrices.sourceId, informationSources.id),

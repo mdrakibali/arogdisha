@@ -28,6 +28,7 @@ export function toContributionDetail(
   row: typeof contributions.$inferSelect,
   revision: typeof stagedRevisions.$inferSelect | null,
   currentTargetVersion: number | null,
+  moderationHistory: ContributionDetail["moderationHistory"] = [],
 ): ContributionDetail {
   return {
     ...toContributionSummary(row),
@@ -43,5 +44,6 @@ export function toContributionDetail(
       revision.baseVersion !== currentTargetVersion,
     ),
     currentTargetVersion,
+    moderationHistory,
   }
 }

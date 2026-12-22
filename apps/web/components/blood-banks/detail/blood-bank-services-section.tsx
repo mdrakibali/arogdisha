@@ -1,6 +1,10 @@
 import Link from "next/link"
 
-import type { BloodBankServiceFeeItem } from "@/types/blood-bank.type"
+import type {
+  BloodBankServiceFeeItem,
+  FacilityServiceItem,
+} from "@arogdisha/contracts"
+import { feeLabel, freshnessLabel } from "@/lib/public-display"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import {
   Table,
@@ -12,13 +16,15 @@ import {
 } from "@arogdisha/ui/components/ui/table"
 
 type BloodBankServicesSectionProps = {
-  readonly services: readonly BloodBankServiceFeeItem[]
-  readonly termsAndConditions: readonly string[]
+  slug: string
+  fees: BloodBankServiceFeeItem[]
+  services: FacilityServiceItem[]
 }
 
 export function BloodBankServicesSection({
   services,
-  termsAndConditions,
+  slug,
+  fees,
 }: BloodBankServicesSectionProps) {
   return (
     <>
@@ -40,13 +46,14 @@ export function BloodBankServicesSection({
           </div>
 
           <ul className="space-y-2 rounded-xl border border-border bg-card p-5 text-base text-foreground sm:text-lg">
-            {termsAndConditions.map((term) => (
-              <li key={term} className="flex items-start gap-2.5">
+            {!services.length ? <li>প্রকাশিত সেবা পাওয়া যায়নি।</li> : null}
+            {services.map((term) => (
+              <li key={term.id} className="flex items-start gap-2.5">
                 <span
                   aria-hidden="true"
                   className="mt-2 size-2 shrink-0 rounded-full bg-action"
                 />
-                <span>{term}</span>
+                <span>{term.label}</span>
               </li>
             ))}
           </ul>
@@ -86,17 +93,30 @@ export function BloodBankServicesSection({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {services.length > 0 ? (
-                  services.map((service) => (
+                {fees.length > 0 ? (
+                  fees.map((service) => (
                     <TableRow key={service.id} className="border-border">
                       <TableCell className="px-3 py-3.5 text-base font-medium text-foreground sm:text-lg">
-                        {service.serviceName}
+                        <Link
+                          className="text-action underline"
+                          href={`/corrections?type=blood_bank_service&slug=${encodeURIComponent(slug)}&item=${encodeURIComponent(service.id)}`}
+                        >
+                          {service.serviceName}
+                        </Link>
                       </TableCell>
                       <TableCell className="px-3 py-3.5 text-base font-semibold text-primary sm:text-lg">
-                        {service.publishedFee}
+                        {feeLabel(service.serviceFeeBdt)}
                       </TableCell>
                       <TableCell className="px-3 py-3.5 text-sm text-muted-foreground sm:text-base">
-                        {service.sourceAndVerification}
+                        {[
+                          service.sourceName,
+                          freshnessLabel(
+                            service.lastVerifiedAt,
+                            service.isStale,
+                          ),
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
                       </TableCell>
                     </TableRow>
                   ))

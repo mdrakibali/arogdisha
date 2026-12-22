@@ -2,11 +2,12 @@
 
 import Link from "next/link"
 import { cn } from "cn"
+import { Button } from "@arogdisha/ui/components/ui/button"
 
-import type { MedicalTestItem } from "@/types/test.type"
+import type { MedicalTestCatalogItem } from "@arogdisha/contracts"
 
 type TestPriceIntroProps = {
-  readonly test: MedicalTestItem
+  readonly test: MedicalTestCatalogItem
   readonly selectedAreaLabel: string
   readonly areaFilterActive: boolean
   readonly publishedOnly: boolean
@@ -27,7 +28,7 @@ export function TestPriceIntro({
   const allInstitutionsActive = !areaFilterActive && !publishedOnly
 
   const baseChipClass =
-    "min-h-9 w-full cursor-pointer rounded-md border px-3 py-1.5 text-center text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring sm:w-[210px]"
+    "min-h-11 w-full cursor-pointer rounded-md border px-3 py-1.5 text-center text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring sm:w-[210px]"
 
   return (
     <section aria-labelledby="test-price-heading" className="bg-muted py-9">
@@ -44,17 +45,17 @@ export function TestPriceIntro({
             পরীক্ষার মূল্য
           </Link>
           <span aria-hidden="true">/</span>
-          <span className="text-foreground">{test.shortName}</span>
+          <span className="text-foreground">{test.shortName ?? test.name}</span>
         </nav>
 
         <h1
           id="test-price-heading"
           className="text-3xl font-bold leading-tight text-primary sm:text-4xl"
         >
-          {test.shortName} পরীক্ষার মূল্য তুলনা
+          {test.shortName ?? test.name} পরীক্ষার মূল্য তুলনা
         </h1>
         <p className="text-base text-muted-foreground sm:text-lg">
-          {test.fullName} — একই ধরনের পরীক্ষার প্রকাশিত ফি তুলনা করুন।
+          {test.name} — একই ধরনের পরীক্ষার প্রকাশিত ফি তুলনা করুন।
         </p>
 
         <div
@@ -62,7 +63,8 @@ export function TestPriceIntro({
           aria-label="মূল্য তুলনার ফিল্টার"
           className="flex flex-wrap items-center gap-3 pt-1"
         >
-          <button
+          <Button
+            variant="ghost"
             type="button"
             aria-pressed={areaFilterActive}
             onClick={onToggleAreaFilter}
@@ -74,9 +76,10 @@ export function TestPriceIntro({
             )}
           >
             {selectedAreaLabel}
-          </button>
+          </Button>
 
-          <button
+          <Button
+            variant="ghost"
             type="button"
             aria-pressed={publishedOnly}
             onClick={onTogglePublishedOnly}
@@ -88,9 +91,10 @@ export function TestPriceIntro({
             )}
           >
             প্রকাশিত মূল্য
-          </button>
+          </Button>
 
-          <button
+          <Button
+            variant="ghost"
             type="button"
             aria-pressed={allInstitutionsActive}
             onClick={onResetFilters}
@@ -100,7 +104,7 @@ export function TestPriceIntro({
             )}
           >
             সকল প্রতিষ্ঠান
-          </button>
+          </Button>
         </div>
       </div>
     </section>

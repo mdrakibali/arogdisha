@@ -1,16 +1,32 @@
-# Local Cloudflare Worker environment variables for @arogdisha/api
-# Copy to .dev.vars for local development. Never commit .dev.vars or real secrets.
-
 APP_ENV="development"
-CORS_ALLOWED_ORIGINS="http://127.0.0.1:3000,http://localhost:3000,http://127.0.0.1:3001,http://localhost:3001"
 
-# Isolated local or Neon dev-branch connection string (never use production credentials here)
+CORS_ALLOWED_ORIGINS="http://127.0.0.1:3000,http://127.0.0.1:3001"
+
 DATABASE_URL="postgres://postgres:postgres@127.0.0.1:5432/arogdisha_dev"
+# Neon dev branch (development branch only, never production).
+# `wrangler dev` reaches Neon through its local Hyperdrive proxy, which hides
+# the hostname, so the API's pinned `search_path` startup option reaches Neon.
+# Neon's pooler (`-pooler` host) rejects startup options (08P01). For the
+# CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE value use the DIRECT
+# host (no `-pooler`). Keep sslmode=require and channel_binding=require: both
+# work from the Worker. wrangler reads that variable from the process
+# environment, not from this file: export it before `npm run dev -w @arogdisha/api`.
 
-# Better Auth & Google OAuth (Phase 05 — use real Google Cloud OAuth credentials locally)
 BETTER_AUTH_SECRET="replace-with-32-plus-char-random-secret"
+# Use ONE hostname for Web, API and this URL (127.0.0.1 here). The OAuth state
+# cookie is host-only: a localhost/127.0.0.1 mix fails with state_mismatch.
+# Register http://127.0.0.1:8787/api/auth/callback/google in Google Cloud.
 BETTER_AUTH_URL="http://127.0.0.1:8787"
+
 GOOGLE_CLIENT_ID="replace-with-google-client-id.apps.googleusercontent.com"
 GOOGLE_CLIENT_SECRET="replace-with-google-client-secret"
+
 WEB_APP_URL="http://127.0.0.1:3000"
 ADMIN_APP_URL="http://127.0.0.1:3001"
+
+# Set together to enable browser community challenges.
+# TURNSTILE_SECRET_KEY=""
+# TURNSTILE_HOSTNAMES="127.0.0.1"
+
+# Enable only after this verified HTTPS link is associated with the native app.
+# MOBILE_AUTH_APP_LINK="https://example.test/mobile/callback"

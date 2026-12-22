@@ -1,5 +1,7 @@
 "use client"
 
+import type { ReactNode } from "react"
+
 import type { FilterGroupConfig } from "@/types/filter.type"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import { Checkbox } from "@arogdisha/ui/components/ui/checkbox"
@@ -10,6 +12,7 @@ interface FilterSidebarProps {
   readonly ariaLabel: string
   readonly groups: readonly FilterGroupConfig[]
   readonly onApply: () => void
+  readonly extraFields?: ReactNode
   readonly onReset?: () => void
 }
 
@@ -18,6 +21,7 @@ export function FilterSidebar({
   groups,
   onApply,
   onReset,
+  extraFields,
 }: FilterSidebarProps) {
   return (
     <aside
@@ -54,6 +58,7 @@ export function FilterSidebar({
           </div>
         </FieldSet>
       ))}
+      {extraFields}
       <Button
         type="button"
         variant="action"

@@ -1,70 +1,16 @@
 "use client"
 
-import { useActionState, useState } from "react"
+import type { UpazilaItem } from "@arogdisha/contracts"
+import { DirectoryContributeForm } from "./directory-contribute-form"
+import { FacilityBaseFields } from "./facility-base-fields"
 
-import { submitPharmacyAction } from "@/actions/contribute.action"
-import { ContributeSourceConsent } from "@/components/contribute/contribute-source-consent"
-import { ContributeSuccessCard } from "@/components/contribute/contribute-success-card"
-import { FacilityBaseFields } from "@/components/contribute/facility-base-fields"
-import { FormInput } from "@arogdisha/ui/components/common/form-input"
-import { createInitialFormState } from "@arogdisha/ui/lib/form-data"
-
-export function PharmacyContributeForm() {
-  const [formKey, setFormKey] = useState(0)
-  const [resetPending, setResetPending] = useState(false)
-  const [state, formAction, pending] = useActionState(
-    submitPharmacyAction,
-    createInitialFormState(),
-  )
-
-  function handleReset() {
-    setResetPending(true)
-    setFormKey((prev) => prev + 1)
-  }
-
-  if (state.success && !resetPending) {
-    return (
-      <ContributeSuccessCard
-        entityName={state.inputs?.name || "ফার্মেসি"}
-        onSubmitAnother={handleReset}
-      />
-    )
-  }
-
+export function PharmacyContributeForm({ upazilas }: { upazilas: readonly UpazilaItem[] }) {
   return (
-    <form
-      key={formKey}
-      noValidate
-      action={formAction}
-      onSubmit={() => setResetPending(false)}
-      className="space-y-5"
-    >
-      <FacilityBaseFields
-        errors={state.errors}
-        inputs={state.inputs}
-        fixedServiceTypeValue="pharmacy"
-        fixedServiceTypeLabel="ফার্মেসি"
-      />
-
-      <FormInput
-        id="pharmacy-dgda-license"
-        name="dgdaLicense"
-        label="প্রকাশিত ওষুধ বিক্রয় লাইসেন্স"
-        defaultValue={state.inputs?.dgdaLicense ?? ""}
-        placeholder="DGDA লাইসেন্সের তথ্য"
-        error={state.errors?.dgdaLicense}
-      />
-
-      <FormInput
-        id="pharmacy-weekly-hours"
-        name="weeklyHours"
-        label="সাপ্তাহিক খোলার সময়"
-        defaultValue={state.inputs?.weeklyHours ?? ""}
-        placeholder="প্রকাশিত দিন ও সময়"
-        error={state.errors?.weeklyHours}
-      />
-
-      <ContributeSourceConsent state={state} pending={pending} />
-    </form>
+    <DirectoryContributeForm category="pharmacy" fields={(state) => (
+      <>
+        <FacilityBaseFields fields={["name", "upazilaSlug", "address", "phonePrimary", "phoneSecondary", "email", "googleMapsUrl"]} upazilas={upazilas} state={state} />
+        <FacilityBaseFields fields={["licenseNo", "openingHours", "dghsCode", "overview"]} upazilas={upazilas} state={state} labels={{ licenseNo: "প্রকাশিত ওষুধ বিক্রয় লাইসেন্স" }} />
+      </>
+    )} />
   )
 }

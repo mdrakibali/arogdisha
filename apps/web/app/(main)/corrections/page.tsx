@@ -1,8 +1,21 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 
+import { submitFullCorrectionAction } from "@/actions/correction.action"
+import { CorrectionFullEditForm } from "@/components/corrections/correction-full-edit-form"
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@arogdisha/ui/components/ui/tabs"
+import { CorrectionTargetPicker } from "@/components/corrections/correction-target-picker"
 import { CorrectionForm } from "@/components/corrections/correction-form"
-import { lookupCorrectionTarget } from "@/lib/correction-lookup"
+import { AccountAccessNotice } from "@/components/account/account-access-notice"
+import { correctionFields } from "@/constants/contribution-fields.constant"
+import { requireProfile } from "@/services/account.service"
+import { getCorrectionTarget } from "@/services/correction.service"
+import { AdminChamberInputSchema } from "@arogdisha/contracts"
 import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
 
 export const metadata: Metadata = {
@@ -15,8 +28,9 @@ type CorrectionsPageProps = {
   readonly searchParams: Promise<{
     type?: string
     slug?: string
-    name?: string
+    item?: string
     field?: string
+    q?: string
   }>
 }
 
@@ -24,7 +38,38 @@ export default async function CorrectionsPage({
   searchParams,
 }: CorrectionsPageProps) {
   const params = await searchParams
-  const snapshot = lookupCorrectionTarget(params.type, params.slug)
+  const query = new URLSearchParams()
+  for (const [key, value] of Object.entries(params))
+    if (typeof value === "string") query.set(key, value)
+  const session = await requireProfile(
+    query.size ? `/corrections?${query}` : "/corrections",
+  )
+  if (session.status !== "active")
+    return <AccountAccessNotice status={session.status} />
+  const target = await getCorrectionTarget(
+    params.type,
+    params.slug,
+    params.item,
+  )
+  const fields = target ? correctionFields[target.type] : []
+  const values = Object.fromEntries(
+    fields.flatMap((field) => {
+      const value = target?.values[field]
+      return typeof value === "string" ? [[field, value]] : []
+    }),
+  )
+  const slots = AdminChamberInputSchema.shape.slots.safeParse(
+    Array.isArray(target?.values.slots)
+      ? target.values.slots.map(
+          ({ weekday, startTimeDhaka, endTimeDhaka, isActive }) => ({
+            weekday,
+            startTimeDhaka,
+            endTimeDhaka,
+            isActive,
+          }),
+        )
+      : [],
+  )
 
   return (
     <>
@@ -51,13 +96,54 @@ export default async function CorrectionsPage({
 
       <section className="py-10">
         <div className="container grid items-start gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-8">
-            <CorrectionForm
-              defaultTargetType={params.type ?? "test-price"}
-              defaultTargetName={params.name ?? ""}
-              defaultFieldName={params.field ?? ""}
-              snapshot={snapshot}
-            />
+          <div className="space-y-5 lg:col-span-8">
+            <CorrectionTargetPicker {...params} />
+            <div id="correction-fields" className="scroll-mt-24">
+            {target ? (
+              <Tabs
+                defaultValue={
+                  params.field || fields.length < 2 ? "quick" : "full"
+                }
+                className="space-y-4"
+              >
+                <TabsList aria-label="সংশোধনের ধরন" className="min-h-11">
+                  {fields.length > 1 ? (
+                    <TabsTrigger value="full" className="min-h-9 px-4">
+                      সকল তথ্য সম্পাদনা
+                    </TabsTrigger>
+                  ) : null}
+                  <TabsTrigger value="quick" className="min-h-9 px-4">
+                    দ্রুত সংশোধন
+                  </TabsTrigger>
+                </TabsList>
+                {fields.length > 1 ? (
+                  <TabsContent value="full">
+                    <CorrectionFullEditForm
+                      action={submitFullCorrectionAction.bind(
+                        null,
+                        target.type,
+                        target.id,
+                        values,
+                      )}
+                      fields={fields}
+                      name={target.name}
+                      values={values}
+                    />
+                  </TabsContent>
+                ) : null}
+                <TabsContent value="quick">
+                  <CorrectionForm
+                    type={target.type}
+                    id={target.id}
+                    name={target.name}
+                    values={values}
+                    initialField={params.field}
+                    slots={slots.data?.filter((slot) => slot.isActive) ?? []}
+                  />
+                </TabsContent>
+              </Tabs>
+            ) : null}
+            </div>
           </div>
 
           <aside className="space-y-4 rounded-xl border border-border bg-muted p-6 lg:col-span-4">

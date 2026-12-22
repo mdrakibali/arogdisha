@@ -12,7 +12,7 @@ Prevent unnecessary client complexity, stale derived state, and redundant re-ren
 - Keep ephemeral UI state (dropdown open, modal state, form inputs) local to the owning component; lift shared state only to the nearest common parent.
 - Derive computed values (filtered counts, formatted dates, summary totals) during render rather than synchronizing state via `useEffect`.
 - Store shareable/navigable directory filters (upazila, specialty, test selection, page) in URL search parameters.
-- Use **TanStack Query** for async API/mock data fetching, caching, and invalidation when approved in Phase 04B+.
+- Use **TanStack Query** for async API/mock data fetching, caching, and invalidation only after the owner approves the dependency (it is **not installed** today). The data-fetching pattern for the integration phase is an open owner decision; see `docs/backend/FRONTEND_API_MAPPING.md` for loading/empty/error rules.
 - Introduce a global client store (e.g., Zustand) only when genuinely decoupled components require shared client state.
 
 ## Prohibited Practices

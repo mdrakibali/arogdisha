@@ -2,7 +2,7 @@ import type { HospitalGuideData } from "@/types/hospital-guide.type"
 import { LinkButton } from "@arogdisha/ui/components/ui/button"
 
 interface GuideQuickContactsSectionProps {
-  readonly guide: HospitalGuideData
+  guide: Omit<HospitalGuideData, "steps">
 }
 
 export function GuideQuickContactsSection({

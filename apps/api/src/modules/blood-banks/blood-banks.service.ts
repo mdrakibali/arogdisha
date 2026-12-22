@@ -8,6 +8,7 @@ import {
   informationSources,
 } from "../../db/schema"
 import { ApiError } from "../../utils/apiError"
+import { publicVerifiedAmount } from "../../utils/public-verified-amount"
 import {
   getPublishedFacilityBySlugOrId,
   isRecordStale,
@@ -49,7 +50,12 @@ export async function listBloodBankFees(
     .select({
       id: bloodBankServices.id,
       serviceName: bloodBankServices.serviceName,
-      serviceFeeBdt: bloodBankServices.serviceFeeBdt,
+      serviceFeeBdt: publicVerifiedAmount(
+        bloodBankServices.serviceFeeBdt,
+        bloodBankServices.sourceId,
+        bloodBankServices.lastVerifiedAt,
+        bloodBankServices.verificationStatus,
+      ),
       sourceName: informationSources.name,
       lastVerifiedAt: bloodBankServices.lastVerifiedAt,
     })

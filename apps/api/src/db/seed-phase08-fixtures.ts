@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm"
+import { and, eq, isNull } from "drizzle-orm"
 import type { NodePgQueryResultHKT } from "drizzle-orm/node-postgres"
 import type { PgTransaction } from "drizzle-orm/pg-core"
 
@@ -18,78 +18,77 @@ type SeedTx = PgTransaction<
 >
 
 export async function seedPhase08SampleFixtures(tx: SeedTx): Promise<void> {
-  const sampleUserId = "sample-user-phase08"
+  const contributorId = "contributor-thakurgaon-01"
   const [existingUser] = await tx
     .select({ id: users.id })
     .from(users)
-    .where(eq(users.id, sampleUserId))
+    .where(eq(users.id, contributorId))
     .limit(1)
 
   if (!existingUser) {
     await tx.insert(users).values({
-      id: sampleUserId,
-      name: "নমুনা ব্যবহারকারী",
-      email: "sample-user@arogdisha.test",
+      id: contributorId,
+      name: "রাশেদুল ইসলাম",
+      email: "rashedul.thakurgaon@arogdisha.test",
       emailVerified: true,
       role: "USER",
       status: "ACTIVE",
     })
   }
 
-  const [sampleDoc] = await tx
+  const [doctor] = await tx
     .select({ id: doctors.id })
     .from(doctors)
-    .where(eq(doctors.slug, "sample-doctor-1"))
+    .where(
+      and(eq(doctors.slug, "dr-mahbubur-rahman"), isNull(doctors.deletedAt)),
+    )
     .limit(1)
 
-  if (sampleDoc) {
+  if (doctor) {
     const existingReviews = await tx
       .select({ id: reviews.id })
       .from(reviews)
-      .where(eq(reviews.authorUserId, sampleUserId))
+      .where(
+        and(
+          eq(reviews.authorUserId, contributorId),
+          eq(reviews.targetType, "doctor"),
+          eq(reviews.targetId, doctor.id),
+          isNull(reviews.deletedAt),
+        ),
+      )
       .limit(1)
 
     if (existingReviews.length === 0) {
-      await tx.insert(reviews).values([
-        {
-          authorUserId: sampleUserId,
-          targetType: "doctor",
-          targetId: sampleDoc.id,
-          rating: 5,
-          visitContext: "নমুনা চেম্বার পরিদর্শন",
-          comment: "উন্নয়ন পরীক্ষার জন্য অনুমোদিত নমুনা রিভিউ।",
-          status: "APPROVED",
-          publishedAt: new Date(),
-        },
-        {
-          authorUserId: sampleUserId,
-          targetType: "doctor",
-          targetId: sampleDoc.id,
-          rating: 3,
-          comment: "উন্নয়ন পরীক্ষার জন্য অপেক্ষমাণ নমুনা রিভিউ।",
-          status: "PENDING",
-          publishedAt: null,
-        },
-      ])
+      await tx.insert(reviews).values({
+        authorUserId: contributorId,
+        targetType: "doctor",
+        targetId: doctor.id,
+        rating: 5,
+        visitContext: "সন্ধ্যাকালীন চেম্বার পরিদর্শন",
+        comment:
+          "চিকিৎসক মনোযোগ দিয়ে রোগীর কথা শোনেন এবং সিরিয়াল ব্যবস্থাপনা শৃঙ্খলাপূর্ণ।",
+        status: "APPROVED",
+        publishedAt: new Date(),
+      })
     }
   }
 
   const existingContrib = await tx
     .select({ id: contributions.id })
     .from(contributions)
-    .where(eq(contributions.submittedByUserId, sampleUserId))
+    .where(eq(contributions.submittedByUserId, contributorId))
     .limit(1)
 
   if (existingContrib.length === 0) {
     const [contrib] = await tx
       .insert(contributions)
       .values({
-        submittedByUserId: sampleUserId,
+        submittedByUserId: contributorId,
         category: "correction",
         targetEntityType: "doctor",
-        targetEntityId: sampleDoc?.id ?? null,
+        targetEntityId: doctor?.id ?? null,
         status: "PENDING",
-        sourceNote: "নমুনা তথ্য সংশোধন প্রস্তাব",
+        sourceNote: "চেম্বার সময়ের হালনাগাদ তথ্য",
         version: 1,
       })
       .returning({ id: contributions.id })
@@ -99,7 +98,7 @@ export async function seedPhase08SampleFixtures(tx: SeedTx): Promise<void> {
         contributionId: contrib.id,
         baseVersion: 1,
         proposedPayload: {
-          workplace: "ঠাকুরগাঁও সদর হাসপাতাল (নমুনা সংশোধন)",
+          workplace: "ঠাকুরগাঁও ২৫০ শয্যাবিশিষ্ট জেনারেল হাসপাতাল",
         },
         diffSummary: { changedFields: ["workplace"] },
       })

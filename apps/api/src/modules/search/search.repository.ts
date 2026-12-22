@@ -123,6 +123,7 @@ export async function queryTestSearch(
           .where(
             and(
               eq(testPrices.testId, medicalTests.id),
+              isNull(testPrices.archivedAt),
               eq(upazilas.slug, upazila),
               eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
               isNull(healthcareFacilities.deletedAt),
@@ -141,6 +142,7 @@ export async function queryTestSearch(
     .where(
       and(
         localOffering,
+        isNull(medicalTests.archivedAt),
         or(
           ilike(medicalTests.name, options.pattern),
           ilike(sql`coalesce(${medicalTests.shortName}, '')`, options.pattern),
@@ -208,6 +210,7 @@ export async function queryEmergencySearch(
   options: { pattern: string; upazila?: string; limit: number },
 ): Promise<SearchResultItem[]> {
   const conditions = [
+    isNull(emergencyContacts.deletedAt),
     or(
       ilike(emergencyContacts.title, options.pattern),
       ilike(emergencyContacts.phone, options.pattern),

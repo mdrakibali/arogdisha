@@ -1,15 +1,19 @@
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 
-import type { HospitalProfileData } from "@/types/hospital.type"
+import type { HospitalDetail, HospitalContacts } from "@arogdisha/contracts"
+import { HOSPITAL_SECTIONS } from "@/constants/hospital.constant"
+import { unavailable } from "@/lib/public-display"
 import { LinkButton } from "@arogdisha/ui/components/ui/button"
 
 interface HospitalOverviewSectionProps {
-  readonly hospital: HospitalProfileData
+  hospital: HospitalDetail
+  contacts: HospitalContacts
 }
 
 export function HospitalOverviewSection({
   hospital,
+  contacts,
 }: HospitalOverviewSectionProps) {
   return (
     <section
@@ -26,38 +30,23 @@ export function HospitalOverviewSection({
             হাসপাতাল সম্পর্কে
           </h2>
           <p className="text-base leading-relaxed text-foreground">
-            {hospital.overviewDescription}
+            {hospital.overview ?? unavailable}
           </p>
 
           <div className="space-y-3 rounded-xl border border-border bg-muted p-5">
-            <h3 className="text-xl font-semibold text-primary">
-              সরকারি রেজিস্ট্রির তথ্য
-            </h3>
+            <h3 className="text-xl font-semibold text-primary">প্রকাশিত তথ্য</h3>
             <dl className="space-y-3">
               <div className="space-y-1">
                 <dt className="text-sm font-medium text-muted-foreground">
                   প্রকাশিত ইমেইল
                 </dt>
                 <dd className="text-base font-semibold text-primary sm:text-lg">
-                  <Link
-                    href={`mailto:${hospital.registryEmail}`}
-                    className="break-all hover:underline"
-                  >
-                    {hospital.registryEmail}
-                  </Link>
-                </dd>
-              </div>
-              <div className="space-y-1">
-                <dt className="text-sm font-medium text-muted-foreground">
-                  নিয়ন্ত্রক সংস্থা
-                </dt>
-                <dd className="text-base font-semibold text-primary sm:text-lg">
-                  {hospital.regulatoryBody}
+                  {contacts.hospitalEmail ?? unavailable}
                 </dd>
               </div>
             </dl>
             <p className="text-sm text-muted-foreground">
-              {hospital.registrySourceFooter}
+              {hospital.sourceName ?? unavailable}
             </p>
           </div>
         </div>
@@ -74,7 +63,9 @@ export function HospitalOverviewSection({
           </h3>
 
           <ul className="divide-y divide-border border-t border-border">
-            {hospital.quickHelpItems.map((item) => (
+            {HOSPITAL_SECTIONS.filter(({ id }) =>
+              ["departments", "fees", "visitor-guide"].includes(id),
+            ).map((item) => (
               <li key={item.id}>
                 <Link
                   href={item.href}
@@ -88,7 +79,7 @@ export function HospitalOverviewSection({
           </ul>
 
           <LinkButton
-            href={hospital.guideHref}
+            href={"/hospital-guide"}
             variant="outline"
             size="lg"
             className="w-full"

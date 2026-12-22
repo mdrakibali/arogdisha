@@ -1,6 +1,7 @@
-import type {
-  ContributionDetail,
-  ContributionSubmission,
+import {
+  ContributionSubmissionSchema,
+  type ContributionDetail,
+  type ContributionSubmission,
 } from "@arogdisha/contracts"
 
 import type { Database } from "../../db"
@@ -8,14 +9,15 @@ import { contributions, stagedRevisions } from "../../db/schema"
 import { ApiError } from "../../utils/apiError"
 import { getPublishedTargetVersion } from "./contribution-target.service"
 import { toContributionDetail } from "./contributions.dto"
-import { assertSafeProposedPayload } from "./contributions.validation"
+import { validateNewContribution } from "./new-contribution.service"
 
 export async function createContribution(
   db: Database,
   actorUserId: string,
   input: ContributionSubmission,
 ): Promise<ContributionDetail> {
-  assertSafeProposedPayload(input.proposedPayload)
+  if (!ContributionSubmissionSchema.safeParse(input).success)
+    throw ApiError.badRequest("প্রস্তাবিত তথ্য সঠিক নয়।")
 
   return db.transaction(async (tx) => {
     const { targetEntityId, targetEntityType } = input
@@ -42,6 +44,8 @@ export async function createContribution(
         throw ApiError.conflict("সংশ্লিষ্ট রেকর্ড ইতিমধ্যে পরিবর্তিত হয়েছে।")
       }
       baseVersion = version
+    } else {
+      await validateNewContribution(tx, input.category, input.proposedPayload)
     }
     const [created] = await tx
       .insert(contributions)

@@ -11,6 +11,7 @@ import type {
 } from "./hospital.routes"
 import {
   getPrimaryHospital,
+  getPrimaryHospitalRecord,
   listHospitalContacts,
   listHospitalDepartments,
   listHospitalFees,
@@ -65,8 +66,11 @@ export const getHospitalDoctors = catchAsyncWithDb<
   typeof getHospitalDoctorsRoute
 >(async (c) => {
   const db = c.get("db")!
-  const hospital = await getPrimaryHospital(db)
-  const result = await listPublishedDoctors(db, { facilityId: hospital.id })
+  const hospital = await getPrimaryHospitalRecord(db)
+  const result = await listPublishedDoctors(db, {
+    ...c.req.valid("query"),
+    facilityId: hospital.id,
+  })
   return sendPaginatedResponse(c, {
     statusCode: 200,
     message: "হাসপাতালের ডাক্তার তালিকা পাওয়া গেছে।",

@@ -1,6 +1,7 @@
 import {
   ContributionDetailSchema,
   type ContributionStatus,
+  type ContributeCategory,
   type ContributionSubmission,
   ContributionSummarySchema,
   type ContributionUpdate,
@@ -37,12 +38,13 @@ function paginatedEnvelopeOf<T extends z.ZodTypeAny>(itemSchema: T) {
 
 function activityPath(
   path: string,
-  params: { page?: number; limit?: number; status?: string },
+  params: { page?: number; limit?: number; status?: string; category?: string },
 ) {
   const query = new URLSearchParams()
   if (params.page !== undefined) query.set("page", String(params.page))
   if (params.limit !== undefined) query.set("limit", String(params.limit))
   if (params.status !== undefined) query.set("status", params.status)
+  if (params.category !== undefined) query.set("category", params.category)
   return query.size ? `${path}?${query}` : path
 }
 
@@ -77,10 +79,13 @@ export function createCommunityClient(config: ApiClientConfig) {
         envelopeOf(RatingSummarySchema),
       ),
 
-    submitReview: (body: ReviewSubmission) =>
+    submitReview: (body: ReviewSubmission, turnstileToken?: string) =>
       request("/api/v1/reviews", envelopeOf(MyReviewItemSchema), {
         method: "POST",
         body,
+        headers: turnstileToken
+          ? { "X-Turnstile-Token": turnstileToken }
+          : undefined,
       }),
 
     getMyReviews: (
@@ -102,13 +107,19 @@ export function createCommunityClient(config: ApiClientConfig) {
       request(
         `/api/v1/reviews/${encodeURIComponent(id)}`,
         envelopeOf(z.object({ id: z.string(), deleted: z.boolean() })),
-        { method: "DELETE" },
+        { method: "DELETE", body: {} },
       ),
 
-    submitContribution: (body: ContributionSubmission) =>
+    submitContribution: (
+      body: ContributionSubmission,
+      turnstileToken?: string,
+    ) =>
       request("/api/v1/contributions", envelopeOf(ContributionDetailSchema), {
         method: "POST",
         body,
+        headers: turnstileToken
+          ? { "X-Turnstile-Token": turnstileToken }
+          : undefined,
       }),
 
     getMyContributions: (
@@ -116,6 +127,7 @@ export function createCommunityClient(config: ApiClientConfig) {
         page?: number
         limit?: number
         status?: ContributionStatus
+        category?: ContributeCategory
       } = {},
     ) =>
       request(
@@ -129,18 +141,28 @@ export function createCommunityClient(config: ApiClientConfig) {
         envelopeOf(ContributionDetailSchema),
       ),
 
-    updateMyContribution: (id: string, body: ContributionUpdate) =>
+    updateMyContribution: (
+      id: string,
+      body: ContributionUpdate,
+      turnstileToken?: string,
+    ) =>
       request(
         `/api/v1/contributions/${encodeURIComponent(id)}`,
         envelopeOf(ContributionDetailSchema),
-        { method: "PATCH", body },
+        {
+          method: "PATCH",
+          body,
+          headers: turnstileToken
+            ? { "X-Turnstile-Token": turnstileToken }
+            : undefined,
+        },
       ),
 
     withdrawMyContribution: (id: string) =>
       request(
         `/api/v1/contributions/${encodeURIComponent(id)}/withdraw`,
         envelopeOf(ContributionSummarySchema),
-        { method: "POST" },
+        { method: "POST", body: {} },
       ),
   }
 }

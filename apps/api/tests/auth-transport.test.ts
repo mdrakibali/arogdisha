@@ -1,5 +1,5 @@
 import { memoryAdapter } from "better-auth/adapters/memory"
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { app } from "../src/app"
 import { createAuth } from "../src/lib/auth/auth"
@@ -34,7 +34,7 @@ const env: Bindings = {
   GOOGLE_CLIENT_ID: "synthetic-client.apps.googleusercontent.com",
   GOOGLE_CLIENT_SECRET: "synthetic-client-test-fixture",
 }
-const now = new Date()
+const now = new Date("2026-01-15T12:00:00.000Z")
 const user = {
   id: "fixture-user",
   name: "Test User",
@@ -51,6 +51,10 @@ let cookie: string
 let bearer: string
 
 beforeEach(async () => {
+  // JWT and session assertions share one wall clock even when other suites
+  // delay this worker across second boundaries. Async I/O uses real timers.
+  vi.useFakeTimers({ toFake: ["Date"] })
+  vi.setSystemTime(now)
   for (const rows of Object.values(storage.tables)) rows.length = 0
   storage.tables.user.push({ ...user })
   const db = databaseFixture([["ACTIVE"]]).db
@@ -79,6 +83,8 @@ beforeEach(async () => {
   cookie = ctx.authCookies.sessionToken.name + "=" + encodeURIComponent(bearer)
   connect()
 })
+
+afterEach(() => vi.useRealTimers())
 
 function connect(...responses: Parameters<typeof databaseFixture>) {
   const fixture = databaseFixture(...responses)
@@ -339,7 +345,10 @@ describe("ES256 access JWTs", () => {
 
   it("issues short-lived JWTs, exposes public keys, and rechecks session, account, and role", async () => {
     const response = await request("/api/auth/token", { headers: { cookie } })
-    expect(response.status).toBe(200)
+    expect(
+      response.status,
+      "An active fixture session should issue a token",
+    ).toBe(200)
     const result: { token: string } = await response.json()
     const payload: unknown = JSON.parse(
       Buffer.from(result.token.split(".")[1], "base64url").toString("utf8"),
@@ -359,7 +368,9 @@ describe("ES256 access JWTs", () => {
 
     const { queries } = connect(
       [liveSessionRow("ADMIN")],
+      [], // GET /me delegation lookup
       [liveSessionRow("USER")],
+      [], // GET /me delegation lookup
       [liveSessionRow("USER", "SUSPENDED")],
       [],
     )

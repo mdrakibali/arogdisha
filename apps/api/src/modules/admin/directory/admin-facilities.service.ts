@@ -3,7 +3,7 @@ import type {
   AdminFacilityUpdate,
 } from "@arogdisha/contracts"
 import { generateSlug } from "@arogdisha/utils"
-import { and, desc, eq, isNull, sql, type SQL } from "drizzle-orm"
+import { and, eq, isNull, sql } from "drizzle-orm"
 
 import type { Database } from "../../../db"
 import {
@@ -12,54 +12,13 @@ import {
   locations,
   upazilas,
 } from "../../../db/schema"
+import { assertSourceExists } from "./admin-directory-guards"
 import { resolveFacilityLocation } from "./facility-location.service"
 import { ApiError } from "../../../utils/apiError"
-import {
-  buildPaginationMeta,
-  getPaginationParams,
-} from "../../../utils/paginate"
-
-export async function listAdminFacilities(
-  db: Database,
-  query: {
-    facilityType?: "hospital" | "clinic_diagnostic" | "blood_bank" | "pharmacy"
-    page?: number
-    limit?: number
-  },
-) {
-  const { page, limit, offset } = getPaginationParams(query)
-  const conditions: SQL[] = [isNull(healthcareFacilities.deletedAt)]
-  if (query.facilityType) {
-    conditions.push(eq(healthcareFacilities.facilityType, query.facilityType))
-  }
-  const whereClause = and(...conditions)
-
-  const [countRow] = await db
-    .select({ count: sql<number>`cast(count(*) as int)` })
-    .from(healthcareFacilities)
-    .where(whereClause)
-
-  const rows = await db
-    .select()
-    .from(healthcareFacilities)
-    .where(whereClause)
-    .orderBy(desc(healthcareFacilities.updatedAt))
-    .limit(limit)
-    .offset(offset)
-
-  return {
-    items: rows.map((r) => ({
-      ...r,
-      lastVerifiedAt: r.lastVerifiedAt?.toISOString() ?? null,
-      createdAt: r.createdAt.toISOString(),
-      updatedAt: r.updatedAt.toISOString(),
-    })),
-    meta: buildPaginationMeta(countRow?.count ?? 0, page, limit),
-  }
-}
+import { toAdminRecord } from "./admin-response"
 
 export async function createAdminFacility(
-  db: Database,
+  db: Pick<Database, "transaction">,
   actorUserId: string,
   input: AdminFacilityInput,
 ) {
@@ -114,7 +73,7 @@ export async function createAdminFacility(
       entityId: created?.id ?? null,
     })
 
-    return created
+    return toAdminRecord(created)
   })
 }
 
@@ -165,6 +124,7 @@ export async function updateAdminFacility(
       .for("update")
     if (!existing) throw ApiError.notFound("প্রতিষ্ঠান খুঁজে পাওয়া যায়নি।")
 
+    await assertSourceExists(tx, input.sourceId)
     let upazilaId = existing.upazilaId
     if (input.upazilaSlug !== undefined) {
       const [upazila] = await tx
@@ -182,10 +142,26 @@ export async function updateAdminFacility(
       upazilaId,
       input,
     )
+    const changes = pickFacilityUpdates(input)
+    const materialChange =
+      upazilaId !== existing.upazilaId ||
+      locationId !== existing.locationId ||
+      Object.entries(changes).some(
+        ([field, value]) =>
+          field !== "publicationStatus" &&
+          value !== undefined &&
+          value !== existing[field as keyof typeof changes],
+      )
     const [updated] = await tx
       .update(healthcareFacilities)
       .set({
-        ...pickFacilityUpdates(input),
+        ...changes,
+        ...(materialChange && existing.verificationStatus === "VERIFIED"
+          ? {
+              verificationStatus: "NEEDS_REVERIFICATION" as const,
+              lastVerifiedAt: null,
+            }
+          : {}),
         upazilaId,
         locationId,
         version: sql`${healthcareFacilities.version} + 1`,
@@ -201,7 +177,7 @@ export async function updateAdminFacility(
       entityId: facilityId,
     })
 
-    return updated
+    return toAdminRecord(updated)
   })
 }
 

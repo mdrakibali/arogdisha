@@ -69,10 +69,12 @@ export async function getHomeSummary(db: Database): Promise<HomeSummary> {
     db
       .select({ count: sql<number>`cast(count(*) as int)` })
       .from(medicalTests)
+      .where(isNull(medicalTests.archivedAt))
       .then((rows) => rows[0]?.count ?? 0),
     db
       .select({ count: sql<number>`cast(count(*) as int)` })
       .from(emergencyContacts)
+      .where(and(isNull(emergencyContacts.deletedAt)))
       .then((rows) => rows[0]?.count ?? 0),
     listThakurgaonUpazilas(db),
     listEmergencyContacts(db, { limit: 6 }),

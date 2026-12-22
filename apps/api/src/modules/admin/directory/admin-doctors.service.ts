@@ -4,7 +4,7 @@ import type {
   AdminSpecialtyInput,
 } from "@arogdisha/contracts"
 import { generateSlug } from "@arogdisha/utils"
-import { and, asc, desc, eq, isNull, sql } from "drizzle-orm"
+import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm"
 
 import type { Database } from "../../../db"
 import {
@@ -14,45 +14,32 @@ import {
   specialties,
 } from "../../../db/schema"
 import { ApiError } from "../../../utils/apiError"
-import {
-  buildPaginationMeta,
-  getPaginationParams,
-} from "../../../utils/paginate"
+import { specialtyFields } from "./admin-catalog.service"
+import { assertSourceExists } from "./admin-directory-guards"
+import { toAdminRecord } from "./admin-response"
 
-export async function listAdminDoctors(
-  db: Database,
-  query: { page?: number; limit?: number },
+export async function assertActiveSpecialties(
+  db: Pick<Database, "select">,
+  ids: string[],
 ) {
-  const { page, limit, offset } = getPaginationParams(query)
-  const [countRow] = await db
-    .select({ count: sql<number>`cast(count(*) as int)` })
-    .from(doctors)
-    .where(isNull(doctors.deletedAt))
-
+  if (!ids.length) return
   const rows = await db
-    .select()
-    .from(doctors)
-    .where(isNull(doctors.deletedAt))
-    .orderBy(desc(doctors.updatedAt))
-    .limit(limit)
-    .offset(offset)
-
-  return {
-    items: rows.map((r) => ({
-      ...r,
-      createdAt: r.createdAt.toISOString(),
-      updatedAt: r.updatedAt.toISOString(),
-    })),
-    meta: buildPaginationMeta(countRow?.count ?? 0, page, limit),
-  }
+    .select({ id: specialties.id })
+    .from(specialties)
+    .where(and(inArray(specialties.id, ids), isNull(specialties.archivedAt)))
+    .for("share")
+  if (rows.length !== ids.length)
+    throw ApiError.badRequest("অবৈধ বা পুনরাবৃত্ত বিশেষজ্ঞতা।")
 }
 
 export async function createAdminDoctor(
-  db: Database,
+  db: Pick<Database, "transaction">,
   actorUserId: string,
   input: AdminDoctorInput,
 ) {
   return db.transaction(async (tx) => {
+    await assertSourceExists(tx, input.sourceId)
+    await assertActiveSpecialties(tx, input.specialtyIds)
     const [created] = await tx
       .insert(doctors)
       .values({
@@ -61,6 +48,7 @@ export async function createAdminDoctor(
         degrees: input.degrees,
         bmdcRegistration: input.bmdcRegistration ?? null,
         workplace: input.workplace ?? null,
+        sourceId: input.sourceId ?? null,
         publicationStatus: input.publicationStatus,
         photoFileId: input.photoFileId ?? null,
         imageAlt: input.imageAlt ?? null,
@@ -86,7 +74,7 @@ export async function createAdminDoctor(
       entityId: created.id,
     })
 
-    return created
+    return toAdminRecord(created)
   })
 }
 
@@ -105,6 +93,10 @@ export async function updateAdminDoctor(
       .for("update")
     if (!existing) throw ApiError.notFound("ডাক্তারের তথ্য খুঁজে পাওয়া যায়নি।")
 
+    await assertSourceExists(tx, input.sourceId)
+    if (input.specialtyIds)
+      await assertActiveSpecialties(tx, input.specialtyIds)
+
     const [updated] = await tx
       .update(doctors)
       .set({
@@ -116,6 +108,7 @@ export async function updateAdminDoctor(
             : existing.bmdcRegistration,
         workplace:
           input.workplace !== undefined ? input.workplace : existing.workplace,
+        sourceId: input.sourceId,
         publicationStatus:
           input.publicationStatus ?? existing.publicationStatus,
         photoFileId:
@@ -124,6 +117,22 @@ export async function updateAdminDoctor(
             : existing.photoFileId,
         imageAlt:
           input.imageAlt !== undefined ? input.imageAlt : existing.imageAlt,
+        ...(existing.verificationStatus === "VERIFIED" &&
+        ((input.fullName !== undefined &&
+          input.fullName !== existing.fullName) ||
+          (input.degrees !== undefined && input.degrees !== existing.degrees) ||
+          (input.bmdcRegistration !== undefined &&
+            input.bmdcRegistration !== existing.bmdcRegistration) ||
+          (input.workplace !== undefined &&
+            input.workplace !== existing.workplace) ||
+          (input.sourceId !== undefined &&
+            input.sourceId !== existing.sourceId) ||
+          input.specialtyIds !== undefined)
+          ? {
+              verificationStatus: "NEEDS_REVERIFICATION" as const,
+              lastVerifiedAt: null,
+            }
+          : {}),
         version: existing.version + 1,
         updatedAt: new Date(),
       })
@@ -151,7 +160,7 @@ export async function updateAdminDoctor(
       entityId: doctorId,
     })
 
-    return updated
+    return toAdminRecord(updated)
   })
 }
 
@@ -200,7 +209,7 @@ export async function createAdminSpecialty(
         iconName: input.iconName ?? null,
         description: input.description ?? null,
       })
-      .returning()
+      .returning(specialtyFields)
 
     await tx.insert(auditEvents).values({
       actorUserId,
@@ -209,10 +218,15 @@ export async function createAdminSpecialty(
       entityId: created?.id ?? null,
     })
 
+    if (!created) throw ApiError.internal("বিশেষজ্ঞতা তৈরি করা যায়নি।")
     return created
   })
 }
 
 export async function listAdminSpecialties(db: Database) {
-  return db.select().from(specialties).orderBy(asc(specialties.name))
+  return db
+    .select(specialtyFields)
+    .from(specialties)
+    .where(isNull(specialties.archivedAt))
+    .orderBy(asc(specialties.name))
 }

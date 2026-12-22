@@ -1,61 +1,41 @@
-import { notFound } from "next/navigation"
-
-import { DoctorSourceSection } from "@/components/doctors/doctor-source-section"
 import { DoctorChambersSection } from "@/components/doctors/profile/doctor-chambers-section"
 import { DoctorProfileHeader } from "@/components/doctors/profile/doctor-profile-header"
 import { DoctorQualificationsSection } from "@/components/doctors/profile/doctor-qualifications-section"
 import { DoctorReviewsSection } from "@/components/doctors/profile/doctor-reviews-section"
-import { EntityImageGallery } from "@/components/shared/entity-image-gallery"
-import { DOCTOR_PROFILES } from "@/mocks/doctor.mock"
-import { getEntityGalleryImages } from "@/mocks/gallery.mock"
+import type { RouteQuery } from "@/lib/route-query"
+import { getDoctor, getDoctorChambers } from "@/services/doctor.service"
 
 interface DoctorProfilePageProps {
-  readonly params: Promise<{ readonly slug: string }>
+  readonly params: Promise<{ slug: string }>
+  readonly searchParams: Promise<RouteQuery>
 }
 
 export async function generateMetadata({ params }: DoctorProfilePageProps) {
-  const { slug } = await params
-  const doctor = DOCTOR_PROFILES.find((item) => item.slug === slug)
-  if (!doctor) {
-    return { title: "ডাক্তার পাওয়া যায়নি | আরোগদিশা" }
-  }
-  return {
-    title: `${doctor.name} | আরোগদিশা`,
-    description: `${doctor.name} (${doctor.specialty}) — ${doctor.degrees}, ${doctor.chamberName}`,
-  }
+  const doctor = await getDoctor((await params).slug)
+  return { title: `${doctor.fullName} | আরোগদিশা`, description: doctor.degrees }
 }
 
 export default async function DoctorProfilePage({
   params,
+  searchParams,
 }: DoctorProfilePageProps) {
-  const { slug } = await params
-  const doctor = DOCTOR_PROFILES.find((item) => item.slug === slug)
-
-  if (!doctor) {
-    notFound()
-  }
-
+  const [{ slug }, query] = await Promise.all([params, searchParams])
+  const record = await getDoctor(slug)
+  const chambers = await getDoctorChambers(record.id)
   return (
     <>
-      <DoctorProfileHeader doctor={doctor} />
-      <DoctorQualificationsSection doctor={doctor} />
+      <DoctorProfileHeader doctor={record} />
+      <DoctorQualificationsSection doctor={record} />
       <DoctorChambersSection
-        chambers={doctor.chambers}
-        doctorSlug={doctor.slug}
-        doctorName={doctor.name}
-      />
-      <EntityImageGallery
-        headingId="doctor-gallery-heading"
-        title="চেম্বার ও পরামর্শ পরিবেশ"
-        subtitle="চিকিৎসকের চেম্বার ও সেবা পরিবেশের প্রতীকী ছবি"
-        images={getEntityGalleryImages("doctor")}
-        muted
+        chambers={chambers}
+        doctorSlug={record.slug}
+        doctorName={record.fullName}
       />
       <DoctorReviewsSection
-        defaultReviews={doctor.defaultReviews}
-        demoReviews={doctor.demoReviews}
+        doctor={record}
+        pathname={`/doctors/${encodeURIComponent(slug)}`}
+        query={query}
       />
-      <DoctorSourceSection />
     </>
   )
 }

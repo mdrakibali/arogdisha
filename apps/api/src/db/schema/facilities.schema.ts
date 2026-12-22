@@ -1,6 +1,5 @@
 import { sql } from "drizzle-orm"
 import {
-  boolean,
   index,
   integer,
   pgTable,
@@ -54,7 +53,6 @@ export const healthcareFacilities = pgTable(
       onDelete: "restrict",
     }),
     lastVerifiedAt: timestamp("last_verified_at", { withTimezone: true }),
-    isSample: boolean("is_sample").notNull().default(false),
     version: integer("version").notNull().default(1),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
     deletedBy: text("deleted_by").references(() => users.id, {

@@ -1,6 +1,11 @@
 import {
   AdminSourceInputSchema,
+  AdminSourceItemSchema,
   AdminVerificationInputSchema,
+  AdminVerificationHistoryItemSchema,
+  AdminVerificationQueueItemSchema,
+  AdminVerificationQueueQuerySchema,
+  AdminVerificationResultSchema,
 } from "@arogdisha/contracts"
 import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi"
 
@@ -10,6 +15,8 @@ import { defaultHook } from "../../../middleware/defaultHook"
 import type { AppContext } from "../../../types/env"
 import {
   createApiResponseSchema,
+  createPaginatedApiResponseSchema,
+  sendPaginatedResponse,
   sendResponse,
 } from "../../../utils/apiResponse"
 import { catchAsyncWithDb } from "../../../utils/catchAsync"
@@ -18,6 +25,10 @@ import {
   executeVerificationDecision,
   listInformationSources,
 } from "./admin-verification.service"
+import {
+  listVerificationHistory,
+  listVerificationQueue,
+} from "./verification-queue.service"
 
 const adminVerificationRouter = new OpenAPIHono<AppContext>({ defaultHook })
 
@@ -30,7 +41,10 @@ const listSourcesRoute = createRoute({
   summary: "List information sources",
   middleware: [requirePermission("verification:execute")] as const,
   responses: {
-    200: createApiResponseSchema(z.array(z.unknown()), "তথ্যসূত্র তালিকা"),
+    200: createApiResponseSchema(
+      z.array(AdminSourceItemSchema),
+      "তথ্যসূত্র তালিকা",
+    ),
   },
 })
 
@@ -48,7 +62,7 @@ const createSourceRoute = createRoute({
     },
   },
   responses: {
-    201: createApiResponseSchema(z.unknown(), "তথ্যসূত্র তৈরি হয়েছে"),
+    201: createApiResponseSchema(AdminSourceItemSchema, "তথ্যসূত্র তৈরি হয়েছে"),
   },
 })
 
@@ -67,7 +81,10 @@ const verifyRecordRoute = createRoute({
     },
   },
   responses: {
-    200: createApiResponseSchema(z.unknown(), "যাচাইকরণ সম্পন্ন হয়েছে"),
+    200: createApiResponseSchema(
+      AdminVerificationResultSchema,
+      "যাচাইকরণ সম্পন্ন হয়েছে",
+    ),
   },
 })
 
@@ -110,6 +127,78 @@ adminVerificationRouter.openapi(
     return sendResponse(c, {
       statusCode: 200,
       message: "যাচাইকরণ সিদ্ধান্ত সংরক্ষিত হয়েছে।",
+      data,
+    })
+  }),
+)
+
+const queueRoute = createRoute({
+  method: "get",
+  path: "/verification",
+  operationId: "listAdminVerificationQueue",
+  security: sessionSecurity,
+  tags: ["Admin Verification"],
+  summary: "List records in the caller's verification scope",
+  middleware: [requirePermission("verification:execute")] as const,
+  request: { query: AdminVerificationQueueQuerySchema },
+  responses: {
+    200: createPaginatedApiResponseSchema(
+      AdminVerificationQueueItemSchema,
+      "যাচাইয়ের তালিকা",
+    ),
+  },
+})
+
+adminVerificationRouter.openapi(
+  queueRoute,
+  catchAsyncWithDb<typeof queueRoute>(async (c) => {
+    const { items, meta } = await listVerificationQueue(
+      c.get("db")!,
+      c.get("user")!,
+      c.req.valid("query"),
+    )
+    return sendPaginatedResponse(c, {
+      statusCode: 200,
+      message: "যাচাইয়ের তালিকা",
+      data: items,
+      meta,
+    })
+  }),
+)
+
+const verificationHistoryRoute = createRoute({
+  method: "get",
+  path: "/verification/{entityType}/{id}/history",
+  operationId: "listAdminVerificationHistory",
+  security: sessionSecurity,
+  tags: ["Admin Verification"],
+  middleware: [requirePermission("verification:execute")] as const,
+  request: {
+    params: z.object({
+      entityType: AdminVerificationInputSchema.shape.entityType,
+      id: z.uuid(),
+    }),
+  },
+  responses: {
+    200: createApiResponseSchema(
+      z.array(AdminVerificationHistoryItemSchema),
+      "যাচাইয়ের ইতিহাস",
+    ),
+  },
+})
+adminVerificationRouter.openapi(
+  verificationHistoryRoute,
+  catchAsyncWithDb<typeof verificationHistoryRoute>(async (c) => {
+    const { entityType, id } = c.req.valid("param")
+    const data = await listVerificationHistory(
+      c.get("db")!,
+      c.get("user")!,
+      entityType,
+      id,
+    )
+    return sendResponse(c, {
+      statusCode: 200,
+      message: "যাচাইয়ের ইতিহাস",
       data,
     })
   }),

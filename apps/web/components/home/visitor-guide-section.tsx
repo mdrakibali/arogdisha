@@ -2,7 +2,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 
-import { HOME_VISITOR_GUIDE_LINKS } from "@/mocks/home.mock"
+import { HOME_VISITOR_GUIDE_LINKS } from "@/constants/home.constant"
 import { LinkButton } from "@arogdisha/ui/components/ui/button"
 
 export function VisitorGuideSection() {

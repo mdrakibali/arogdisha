@@ -1,5 +1,11 @@
 import {
   AmbulanceFareItemSchema,
+  type AmbulanceListParams,
+  type DirectoryListParams,
+  type DoctorListParams,
+  type PaginationParams,
+  type TestListParams,
+  type TestPricesParams,
   AmbulanceSummarySchema,
   BloodBankServiceFeeItemSchema,
   ClinicChamberItemSchema,
@@ -11,6 +17,7 @@ import {
   EmergencyContactItemSchema,
   FacilityServiceItemSchema,
   HomeSummarySchema,
+  HospitalContactsSchema,
   HospitalDepartmentItemSchema,
   HospitalDetailSchema,
   HospitalFeeItemSchema,
@@ -65,25 +72,6 @@ function buildQuery(
   return qs ? `?${qs}` : ""
 }
 
-export interface DirectoryListParams {
-  page?: number
-  limit?: number
-  search?: string
-  sort?: string
-  order?: "asc" | "desc"
-  upazila?: string
-}
-
-export interface DoctorListParams extends DirectoryListParams {
-  specialty?: string
-  facilityId?: string
-  weekday?: string
-}
-
-export interface TestListParams extends DirectoryListParams {
-  category?: string
-}
-
 export function createDirectoryClient(config: ApiClientConfig) {
   const { request } = createApiClient(config)
 
@@ -115,7 +103,10 @@ export function createDirectoryClient(config: ApiClientConfig) {
         envelopeOf(z.array(HospitalFeeItemSchema)),
       ),
 
-    getHospitalDoctors: (params?: { page?: number; limit?: number }) =>
+    getHospitalContacts: () =>
+      request("/api/v1/hospital/contacts", envelopeOf(HospitalContactsSchema)),
+
+    getHospitalDoctors: (params?: PaginationParams) =>
       request(
         `/api/v1/hospital/doctors${buildQuery(params)}`,
         paginatedEnvelopeOf(DoctorSummarySchema),
@@ -151,10 +142,7 @@ export function createDirectoryClient(config: ApiClientConfig) {
         envelopeOf(ClinicDetailWithServicesSchema),
       ),
 
-    getClinicDoctors: (
-      id: string,
-      params?: { page?: number; limit?: number },
-    ) =>
+    getClinicDoctors: (id: string, params?: PaginationParams) =>
       request(
         `/api/v1/clinics/${encodeURIComponent(id)}/doctors${buildQuery({ ...params })}`,
         paginatedEnvelopeOf(DoctorSummarySchema),
@@ -190,13 +178,13 @@ export function createDirectoryClient(config: ApiClientConfig) {
         envelopeOf(MedicalTestCatalogItemSchema),
       ),
 
-    getTestPrices: (id: string, params?: DirectoryListParams) =>
+    getTestPrices: (id: string, params?: TestPricesParams) =>
       request(
         `/api/v1/tests/${encodeURIComponent(id)}/prices${buildQuery({ ...params })}`,
         paginatedEnvelopeOf(TestPriceComparisonRowSchema),
       ),
 
-    getTestFacilities: (id: string, params?: DirectoryListParams) =>
+    getTestFacilities: (id: string, params?: TestPricesParams) =>
       request(
         `/api/v1/tests/${encodeURIComponent(id)}/facilities${buildQuery({ ...params })}`,
         paginatedEnvelopeOf(TestPriceComparisonRowSchema),
@@ -244,12 +232,7 @@ export function createDirectoryClient(config: ApiClientConfig) {
         envelopeOf(z.array(FacilityServiceItemSchema)),
       ),
 
-    getAmbulances: (
-      params?: DirectoryListParams & {
-        vehicleType?: string
-        coverageArea?: string
-      },
-    ) =>
+    getAmbulances: (params?: AmbulanceListParams) =>
       request(
         `/api/v1/ambulances${buildQuery({ ...params })}`,
         paginatedEnvelopeOf(AmbulanceSummarySchema),

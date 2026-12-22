@@ -7,10 +7,13 @@ export {
 } from "./client"
 export { createAdminClient } from "./admin"
 export { createCommunityClient } from "./community"
-export {
-  createDirectoryClient,
-  type DirectoryListParams,
-  type DoctorListParams,
-  type TestListParams,
-} from "./directory"
+export { createDirectoryClient } from "./directory"
+export type {
+  DirectoryListParams,
+  DoctorListParams,
+  TestListParams,
+  TestPricesParams,
+} from "@arogdisha/contracts"
 export { createAccountClient } from "./account"
+export { createMobileAuthClient } from "./mobile-auth"
+export { createMediaClient } from "./media"

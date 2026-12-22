@@ -13,8 +13,15 @@ import {
   healthcareFacilities,
   informationSources,
   moderationDecisions,
+  roleDelegations,
   testPrices,
 } from "../../../db/schema"
+import { activeDelegationFor } from "../../../middleware/authorization"
+import {
+  isChildVerificationTarget,
+  verifyChildRecord,
+} from "./verify-child-record.service"
+import { assertSourceExists } from "../directory/admin-directory-guards"
 import { ApiError } from "../../../utils/apiError"
 import {
   assertDirectoryScope,
@@ -26,7 +33,15 @@ export async function listInformationSources(
   db: Database,
   actor: DirectoryActor,
 ) {
-  await assertDirectoryScope(db, actor)
+  if (actor.role === "VERIFIER") {
+    const [grant] = await db
+      .select({ id: roleDelegations.id })
+      .from(roleDelegations)
+      .where(activeDelegationFor(actor.id, "VERIFIER"))
+      .limit(1)
+    if (!grant) throw ApiError.forbidden()
+  } else await assertDirectoryScope(db, actor)
+
   const rows = await db
     .select()
     .from(informationSources)
@@ -35,6 +50,7 @@ export async function listInformationSources(
 
   return rows.map((r) => ({
     ...r,
+    notes: actor.role === "VERIFIER" ? null : r.notes,
     createdAt: r.createdAt.toISOString(),
   }))
 }
@@ -63,7 +79,8 @@ export async function createInformationSource(
       entityId: created?.id ?? null,
     })
 
-    return created
+    if (!created) throw ApiError.internal("তথ্যসূত্র সংরক্ষণ করা যায়নি।")
+    return { ...created, createdAt: created.createdAt.toISOString() }
   })
 }
 
@@ -76,6 +93,14 @@ function assertVerificationSource(
   if (verifiedAt && !source) {
     throw ApiError.badRequest("যাচাইকরণের জন্য তথ্যসূত্র নির্বাচন করুন।")
   }
+}
+
+function assertVerificationVersion(
+  expected: number | undefined,
+  current: number,
+) {
+  if (expected !== undefined && expected !== current)
+    throw ApiError.conflict("রেকর্ডটি ইতিমধ্যে পরিবর্তিত হয়েছে।")
 }
 
 export async function executeVerificationDecision(
@@ -95,12 +120,28 @@ export async function executeVerificationDecision(
       lastVerifiedAt,
       updatedAt: now,
     }
-    if (input.entityType === "doctor") {
+    if (isChildVerificationTarget(input.entityType)) {
+      updatedId = await verifyChildRecord(
+        tx,
+        actor,
+        { ...input, entityType: input.entityType },
+        now,
+      )
+    } else if (input.entityType === "doctor") {
       await assertDirectoryScope(tx, actor, { category: "doctor" })
+      const [doctor] = await tx
+        .select({ sourceId: doctors.sourceId, version: doctors.version })
+        .from(doctors)
+        .where(and(eq(doctors.id, input.entityId), isNull(doctors.deletedAt)))
+        .for("update")
+      if (!doctor) throw ApiError.notFound()
+      assertVerificationVersion(input.expectedVersion, doctor.version)
+      await assertSourceExists(tx, sourceId)
+      assertVerificationSource(lastVerifiedAt, sourceId, doctor.sourceId)
       const [row] = await tx
         .update(doctors)
         .set({
-          verificationStatus: input.verificationStatus,
+          ...update,
           version: sql`${doctors.version} + 1`,
           updatedAt: now,
         })
@@ -113,6 +154,7 @@ export async function executeVerificationDecision(
           upazilaId: healthcareFacilities.upazilaId,
           type: healthcareFacilities.facilityType,
           sourceId: healthcareFacilities.sourceId,
+          version: healthcareFacilities.version,
         })
         .from(healthcareFacilities)
         .where(
@@ -127,6 +169,8 @@ export async function executeVerificationDecision(
         upazilaId: facility.upazilaId,
         category: facilityScopeCategory(facility.type),
       })
+      await assertSourceExists(tx, sourceId)
+      assertVerificationVersion(input.expectedVersion, facility.version)
       assertVerificationSource(lastVerifiedAt, sourceId, facility.sourceId)
       const [row] = await tx
         .update(healthcareFacilities)
@@ -139,6 +183,7 @@ export async function executeVerificationDecision(
         .select({
           upazilaId: ambulanceServices.upazilaId,
           sourceId: ambulanceServices.sourceId,
+          version: ambulanceServices.version,
         })
         .from(ambulanceServices)
         .where(
@@ -153,10 +198,12 @@ export async function executeVerificationDecision(
         upazilaId: ambulance.upazilaId,
         category: "ambulance",
       })
+      await assertSourceExists(tx, sourceId)
+      assertVerificationVersion(input.expectedVersion, ambulance.version)
       assertVerificationSource(lastVerifiedAt, sourceId, ambulance.sourceId)
       const [row] = await tx
         .update(ambulanceServices)
-        .set(update)
+        .set({ ...update, version: sql`${ambulanceServices.version} + 1` })
         .where(eq(ambulanceServices.id, input.entityId))
         .returning({ id: ambulanceServices.id })
       updatedId = row?.id
@@ -166,6 +213,7 @@ export async function executeVerificationDecision(
           upazilaId: healthcareFacilities.upazilaId,
           type: testPrices.facilityType,
           sourceId: testPrices.sourceId,
+          version: testPrices.version,
         })
         .from(testPrices)
         .innerJoin(
@@ -175,6 +223,7 @@ export async function executeVerificationDecision(
         .where(
           and(
             eq(testPrices.id, input.entityId),
+            isNull(testPrices.archivedAt),
             isNull(healthcareFacilities.deletedAt),
           ),
         )
@@ -184,6 +233,8 @@ export async function executeVerificationDecision(
         upazilaId: price.upazilaId,
         category: facilityScopeCategory(price.type),
       })
+      await assertSourceExists(tx, sourceId)
+      assertVerificationVersion(input.expectedVersion, price.version)
       assertVerificationSource(lastVerifiedAt, sourceId, price.sourceId)
       const [row] = await tx
         .update(testPrices)
@@ -196,17 +247,35 @@ export async function executeVerificationDecision(
         .select({
           upazilaId: emergencyContacts.upazilaId,
           sourceId: emergencyContacts.sourceId,
+          version: emergencyContacts.version,
         })
         .from(emergencyContacts)
-        .where(eq(emergencyContacts.id, input.entityId))
+        .where(
+          and(
+            eq(emergencyContacts.id, input.entityId),
+            isNull(emergencyContacts.deletedAt),
+          ),
+        )
         .for("update")
       if (!contact) throw ApiError.notFound()
       await assertDirectoryScope(tx, actor, { upazilaId: contact.upazilaId })
+      await assertSourceExists(tx, sourceId)
+      assertVerificationVersion(input.expectedVersion, contact.version)
       assertVerificationSource(lastVerifiedAt, sourceId, contact.sourceId)
       const [row] = await tx
         .update(emergencyContacts)
-        .set({ sourceId, lastVerifiedAt })
-        .where(eq(emergencyContacts.id, input.entityId))
+        .set({
+          sourceId,
+          lastVerifiedAt,
+          verificationStatus: input.verificationStatus,
+          version: sql`${emergencyContacts.version} + 1`,
+        })
+        .where(
+          and(
+            eq(emergencyContacts.id, input.entityId),
+            isNull(emergencyContacts.deletedAt),
+          ),
+        )
         .returning({ id: emergencyContacts.id })
       updatedId = row?.id
     }
@@ -224,6 +293,10 @@ export async function executeVerificationDecision(
     await tx.insert(auditEvents).values({
       actorUserId: actor.id,
       action: `VERIFY_${input.verificationStatus}`,
+      metadata: {
+        sourceId: input.sourceId,
+        expectedVersion: input.expectedVersion,
+      },
       entityType: input.entityType,
       entityId: input.entityId,
     })

@@ -15,11 +15,6 @@ export const slugParamSchema = z.object({
     }),
 })
 
-export const paginationQuerySchema = z.object({
-  page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(100).default(20),
-})
-
 export const upazilaQuerySchema = z.object({
   upazila: ThakurgaonUpazilaSlugSchema.optional(),
   q: z.string().trim().max(120).optional(),

@@ -1,9 +1,9 @@
 # Arogdisha Backend Architecture (`Phase 01 — Architecture & Audit`)
 
-- **Status:** `PROPOSED — Awaiting Owner Approval`
+- **Status:** Original Phase 01 proposal, now largely implemented locally (see [ADR-0002](../adr/ADR-0002-backend-stack.md) and [DEVELOPMENT_PROGRESS.md](./DEVELOPMENT_PROGRESS.md)). **Complaints are removed from current scope**: wherever this proposal mentions `complaints`, there is no table, route or contract. The implemented envelopes are `{ success, message, data, meta?, timestamp }` and `{ error: { code, message, details? } }`; the bilingual `messageBn`/`messageEn` error shape below is an unimplemented proposal pending an owner decision (rule 06).
 - **Target Runtime:** Cloudflare Workers (`apps/api`) with Hono, Drizzle ORM, Neon PostgreSQL, Cloudflare Hyperdrive, Better Auth, and Cloudflare R2.
 - **Scope:** Thakurgaon district healthcare directory, price transparency, community contributions, approved-only reviews, restricted complaints, and admin moderation/verification.
-- **Governance:** Must comply with root [AGENTS.md](../../AGENTS.md) and `.agents/rules/` (`00`–`17`).
+- **Governance:** Must comply with root [AGENTS.md](../../AGENTS.md) and `.agents/rules/` (`00`–`19`).
 
 ---
 
@@ -86,13 +86,14 @@ apps/api/
         <domain>.controller.ts Thin handlers wrapped in catchAsync, reading c.req.valid()
         <domain>.service.ts   Business logic, authorization/ownership checks, throws ApiError
         <domain>.repository.ts Pure Drizzle queries receiving (db, ...)
-        <domain>.validation.ts Request/response Zod schemas (extending @arogdisha/contracts)
+        <domain>.validation.ts API-specific validation when needed
         <domain>.interface.ts Domain-specific TypeScript interfaces
     utils/                    apiError.ts, apiResponse.ts, paginate.ts, r2.ts, audit.ts
   tests/                      Vitest unit, contract, RBAC, and integration tests
 ```
 
-- **File size target:** Keep handwritten source files within ~250 lines by splitting large modules into focused helpers.
+- Import shared schemas and their derived types directly from the public `@arogdisha/contracts` package. Keep API-specific validators with the route or in a validation module when they have substantial logic or multiple callers.
+- Keep handwritten source files near 250 lines. Split by behavior or use case when a file grows.
 - **API Versioning:** All REST endpoints mount under `/api/v1/*`. Future breaking changes mount under `/api/v2/*`.
 - **OpenAPI & Scalar:** `@hono/zod-openapi` (`^1.x`, Zod v4 native) generates `/openapi.json` dynamically; `@scalar/hono-api-reference` serves interactive docs at `/reference`.
 - **Response & Error Convention:** Aligns with `@arogdisha/contracts` `ApiErrorResponseSchema` (`{ error: { code, messageBn, messageEn, details? } }`) for errors and `{ success, data, meta?, timestamp }` for success envelopes.

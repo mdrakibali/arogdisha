@@ -11,6 +11,7 @@ export const AdminAuditEventItemSchema = z
   .object({
     id: z.string().min(1),
     actorUserId: z.string().nullable(),
+    actorName: z.string().nullable().optional(),
     action: z.string().min(1),
     entityType: z.string().min(1),
     entityId: z.string().nullable(),
@@ -18,8 +19,27 @@ export const AdminAuditEventItemSchema = z
   })
   .strict()
 
+export const AdminAuditEventsQuerySchema = z
+  .object({
+    actorUserId: z.string().trim().max(128).optional(),
+    action: z.string().trim().max(128).optional(),
+    entityType: z.string().trim().max(128).optional(),
+    entityId: z.string().trim().max(128).optional(),
+    q: z.string().trim().max(128).optional(),
+    from: z.iso.datetime({ offset: true }).optional(),
+    to: z.iso.datetime({ offset: true }).optional(),
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(100).default(20),
+  })
+  .refine(
+    ({ from, to }) => !from || !to || Date.parse(from) < Date.parse(to),
+    "Invalid date range",
+  )
+
 export const AdminDashboardSummarySchema = z
   .object({
+    scope: z.enum(["GLOBAL", "MODERATION", "VERIFICATION"]).optional(),
+    pendingVerification: z.number().int().nonnegative().optional(),
     counts: z.object({
       doctors: z.number().int().nonnegative(),
       publishedDoctors: z.number().int().nonnegative(),
@@ -65,11 +85,58 @@ export const AdminVerificationInputSchema = z
       "ambulance",
       "test_price",
       "emergency_contact",
+      "doctor_chamber",
+      "hospital_fee",
+      "blood_bank_service",
     ]),
     entityId: z.uuid(),
     verificationStatus: VerificationStatusSchema,
     sourceId: z.uuid().nullable().optional(),
     reason: z.string().trim().min(3).max(400),
+    expectedVersion: z.number().int().positive().optional(),
+  })
+  .strict()
+
+export const AdminVerificationResultSchema = AdminVerificationInputSchema.pick({
+  entityType: true,
+  entityId: true,
+  verificationStatus: true,
+})
+
+export const AdminVerificationQueueQuerySchema = z.strictObject({
+  entityType: AdminVerificationInputSchema.shape.entityType.optional(),
+  verificationStatus: VerificationStatusSchema.optional(),
+  upazila: ThakurgaonUpazilaSlugSchema.optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(20),
+})
+
+export const AdminVerificationQueueItemSchema =
+  AdminVerificationResultSchema.extend({
+    name: z.string(),
+    version: z.number().int().positive(),
+    upazila: ThakurgaonUpazilaSlugSchema.nullable(),
+    sourceId: z.uuid().nullable(),
+    sourceName: z.string().nullable(),
+    lastVerifiedAt: z.iso.datetime().nullable(),
+  }).strict()
+
+export const AdminVerificationHistoryItemSchema = z.strictObject({
+  id: z.uuid(),
+  verificationStatus: VerificationStatusSchema,
+  reason: z.string(),
+  createdAt: z.iso.datetime(),
+})
+
+export const AdminSourceItemSchema = AdminSourceInputSchema.pick({
+  sourceType: true,
+})
+  .extend({
+    id: z.uuid(),
+    name: z.string(),
+    sourceUrl: z.string().nullable(),
+    notes: z.string().nullable(),
+    createdAt: z.iso.datetime(),
   })
   .strict()
 
@@ -85,6 +152,7 @@ export const AdminUserSummarySchema = z
     id: z.string().min(1),
     name: z.string().min(1),
     email: z.string().email(),
+    contributionsCount: z.number().int().nonnegative().optional(),
     role: z.enum(USER_ROLES),
     status: z.enum(ACCOUNT_STATUSES),
     createdAt: z.iso.datetime(),

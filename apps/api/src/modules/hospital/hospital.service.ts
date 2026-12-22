@@ -10,14 +10,22 @@ import {
   informationSources,
 } from "../../db/schema"
 import { ApiError } from "../../utils/apiError"
+import { publicMediaPath } from "../../utils/public-media"
+import { publicVerifiedAmount } from "../../utils/public-verified-amount"
 import {
   getPublishedFacilityBySlugOrId,
+  isRecordStale,
   listFacilityServices,
 } from "../facilities/facilities.service"
 
-export async function getPrimaryHospital(db: Database) {
+export async function getPrimaryHospitalRecord(db: Database) {
   const [hospitalRow] = await db
-    .select({ id: healthcareFacilities.id, slug: healthcareFacilities.slug })
+    .select({
+      id: healthcareFacilities.id,
+      phonePrimary: healthcareFacilities.phonePrimary,
+      phoneSecondary: healthcareFacilities.phoneSecondary,
+      email: healthcareFacilities.email,
+    })
     .from(healthcareFacilities)
     .where(
       and(
@@ -32,7 +40,11 @@ export async function getPrimaryHospital(db: Database) {
   if (!hospitalRow) {
     throw ApiError.notFound("হাসপাতালের তথ্য পাওয়া যায়নি।")
   }
+  return hospitalRow
+}
 
+export async function getPrimaryHospital(db: Database) {
+  const hospitalRow = await getPrimaryHospitalRecord(db)
   const profile = await getPublishedFacilityBySlugOrId(
     db,
     { id: hospitalRow.id },
@@ -46,6 +58,7 @@ export async function getPrimaryHospital(db: Database) {
       title: hospitalVisitorSteps.title,
       description: hospitalVisitorSteps.description,
       imageAlt: hospitalVisitorSteps.imageAlt,
+      photoFileId: hospitalVisitorSteps.photoFileId,
       sortOrder: hospitalVisitorSteps.sortOrder,
     })
     .from(hospitalVisitorSteps)
@@ -55,11 +68,17 @@ export async function getPrimaryHospital(db: Database) {
       asc(hospitalVisitorSteps.stepNumber),
     )
 
-  return { ...profile, visitorSteps }
+  return {
+    ...profile,
+    visitorSteps: visitorSteps.map(({ photoFileId, ...step }) => ({
+      ...step,
+      imageUrl: publicMediaPath(photoFileId),
+    })),
+  }
 }
 
 export async function listHospitalDepartments(db: Database) {
-  const hospital = await getPrimaryHospital(db)
+  const hospital = await getPrimaryHospitalRecord(db)
   return db
     .select({
       id: hospitalDepartments.id,
@@ -74,17 +93,22 @@ export async function listHospitalDepartments(db: Database) {
 }
 
 export async function listHospitalServices(db: Database) {
-  const hospital = await getPrimaryHospital(db)
+  const hospital = await getPrimaryHospitalRecord(db)
   return listFacilityServices(db, hospital.id)
 }
 
 export async function listHospitalFees(db: Database) {
-  const hospital = await getPrimaryHospital(db)
+  const hospital = await getPrimaryHospitalRecord(db)
   const rows = await db
     .select({
       id: hospitalFees.id,
       serviceName: hospitalFees.serviceName,
-      feeBdt: hospitalFees.feeBdt,
+      feeBdt: publicVerifiedAmount(
+        hospitalFees.feeBdt,
+        hospitalFees.sourceId,
+        hospitalFees.lastVerifiedAt,
+        hospitalFees.verificationStatus,
+      ),
       counterLocation: hospitalFees.counterLocation,
       lastVerifiedAt: hospitalFees.lastVerifiedAt,
       sourceName: informationSources.name,
@@ -104,11 +128,12 @@ export async function listHospitalFees(db: Database) {
     counterLocation: row.counterLocation ?? null,
     sourceName: row.sourceName ?? null,
     lastVerifiedAt: row.lastVerifiedAt?.toISOString() ?? null,
+    isStale: isRecordStale(row.lastVerifiedAt),
   }))
 }
 
 export async function listHospitalContacts(db: Database) {
-  const hospital = await getPrimaryHospital(db)
+  const hospital = await getPrimaryHospitalRecord(db)
   const contacts = await db
     .select({
       id: emergencyContacts.id,
@@ -118,6 +143,7 @@ export async function listHospitalContacts(db: Database) {
       is247: emergencyContacts.is247,
     })
     .from(emergencyContacts)
+    .where(isNull(emergencyContacts.deletedAt))
     .orderBy(asc(emergencyContacts.title))
 
   return {

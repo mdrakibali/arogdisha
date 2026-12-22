@@ -1,3 +1,4 @@
+import type { DoctorListQuery } from "@arogdisha/contracts"
 import {
   and,
   asc,
@@ -23,8 +24,8 @@ import {
   upazilas,
 } from "../../db/schema"
 import { normalizeSearchQuery, resolveSortColumn } from "../../utils/query"
+import { escapeLikePattern } from "../../utils/like"
 import { publicChamberFacility } from "./chambers.repository"
-import type { DoctorListQuery } from "./doctors.validation"
 
 const DOCTOR_SORT_COLUMNS = {
   name: doctors.fullName,
@@ -42,7 +43,7 @@ export function buildPublishedDoctorWhere(
   ]
 
   if (search) {
-    const pattern = `%${search}%`
+    const pattern = `%${escapeLikePattern(search)}%`
     conditions.push(
       or(
         ilike(doctors.fullName, pattern),
@@ -66,6 +67,7 @@ export function buildPublishedDoctorWhere(
             and(
               eq(doctorSpecialties.doctorId, doctors.id),
               eq(specialties.slug, query.specialty),
+              isNull(specialties.archivedAt),
             ),
           ),
       ),
@@ -151,6 +153,7 @@ export async function queryPublishedDoctorsPage(
       publicationStatus: doctors.publicationStatus,
       verificationStatus: doctors.verificationStatus,
       imageAlt: doctors.imageAlt,
+      photoFileId: doctors.photoFileId,
     })
     .from(doctors)
     .where(whereClause)
@@ -174,7 +177,13 @@ export async function findSpecialtiesByDoctorIds(
       iconName: specialties.iconName,
     })
     .from(doctorSpecialties)
-    .innerJoin(specialties, eq(doctorSpecialties.specialtyId, specialties.id))
+    .innerJoin(
+      specialties,
+      and(
+        eq(doctorSpecialties.specialtyId, specialties.id),
+        isNull(specialties.archivedAt),
+      ),
+    )
     .where(inArray(doctorSpecialties.doctorId, doctorIds))
 }
 
@@ -190,6 +199,7 @@ export async function findPublishedDoctorBySlug(db: Database, slug: string) {
       publicationStatus: doctors.publicationStatus,
       verificationStatus: doctors.verificationStatus,
       imageAlt: doctors.imageAlt,
+      photoFileId: doctors.photoFileId,
     })
     .from(doctors)
     .where(
@@ -201,6 +211,21 @@ export async function findPublishedDoctorBySlug(db: Database, slug: string) {
     )
     .limit(1)
   return doc
+}
+
+export async function doctorIsPublished(db: Database, doctorId: string) {
+  const [row] = await db
+    .select({ id: doctors.id })
+    .from(doctors)
+    .where(
+      and(
+        eq(doctors.id, doctorId),
+        eq(doctors.publicationStatus, "PUBLISHED"),
+        isNull(doctors.deletedAt),
+      ),
+    )
+    .limit(1)
+  return Boolean(row)
 }
 
 export async function findApprovedDoctorReviews(

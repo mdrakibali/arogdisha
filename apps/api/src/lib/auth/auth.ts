@@ -48,6 +48,8 @@ export function createAuth(env: Bindings, db: Database) {
         jwks: schema.jwks,
       },
     }),
+    // Only reachable outside deployed environments: deployed auth throws above
+    // when the secret is missing or shorter than 32 characters.
     secret: secret ?? "dev-only-better-auth-secret-32-chars",
     baseURL,
     basePath: AUTH_BASE_PATH,
@@ -127,6 +129,13 @@ export function createAuth(env: Bindings, db: Database) {
               clientSecret: env.GOOGLE_CLIENT_SECRET,
               disableIdTokenSignIn: true,
               includeGrantedScopes: false,
+              mapProfileToUser: (profile) => {
+                if (profile.email_verified !== true)
+                  throw new APIError("FORBIDDEN", {
+                    message: "A verified Google email is required.",
+                  })
+                return {}
+              },
             },
           }
         : undefined,

@@ -1,14 +1,23 @@
+import { getCurrentProfile } from "@/services/account.service"
 import Image from "next/image"
 
 import { LoginCardClient } from "@/components/auth/login-card-client"
 
 export const metadata = {
   title: "আরোগদিশায় প্রবেশ করুন | আরোগদিশা",
-  description:
-    "মতামত, অভিযোগ ও তথ্য সংশোধন জমা দিতে Google অ্যাকাউন্ট দিয়ে প্রবেশ করুন।",
+  description: "মতামত ও তথ্য সংশোধন জমা দিতে Google অ্যাকাউন্ট দিয়ে প্রবেশ করুন।",
 } as const
 
-export default function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ oauthError?: string }>
+}) {
+  const [session, query] = await Promise.all([
+    getCurrentProfile(),
+    searchParams,
+  ])
+  const name = session.status === "active" ? session.profile.name : undefined
   return (
     <section
       aria-labelledby="login-heading"
@@ -31,7 +40,22 @@ export default function LoginPage() {
           </p>
         </div>
 
-        <LoginCardClient />
+        <div className="lg:col-span-5">
+          {query.oauthError ? (
+            <p role="alert" className="mb-3 text-destructive">
+              Google দিয়ে প্রবেশ সম্পন্ন হয়নি।
+            </p>
+          ) : null}
+          {session.status === "forbidden" ? (
+            <p role="alert" className="mb-3 text-destructive">
+              অ্যাকাউন্ট ব্যবহারের অনুমতি নেই।
+            </p>
+          ) : null}
+          <LoginCardClient
+            name={name}
+            unavailable={session.status === "unavailable"}
+          />
+        </div>
       </div>
     </section>
   )

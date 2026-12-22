@@ -1,6 +1,8 @@
 "use client"
 
 import { useActionState, useState } from "react"
+import type { ReviewTargetType } from "@arogdisha/contracts"
+import { TurnstileField } from "@/components/shared/turnstile-field"
 import { Star } from "lucide-react"
 
 import { submitReviewAction } from "@/actions/review.action"
@@ -9,6 +11,10 @@ import { FormInput } from "@arogdisha/ui/components/common/form-input"
 import { FormTextarea } from "@arogdisha/ui/components/common/form-textarea"
 import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
 import { createInitialFormState } from "@arogdisha/ui/lib/form-data"
+import {
+  RadioGroup,
+  RadioGroupItem,
+} from "@arogdisha/ui/components/ui/radio-group"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import {
   Field,
@@ -18,6 +24,8 @@ import {
 
 type ReviewSubmissionFormProps = {
   readonly onClose: () => void
+  readonly targetType: ReviewTargetType
+  readonly targetId: string
 }
 
 const STAR_LABELS: Record<1 | 2 | 3 | 4 | 5, string> = {
@@ -28,7 +36,11 @@ const STAR_LABELS: Record<1 | 2 | 3 | 4 | 5, string> = {
   5: "৫ স্টার (অসাধারণ)",
 }
 
-export function ReviewSubmissionForm({ onClose }: ReviewSubmissionFormProps) {
+export function ReviewSubmissionForm({
+  onClose,
+  targetType,
+  targetId,
+}: ReviewSubmissionFormProps) {
   const [rating, setRating] = useState<1 | 2 | 3 | 4 | 5 | 0>(0)
   const [hoveredRating, setHoveredRating] = useState<number>(0)
   const [state, formAction, pending] = useActionState(
@@ -65,6 +77,8 @@ export function ReviewSubmissionForm({ onClose }: ReviewSubmissionFormProps) {
         </div>
       ) : (
         <form noValidate action={formAction} className="space-y-4">
+          <input type="hidden" name="targetType" value={targetType} />
+          <input type="hidden" name="targetId" value={targetId} />
           <Field data-invalid={ratingError ? "true" : undefined}>
             <FieldLabel>
               <span>আপনার রেটিং</span>
@@ -72,55 +86,50 @@ export function ReviewSubmissionForm({ onClose }: ReviewSubmissionFormProps) {
                 *
               </span>
             </FieldLabel>
-            <input type="hidden" name="rating" value={String(rating)} />
-            <div
-              role="radiogroup"
+            <RadioGroup
+              name="rating"
+              value={rating ? String(rating) : null}
+              onValueChange={(value) =>
+                setRating(
+                  ([1, 2, 3, 4, 5] as const).find(
+                    (star) => String(star) === value,
+                  ) ?? 0,
+                )
+              }
               aria-label="১ থেকে ৫ স্টার রেটিং নির্বাচন করুন"
+              aria-invalid={ratingError ? true : undefined}
               className="flex flex-wrap items-center gap-1.5"
             >
-              {([1, 2, 3, 4, 5] as const).map((starValue) => {
-                const isFilled = displayRating >= starValue
-                return (
-                  <button
-                    key={starValue}
-                    type="button"
-                    role="radio"
-                    aria-checked={rating === starValue}
+              {([1, 2, 3, 4, 5] as const).map((starValue) => (
+                <span
+                  key={starValue}
+                  className="relative inline-flex text-chart-4 transition-transform hover:scale-110"
+                  onMouseEnter={() => setHoveredRating(starValue)}
+                  onMouseLeave={() => setHoveredRating(0)}
+                >
+                  <RadioGroupItem
+                    value={String(starValue)}
                     aria-label={STAR_LABELS[starValue]}
-                    onMouseEnter={() => setHoveredRating(starValue)}
-                    onMouseLeave={() => setHoveredRating(0)}
-                    onClick={() => setRating(starValue)}
-                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md p-1.5 text-chart-4 transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
-                  >
-                    <Star
-                      className={`size-7 ${isFilled ? "fill-current" : ""}`}
-                      aria-hidden="true"
-                    />
-                  </button>
-                )
-              })}
+                    className="size-11 rounded-md border-0 after:inset-0 focus-visible:ring-ring data-checked:bg-transparent [&_[data-slot=radio-group-indicator]]:hidden"
+                  />
+                  <Star
+                    className={`pointer-events-none absolute inset-0 m-auto size-7 ${displayRating >= starValue ? "fill-current" : ""}`}
+                    aria-hidden="true"
+                  />
+                </span>
+              ))}
               {rating !== 0 ? (
                 <span className="ml-2 text-sm font-medium text-muted-foreground">
                   {STAR_LABELS[rating]}
                 </span>
               ) : null}
-            </div>
+            </RadioGroup>
             {ratingError ? (
               <FieldError aria-live="polite">{ratingError}</FieldError>
             ) : null}
           </Field>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormInput
-              id="review-author-name"
-              name="authorName"
-              label="আপনার নাম"
-              defaultValue={state.inputs?.authorName ?? ""}
-              placeholder="যেমন: মো. রাকিবুল ইসলাম"
-              error={state.errors?.authorName}
-              required
-            />
-
             <FormInput
               id="review-visit-context"
               name="visitContext"
@@ -142,6 +151,7 @@ export function ReviewSubmissionForm({ onClose }: ReviewSubmissionFormProps) {
             required
           />
 
+          <TurnstileField action="review" key={state.timestamp} />
           <FormAlert state={state} />
 
           <div className="flex flex-wrap items-center gap-3">

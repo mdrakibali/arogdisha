@@ -1,16 +1,17 @@
+import { verificationLabel } from "@/lib/public-display"
 import Link from "next/link"
 import { Pill } from "lucide-react"
 
-import type { PharmacyProfile } from "@/types/pharmacy.type"
-import { buildGoogleMapsDirectionsUrl } from "@/lib/maps"
+import type { PublicFacilityListItem } from "@arogdisha/contracts"
+import { buildGoogleMapsDirectionsUrl } from "@arogdisha/utils"
 import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
 
 type PharmacyDirectoryCardProps = {
-  readonly item: PharmacyProfile
+  item: PublicFacilityListItem
 }
 
 export function PharmacyDirectoryCard({ item }: PharmacyDirectoryCardProps) {
-  const directionsUrl = buildGoogleMapsDirectionsUrl(item.mapsUrl)
+  const directionsUrl = buildGoogleMapsDirectionsUrl(item.googleMapsUrl)
 
   return (
     <article className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 sm:flex-row sm:items-center">
@@ -23,10 +24,10 @@ export function PharmacyDirectoryCard({ item }: PharmacyDirectoryCardProps) {
           {item.name}
         </h3>
         <p className="text-base text-muted-foreground sm:text-lg">
-          {item.address}
+          {item.upazilaName}
         </p>
         <p className="text-base font-medium text-foreground">
-          প্রকাশিত লাইসেন্স নং: {item.licenseNo}
+          {verificationLabel(item.verificationStatus)}
         </p>
       </div>
 

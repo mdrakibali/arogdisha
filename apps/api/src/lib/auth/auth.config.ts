@@ -42,8 +42,17 @@ export function resolveTrustedOrigins(env?: Bindings): string[] {
   ]
 }
 
+const LOCAL_APP_ENVS = new Set(["development", "test"])
+
+/**
+ * Allowlist, not denylist: only an unset or explicit `development`/`test`
+ * APP_ENV is treated as local. A mistyped or unexpected value (for example
+ * `prod`) fails closed to the strict deployed posture instead of silently
+ * enabling dev secrets, localhost origins and plain-http callbacks.
+ */
 export function isDeployedAuth(env?: Bindings) {
-  return env?.APP_ENV === "production" || env?.APP_ENV === "staging"
+  const appEnv = env?.APP_ENV?.trim()
+  return appEnv !== undefined && !LOCAL_APP_ENVS.has(appEnv)
 }
 
 export function resolveAuthOrigin(env: Bindings): string {

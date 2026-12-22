@@ -1,20 +1,33 @@
 "use client"
 
-import { useState } from "react"
+import { startTransition, useActionState, useState } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
 
-import { signOutDemoUser } from "@/lib/demo-auth"
+import { revokeOtherSessionsAction } from "@/actions/account.action"
+import { signOutWeb } from "@/lib/auth-client"
+import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
+import { createInitialFormState } from "@arogdisha/ui/lib/form-data"
 import { Button } from "@arogdisha/ui/components/ui/button"
-import { ConfirmActionDialog } from "@/components/shared/confirm-action-dialog"
+import { ConfirmActionDialog } from "@arogdisha/ui/components/common/confirm-action-dialog"
 
-export function AccountSettingsClient() {
-  const router = useRouter()
-  const [deleteRequested, setDeleteRequested] = useState(false)
+export function AccountSettingsClient({
+  sessions,
+}: {
+  sessions: readonly { id: string; createdAt: string; expiresAt: string }[]
+}) {
+  const date = new Intl.DateTimeFormat("bn-BD", {
+    dateStyle: "medium",
+    timeZone: "Asia/Dhaka",
+  })
+  const [message, setMessage] = useState("")
+  const [state, revoke, pending] = useActionState(
+    revokeOtherSessionsAction,
+    createInitialFormState(),
+  )
 
-  function handleLogout() {
-    signOutDemoUser()
-    router.push("/login")
+  async function handleLogout() {
+    if (!(await signOutWeb("/login")))
+      setMessage("লগ আউট করা যায়নি। আবার চেষ্টা করুন।")
   }
 
   return (
@@ -66,30 +79,45 @@ export function AccountSettingsClient() {
       </div>
 
       <div className="space-y-3 rounded-xl border border-border bg-card p-6">
+        <h3 className="text-xl font-bold text-primary">অন্য ডিভাইসের সেশন</h3>
+        <ul className="space-y-2">
+          {sessions.map((session) => (
+            <li
+              key={session.id}
+              className="border-b border-border py-2 text-sm"
+            >
+              শুরু {date.format(new Date(session.createdAt))} · মেয়াদ শেষ{" "}
+              {date.format(new Date(session.expiresAt))}
+            </li>
+          ))}
+        </ul>
+        <ConfirmActionDialog
+          trigger={
+            <Button variant="outline" disabled={pending}>
+              অন্য সেশনগুলো বন্ধ করুন
+            </Button>
+          }
+          title="অন্য সেশনগুলো বন্ধ করবেন?"
+          description="এই ডিভাইসের সেশন সক্রিয় থাকবে।"
+          confirmLabel="সেশন বন্ধ করুন"
+          variant="action"
+          onConfirm={() => {
+            startTransition(() => revoke())
+          }}
+        />
+        <FormAlert state={state} />
+        {message ? <p role="status">{message}</p> : null}
+      </div>
+      <div className="space-y-3 rounded-xl border border-border bg-card p-6">
         <h3 className="text-xl font-bold text-primary">
           অ্যাকাউন্ট মুছে ফেলার অনুরোধ
         </h3>
         <p className="text-base text-muted-foreground">
           তথ্য সংরক্ষণের নীতি অনুযায়ী অনুরোধ পর্যালোচনা করা হবে।
         </p>
-        {deleteRequested ? (
-          <p className="rounded-lg bg-accent px-3.5 py-2.5 text-sm font-medium text-primary">
-            অ্যাকাউন্ট মুছে ফেলার অনুরোধ গৃহীত হয়েছে (ডেমো)।
-          </p>
-        ) : (
-          <ConfirmActionDialog
-            trigger={
-              <Button type="button" variant="destructive" size="lg">
-                অনুরোধ পাঠান
-              </Button>
-            }
-            title="অ্যাকাউন্ট মুছে ফেলার অনুরোধ পাঠাবেন?"
-            description="এই অনুরোধ অনুমোদিত হলে আপনার অ্যাকাউন্ট প্রোফাইল ও ব্যক্তিগত তথ্য মুছে ফেলা হবে। নিশ্চিত করতে নিচের বাটনে ক্লিক করুন।"
-            confirmLabel="হ্যাঁ, অনুরোধ পাঠান"
-            variant="destructive"
-            onConfirm={() => setDeleteRequested(true)}
-          />
-        )}
+        <p className="text-sm text-muted-foreground">
+          অ্যাকাউন্ট মুছে ফেলার অনুরোধ এখন উপলব্ধ নয়।
+        </p>
       </div>
     </div>
   )

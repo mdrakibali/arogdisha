@@ -1,4 +1,6 @@
 import {
+  TestListQuerySchema,
+  TestPricesQuerySchema,
   MedicalTestCatalogItemSchema,
   TestPriceComparisonRowSchema,
 } from "@arogdisha/contracts"
@@ -16,7 +18,6 @@ import {
   uuidParamSchema,
 } from "../../validators/common.validator"
 import * as testsController from "./tests.controller"
-import { testListQuerySchema, testPricesQuerySchema } from "./tests.validation"
 
 export const listTestsRoute = createRoute({
   method: "get",
@@ -24,7 +25,7 @@ export const listTestsRoute = createRoute({
   operationId: "listMedicalTests",
   tags: ["Diagnostic Tests"],
   summary: "List diagnostic tests catalog",
-  request: { query: testListQuerySchema },
+  request: { query: TestListQuerySchema },
   responses: {
     200: createPaginatedApiResponseSchema(
       MedicalTestCatalogItemSchema,
@@ -52,7 +53,7 @@ export const listTestPricesRoute = createRoute({
   operationId: "listTestPrices",
   tags: ["Test Prices"],
   summary: "Compare published test prices across facilities",
-  request: { params: uuidParamSchema, query: testPricesQuerySchema },
+  request: { params: uuidParamSchema, query: TestPricesQuerySchema },
   responses: {
     200: createPaginatedApiResponseSchema(
       TestPriceComparisonRowSchema,
@@ -67,7 +68,7 @@ export const listTestFacilitiesRoute = createRoute({
   operationId: "listTestFacilities",
   tags: ["Diagnostic Tests"],
   summary: "List facilities offering a specific diagnostic test",
-  request: { params: uuidParamSchema, query: testPricesQuerySchema },
+  request: { params: uuidParamSchema, query: TestPricesQuerySchema },
   responses: {
     200: createPaginatedApiResponseSchema(
       TestPriceComparisonRowSchema,

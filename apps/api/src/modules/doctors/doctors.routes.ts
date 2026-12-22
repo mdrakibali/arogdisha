@@ -1,4 +1,5 @@
 import {
+  DoctorListQuerySchema,
   DoctorChamberSummarySchema,
   DoctorDetailSchema,
   DoctorSummarySchema,
@@ -17,7 +18,6 @@ import {
   uuidParamSchema,
 } from "../../validators/common.validator"
 import * as doctorsController from "./doctors.controller"
-import { doctorListQuerySchema } from "./doctors.validation"
 
 export const listDoctorsRoute = createRoute({
   method: "get",
@@ -25,7 +25,7 @@ export const listDoctorsRoute = createRoute({
   operationId: "listDoctors",
   tags: ["Doctors"],
   summary: "List and filter published doctors",
-  request: { query: doctorListQuerySchema },
+  request: { query: DoctorListQuerySchema },
   responses: {
     200: createPaginatedApiResponseSchema(DoctorSummarySchema, "ডাক্তার তালিকা"),
   },

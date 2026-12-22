@@ -1,5 +1,7 @@
-import { BloodBankDirectoryClient } from "@/components/blood-banks/blood-bank-directory-client"
-import { BLOOD_BANK_DIRECTORY_ITEMS } from "@/mocks/blood-bank.mock"
+import { BloodBankDirectoryResults } from "@/components/blood-banks/blood-bank-directory-client"
+import { directoryQuery, type RouteQuery } from "@/lib/route-query"
+import { getBloodBanks } from "@/services/blood-bank.service"
+import { getUpazilas } from "@/services/directory-lookups.service"
 
 export const metadata = {
   title: "ব্লাড ব্যাংক খুঁজুন | আরোগদিশা",
@@ -7,6 +9,25 @@ export const metadata = {
     "ঠাকুরগাঁও জেলার রক্ত পরিসঞ্চালন কেন্দ্র ও ব্লাড ব্যাংকের ঠিকানা ও প্রকাশিত তথ্য দেখুন।",
 } as const
 
-export default function BloodBanksPage() {
-  return <BloodBankDirectoryClient items={BLOOD_BANK_DIRECTORY_ITEMS} />
+export default async function DirectoryPage({
+  searchParams,
+}: {
+  searchParams: Promise<RouteQuery>
+}) {
+  const query = await searchParams
+  const filters = directoryQuery(query)
+
+  const [result, upazilas] = await Promise.all([
+    getBloodBanks(filters),
+    getUpazilas(),
+  ])
+  return (
+    <BloodBankDirectoryResults
+      key={JSON.stringify(query)}
+      items={result.data}
+      meta={result.meta}
+      query={query}
+      upazilas={upazilas}
+    />
+  )
 }

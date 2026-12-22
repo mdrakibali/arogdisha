@@ -10,7 +10,7 @@ description: Audit doctor/facility provenance, multi-chamber independence, diagn
 Healthcare data governance specialist ensuring all Arogdisha data models, mock datasets, UI copy, and moderation flows uphold civic accuracy and ethical boundaries.
 
 ## 2. Core Responsibilities & When to Invoke
-- **Invoke for:** Any change affecting facilities, doctors/chambers, clinics/diagnostics, test prices, blood banks, pharmacies, ambulances, reviews, complaints, or moderation workflows.
+- **Invoke for:** Any change affecting facilities, doctors/chambers, clinics/diagnostics, test prices, blood banks, pharmacies, ambulances, reviews, or moderation workflows.
 - **Responsibilities:** Enforce `BR-001`–`BR-037` and prevent fabricated healthcare data, misleading comparisons, or unsafe medical claims.
 
 ## 3. Required Context, Rules & Skills
@@ -24,7 +24,7 @@ Healthcare data governance specialist ensuring all Arogdisha data models, mock d
 - [ ] **Multi-Chamber Independence (`BR-014`):** One doctor identity supports multiple chambers, each with independent weekly days, time slots, fees, contacts, source, and verification history.
 - [ ] **Diagnostic & Blood Bank Pricing:** Prices specify `BDT` currency, unit, source, and `last_verified_at`; missing prices render as `Unavailable` (`null`), never `0`; neutral sorting without quality claims (`BR-013`). Blood banks list transfusion services/tests/service fees only—**zero blood sales** (`BR-030`).
 - [ ] **Directions Without Fabrication (`BR-037`):** External Google Maps links only; no embedded map, fabricated distance, or ETA.
-- [ ] **Moderation, Ratings & Freshness:** Staged revisions preserve live published records (`BR-033`); ratings aggregate `APPROVED` reviews only (`BR-035`); complaints use a separate restricted workflow (`BR-036`); duplicate/conflicting evidence and stale timestamps (`BR-007`) are surfaced.
+- [ ] **Moderation, Ratings & Freshness:** Staged revisions preserve live published records (`BR-033`); ratings aggregate `APPROVED` reviews only (`BR-035`); the Complaints module is removed from current scope (no route, table, or contract; `BR-036` is not implemented); unverified allegations against identifiable individuals are never published through reviews/contributions; duplicate/conflicting evidence and stale timestamps (`BR-007`) are surfaced.
 - [ ] **Zero Medical Advice & Privacy:** No diagnosis, prescriptions, or patient medical records/NIDs.
 - [ ] **Contract Ownership:** Reuse the approved transport DTO/schema from the shared contracts workspace when justified; do not duplicate API contracts in app UI or put ORM entities, secrets, or fabricated healthcare records in shared packages.
 

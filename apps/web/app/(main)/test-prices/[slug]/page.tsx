@@ -1,68 +1,51 @@
-import Link from "next/link"
+import { z } from "zod"
 
-import { TestPriceComparisonClient } from "@/components/tests/test-price-comparison-client"
-import {
-  ALL_MEDICAL_TESTS,
-  findMedicalTestBySlug,
-  getTestPriceComparisonRows,
-} from "@/mocks/test.mock"
+import { TestPriceComparison } from "@/components/tests/test-price-comparison-client"
+import { directoryQuery, queryValue, type RouteQuery } from "@/lib/route-query"
+import { getUpazilas } from "@/services/directory-lookups.service"
+import { getTest, getTestPrices } from "@/services/test-price.service"
 
 interface TestPriceDetailPageProps {
   readonly params: Promise<{ slug: string }>
-  readonly searchParams?: Promise<{ area?: string }>
-}
-
-export function generateStaticParams() {
-  return ALL_MEDICAL_TESTS.map((test) => ({ slug: test.slug }))
+  readonly searchParams: Promise<RouteQuery>
 }
 
 export async function generateMetadata({ params }: TestPriceDetailPageProps) {
-  const { slug } = await params
-  const test = findMedicalTestBySlug(slug)
-
-  return {
-    title: test
-      ? `${test.shortName} পরীক্ষার মূল্য তুলনা | আরোগদিশা`
-      : "পরীক্ষার মূল্য তুলনা | আরোগদিশা",
-    description: test
-      ? `${test.fullName} — ঠাকুরগাঁও জেলার ডায়াগনস্টিক ও ক্লিনিকের প্রকাশিত পরীক্ষার ফি তুলনা করুন।`
-      : "প্রকাশিত মেডিকেল পরীক্ষার মূল্য তুলনা দেখুন।",
-  }
+  const test = await getTest((await params).slug)
+  return { title: `${test.name} পরীক্ষার মূল্য তুলনা | আরোগদিশা` }
 }
 
 export default async function TestPriceDetailPage({
   params,
   searchParams,
 }: TestPriceDetailPageProps) {
-  const { slug } = await params
-  const resolvedSearchParams = searchParams ? await searchParams : undefined
-  const test = findMedicalTestBySlug(slug)
-
-  if (!test) {
-    return (
-      <section className="bg-background py-12">
-        <div className="container flex flex-col gap-4">
-          <h1 className="text-3xl font-bold text-primary">
-            পরীক্ষাটি পাওয়া যায়নি
-          </h1>
-          <Link
-            href="/test-prices"
-            className="inline-flex min-h-11 w-fit items-center rounded-md px-2 text-action underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
-          >
-            পরীক্ষার তালিকায় ফিরে যান
-          </Link>
-        </div>
-      </section>
-    )
-  }
-
-  const rows = getTestPriceComparisonRows(test)
-
+  const [{ slug }, query] = await Promise.all([params, searchParams])
+  const { page, limit, upazila } = directoryQuery(query)
+  const sort = queryValue(query.sort) === "facility" ? "facility" : "price"
+  const facilityId = z.uuid().safeParse(queryValue(query.facilityId)).data
+  const order = queryValue(query.order) === "desc" ? "desc" : "asc"
+  const published = queryValue(query.published) === "yes" ? "yes" : undefined
+  const test = await getTest(slug)
+  const [upazilas, result] = await Promise.all([
+    getUpazilas(),
+    getTestPrices(test.id, {
+      page,
+      limit,
+      upazila,
+      sort,
+      order,
+      facilityId,
+      published,
+    }),
+  ])
   return (
-    <TestPriceComparisonClient
+    <TestPriceComparison
+      key={JSON.stringify(query)}
       test={test}
-      rows={rows}
-      initialArea={resolvedSearchParams?.area}
+      result={result}
+      upazilas={upazilas}
+      pathname={`/test-prices/${encodeURIComponent(slug)}`}
+      query={{ ...query, upazila, sort, order, facilityId, published }}
     />
   )
 }

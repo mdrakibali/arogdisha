@@ -62,3 +62,31 @@ export const PublishedReviewItemSchema = z
     publishedAt: z.iso.datetime(),
   })
   .strict()
+
+const GOOGLE_MAPS_HOSTS = new Set([
+  "www.google.com",
+  "google.com",
+  "maps.google.com",
+  "maps.app.goo.gl",
+  "goo.gl",
+])
+
+/**
+ * External Google Maps link only (BR-033: no embedded map, distance or ETA).
+ * Rejects plain http, credentials in the URL, and any non-Google host.
+ */
+export function isGoogleMapsUrl(value: string): boolean {
+  const url = URL.parse(value)
+  if (!url || url.protocol !== "https:" || url.username || url.password) {
+    return false
+  }
+  if (!GOOGLE_MAPS_HOSTS.has(url.hostname)) return false
+  if (url.hostname === "maps.app.goo.gl" || url.hostname === "maps.google.com")
+    return true
+  return url.pathname.startsWith("/maps")
+}
+
+export const GoogleMapsUrlSchema = z
+  .url()
+  .max(500)
+  .refine(isGoogleMapsUrl, { error: "বৈধ গুগল ম্যাপস লিংক দিন (https)।" })

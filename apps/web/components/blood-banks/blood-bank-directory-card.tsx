@@ -1,16 +1,17 @@
+import { unavailable, verificationLabel } from "@/lib/public-display"
 import Link from "next/link"
 import { Droplets, Star } from "lucide-react"
 
-import type { BloodBankDirectoryItem } from "@/types/blood-bank.type"
-import { buildGoogleMapsDirectionsUrl } from "@/lib/maps"
+import type { PublicFacilityListItem } from "@arogdisha/contracts"
+import { buildGoogleMapsDirectionsUrl } from "@arogdisha/utils"
 import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
 
 type BloodBankDirectoryCardProps = {
-  readonly item: BloodBankDirectoryItem
+  item: PublicFacilityListItem
 }
 
 export function BloodBankDirectoryCard({ item }: BloodBankDirectoryCardProps) {
-  const directionsUrl = buildGoogleMapsDirectionsUrl(item.mapsUrl)
+  const directionsUrl = buildGoogleMapsDirectionsUrl(item.googleMapsUrl)
 
   return (
     <article className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 sm:flex-row sm:items-center">
@@ -23,14 +24,14 @@ export function BloodBankDirectoryCard({ item }: BloodBankDirectoryCardProps) {
           {item.name}
         </h3>
         <p className="text-base text-muted-foreground sm:text-lg">
-          {item.area}
+          {item.upazilaName}
         </p>
         <p className="text-base font-medium text-foreground">
-          DGHS কোড: {item.dghsCode}
+          DGHS কোড: {item.dghsCode ?? unavailable}
         </p>
         <p className="flex items-center gap-1.5 text-base font-medium text-muted-foreground">
           <Star className="size-4 shrink-0" aria-hidden="true" />
-          <span>{item.ratingText}</span>
+          <span>{verificationLabel(item.verificationStatus)}</span>
         </p>
       </div>
 

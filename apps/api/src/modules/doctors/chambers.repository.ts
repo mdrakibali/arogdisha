@@ -20,6 +20,7 @@ import {
   locations,
   upazilas,
 } from "../../db/schema"
+import { publicChamberFee } from "../../utils/public-verified-amount"
 
 export function publicChamberFacility(db: Database) {
   return or(
@@ -52,7 +53,7 @@ export async function findActiveChambersByDoctorId(
       facilityName: healthcareFacilities.name,
       facilityType: healthcareFacilities.facilityType,
       serialPhone: doctorChambers.serialPhone,
-      visitFeeBdt: doctorChambers.visitFeeBdt,
+      visitFeeBdt: publicChamberFee,
       isPrimary: doctorChambers.isPrimary,
       lastVerifiedAt: doctorChambers.lastVerifiedAt,
       upazilaName: upazilas.name,

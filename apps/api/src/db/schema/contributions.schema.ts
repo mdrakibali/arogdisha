@@ -9,6 +9,7 @@ import {
   smallint,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core"
 
@@ -18,6 +19,7 @@ import {
   contributionStatusEnum,
   reviewStatusEnum,
   reviewTargetEnum,
+  verificationStatusEnum,
 } from "./enums"
 import { informationSources, upazilas } from "./geography.schema"
 
@@ -88,6 +90,9 @@ export const reviews = pgTable(
   },
   (table) => [
     check("reviews_rating_range_chk", sql`${table.rating} BETWEEN 1 AND 5`),
+    uniqueIndex("reviews_active_author_target_uidx")
+      .on(table.authorUserId, table.targetType, table.targetId)
+      .where(sql`${table.deletedAt} IS NULL`),
     index("reviews_target_status_idx").on(
       table.targetType,
       table.targetId,
@@ -109,5 +114,20 @@ export const emergencyContacts = pgTable("emergency_contacts", {
   sourceId: uuid("source_id").references(() => informationSources.id, {
     onDelete: "restrict",
   }),
+  verificationStatus: verificationStatusEnum("verification_status")
+    .notNull()
+    .default("PENDING"),
+  deletedAt: timestamp("deleted_at", { withTimezone: true }),
+  version: integer("version").notNull().default(1),
   lastVerifiedAt: timestamp("last_verified_at", { withTimezone: true }),
+})
+
+export const communityWriteLimits = pgTable("community_write_limits", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  windowStartedAt: timestamp("window_started_at", {
+    withTimezone: true,
+  }).notNull(),
+  requests: integer("requests").notNull(),
 })

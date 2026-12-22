@@ -3,74 +3,387 @@
   "name": "arogdisha-api",
   "main": "src/index.ts",
   "compatibility_date": "2025-02-14",
-  "compatibility_flags": ["nodejs_compat"],
-  "observability": {
-    "enabled": true
-  },
-  "hyperdrive": [
-    {
-      "binding": "HYPERDRIVE",
-      "id": "43a3e43f73a74fd7a4854838314d4fc7"
-    }
+  "compatibility_flags": [
+    "nodejs_compat"
   ],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": false
+    }
+  },
+  "hyperdrive": [{"binding": "HYPERDRIVE", "id": "43a3e43f73a74fd7a4854838314d4fc7"}],
   "r2_buckets": [
     {
       "binding": "R2_BUCKET",
       "bucket_name": "arogdisha-media"
     }
   ],
-  "secrets": { "required": ["BETTER_AUTH_SECRET", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"] },
+  "secrets": {
+    "required": [
+      "BETTER_AUTH_SECRET",
+      "GOOGLE_CLIENT_ID",
+      "GOOGLE_CLIENT_SECRET"
+    ]
+  },
   "vars": {
     "APP_ENV": "development",
     "APP_NAME": "arogdisha-api",
     "API_VERSION": "v1",
     "LOG_LEVEL": "info",
-    "CORS_ALLOWED_ORIGINS": "http://127.0.0.1:3000,http://localhost:3000,http://127.0.0.1:3001,http://localhost:3001"
+    "CORS_ALLOWED_ORIGINS": "http://127.0.0.1:3000,http://localhost:3000,http://127.0.0.1:3001,http://localhost:3001,http://localhost:8787,http://127.0.0.1:8787"
   },
   "env": {
     "staging": {
-      "hyperdrive": [
-        {
-          "binding": "HYPERDRIVE",
-          "id": "43a3e43f73a74fd7a4854838314d4fc7"
-        }
-      ],
-      "r2_buckets": [
-        {
-          "binding": "R2_BUCKET",
-          "bucket_name": "arogdisha-media"
-        }
-      ],
-      "secrets": { "required": ["BETTER_AUTH_SECRET", "BETTER_AUTH_URL", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"] },
+      "secrets": {
+        "required": [
+          "BETTER_AUTH_SECRET",
+          "BETTER_AUTH_URL",
+          "GOOGLE_CLIENT_ID",
+          "GOOGLE_CLIENT_SECRET"
+        ]
+      },
       "vars": {
         "APP_ENV": "staging",
         "APP_NAME": "arogdisha-api",
         "API_VERSION": "v1",
         "LOG_LEVEL": "info",
-        "CORS_ALLOWED_ORIGINS": "https://staging.arogdisha.org,https://staging-admin.arogdisha.org"
-      }
+        "CORS_ALLOWED_ORIGINS": "https://staging.arogdisha.app,https://staging-admin.arogdisha.app"
+      },
+      "observability": {
+        "enabled": true,
+        "logs": {
+          "enabled": true,
+          "invocation_logs": false
+        }
+      },
+      "ratelimits": [
+        {
+          "name": "LIMIT_DIRECTORY",
+          "namespace_id": "78310",
+          "simple": {
+            "limit": 240,
+            "period": 60
+          }
+        },
+        {
+          "name": "LIMIT_SEARCH",
+          "namespace_id": "78311",
+          "simple": {
+            "limit": 90,
+            "period": 60
+          }
+        },
+        {
+          "name": "LIMIT_AUTH",
+          "namespace_id": "78312",
+          "simple": {
+            "limit": 35,
+            "period": 60
+          }
+        },
+        {
+          "name": "LIMIT_REVIEW",
+          "namespace_id": "78313",
+          "simple": {
+            "limit": 12,
+            "period": 60
+          }
+        },
+        {
+          "name": "LIMIT_CONTRIBUTION",
+          "namespace_id": "78314",
+          "simple": {
+            "limit": 20,
+            "period": 60
+          }
+        },
+        {
+          "name": "LIMIT_CORRECTION",
+          "namespace_id": "78315",
+          "simple": {
+            "limit": 12,
+            "period": 60
+          }
+        },
+        {
+          "name": "LIMIT_UPLOAD",
+          "namespace_id": "78316",
+          "simple": {
+            "limit": 8,
+            "period": 60
+          }
+        },
+        {
+          "name": "LIMIT_ADMIN_READ",
+          "namespace_id": "78317",
+          "simple": {
+            "limit": 240,
+            "period": 60
+          }
+        },
+        {
+          "name": "LIMIT_ADMIN_WRITE",
+          "namespace_id": "78318",
+          "simple": {
+            "limit": 60,
+            "period": 60
+          }
+        },
+        {
+          "name": "LIMIT_MOBILE_START",
+          "namespace_id": "78319",
+          "simple": {
+            "limit": 20,
+            "period": 60
+          }
+        },
+        {
+          "name": "LIMIT_MOBILE_EXCHANGE",
+          "namespace_id": "78320",
+          "simple": {
+            "limit": 30,
+            "period": 60
+          }
+        },
+        {
+          "name": "LIMIT_EMERGENCY",
+          "namespace_id": "78321",
+          "simple": {
+            "limit": 600,
+            "period": 60
+          }
+        }
+      ]
     },
     "production": {
-      "hyperdrive": [
-        {
-          "binding": "HYPERDRIVE",
-          "id": "43a3e43f73a74fd7a4854838314d4fc7"
-        }
-      ],
-      "r2_buckets": [
-        {
-          "binding": "R2_BUCKET",
-          "bucket_name": "arogdisha-media"
-        }
-      ],
-      "secrets": { "required": ["BETTER_AUTH_SECRET", "BETTER_AUTH_URL", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"] },
+      "secrets": {
+        "required": [
+          "BETTER_AUTH_SECRET",
+          "GOOGLE_CLIENT_ID",
+          "GOOGLE_CLIENT_SECRET"
+        ]
+      },
       "vars": {
         "APP_ENV": "production",
+        "BETTER_AUTH_URL": "https://api.arogdisha.app",
+        "WEB_APP_URL": "https://arogdisha.app",
+        "ADMIN_APP_URL": "https://admin.arogdisha.app",
         "APP_NAME": "arogdisha-api",
         "API_VERSION": "v1",
         "LOG_LEVEL": "warn",
-        "CORS_ALLOWED_ORIGINS": "https://arogdisha.org,https://admin.arogdisha.org"
+        "CORS_ALLOWED_ORIGINS": "https://arogdisha.app,https://admin.arogdisha.app"
+      },
+      "observability": {
+        "enabled": true,
+        "logs": {
+          "enabled": true,
+          "invocation_logs": false
+        }
+      },
+      "ratelimits": [
+        {
+          "name": "LIMIT_DIRECTORY",
+          "namespace_id": "78410",
+          "simple": {
+            "limit": 240,
+            "period": 60
+          }
+        },
+        {
+          "name": "LIMIT_SEARCH",
+          "namespace_id": "78411",
+          "simple": {
+            "limit": 90,
+            "period": 60
+          }
+        },
+        {
+          "name": "LIMIT_AUTH",
+          "namespace_id": "78412",
+          "simple": {
+            "limit": 35,
+            "period": 60
+          }
+        },
+        {
+          "name": "LIMIT_REVIEW",
+          "namespace_id": "78413",
+          "simple": {
+            "limit": 12,
+            "period": 60
+          }
+        },
+        {
+          "name": "LIMIT_CONTRIBUTION",
+          "namespace_id": "78414",
+          "simple": {
+            "limit": 20,
+            "period": 60
+          }
+        },
+        {
+          "name": "LIMIT_CORRECTION",
+          "namespace_id": "78415",
+          "simple": {
+            "limit": 12,
+            "period": 60
+          }
+        },
+        {
+          "name": "LIMIT_UPLOAD",
+          "namespace_id": "78416",
+          "simple": {
+            "limit": 8,
+            "period": 60
+          }
+        },
+        {
+          "name": "LIMIT_ADMIN_READ",
+          "namespace_id": "78417",
+          "simple": {
+            "limit": 240,
+            "period": 60
+          }
+        },
+        {
+          "name": "LIMIT_ADMIN_WRITE",
+          "namespace_id": "78418",
+          "simple": {
+            "limit": 60,
+            "period": 60
+          }
+        },
+        {
+          "name": "LIMIT_MOBILE_START",
+          "namespace_id": "78419",
+          "simple": {
+            "limit": 20,
+            "period": 60
+          }
+        },
+        {
+          "name": "LIMIT_MOBILE_EXCHANGE",
+          "namespace_id": "78420",
+          "simple": {
+            "limit": 30,
+            "period": 60
+          }
+        },
+        {
+          "name": "LIMIT_EMERGENCY",
+          "namespace_id": "78421",
+          "simple": {
+            "limit": 600,
+            "period": 60
+          }
+        }
+      ]
+    }
+  },
+  "kv_namespaces": [
+    {
+      "binding": "CACHE",
+      "id": "0792f205637841de87365cae4dc6f618"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "LIMIT_DIRECTORY",
+      "namespace_id": "78210",
+      "simple": {
+        "limit": 240,
+        "period": 60
+      }
+    },
+    {
+      "name": "LIMIT_SEARCH",
+      "namespace_id": "78211",
+      "simple": {
+        "limit": 90,
+        "period": 60
+      }
+    },
+    {
+      "name": "LIMIT_AUTH",
+      "namespace_id": "78212",
+      "simple": {
+        "limit": 35,
+        "period": 60
+      }
+    },
+    {
+      "name": "LIMIT_REVIEW",
+      "namespace_id": "78213",
+      "simple": {
+        "limit": 12,
+        "period": 60
+      }
+    },
+    {
+      "name": "LIMIT_CONTRIBUTION",
+      "namespace_id": "78214",
+      "simple": {
+        "limit": 20,
+        "period": 60
+      }
+    },
+    {
+      "name": "LIMIT_CORRECTION",
+      "namespace_id": "78215",
+      "simple": {
+        "limit": 12,
+        "period": 60
+      }
+    },
+    {
+      "name": "LIMIT_UPLOAD",
+      "namespace_id": "78216",
+      "simple": {
+        "limit": 8,
+        "period": 60
+      }
+    },
+    {
+      "name": "LIMIT_ADMIN_READ",
+      "namespace_id": "78217",
+      "simple": {
+        "limit": 240,
+        "period": 60
+      }
+    },
+    {
+      "name": "LIMIT_ADMIN_WRITE",
+      "namespace_id": "78218",
+      "simple": {
+        "limit": 60,
+        "period": 60
+      }
+    },
+    {
+      "name": "LIMIT_MOBILE_START",
+      "namespace_id": "78219",
+      "simple": {
+        "limit": 20,
+        "period": 60
+      }
+    },
+    {
+      "name": "LIMIT_MOBILE_EXCHANGE",
+      "namespace_id": "78220",
+      "simple": {
+        "limit": 30,
+        "period": 60
+      }
+    },
+    {
+      "name": "LIMIT_EMERGENCY",
+      "namespace_id": "78221",
+      "simple": {
+        "limit": 600,
+        "period": 60
       }
     }
-  }
+  ]
 }

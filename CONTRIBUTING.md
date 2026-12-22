@@ -2,7 +2,7 @@
 
 Thank you for your interest in contributing to **Arogdisha**. Because this platform handles civic healthcare navigation and pricing transparency, contributions must follow a disciplined, documentation-first, and privacy-conscious workflow.
 
-> **Current Repository Note:** The conventions below define the **proposed workflow** for Arogdisha. Branch protection rules, GitHub Projects boards, and CI/CD checks are **not yet configured** on the remote repository.
+> **Current Repository Note:** The conventions below define the **proposed workflow** for Arogdisha. Branch protection rules, GitHub Projects boards, and CI/CD checks are **not configured**. No CI workflow exists (the GitHub Actions workflow and issue/PR templates were removed in commit `4e703dd`), so contributors must run the verification commands locally (Section 4).
 
 ---
 
@@ -37,7 +37,7 @@ Use [Conventional Commits](https://www.conventionalcommits.org/) to keep history
 ## 3. Issue Tracking & Project Management
 
 - Track tasks, bugs, documentation updates, and feature proposals using **GitHub Issues** and **GitHub Projects** (once configured).
-- Use the provided templates under `.github/ISSUE_TEMPLATE/`.
+- No issue templates are configured; describe the problem, target user, acceptance criteria, and privacy impact in the issue body.
 - **Strict Privacy Rule:** Never include patient medical records, NID numbers, personal phone numbers, or unverified allegations against identifiable individuals in issues or comments.
 
 ---
@@ -46,7 +46,7 @@ Use [Conventional Commits](https://www.conventionalcommits.org/) to keep history
 
 1. Branch from `develop` (or `main` when `develop` is not yet established).
 2. Keep pull requests focused on a single issue or phase deliverable.
-3. Fill out `.github/pull_request_template.md` completely, including security/privacy impact and documentation updates.
+3. Describe the change in the PR body: summary, verification results (exact commands), security/privacy impact, documentation updates, and known limitations. Run locally and report: `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` (plus `npm run db:check -w @arogdisha/api` for schema changes). Do not claim a check passed unless it was run.
 4. Obtain peer/maintainer review before merging.
 5. Do not merge or push directly to `main` without explicit maintainer approval.
 

@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect } from "react"
+import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { AlertTriangle, Home, RotateCcw } from "lucide-react"
 
@@ -12,9 +12,8 @@ type GlobalRouteErrorProps = {
 }
 
 export default function ErrorPage({ error, reset }: GlobalRouteErrorProps) {
-  useEffect(() => {
-    console.error("Arogdisha route error:", error)
-  }, [error])
+  const router = useRouter()
+  const rateLimited = error.digest === "WEB_API_RATE_LIMIT"
 
   return (
     <main className="flex min-h-screen items-center bg-muted py-16">
@@ -29,11 +28,14 @@ export default function ErrorPage({ error, reset }: GlobalRouteErrorProps) {
               সাময়িক ত্রুটি
             </p>
             <h1 className="text-2xl font-bold leading-tight text-primary sm:text-3xl">
-              পৃষ্ঠাটি লোড করতে সমস্যা হয়েছে
+              {rateLimited
+                ? "অনুরোধের সীমা অতিক্রম হয়েছে"
+                : "পৃষ্ঠাটি লোড করতে সমস্যা হয়েছে"}
             </h1>
             <p className="text-base text-muted-foreground sm:text-lg">
-              অনুগ্রহ করে আবার চেষ্টা করুন অথবা হোম পেজে ফিরে যান। জরুরি প্রয়োজনে ৯৯৯
-              বা ১৬২৬৩ নম্বরে যোগাযোগ করুন।
+              {rateLimited
+                ? "কিছুক্ষণ অপেক্ষা করে আবার চেষ্টা করুন।"
+                : "অনুগ্রহ করে আবার চেষ্টা করুন অথবা হোম পেজে ফিরে যান। জরুরি প্রয়োজনে ৯৯৯ বা ১৬২৬৩ নম্বরে যোগাযোগ করুন।"}
             </p>
           </div>
 
@@ -42,7 +44,10 @@ export default function ErrorPage({ error, reset }: GlobalRouteErrorProps) {
               type="button"
               variant="action"
               size="lg"
-              onClick={() => reset()}
+              onClick={() => {
+                router.refresh()
+                reset()
+              }}
               className="gap-2 text-base font-semibold"
             >
               <RotateCcw className="size-4" aria-hidden="true" />

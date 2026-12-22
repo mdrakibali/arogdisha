@@ -1,4 +1,5 @@
 import {
+  PaginationQuerySchema,
   DoctorSummarySchema,
   FacilityServiceItemSchema,
   HospitalContactsSchema,
@@ -77,11 +78,13 @@ export const getHospitalDoctorsRoute = createRoute({
   operationId: "listHospitalDoctors",
   tags: ["Hospital"],
   summary: "List doctors affiliated with the hospital",
+  request: { query: PaginationQuerySchema },
   responses: {
     200: createPaginatedApiResponseSchema(
       DoctorSummarySchema,
       "হাসপাতালের ডাক্তারগণ",
     ),
+    400: createErrorResponseSchema("অবৈধ পৃষ্ঠা বা সীমা।"),
   },
 })
 

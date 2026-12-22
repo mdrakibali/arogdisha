@@ -8,6 +8,9 @@ import type { Database } from "../../db"
 import {
   ambulanceServices,
   doctors,
+  doctorChambers,
+  hospitalFees,
+  bloodBankServices,
   emergencyContacts,
   healthcareFacilities,
   testPrices,
@@ -38,7 +41,7 @@ export async function getPublishedTargetVersion(
   }
   if (target === "ambulance") {
     const [row] = await db
-      .select({ id: ambulanceServices.id })
+      .select({ version: ambulanceServices.version })
       .from(ambulanceServices)
       .where(
         and(
@@ -47,14 +50,50 @@ export async function getPublishedTargetVersion(
           eq(ambulanceServices.publicationStatus, "PUBLISHED"),
         ),
       )
-    return row ? 1 : undefined
+    return row?.version
   }
   if (target === "emergency_contact") {
     const [row] = await db
-      .select({ id: emergencyContacts.id })
+      .select({ version: emergencyContacts.version })
       .from(emergencyContacts)
-      .where(eq(emergencyContacts.id, id))
-    return row ? 1 : undefined
+      .where(
+        and(eq(emergencyContacts.id, id), isNull(emergencyContacts.deletedAt)),
+      )
+    return row?.version
+  }
+  if (target === "doctor_chamber") {
+    const [row] = await db
+      .select({ version: doctorChambers.version })
+      .from(doctorChambers)
+      .innerJoin(doctors, eq(doctorChambers.doctorId, doctors.id))
+      .where(
+        and(
+          eq(doctorChambers.id, id),
+          eq(doctorChambers.isActive, true),
+          isNull(doctors.deletedAt),
+          eq(doctors.publicationStatus, "PUBLISHED"),
+        ),
+      )
+    return row?.version
+  }
+  if (target === "blood_bank_service" || target === "hospital_fee") {
+    const table =
+      target === "blood_bank_service" ? bloodBankServices : hospitalFees
+    const [row] = await db
+      .select({ version: table.version })
+      .from(table)
+      .innerJoin(
+        healthcareFacilities,
+        eq(table.facilityId, healthcareFacilities.id),
+      )
+      .where(
+        and(
+          eq(table.id, id),
+          isNull(healthcareFacilities.deletedAt),
+          eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
+        ),
+      )
+    return row?.version
   }
   if (target === "test_price") {
     const [row] = await db
@@ -67,6 +106,7 @@ export async function getPublishedTargetVersion(
       .where(
         and(
           eq(testPrices.id, id),
+          isNull(testPrices.archivedAt),
           isNull(healthcareFacilities.deletedAt),
           eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
         ),

@@ -1,3 +1,4 @@
+import type { TestListQuery, TestPricesQuery } from "@arogdisha/contracts"
 import {
   and,
   asc,
@@ -22,9 +23,9 @@ import {
 import { ApiError } from "../../utils/apiError"
 import { buildPaginationMeta, getPaginationParams } from "../../utils/paginate"
 import { normalizeSearchQuery, resolveSortColumn } from "../../utils/query"
+import { escapeLikePattern } from "../../utils/like"
 import { isRecordStale } from "../facilities/facilities.service"
-import { publicTestPrice } from "./public-test-price"
-import type { TestListQuery, TestPricesQuery } from "./tests.validation"
+import { publicTestPrice } from "../../utils/public-verified-amount"
 
 const TEST_SORT_COLUMNS = {
   name: medicalTests.name,
@@ -38,12 +39,12 @@ export async function listMedicalTests(
   const { page, limit, offset } = getPaginationParams(query)
   const search = normalizeSearchQuery(query.q)
 
-  const conditions: SQL[] = []
+  const conditions: SQL[] = [isNull(medicalTests.archivedAt)]
   if (query.category) {
     conditions.push(eq(medicalTests.category, query.category))
   }
   if (search) {
-    const pattern = `%${search}%`
+    const pattern = `%${escapeLikePattern(search)}%`
     conditions.push(
       or(
         ilike(medicalTests.name, pattern),
@@ -65,6 +66,7 @@ export async function listMedicalTests(
           .where(
             and(
               eq(testPrices.testId, medicalTests.id),
+              isNull(testPrices.archivedAt),
               eq(upazilas.slug, query.upazila),
               eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
               isNull(healthcareFacilities.deletedAt),
@@ -111,7 +113,7 @@ export async function getMedicalTestBySlug(db: Database, slug: string) {
       shortName: medicalTests.shortName,
     })
     .from(medicalTests)
-    .where(eq(medicalTests.slug, slug))
+    .where(and(eq(medicalTests.slug, slug), isNull(medicalTests.archivedAt)))
     .limit(1)
 
   if (!test) {
@@ -129,6 +131,7 @@ export async function listTestPricesByTestId(
 
   const conditions: SQL[] = [
     eq(testPrices.testId, testId),
+    isNull(testPrices.archivedAt),
     eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
     isNull(healthcareFacilities.deletedAt),
   ]
@@ -138,6 +141,9 @@ export async function listTestPricesByTestId(
   }
   if (query.facilityId) {
     conditions.push(eq(healthcareFacilities.id, query.facilityId))
+  }
+  if (query.published) {
+    conditions.push(sql`${publicTestPrice} IS NOT NULL`)
   }
 
   const whereClause = and(...conditions)

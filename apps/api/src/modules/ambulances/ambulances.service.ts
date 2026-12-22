@@ -1,4 +1,8 @@
-import type { AmbulanceFareItem, AmbulanceSummary } from "@arogdisha/contracts"
+import type {
+  AmbulanceFareItem,
+  AmbulanceListQuery,
+  AmbulanceSummary,
+} from "@arogdisha/contracts"
 import {
   and,
   asc,
@@ -25,8 +29,8 @@ import {
   resolveSortColumn,
   resolveSortOrder,
 } from "../../utils/query"
+import { escapeLikePattern } from "../../utils/like"
 import { isRecordStale } from "../facilities/facilities.service"
-import type { AmbulanceListQuery } from "./ambulances.validation"
 
 const AMBULANCE_SORT_COLUMNS = {
   name: ambulanceServices.name,
@@ -53,15 +57,25 @@ export async function listPublishedAmbulances(
   }
 
   if (vehicleFilter) {
-    conditions.push(ilike(ambulanceServices.vehicleType, `%${vehicleFilter}%`))
+    conditions.push(
+      ilike(
+        ambulanceServices.vehicleType,
+        `%${escapeLikePattern(vehicleFilter)}%`,
+      ),
+    )
   }
 
   if (areaFilter) {
-    conditions.push(ilike(ambulanceServices.coverageArea, `%${areaFilter}%`))
+    conditions.push(
+      ilike(
+        ambulanceServices.coverageArea,
+        `%${escapeLikePattern(areaFilter)}%`,
+      ),
+    )
   }
 
   if (search) {
-    const pattern = `%${search}%`
+    const pattern = `%${escapeLikePattern(search)}%`
     conditions.push(
       or(
         ilike(ambulanceServices.name, pattern),

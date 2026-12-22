@@ -1,7 +1,19 @@
 import { z } from "zod"
 
 import { ContributeCategorySchema } from "./common.validator"
-import { ContributionSummarySchema } from "./contribution.validator"
+import {
+  CorrectionPayloadSchemas,
+  ContributionChamberSchema,
+  ContributionClinicServiceSchema,
+  ContributionServiceSchema,
+  NewContributionPayloadSchemas,
+} from "./contribution-payload.validator"
+import { AdminChamberInputSchema } from "./admin-directory.validator"
+import { ThakurgaonUpazilaSlugSchema } from "./facility.validator"
+import {
+  ContributionStatusSchema,
+  ContributionSummarySchema,
+} from "./contribution.validator"
 
 export const ReviewTargetTypeSchema = z.enum([
   "doctor",
@@ -75,6 +87,13 @@ export const MyReviewItemSchema = z
     createdAt: z.iso.datetime(),
     updatedAt: z.iso.datetime(),
     publishedAt: z.iso.datetime().nullable(),
+    rejectionFeedback: z
+      .strictObject({
+        reason: z.string(),
+        createdAt: z.iso.datetime(),
+      })
+      .nullable()
+      .default(null),
   })
   .strict()
 
@@ -87,6 +106,9 @@ export const ContributionTargetEntityTypeSchema = z.enum([
   "hospital",
   "test_price",
   "emergency_contact",
+  "doctor_chamber",
+  "blood_bank_service",
+  "hospital_fee",
 ])
 
 export const SafeContributionPayloadValueSchema = z.union([
@@ -95,6 +117,10 @@ export const SafeContributionPayloadValueSchema = z.union([
   z.boolean(),
   z.null(),
   z.array(z.string().trim().max(120)).max(20),
+  AdminChamberInputSchema.shape.slots.unwrap(),
+  z.array(ContributionChamberSchema).max(12),
+  z.array(ContributionClinicServiceSchema).max(20),
+  z.array(ContributionServiceSchema).max(20),
 ])
 
 export const ContributionSubmissionSchema = z
@@ -115,7 +141,25 @@ export const ContributionSubmissionSchema = z
   })
   .strict()
   .superRefine((input, context) => {
-    if (input.targetEntityType && input.targetEntityId) return
+    if (input.targetEntityType && input.targetEntityId) {
+      const category =
+        input.targetEntityType === "clinic_diagnostic"
+          ? "clinic"
+          : input.targetEntityType
+      if (input.category !== "correction" && input.category !== category) {
+        context.addIssue({
+          code: "custom",
+          path: ["category"],
+          message: "প্রস্তাবের বিভাগ ও সংশ্লিষ্ট রেকর্ডের ধরন মেলেনি।",
+        })
+      }
+      validateContributionPayload(
+        CorrectionPayloadSchemas[input.targetEntityType],
+        input.proposedPayload,
+        context,
+      )
+      return
+    }
     if (
       input.category === "correction" ||
       input.targetEntityType ||
@@ -126,8 +170,35 @@ export const ContributionSubmissionSchema = z
         path: [input.targetEntityType ? "targetEntityId" : "targetEntityType"],
         message: "সংশোধনের জন্য সংশ্লিষ্ট রেকর্ডের ধরন ও আইডি দিন।",
       })
+      return
     }
+    validateContributionPayload(
+      NewContributionPayloadSchemas[input.category],
+      input.proposedPayload,
+      context,
+    )
   })
+
+function validateContributionPayload(
+  schema: z.ZodType | null,
+  payload: unknown,
+  context: z.RefinementCtx,
+) {
+  const result = schema?.safeParse(payload)
+  if (result?.success) return
+  for (const issue of result?.error.issues ?? []) {
+    context.addIssue({
+      code: "custom",
+      path: ["proposedPayload", ...issue.path],
+      message: issue.message,
+    })
+  }
+  if (!result) context.addIssue({
+    code: "custom",
+    path: ["proposedPayload"],
+    message: "এই রেকর্ডের জন্য অনুমোদিত প্রস্তাবিত তথ্য দিন।",
+  })
+}
 
 export const ContributionUpdateSchema = z
   .object({
@@ -168,6 +239,15 @@ export const ContributionDetailSchema = ContributionSummarySchema.extend({
   appliedAt: z.iso.datetime().nullable(),
   conflict: z.boolean(),
   currentTargetVersion: z.number().int().positive().nullable(),
+  moderationHistory: z
+    .array(
+      z.strictObject({
+        decision: z.enum(["APPROVED", "REJECTED", "NEEDS_REVISION"]),
+        reason: z.string(),
+        createdAt: z.iso.datetime(),
+      }),
+    )
+    .default([]),
 }).strict()
 
 const moderationReason = z
@@ -206,14 +286,36 @@ export const ReviewDecisionResultSchema = MyReviewItemSchema.pick({
   updatedAt: true,
 })
 
+const moderationQueueFilters = z.strictObject({
+  q: z.string().trim().max(120).optional(),
+  upazila: ThakurgaonUpazilaSlugSchema.optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(20),
+})
+
+export const AdminReviewQueueQuerySchema = moderationQueueFilters.extend({
+  status: ReviewStatusSchema.optional(),
+  targetType: ReviewTargetTypeSchema.optional(),
+})
+
+export const AdminContributionQueueQuerySchema = moderationQueueFilters.extend({
+  status: ContributionStatusSchema.optional(),
+  category: ContributeCategorySchema.optional(),
+})
+
 export const AdminReviewQueueItemSchema = MyReviewItemSchema.extend({
   authorName: z.string(),
+  targetName: z.string().nullable().optional(),
+  targetSlug: z.string().nullable().optional(),
+  upazila: ThakurgaonUpazilaSlugSchema.nullable().optional(),
   redactedComment: z.string().nullable(),
 })
 
 export const AdminContributionQueueItemSchema =
   ContributionSummarySchema.extend({
     submittedByName: z.string(),
+    targetName: z.string().nullable().optional(),
+    upazila: ThakurgaonUpazilaSlugSchema.nullable().optional(),
     proposedPayload: z.record(z.string(), z.unknown()).nullable(),
     baseVersion: z.number().int().positive().nullable(),
   })

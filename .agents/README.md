@@ -16,15 +16,22 @@ Do **not** assume all AI coding clients discover `.agents/` identically:
 | **OpenAI Codex** | Builds an instruction chain from global config, repository root, and each directory down to the current working directory; checks `AGENTS.override.md` before `AGENTS.md` per directory. | Keep root governance in `AGENTS.md`; add concise workspace-specific `AGENTS.md` only where needed and run Codex from that workspace to load it. The root file routes to `.agents/rules/` and `.agents/ORCHESTRATION.md`. | Does not discover descendant instructions when started at the repo root. `.agents/agents/*.md` personas and `.agents/mcp_config.json` are not Codex instruction mechanisms; use available Codex features or the sequential role checklist. |
 | **Claude Code** | Supports `CLAUDE.md` hierarchy and, in supported versions/configuration, `AGENTS.md`; also supports project `.claude/rules/` with optional path scoping. | Root [CLAUDE.md](../CLAUDE.md) imports root `AGENTS.md` without duplicating it. Add scoped workspace instructions only as concise `AGENTS.md` files or path-scoped `.claude/rules/`; inspect `/memory` and `/context all` for actual loaded sources. | When a `CLAUDE.md` exists in the project path, the default instruction mode reads CLAUDE files rather than root AGENTS directly; the import preserves root governance. Nested instructions load as work enters a subdirectory. AGENTS support depends on version and project-instruction settings. `.agents/skills/` and `.agents/agents/` are not Claude-native paths. |
 
-### Workspace Instructions (Planned for Phase 04B)
+### What Is Actually Loaded (be honest about your host)
+
+- **Claude Code:** only root `AGENTS.md` (through the `@AGENTS.md` import in `CLAUDE.md`) is auto-loaded. `.agents/rules/*.md`, `.agents/skills/`, and `.agents/agents/` are **not** natively discovered; they apply only when an agent reads them explicitly because `AGENTS.md` says to. Skills do not appear in Claude Code's skill list and the agent files are not Claude Code subagents unless mirrored under `.claude/skills/` and `.claude/agents/` (not done; unverified).
+- **`model: flash_lite`** in `.agents/agents/*.md` frontmatter is Antigravity-specific and is not a Claude Code model alias.
+- **No `tools:` frontmatter** exists in the agent files, so "read-only" agents are read-only by prose instruction only; no host enforces it.
+- `rules/` `trigger:` values (`always_on`, `model_decision`) are honored only by Antigravity.
+
+### Workspace Instructions
 
 - Keep root `AGENTS.md` the global governance source. Do not copy its general rules into every workspace.
-- Add `apps/web/AGENTS.md`, `apps/admin/AGENTS.md`, and `apps/api/AGENTS.md` only when the corresponding workspace is created and has rules beyond the global baseline.
-- `apps/mobile/AGENTS.md` is deferred until the mobile track is explicitly resumed.
+- The `apps/web`, `apps/admin`, and `apps/api` workspaces exist. None has its own `AGENTS.md` yet; add one (e.g., a short `apps/api/AGENTS.md` pointing to rules 18-19) only when it holds rules beyond the global baseline. Backend rules currently live in `rules/18-backend-architecture.md` and `rules/19-database-migrations.md`.
+- `apps/mobile` does not exist; its `AGENTS.md` is deferred until the mobile track is explicitly resumed.
 - Add `packages/<name>/AGENTS.md` only for justified shared packages with package-specific runtime, export, or test requirements. Do not create instruction files for absent or empty packages.
 - Confirm discovery from the actual host session after adding scoped files; an instruction file existing in Git does not prove that the active host loaded it.
 
-The host-specific behavior above was checked against official documentation on 2026-12-17. Revalidate it during Phase 04B because client versions and settings can change.
+The host-specific behavior above was checked against official documentation on 2026-12-17. Revalidate it when upgrading clients because versions and settings can change.
 
 - [Antigravity customization discovery](https://antigravity.google/docs/customization-discovery) and [rules](https://antigravity.google/docs/rules)
 - [Codex AGENTS.md instructions](https://learn.chatgpt.com/docs/agent-configuration/agents-md)

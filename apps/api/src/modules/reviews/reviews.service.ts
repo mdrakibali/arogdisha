@@ -15,6 +15,7 @@ import { buildPaginationMeta, getPaginationParams } from "../../utils/paginate"
 import { toMyReviewItem } from "./reviews.dto"
 import {
   findPublishedReviewById,
+  findReviewRejectionFeedback,
   isReviewTargetPublished,
   queryApprovedRatingBuckets,
   queryMyReviewsPage,
@@ -51,7 +52,7 @@ export async function listPublishedReviews(
   return {
     items: rows.map((row) => ({
       id: row.id,
-      authorName: row.authorName,
+      authorName: "পরিচয় গোপন",
       rating: row.rating,
       visitContext: row.visitContext ?? null,
       comment: row.redactedComment ?? row.comment,
@@ -68,7 +69,7 @@ export async function getPublishedReviewById(db: Database, reviewId: string) {
 
   return {
     id: row.id,
-    authorName: row.authorName,
+    authorName: "পরিচয় গোপন",
     rating: row.rating,
     visitContext: row.visitContext ?? null,
     comment: row.redactedComment ?? row.comment,
@@ -121,8 +122,12 @@ export async function listMyReviews(
     limit,
     offset,
   )
+  const rejectedIds = rows
+    .filter((row) => row.status === "REJECTED")
+    .map((row) => row.id)
+  const feedback = await findReviewRejectionFeedback(db, rejectedIds)
   return {
-    items: rows.map(toMyReviewItem),
+    items: rows.map((row) => toMyReviewItem(row, feedback.get(row.id))),
     meta: buildPaginationMeta(total, page, limit),
   }
 }

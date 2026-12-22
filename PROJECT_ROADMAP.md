@@ -5,6 +5,8 @@ This roadmap defines the 13-phase, frontend-first, documentation-first software 
 > **Note:** Deadlines and completion percentages are intentionally omitted until Phase 01 discovery and Phase 02 scoping provide evidence-based estimates.
 > **Proposed Roadmap Amendment (`2026-12-17` — Pending Owner Sign-Off):** Prioritize **Public Website** and **Admin & Moderation Portal** for Release `1.0` (Thakurgaon district only) and **defer Android native app development (Phase 06) and APK distribution** until after Web & Admin foundation/pilot progress.
 
+> **Implementation Snapshot (pre-integration audit):** Phases 05 and 07 (Web/Admin pages, mock data) and Phases 08–09 (backend architecture and API: Hono, Drizzle, Better Auth, R2, contracts, api-client) have been implemented locally ahead of the formal status updates below; the per-phase `Current Status` lines are owner-controlled and are annotated, not changed, here. `docs/backend/DEVELOPMENT_PROGRESS.md` uses its own internal phase numbers (its "Phase 10 — Complete Web & Admin API Integration" is this roadmap's Phase 10). **Web/Admin are not yet integrated with the API; integration is not approved yet.** The Complaints module was removed from scope by the owner. No CI workflow is configured.
+
 ---
 
 ## Phase 00 — Project Initialization
@@ -14,7 +16,7 @@ This roadmap defines the 13-phase, frontend-first, documentation-first software 
 - **Major Tasks:**
   - Inspect repository state and preserve existing license.
   - Create phase-aligned documentation structure (`docs/`) and ADR template.
-  - Author root `README.md`, `PROJECT_CONTEXT.md`, `PROJECT_ROADMAP.md`, `DEVELOPMENT_PROGRESS.md`, `AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md`, `.gitignore`, and `.github/` templates.
+  - Author root `README.md`, `PROJECT_CONTEXT.md`, `PROJECT_ROADMAP.md`, `DEVELOPMENT_PROGRESS.md`, `AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md`, `.gitignore`, and `.github/` templates *(the `.github/` templates and CI workflow were later removed in commit `4e703dd`)*.
 - **Deliverables:** All Phase 00 root and `docs/` foundation files.
 - **Acceptance Criteria:** All required documents are consistent, free of fabricated data/claims, follow frontend-first sequencing, and pass local validation checks.
 - **Exit Conditions:** Project owner reviews and approves Phase 00 deliverables.
@@ -61,10 +63,10 @@ This roadmap defines the 13-phase, frontend-first, documentation-first software 
 - **Dependencies:** Phase 02 reconciled requirements.
 - **Major Tasks:**
   - Define information architecture, website route map, and admin operations workspace.
-  - Document design system tokens (`#064E3B`, `#087F5B`, `Hind Siliguri`, `Manrope`), responsive rules, and WCAG 2.2 AA guidelines.
+  - Document design system tokens (`#064E3B`, `#087F5B`, `Baloo Da 2`, `Manrope`), responsive rules, and WCAG 2.2 AA guidelines.
   - Inventory Figma Page 1 (`0:1`) screens, prototype overlays, and missing/residual states in `docs/03-design/`.
 - **Deliverables:** 13 design handoff documents + README in `docs/03-design/` and Phase 04 Agent Migration Inventory in `docs/04-engineering/AGENT_MIGRATION_INVENTORY.md`.
-- **Acceptance Criteria:** Core citizen, contribution, review, complaint, and moderation journeys mapped to Figma frames and requirements.
+- **Acceptance Criteria:** Core citizen, contribution, review, and moderation journeys mapped to Figma frames and requirements.
 - **Exit Conditions:** Design specifications and Android deferral amendment approved by project owner.
 - **Current Status:** `IN_REVIEW` *(Design handoff complete; usability validation deferred to Phase 07)*
 
@@ -72,18 +74,18 @@ This roadmap defines the 13-phase, frontend-first, documentation-first software 
 
 ## Phase 04 — Frontend Engineering Foundation
 
-- **Objective:** Establish the Web/Admin monorepo, shared API contracts, mock API, design tokens, UI primitives, and testing/CI foundations.
+- **Objective:** Establish the Web/Admin monorepo, shared API contracts, mock API, design tokens, UI primitives, and testing foundations (CI was set up and later removed).
 - **Dependencies:** Phase 03 completed.
 - **Major Tasks:**
   - Use the Zentonest project as the ViNext reference; verify only the required Web/Admin build and runtime paths and record the decision in `docs/adr/`.
-  - Initialize npm Workspaces, Turborepo, strict TypeScript, ESLint, Prettier, and GitHub Actions.
+  - Initialize npm Workspaces, Turborepo, strict TypeScript, ESLint, and Prettier (GitHub Actions was added, then removed in `4e703dd`).
   - Create `apps/web`, `apps/admin`, and the justified shared `ui`, `design-tokens`, `contracts`, and `mock-api` packages.
   - Add shared semantic tokens, Tailwind CSS v4, shadcn/ui primitives, Zod contracts, contract-valid mocks, and basic tests.
   - Keep Figma page implementation in Phase 05/07; defer Android-specific Expo/MapLibre validation until that track is resumed.
-- **Deliverables:** Working Web/Admin monorepo foundation, ViNext ADR, shared contracts package, mock API infrastructure, baseline tests/CI, and engineering docs in `docs/04-engineering/`.
+- **Deliverables:** Working Web/Admin monorepo foundation, ViNext ADR, shared contracts package, mock API infrastructure, baseline tests, and engineering docs in `docs/04-engineering/`.
 - **Acceptance Criteria:** Shared contracts compile cleanly, mock API serves contract-valid data, and baseline tests/linters pass.
 - **Exit Conditions:** Frontend foundation verified and ready for parallel app development.
-- **Current Status:** `IN_PROGRESS` *(Phase 04A completed; Phase 04B implementation in review)*
+- **Current Status:** `IN_PROGRESS` *(Phase 04A completed; Phase 04B implementation in review; foundation is in use by the implemented apps)*
 
 ---
 
@@ -98,7 +100,7 @@ This roadmap defines the 13-phase, frontend-first, documentation-first software 
 - **Deliverables:** Public website frontend application and component/integration tests.
 - **Acceptance Criteria:** All MVP web user stories work end-to-end against mock APIs with passing unit/component tests.
 - **Exit Conditions:** Web frontend passes internal review.
-- **Current Status:** `NOT_STARTED`
+- **Current Status:** `NOT_STARTED` in the owner tracker *(Web pages exist locally against mock data; no Web unit/component tests yet; TanStack Query and React Hook Form are not installed)*
 
 ---
 
@@ -129,7 +131,7 @@ This roadmap defines the 13-phase, frontend-first, documentation-first software 
 - **Deliverables:** Admin frontend application, sanitized field validation findings (`docs/01-discovery/field-research/FINDINGS_TEMPLATE.md`), usability validation report, and refined requirements/contracts.
 - **Acceptance Criteria:** Moderators can complete verification workflows against mock APIs; deferred field research and usability validation are completed and documented; frontend requirements are stabilized.
 - **Exit Conditions:** **Mandatory Validation Checkpoint:** Field research and usability validation must be completed and reviewed before detailed backend architecture (Phase 08) and production release (Phase 11).
-- **Current Status:** `NOT_STARTED`
+- **Current Status:** `NOT_STARTED` in the owner tracker *(Admin pages exist locally against mock data; field research remains deferred)*
 
 ---
 
@@ -144,7 +146,7 @@ This roadmap defines the 13-phase, frontend-first, documentation-first software 
 - **Deliverables:** Complete architecture package in `docs/05-architecture/` and backend ADRs in `docs/adr/`.
 - **Acceptance Criteria:** All frontend contracts map cleanly to OpenAPI endpoints, database schema, and authorization rules.
 - **Exit Conditions:** Backend architecture and security design reviewed and approved.
-- **Current Status:** `NOT_STARTED`
+- **Current Status:** `NOT_STARTED` in the owner tracker *(architecture docs exist in `docs/backend/`; stack recorded in [ADR-0002](./docs/adr/ADR-0002-backend-stack.md); owner review pending)*
 
 ---
 
@@ -160,7 +162,7 @@ This roadmap defines the 13-phase, frontend-first, documentation-first software 
 - **Deliverables:** Backend API codebase, database migrations, and passing backend test suite.
 - **Acceptance Criteria:** API passes contract, authorization, and integration tests without exposing sensitive data.
 - **Exit Conditions:** Backend feature-complete and ready for frontend integration.
-- **Current Status:** `NOT_STARTED`
+- **Current Status:** `NOT_STARTED` in the owner tracker *(implemented locally in `apps/api`; see `docs/backend/DEVELOPMENT_PROGRESS.md`; live Google OAuth and external Neon database unverified)*
 
 ---
 
@@ -176,7 +178,7 @@ This roadmap defines the 13-phase, frontend-first, documentation-first software 
 - **Deliverables:** Integrated applications and QA/security/UAT sign-off reports in `docs/06-testing/`.
 - **Acceptance Criteria:** All critical/high defects resolved, security & legal compliance review passed, and UAT approved.
 - **Exit Conditions:** Pilot release readiness approved.
-- **Current Status:** `NOT_STARTED`
+- **Current Status:** `NOT_STARTED` *(next phase; awaiting owner approval after the pre-integration audit)*
 
 ---
 

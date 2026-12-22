@@ -14,6 +14,7 @@ Ensure predictable, searchable file and symbol names across the Arogdisha monore
 - Use `PascalCase` for React components and TypeScript types (`DoctorProfile`, `ChamberSchedule`).
 - Use `camelCase` for functions, methods, and local variables.
 - Use descriptive category suffixes: `*.type.ts`, `*.validator.ts`, `*.constant.ts`, `*.mock.ts`, and `use-*.ts` for hooks.
+- In `apps/api`, name files by role: `*.routes.ts`, `*.controller.ts`, `*.service.ts`, `*.repository.ts`, `*.validation.ts`, `*.middleware.ts` inside `modules/<module>/`. Some existing API utility files use camelCase (`apiResponse.ts`, `catchAsync.ts`); new files use `kebab-case`.
 - Suffix Zod schemas with `Schema` (e.g., `DoctorContributionSchema`), prefix type predicates with `is` (e.g., `isVerifiedRecord`), and use `UPPER_SNAKE_CASE` for fixed shared constants (`THAKURGAON_UPAZILAS`).
 
 ## Prohibited Practices

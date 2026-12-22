@@ -1,19 +1,23 @@
 import Link from "next/link"
 
-import type { MedicalTestCategoryGroup } from "@/types/test.type"
+import type { MedicalTestCatalogItem } from "@arogdisha/contracts"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
 type TestCategoryCardProps = {
-  readonly category: MedicalTestCategoryGroup
+  readonly category: {
+    id: string
+    title: string
+    tests: readonly MedicalTestCatalogItem[]
+  }
   readonly selectedArea: string
 }
 
 function buildCompareHref(testSlug: string, selectedArea: string): string {
   if (selectedArea && selectedArea !== "all") {
-    const params = new URLSearchParams({ area: selectedArea })
-    return `/test-prices/${testSlug}?${params.toString()}`
+    const params = new URLSearchParams({ upazila: selectedArea })
+    return `/test-prices/${encodeURIComponent(testSlug)}?${params.toString()}`
   }
-  return `/test-prices/${testSlug}`
+  return `/test-prices/${encodeURIComponent(testSlug)}`
 }
 
 export function TestCategoryCard({
@@ -34,11 +38,11 @@ export function TestCategoryCard({
         {category.title}
       </h3>
 
-      <ul>
+      <ul className="divide-y divide-border border-t border-border">
         {category.tests.map((test) => (
           <li
             key={test.id}
-            className="flex flex-col gap-3 border-t border-border py-3 sm:flex-row sm:items-center sm:justify-between sm:px-2.5"
+            className="flex flex-col gap-3 py-3 transition-colors hover:bg-muted/40 sm:flex-row sm:items-center sm:justify-between sm:px-2.5"
           >
             <span className="text-lg font-medium leading-snug text-foreground sm:text-xl">
               {test.name}

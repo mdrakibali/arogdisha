@@ -27,7 +27,6 @@ const PROTECTED_KEYS = new Set([
   "authorUserId",
   "moderatorUserId",
   "version",
-  "isSample",
 ])
 
 const ALLOWED_CONTRIBUTION_FIELDS = new Set([

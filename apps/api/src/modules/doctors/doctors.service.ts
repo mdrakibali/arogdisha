@@ -1,19 +1,31 @@
-import { WEEKDAY_LABEL_BN } from "@arogdisha/contracts"
+import { WEEKDAY_LABEL_BN, type DoctorListQuery } from "@arogdisha/contracts"
 
 import type { Database } from "../../db"
 import { ApiError } from "../../utils/apiError"
 import { buildPaginationMeta, getPaginationParams } from "../../utils/paginate"
+import { publicMediaPath } from "../../utils/public-media"
+import { isRecordStale } from "../facilities/facilities.service"
 import {
   findActiveChambersByDoctorId,
   findActiveSlotsByChamberIds,
 } from "./chambers.repository"
 import {
+  doctorIsPublished,
   findApprovedDoctorReviews,
   findPublishedDoctorBySlug,
   findSpecialtiesByDoctorIds,
   queryPublishedDoctorsPage,
 } from "./doctors.repository"
-import type { DoctorListQuery } from "./doctors.validation"
+
+export async function listPublishedDoctorChambers(
+  db: Database,
+  doctorId: string,
+) {
+  if (!(await doctorIsPublished(db, doctorId))) {
+    throw ApiError.notFound("ডাক্তারের তথ্য খুঁজে পাওয়া যায়নি।")
+  }
+  return listDoctorChambers(db, doctorId)
+}
 
 export async function listDoctorChambers(db: Database, doctorId: string) {
   const chambers = await findActiveChambersByDoctorId(db, doctorId)
@@ -60,6 +72,7 @@ export async function listDoctorChambers(db: Database, doctorId: string) {
     slots: slotsByChamber.get(ch.id) ?? [],
     sourceName: ch.sourceName ?? null,
     lastVerifiedAt: ch.lastVerifiedAt?.toISOString() ?? null,
+    isStale: isRecordStale(ch.lastVerifiedAt),
   }))
 }
 
@@ -100,8 +113,9 @@ export async function listPublishedDoctors(
   }
 
   return {
-    items: rows.map((doc) => ({
+    items: rows.map(({ photoFileId, ...doc }) => ({
       ...doc,
+      imageUrl: publicMediaPath(photoFileId),
       specialties: specsByDoctor.get(doc.id) ?? [],
     })),
     meta: buildPaginationMeta(total, page, limit),
@@ -127,8 +141,10 @@ export async function getPublishedDoctorBySlug(db: Database, slug: string) {
     findApprovedDoctorReviews(db, doc.id),
   ])
 
+  const { photoFileId, ...profile } = doc
   return {
-    ...doc,
+    ...profile,
+    imageUrl: publicMediaPath(photoFileId),
     specialties: docSpecs,
     chambers,
     approvedReviews: approvedReviews.map((rev) => ({

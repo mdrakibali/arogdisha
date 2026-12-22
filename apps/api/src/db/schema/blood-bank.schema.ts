@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm"
 import {
   check,
   foreignKey,
+  integer,
   numeric,
   pgTable,
   text,
@@ -9,7 +10,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core"
 
-import { facilityTypeEnum } from "./enums"
+import { facilityTypeEnum, verificationStatusEnum } from "./enums"
 import { healthcareFacilities } from "./facilities.schema"
 import { informationSources } from "./geography.schema"
 
@@ -26,6 +27,10 @@ export const bloodBankServices = pgTable(
     sourceId: uuid("source_id").references(() => informationSources.id, {
       onDelete: "restrict",
     }),
+    verificationStatus: verificationStatusEnum("verification_status")
+      .notNull()
+      .default("PENDING"),
+    version: integer("version").notNull().default(1),
     lastVerifiedAt: timestamp("last_verified_at", { withTimezone: true }),
   },
   (table) => [

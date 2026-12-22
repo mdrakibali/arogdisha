@@ -1,4 +1,5 @@
 import {
+  AmbulanceListQuerySchema,
   AmbulanceFareItemSchema,
   AmbulanceSummarySchema,
 } from "@arogdisha/contracts"
@@ -16,7 +17,6 @@ import {
   uuidParamSchema,
 } from "../../validators/common.validator"
 import * as ambulancesController from "./ambulances.controller"
-import { AmbulanceListQuerySchema } from "./ambulances.validation"
 
 export const listAmbulancesRoute = createRoute({
   method: "get",

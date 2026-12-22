@@ -1,21 +1,33 @@
+import { unavailable } from "@/lib/public-display"
 import Link from "next/link"
 
-import type { BloodBankDetailProfile } from "@/types/blood-bank.type"
-import { buildGoogleMapsDirectionsUrl } from "@/lib/maps"
+import type { PublicFacilityDetail } from "@arogdisha/contracts"
+import { buildGoogleMapsDirectionsUrl } from "@arogdisha/utils"
 import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
 
 type BloodBankInfoPanelProps = {
-  readonly profile: BloodBankDetailProfile
+  profile: PublicFacilityDetail
 }
 
 export function BloodBankInfoPanel({ profile }: BloodBankInfoPanelProps) {
-  const directionsUrl = buildGoogleMapsDirectionsUrl(profile.mapsUrl)
+  const directionsUrl = buildGoogleMapsDirectionsUrl(
+    profile.location?.googleMapsUrl,
+  )
   const infoRows = [
     { label: "প্রতিষ্ঠানের নাম", value: profile.name },
-    { label: "ঠিকানা", value: profile.address },
-    { label: "যোগাযোগ", value: profile.contactInfo },
-    { label: "সেবার সময়", value: profile.serviceHours },
-    { label: "নিবন্ধন", value: profile.registrationNote },
+    { label: "ঠিকানা", value: profile.location?.address ?? unavailable },
+    {
+      label: "যোগাযোগ",
+      value:
+        [profile.phonePrimary, profile.phoneSecondary]
+          .filter(Boolean)
+          .join(" · ") || unavailable,
+    },
+    { label: "সেবার সময়", value: profile.openingHours ?? unavailable },
+    {
+      label: "নিবন্ধন",
+      value: profile.licenseNo ?? profile.dghsCode ?? unavailable,
+    },
   ] as const
 
   return (

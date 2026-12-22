@@ -1,4 +1,6 @@
 import {
+  PaginationQuerySchema,
+  DirectoryListQuerySchema,
   ClinicChamberItemSchema,
   ClinicDetailWithServicesSchema,
   ClinicTestPriceItemSchema,
@@ -16,12 +18,10 @@ import {
   createPaginatedApiResponseSchema,
 } from "../../utils/apiResponse"
 import {
-  paginationQuerySchema,
   slugParamSchema,
   uuidParamSchema,
 } from "../../validators/common.validator"
 import * as clinicsController from "./clinics.controller"
-import { listClinicsQuerySchema } from "./clinics.validation"
 
 export const listClinicsRoute = createRoute({
   method: "get",
@@ -29,7 +29,7 @@ export const listClinicsRoute = createRoute({
   operationId: "listClinics",
   tags: ["Clinics"],
   summary: "List published clinics and diagnostic centers",
-  request: { query: listClinicsQuerySchema },
+  request: { query: DirectoryListQuerySchema },
   responses: {
     200: createPaginatedApiResponseSchema(
       PublicFacilityListItemSchema,
@@ -60,7 +60,7 @@ export const listClinicDoctorsRoute = createRoute({
   operationId: "listClinicDoctors",
   tags: ["Clinics"],
   summary: "List published doctors practicing at a clinic",
-  request: { params: uuidParamSchema, query: paginationQuerySchema },
+  request: { params: uuidParamSchema, query: PaginationQuerySchema },
   responses: {
     200: createPaginatedApiResponseSchema(
       DoctorSummarySchema,

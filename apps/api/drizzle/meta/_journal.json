@@ -22,6 +22,62 @@
       "when": 1797580047674,
       "tag": "0002_lazy_sunfire",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797658307278,
+      "tag": "0003_funny_micromacro",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797658404369,
+      "tag": "0004_mushy_dexter_bennett",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797661347106,
+      "tag": "0005_classy_wendell_rand",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797661429131,
+      "tag": "0006_slow_star_brand",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797661532224,
+      "tag": "0007_parched_mojo",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797661598943,
+      "tag": "0008_rare_calypso",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797661775921,
+      "tag": "0009_youthful_silhouette",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797663506652,
+      "tag": "0010_remove_sample_flags",
+      "breakpoints": true
     }
   ]
 }

@@ -10,30 +10,62 @@
 
 ---
 
+## Backend & Contract Completion — Phase 02
+
+The Phase 02 backend and contracts were consolidated into `develop`. Migration 0010 removes production fixture flags after archiving legacy flagged rows. API integration readiness is `READY` for the approved backend scope. Production deployment readiness is `NOT_READY`. See the [completion report](docs/audits/PHASE_02_BACKEND_CONTRACT_COMPLETION.md) for verification and the separate production gates.
+
+The pre-integration hardening pass adds edge controls, bounded caching and the native handoff backend. Live browser integration, native end-to-end login and production deployment still depend on the environment gates in the [hardening checkpoint](docs/audits/PHASE_02_BACKEND_CONTRACT_COMPLETION.md#pre-integration-hardening-checkpoint).
+
+The backend pre-integration completion pass is on `fix/backend-pre-integration-completion` and remains uncommitted pending owner review. It expands public KV coverage, separates Admin rate-limit buckets, adds controlled media retrieval, and replaces the GitGuardian-flagged synthetic mobile-auth fixture. Disposable PostgreSQL verified migrations `0000`–`0010`, and those migrations were then applied to the confirmed development Neon database. Frontend integration, staging, mobile end-to-end and production remain `NOT_READY`. See the [completion checkpoint](docs/audits/PHASE_02_BACKEND_CONTRACT_COMPLETION.md#backend-pre-integration-completion-checkpoint).
+
+The final backend refinement pass is on `fix/final-backend-refinement` at `d8ccc74`. It replaces non-atomic KV generation increments with unique invalidation tokens, tightens mutation-to-cache mapping, applies the authentication limiter to every Better Auth route, requires a real cookie credential before Turnstile, sets `search_path=public` for Drizzle connections, rate-limits mobile authentication before the app-link check, and removes unused Web pass-through re-exports. Local backend implementation is complete and local frontend API integration is `READY`. Staging, mobile end-to-end and production remain `NOT_READY`. See the [freeze checkpoint](docs/audits/PHASE_02_BACKEND_CONTRACT_COMPLETION.md#backend-completion-and-freeze-checkpoint).
+
+## Web API Integration — Phase 03
+
+- **Local implementation** `WEB_LOCAL_READY` for supported Web APIs, on `feature/web-api-integration` based on `c1deee6`.
+- **Refinement** Public sections consume shared DTOs directly. The native ViNext Data Cache covers stable upazila reference data. Route-specific skeletons and focused layout checks preserve the existing Bengali Web presentation.
+- **Visual restoration** Compared the Web UI with `c1deee6` in Chromium at 390, 768 and 1440 px. Restored the original directory search and sidebar structure, test catalog and comparison, account status tabs, and shared form controls. Backend-driven filters and pagination, live local data, and Server Actions remain connected.
+- **Evidence** Web lint, typecheck, production build and 13 tests passed. The [Phase 03 integration report](./docs/audits/PHASE_03_WEB_API_INTEGRATION.md#web-visual-restoration-against-c1deee6) records responsive Chromium checks, protected form verification and the prototype controls without matching API support.
+- **Deployment gate** Staging and production require an approved same-origin or otherwise secure Web session transport, live Google OAuth, and configured Turnstile verification.
+
+---
+
+## Historical Snapshot (2026-12-18, pre-integration audit)
+
+> The phase table and narrative below were last maintained at Phase 04B and are **historical**. The verified state of the repository is:
+>
+> - **Implemented locally:** Web (37 pages) and Admin (35 pages) on mock data; `apps/api` (Hono, Drizzle with 32 tables and 3 migrations, Better Auth Google OAuth, R2 uploads, Cloudflare Workers config); shared Zod contracts and a typed API client. The backend tracker with its own phase numbering is [docs/backend/DEVELOPMENT_PROGRESS.md](./docs/backend/DEVELOPMENT_PROGRESS.md) (mapping note in [PROJECT_ROADMAP.md](./PROJECT_ROADMAP.md)).
+> - **Not done:** Web/Admin are **not** integrated with the API (next phase, awaiting owner approval); live Google OAuth, a real PostgreSQL/Neon database, deployed same-site topology and Cloudflare deployment are unverified; no CI workflow exists (`.github/` was removed in `4e703dd`).
+> - **Audit result:** [docs/audits/PRE_INTEGRATION_AUDIT.md](./docs/audits/PRE_INTEGRATION_AUDIT.md) — status `CONDITIONALLY_READY`. Read-side integration may start; write flows and deployment are gated by the owner decisions and infrastructure items in its Sections 22–23.
+> - **Verification (uncached, after the audit changes):** `format:check`, `lint`, `typecheck`, `test` (API 158, contracts 11, api-client 13, ui 5, utils 3, mock-api 1) and `build` all passed; `db:check` passed; `npm audit --omit=dev` reports 8 moderate and 0 high/critical advisories.
+> - **Uncommitted:** the audit work is on branch `chore/pre-integration-audit`, not yet committed, pushed or reviewed.
+
+---
+
 ## Current Phase
 
 - **Active Phase:** Phase 04B — Frontend Engineering Foundation (`IN_REVIEW`)
-- **Milestone Status:** Phase 01 Discovery Foundation: `COMPLETED` | Phase 02 Reconciled Requirements: `COMPLETED` *(merged via PR `#5`)* | Phase 03 Design Handoff: `COMPLETED` *(merged via PR `#5`)* | Phase 04A Agentic Foundation: `COMPLETED` *(merged via PR `#6`)* | Phase 04B Frontend Foundation: `IN_REVIEW` | Android Track (Phase 06): `DEFERRED` *(proposed amendment)*
+- **Milestone Status:** Phase 01 Discovery Foundation: `COMPLETED` | Phase 02 Reconciled Requirements: `COMPLETED` _(merged via PR `#5`)_ | Phase 03 Design Handoff: `COMPLETED` _(merged via PR `#5`)_ | Phase 04A Agentic Foundation: `COMPLETED` _(merged via PR `#6`)_ | Phase 04B Frontend Foundation: `IN_REVIEW` | Android Track (Phase 06): `DEFERRED` _(proposed amendment)_
 
 ---
 
 ## Phase Summary
 
-| Phase | Name | Status |
-| --- | --- | --- |
-| Phase 00 | Project Initialization & Documentation Foundation | `COMPLETED` |
-| Phase 01 | Product Discovery and Research | `COMPLETED` *(with deferred field validation)* |
-| Phase 02 | Requirements Engineering | `COMPLETED` *(merged via PR `#5`)* |
-| Phase 03 | Product Design and UI/UX | `COMPLETED` *(merged via PR `#5`)* |
-| Phase 04 | Frontend Engineering Foundation | `IN_PROGRESS` *(Phase 04A `COMPLETED`; Phase 04B `IN_REVIEW`)* |
-| Phase 05 | Web Frontend Development | `NOT_STARTED` |
-| Phase 06 | Android Frontend Development | `DEFERRED` *(proposed amendment)* |
-| Phase 07 | Admin Frontend and Product Validation | `NOT_STARTED` |
-| Phase 08 | Backend System Architecture | `NOT_STARTED` |
-| Phase 09 | Backend Development | `NOT_STARTED` |
-| Phase 10 | Integration and Quality Assurance | `NOT_STARTED` |
-| Phase 11 | Deployment and Pilot Release | `NOT_STARTED` |
-| Phase 12 | Operations and Continuous Improvement | `NOT_STARTED` |
+| Phase    | Name                                              | Status                                                         |
+| -------- | ------------------------------------------------- | -------------------------------------------------------------- |
+| Phase 00 | Project Initialization & Documentation Foundation | `COMPLETED`                                                    |
+| Phase 01 | Product Discovery and Research                    | `COMPLETED` _(with deferred field validation)_                 |
+| Phase 02 | Requirements Engineering                          | `COMPLETED` _(merged via PR `#5`)_                             |
+| Phase 03 | Product Design and UI/UX                          | `COMPLETED` _(merged via PR `#5`)_                             |
+| Phase 04 | Frontend Engineering Foundation                   | `IN_PROGRESS` _(Phase 04A `COMPLETED`; Phase 04B `IN_REVIEW`)_ |
+| Phase 05 | Web Frontend Development                          | `NOT_STARTED`                                                  |
+| Phase 06 | Android Frontend Development                      | `DEFERRED` _(proposed amendment)_                              |
+| Phase 07 | Admin Frontend and Product Validation             | `NOT_STARTED`                                                  |
+| Phase 08 | Backend System Architecture                       | `NOT_STARTED`                                                  |
+| Phase 09 | Backend Development                               | `NOT_STARTED`                                                  |
+| Phase 10 | Integration and Quality Assurance                 | `NOT_STARTED`                                                  |
+| Phase 11 | Deployment and Pilot Release                      | `NOT_STARTED`                                                  |
+| Phase 12 | Operations and Continuous Improvement             | `NOT_STARTED`                                                  |
 
 ---
 
@@ -55,7 +87,7 @@
   - Hardened `.agents/agents/` (`architect`, `ui-ux`, `debugger`, `reviewer`, `verifier`, `security-reviewer`, `healthcare-data-verifier`), `.agents/rules/` (`00`–`17`), `.agents/skills/` (8 reused skills with licenses + 6 hardened Arogdisha skills), `.agents/ORCHESTRATION.md`, `.agents/mcp_config.json`, `.agents/README.md`, and [AGENTIC_FOUNDATION_QUALITY_REPORT.md](./docs/04-engineering/AGENTIC_FOUNDATION_QUALITY_REPORT.md).
   - Rewrote the folder structure rule for candidate workspaces; added explicit dependency/runtime/env/contract/Turbo/testing boundaries; updated applicable agent responsibilities and Antigravity/Codex/Claude Code discovery guidance; documented the proposed layout and Phase 04B constraints in [MONOREPO_ARCHITECTURE.md](./docs/04-engineering/MONOREPO_ARCHITECTURE.md).
 - **Phase 04B — Frontend Engineering Foundation (`IN_REVIEW` on `chore/phase-04b-frontend-foundation`):**
-  - Added npm Workspaces, Turborepo, ViNext Web/Admin apps, strict TypeScript, ESLint, Prettier, and GitHub Actions CI.
+  - Added npm Workspaces, Turborepo, ViNext Web/Admin apps, strict TypeScript, ESLint, Prettier, and a GitHub Actions CI workflow (the workflow and `.github/` templates were later removed in `4e703dd`; no CI is configured now).
   - Added 3-layer Global CSS (`packages/design-tokens/src/globals.css` with per-app `@source` boundaries), 28 `base-nova` `shadcn/ui` primitives, CVA `Button` (`action` + `loading`) & `LinkButton`, 6 accessible common form components (`FormInput`, `FormTextarea`, `FormSelect`, `FormCheckbox`, `FormAlert`, `SubmitButton`), controlled `ThakurgaonUpazilaSchema`, and Vitest unit tests (`contracts`, `mock-api`, `ui`).
   - Verified ViNext production builds and SSR previews for both apps; no Figma page implementation, backend, database, or mobile workspace was started.
 
@@ -85,14 +117,14 @@
 
 ## Important Decisions
 
-| Decision | Classification | Notes |
-| --- | --- | --- |
-| MIT License (`Copyright (c) 2026 Md Rakib Ali`) | Confirmed | Verified in local `LICENSE` file |
-| Owner deferral of Milestone B field validation to Phase 07 (`2026-12-16`) | Confirmed | Phase 02–07 proceed assumption-driven; mandatory checkpoint before Phase 08 & Phase 11 |
-| Frontend-first, API-contract-first SDLC | Confirmed | Governs Phases 00–12 |
-| Monorepo, Web + Android + Admin, direct APK distribution | Confirmed | Product/architecture direction |
-| Web/Admin foundation: npm Workspaces, Turborepo, ViNext, Tailwind v4, shadcn/ui, Zod contracts, Vitest | Confirmed | ViNext build and local SSR runtime passed; Cloudflare deployment remains unverified |
-| Expo, Hono, Neon, Hyperdrive, Better Auth, Cloudflare deployment, MapLibre | Proposed (`PROPOSED`) | Validate in their authorized later phases; Android remains deferred |
+| Decision                                                                                               | Classification        | Notes                                                                                  |
+| ------------------------------------------------------------------------------------------------------ | --------------------- | -------------------------------------------------------------------------------------- |
+| MIT License (`Copyright (c) 2026 Md Rakib Ali`)                                                        | Confirmed             | Verified in local `LICENSE` file                                                       |
+| Owner deferral of Milestone B field validation to Phase 07 (`2026-12-16`)                              | Confirmed             | Phase 02–07 proceed assumption-driven; mandatory checkpoint before Phase 08 & Phase 11 |
+| Frontend-first, API-contract-first SDLC                                                                | Confirmed             | Governs Phases 00–12                                                                   |
+| Monorepo, Web + Android + Admin, direct APK distribution                                               | Confirmed             | Product/architecture direction                                                         |
+| Web/Admin foundation: npm Workspaces, Turborepo, ViNext, Tailwind v4, shadcn/ui, Zod contracts, Vitest | Confirmed             | ViNext build and local SSR runtime passed; Cloudflare deployment remains unverified    |
+| Expo, Hono, Neon, Hyperdrive, Better Auth, Cloudflare deployment, MapLibre                             | Proposed (`PROPOSED`) | Validate in their authorized later phases; Android remains deferred                    |
 
 ---
 
@@ -111,5 +143,6 @@
 
 ## Next Recommended Action
 
-1. Review and merge the Phase 04B foundation PR after required CI checks and approvals pass.
-2. Begin Phase 05 Web pages from the approved design handoff; do not skip the Phase 07 field/usability validation checkpoint before Phase 08 or Phase 11.
+1. Owner review of `chore/pre-integration-audit` and of [docs/audits/PRE_INTEGRATION_AUDIT.md](./docs/audits/PRE_INTEGRATION_AUDIT.md); decisions listed in its Section 24 step 1.
+2. Stand up an isolated PostgreSQL, apply the migrations and the recommended additive migration set, and add real-database tests.
+3. After explicit owner approval, start the API integration phase in the order given in the audit report. The Phase 07 field/usability validation checkpoint still applies before Phase 11.

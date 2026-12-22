@@ -13,6 +13,25 @@ import type {
   AdminTestPriceUpsertSchema,
 } from "../validators/admin-directory.validator"
 import type {
+  AdminAmbulanceItemSchema,
+  AdminAmbulanceListQuerySchema,
+  AdminAmbulanceUpdateSchema,
+  AdminArchiveResultSchema,
+  AdminChamberDeactivateResultSchema,
+  AdminChamberItemSchema,
+  AdminChamberUpdateSchema,
+  AdminDoctorDetailSchema,
+  AdminDoctorListItemSchema,
+  AdminDoctorListQuerySchema,
+  AdminFacilityDetailSchema,
+  AdminFacilityListItemSchema,
+  AdminFacilityListQuerySchema,
+  AdminMedicalTestItemSchema,
+  AdminMedicalTestUpdateSchema,
+  AdminSpecialtyItemSchema,
+  AdminSpecialtyUpdateSchema,
+} from "../validators/admin-directory-read.validator"
+import type {
   AdminAuditEventItemSchema,
   AdminDashboardSummarySchema,
   AdminFileUploadResponseSchema,
@@ -53,3 +72,29 @@ export type AdminRoleDelegationInput = z.infer<
 export type AdminFileUploadResponse = z.infer<
   typeof AdminFileUploadResponseSchema
 >
+
+export type AdminDoctorListItem = z.infer<typeof AdminDoctorListItemSchema>
+export type AdminDoctorDetail = z.infer<typeof AdminDoctorDetailSchema>
+export type AdminDoctorListQuery = z.infer<typeof AdminDoctorListQuerySchema>
+export type AdminFacilityListItem = z.infer<typeof AdminFacilityListItemSchema>
+export type AdminFacilityDetail = z.infer<typeof AdminFacilityDetailSchema>
+export type AdminFacilityListQuery = z.infer<
+  typeof AdminFacilityListQuerySchema
+>
+export type AdminAmbulanceItem = z.infer<typeof AdminAmbulanceItemSchema>
+export type AdminAmbulanceUpdate = z.infer<typeof AdminAmbulanceUpdateSchema>
+export type AdminAmbulanceListQuery = z.infer<
+  typeof AdminAmbulanceListQuerySchema
+>
+export type AdminChamberItem = z.infer<typeof AdminChamberItemSchema>
+export type AdminChamberUpdate = z.infer<typeof AdminChamberUpdateSchema>
+export type AdminChamberDeactivateResult = z.infer<
+  typeof AdminChamberDeactivateResultSchema
+>
+export type AdminSpecialtyItem = z.infer<typeof AdminSpecialtyItemSchema>
+export type AdminSpecialtyUpdate = z.infer<typeof AdminSpecialtyUpdateSchema>
+export type AdminMedicalTestItem = z.infer<typeof AdminMedicalTestItemSchema>
+export type AdminMedicalTestUpdate = z.infer<
+  typeof AdminMedicalTestUpdateSchema
+>
+export type AdminArchiveResult = z.infer<typeof AdminArchiveResultSchema>

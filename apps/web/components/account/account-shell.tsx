@@ -1,15 +1,14 @@
 "use client"
 
-import type { ReactNode } from "react"
+import { useState, type ReactNode } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
 import { cn } from "cn"
 
-import { signOutDemoUser } from "@/lib/demo-auth"
-import { ACCOUNT_NAV_ITEMS } from "@/mocks/account.mock"
+import { signOutWeb } from "@/lib/auth-client"
+import { ACCOUNT_NAV_ITEMS } from "@/constants/account.constant"
 import type { AccountNavId } from "@/types/account.type"
 import { Button } from "@arogdisha/ui/components/ui/button"
-import { ConfirmActionDialog } from "@/components/shared/confirm-action-dialog"
+import { ConfirmActionDialog } from "@arogdisha/ui/components/common/confirm-action-dialog"
 
 type AccountShellProps = {
   readonly activeId: AccountNavId
@@ -26,15 +25,19 @@ export function AccountShell({
   description,
   children,
 }: AccountShellProps) {
-  const router = useRouter()
+  const [logoutError, setLogoutError] = useState(false)
 
-  function handleLogout() {
-    signOutDemoUser()
-    router.push("/login")
+  async function handleLogout() {
+    setLogoutError(!(await signOutWeb("/login")))
   }
 
   return (
     <div className="bg-background">
+      {logoutError ? (
+        <p role="alert" className="container py-2 text-destructive">
+          লগ আউট করা যায়নি। আবার চেষ্টা করুন।
+        </p>
+      ) : null}
       <section aria-labelledby="account-page-heading" className="bg-muted py-9">
         <div className="container space-y-3.5">
           <nav

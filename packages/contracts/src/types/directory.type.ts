@@ -1,6 +1,14 @@
 import type { z } from "zod"
 
 import type {
+  AmbulanceListQuerySchema,
+  DirectoryListQuerySchema,
+  DoctorListQuerySchema,
+  PaginationQuerySchema,
+  TestListQuerySchema,
+  TestPricesQuerySchema,
+} from "../validators/directory-query.validator"
+import type {
   AmbulanceFareItemSchema,
   AmbulanceSummarySchema,
   BloodBankServiceFeeItemSchema,
@@ -47,3 +55,15 @@ export type AmbulanceSummary = z.infer<typeof AmbulanceSummarySchema>
 export type AmbulanceFareItem = z.infer<typeof AmbulanceFareItemSchema>
 export type EmergencyContactItem = z.infer<typeof EmergencyContactItemSchema>
 export type HomeSummary = z.infer<typeof HomeSummarySchema>
+
+export type PaginationParams = z.input<typeof PaginationQuerySchema>
+export type DirectoryListParams = z.input<typeof DirectoryListQuerySchema>
+export type AmbulanceListParams = z.input<typeof AmbulanceListQuerySchema>
+export type DoctorListParams = z.input<typeof DoctorListQuerySchema>
+export type TestListParams = z.input<typeof TestListQuerySchema>
+export type TestPricesParams = z.input<typeof TestPricesQuerySchema>
+
+export type AmbulanceListQuery = z.output<typeof AmbulanceListQuerySchema>
+export type DoctorListQuery = z.output<typeof DoctorListQuerySchema>
+export type TestListQuery = z.output<typeof TestListQuerySchema>
+export type TestPricesQuery = z.output<typeof TestPricesQuerySchema>

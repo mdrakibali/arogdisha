@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm"
 import {
   check,
   index,
+  integer,
   numeric,
   pgTable,
   text,
@@ -43,6 +44,7 @@ export const ambulanceServices = pgTable(
     sourceId: uuid("source_id").references(() => informationSources.id, {
       onDelete: "restrict",
     }),
+    version: integer("version").notNull().default(1),
     lastVerifiedAt: timestamp("last_verified_at", { withTimezone: true }),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
     deletedBy: text("deleted_by").references(() => users.id, {

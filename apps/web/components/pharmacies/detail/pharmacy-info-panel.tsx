@@ -1,21 +1,30 @@
+import {
+  externalHttpUrl,
+  freshnessLabel,
+  phoneHref,
+  unavailable,
+} from "@/lib/public-display"
 import Link from "next/link"
 
-import type { PharmacyProfile } from "@/types/pharmacy.type"
-import { buildGoogleMapsDirectionsUrl } from "@/lib/maps"
+import type { PublicFacilityDetail } from "@arogdisha/contracts"
+import { buildGoogleMapsDirectionsUrl } from "@arogdisha/utils"
 import { SourceAttributionSection } from "@/components/shared/source-attribution-section"
 import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
 
 type PharmacyInfoPanelProps = {
-  readonly profile: PharmacyProfile
+  profile: PublicFacilityDetail
 }
 
 export function PharmacyInfoPanel({ profile }: PharmacyInfoPanelProps) {
-  const directionsUrl = buildGoogleMapsDirectionsUrl(profile.mapsUrl)
+  const phone = phoneHref(profile.phonePrimary)
+  const directionsUrl = buildGoogleMapsDirectionsUrl(
+    profile.location?.googleMapsUrl,
+  )
   const infoRows = [
     { label: "প্রতিষ্ঠানের নাম", value: profile.name },
-    { label: "ঠিকানা", value: profile.address },
-    { label: "খোলার সময়", value: profile.openingHours },
-    { label: "লাইসেন্স", value: profile.licenseNote },
+    { label: "ঠিকানা", value: profile.location?.address ?? unavailable },
+    { label: "খোলার সময়", value: profile.openingHours ?? unavailable },
+    { label: "লাইসেন্স", value: profile.licenseNo ?? unavailable },
   ] as const
 
   return (
@@ -47,15 +56,15 @@ export function PharmacyInfoPanel({ profile }: PharmacyInfoPanelProps) {
                   যোগাযোগ
                 </dt>
                 <dd className="text-base font-semibold leading-snug text-primary sm:text-lg">
-                  {profile.phone ? (
+                  {phone ? (
                     <Link
-                      href={`tel:${profile.phone}`}
+                      href={phone}
                       className="underline-offset-4 hover:underline"
                     >
-                      {profile.contactDetail}
+                      {profile.phonePrimary ?? unavailable}
                     </Link>
                   ) : (
-                    profile.contactDetail
+                    (profile.phonePrimary ?? unavailable)
                   )}
                 </dd>
               </div>
@@ -127,9 +136,9 @@ export function PharmacyInfoPanel({ profile }: PharmacyInfoPanelProps) {
 
       <SourceAttributionSection
         headingId="pharmacy-detail-source-heading"
-        sourceLabel={profile.sourceLabel}
-        sourceUrl={profile.sourceUrl}
-        freshnessNote={profile.freshnessNote}
+        sourceLabel={profile.sourceName ?? unavailable}
+        sourceUrl={externalHttpUrl(profile.sourceUrl)}
+        freshnessNote={freshnessLabel(profile.lastVerifiedAt, profile.isStale)}
         muted={false}
       />
     </>

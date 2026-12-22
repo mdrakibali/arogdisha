@@ -1,8 +1,12 @@
 import { AdminFileUploadResponseSchema } from "@arogdisha/contracts"
 import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi"
+import { createMiddleware } from "hono/factory"
 
 import { sessionSecurity } from "../../../lib/auth/auth.config"
-import { requirePermission } from "../../../middleware/authorization"
+import {
+  hasPermission,
+  requirePermission,
+} from "../../../middleware/authorization"
 import { defaultHook } from "../../../middleware/defaultHook"
 import type { AppContext } from "../../../types/env"
 import {
@@ -11,8 +15,10 @@ import {
   sendResponse,
 } from "../../../utils/apiResponse"
 import { catchAsyncWithDb } from "../../../utils/catchAsync"
+import { ApiError } from "../../../utils/apiError"
 import { MAX_R2_UPLOAD_BYTES } from "../../../utils/r2"
 import { uuidParamSchema } from "../../../validators/common.validator"
+import { loadPrivateMedia, mediaEtag } from "../../media/media.service"
 import { deleteAdminFile, uploadAdminFile } from "./admin-files.service"
 
 const FileUploadSchema = z
@@ -34,6 +40,23 @@ const FileUploadSchema = z
 
 const adminFilesRouter = new OpenAPIHono<AppContext>({ defaultHook })
 
+const requireMultipart = createMiddleware<AppContext>(async (c, next) => {
+  if (
+    c.req.header("content-type")?.split(";")[0].trim().toLowerCase() !==
+    "multipart/form-data"
+  ) {
+    throw new ApiError({
+      statusCode: 415,
+      code: "UNSUPPORTED_MEDIA_TYPE",
+      message: "ফাইল আপলোডের ধরন সঠিক নয়।",
+    })
+  }
+  const form = await c.req.formData()
+  if (form.getAll("file").length !== 1 || form.getAll("purpose").length > 1)
+    throw ApiError.badRequest("একটি ফাইল এবং সর্বোচ্চ একটি ফাইলের ধরন দিন।")
+  await next()
+})
+
 const uploadFileRoute = createRoute({
   method: "post",
   path: "/upload",
@@ -42,7 +65,10 @@ const uploadFileRoute = createRoute({
   tags: ["Admin Media"],
   summary:
     "Upload a public image or private verification evidence to Cloudflare R2",
-  middleware: [requirePermission("directory:manage")] as const,
+  middleware: [
+    requirePermission("directory:manage"),
+    requireMultipart,
+  ] as const,
   request: {
     body: {
       required: true,
@@ -56,7 +82,32 @@ const uploadFileRoute = createRoute({
     ),
     400: createErrorResponseSchema("অবৈধ ফাইল বা আকার।"),
     413: createErrorResponseSchema("অনুরোধের আকার নির্ধারিত সীমার চেয়ে বেশি।"),
+    415: createErrorResponseSchema("ফাইল আপলোডের ধরন সঠিক নয়।"),
     503: createErrorResponseSchema("ব্যক্তিগত প্রমাণ সংরক্ষণের ব্যবস্থা অনুপলব্ধ।"),
+  },
+})
+
+const getFileRoute = createRoute({
+  method: "get",
+  path: "/{id}",
+  operationId: "getAdminFile",
+  security: sessionSecurity,
+  tags: ["Admin Media"],
+  summary: "Retrieve private verification evidence or unpublished media",
+  request: { params: uuidParamSchema },
+  responses: {
+    200: {
+      description: "Private media bytes",
+      content: {
+        "image/jpeg": { schema: { type: "string", format: "binary" } },
+        "image/png": { schema: { type: "string", format: "binary" } },
+        "image/webp": { schema: { type: "string", format: "binary" } },
+        "application/pdf": { schema: { type: "string", format: "binary" } },
+      },
+    },
+    304: { description: "Not modified" },
+    403: createErrorResponseSchema("এই কাজের জন্য আপনার অনুমতি নেই।"),
+    404: createErrorResponseSchema("ফাইল খুঁজে পাওয়া যায়নি।"),
   },
 })
 
@@ -75,6 +126,7 @@ const deleteFileRoute = createRoute({
       "ফাইল মুছে ফেলা হয়েছে",
     ),
     404: createErrorResponseSchema("ফাইল খুঁজে পাওয়া যায়নি।"),
+    409: createErrorResponseSchema("ফাইলটি বর্তমানে ব্যবহৃত হচ্ছে।"),
   },
 })
 
@@ -94,6 +146,30 @@ adminFilesRouter.openapi(
       statusCode: 201,
       message: "ফাইল সফলভাবে আপলোড হয়েছে।",
       data,
+    })
+  }),
+)
+
+adminFilesRouter.openapi(
+  getFileRoute,
+  catchAsyncWithDb<typeof getFileRoute>(async (c) => {
+    const user = c.get("user")!
+    const { id } = c.req.valid("param")
+    const { record, object } = await loadPrivateMedia(c.get("db")!, c.env, id)
+    const canManage = hasPermission(user.role, "directory:manage")
+    const canVerify =
+      record.purpose === "VERIFICATION_EVIDENCE" &&
+      hasPermission(user.role, "verification:execute")
+    if (!canManage && !canVerify) throw ApiError.forbidden()
+    const etag = mediaEtag(record.id, record.sizeBytes)
+    c.header("ETag", etag)
+    c.header("Cache-Control", "private, no-store")
+    c.header("X-Content-Type-Options", "nosniff")
+    if (c.req.header("If-None-Match") === etag) return c.body(null, 304)
+    return c.body(object.body, 200, {
+      "Content-Type": record.mimeType,
+      "Content-Disposition":
+        record.mimeType === "application/pdf" ? "attachment" : "inline",
     })
   }),
 )

@@ -1,14 +1,33 @@
-import type { Metadata } from "next"
+import { PharmacyDirectoryResults } from "@/components/pharmacies/pharmacy-directory-client"
+import { directoryQuery, type RouteQuery } from "@/lib/route-query"
+import { getPharmacies } from "@/services/pharmacy.service"
+import { getUpazilas } from "@/services/directory-lookups.service"
 
-import { PharmacyDirectoryClient } from "@/components/pharmacies/pharmacy-directory-client"
-import { PHARMACY_PROFILES } from "@/mocks/pharmacy.mock"
-
-export const metadata: Metadata = {
+export const metadata = {
   title: "ফার্মেসি খুঁজুন | আরোগদিশা",
   description:
     "ঠাকুরগাঁও জেলার কাছাকাছি ফার্মেসির ঠিকানা, লাইসেন্স ও প্রকাশিত খোলার সময়।",
 }
 
-export default function PharmaciesPage() {
-  return <PharmacyDirectoryClient items={PHARMACY_PROFILES} />
+export default async function DirectoryPage({
+  searchParams,
+}: {
+  searchParams: Promise<RouteQuery>
+}) {
+  const query = await searchParams
+  const filters = directoryQuery(query)
+
+  const [result, upazilas] = await Promise.all([
+    getPharmacies(filters),
+    getUpazilas(),
+  ])
+  return (
+    <PharmacyDirectoryResults
+      key={JSON.stringify(query)}
+      items={result.data}
+      meta={result.meta}
+      query={query}
+      upazilas={upazilas}
+    />
+  )
 }

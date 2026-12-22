@@ -1,27 +1,54 @@
 import {
+  AdminDoctorMutationSchema,
+  AdminSpecialtyItemSchema,
+  AdminChamberMutationSchema,
+  AdminFacilityMutationSchema,
+  AdminMedicalTestItemSchema,
+  AdminTestPriceHistoryItemSchema,
+  AdminAmbulanceMutationSchema,
+  type AdminAmbulanceInputSchema,
   type AccountStatus,
   ContributionSummarySchema,
   type ContributionStatus,
   type ReviewStatus,
   AdminAuditEventItemSchema,
+  type AdminAuditEventsQuerySchema,
   type AdminChamberInput,
   AdminDashboardSummarySchema,
+  type AdminReviewQueueQuerySchema,
+  type AdminContributionQueueQuerySchema,
   type AdminDoctorInput,
   type AdminDoctorUpdate,
   type AdminEmergencyContactInput,
+  AdminArchivedResultSchema,
+  AdminBloodBankServicesSchema,
+  type AdminBloodBankServicesUpdateSchema,
+  AdminEmergencyContactItemSchema,
+  type AdminEmergencyContactUpdateSchema,
   type AdminFacilityInput,
+  AdminFacilityDetailSchema,
+  AdminFacilityLookupItemSchema,
+  type AdminFacilityLookupQuerySchema,
+  type AdminFacilityServiceUpdateSchema,
   type AdminFacilityUpdate,
+  AdminHospitalSectionsSchema,
+  type AdminHospitalSectionsUpdateSchema,
   type AdminMedicalTestInput,
   type AdminRoleDelegationInput,
   type AdminSourceInput,
+  AdminSourceItemSchema,
   type AdminSpecialtyInput,
   type AdminTestPriceUpsert,
   type AdminUserRoleUpdate,
   type AdminUserStatusUpdate,
   AdminUserSummarySchema,
   type AdminVerificationInput,
-  PaginationMetaSchema,
+  AdminVerificationHistoryItemSchema,
+  AdminVerificationQueueItemSchema,
+  type AdminVerificationQueueQuerySchema,
+  AdminVerificationResultSchema,
   type UserRole,
+  type VerificationStatusSchema,
 } from "@arogdisha/contracts"
 import {
   AdminTestPriceItemSchema,
@@ -42,45 +69,36 @@ import {
 } from "@arogdisha/contracts/validators/community"
 import { z } from "zod"
 
+import { createAdminDirectoryEndpoints } from "./admin-directory"
+import {
+  envelopeOf,
+  paginatedEnvelopeOf,
+  paginatedQuery,
+} from "./admin-envelope"
 import { createApiClient, type ApiClientConfig } from "./client"
-
-function envelopeOf<T extends z.ZodTypeAny>(dataSchema: T) {
-  return z.object({
-    success: z.literal(true),
-    message: z.string(),
-    data: dataSchema,
-    meta: z.object({ requestId: z.string().optional() }).optional(),
-  })
-}
-
-function paginatedEnvelopeOf<T extends z.ZodTypeAny>(itemSchema: T) {
-  return z.object({
-    success: z.literal(true),
-    message: z.string(),
-    data: z.array(itemSchema),
-    meta: PaginationMetaSchema.extend({ requestId: z.string().optional() }),
-  })
-}
-
-function paginatedQuery(
-  page: number,
-  limit: number,
-  filters: Record<string, string | undefined>,
-) {
-  const query = new URLSearchParams({
-    page: String(page),
-    limit: String(limit),
-  })
-  for (const [key, value] of Object.entries(filters)) {
-    if (value !== undefined) query.set(key, value)
-  }
-  return query
-}
 
 export function createAdminClient(config: ApiClientConfig) {
   const { request } = createApiClient(config)
 
   return {
+    ...createAdminDirectoryEndpoints(request),
+
+    getHospitalSections: (id: string) =>
+      request(
+        `/api/v1/admin/facilities/${encodeURIComponent(id)}/hospital-sections`,
+        envelopeOf(AdminHospitalSectionsSchema),
+      ),
+
+    updateHospitalSections: (
+      id: string,
+      body: z.input<typeof AdminHospitalSectionsUpdateSchema>,
+    ) =>
+      request(
+        `/api/v1/admin/facilities/${encodeURIComponent(id)}/hospital-sections`,
+        envelopeOf(AdminHospitalSectionsSchema),
+        { method: "PATCH", body },
+      ),
+
     getDashboard: () =>
       request(
         "/api/v1/admin/dashboard",
@@ -90,12 +108,10 @@ export function createAdminClient(config: ApiClientConfig) {
     getAuditEvents: (
       page = 1,
       limit = 20,
-      filters: {
-        actorUserId?: string
-        action?: string
-        entityType?: string
-        entityId?: string
-      } = {},
+      filters: Omit<
+        Partial<z.output<typeof AdminAuditEventsQuerySchema>>,
+        "page" | "limit"
+      > = {},
     ) =>
       request(
         `/api/v1/admin/audit-events?${paginatedQuery(page, limit, filters)}`,
@@ -156,7 +172,7 @@ export function createAdminClient(config: ApiClientConfig) {
       ),
 
     createDoctor: (body: AdminDoctorInput) =>
-      request("/api/v1/admin/doctors", envelopeOf(z.unknown()), {
+      request("/api/v1/admin/doctors", envelopeOf(AdminDoctorMutationSchema), {
         method: "POST",
         body,
       }),
@@ -164,37 +180,49 @@ export function createAdminClient(config: ApiClientConfig) {
     updateDoctor: (id: string, body: AdminDoctorUpdate) =>
       request(
         `/api/v1/admin/doctors/${encodeURIComponent(id)}`,
-        envelopeOf(z.unknown()),
+        envelopeOf(AdminDoctorMutationSchema),
         { method: "PATCH", body },
       ),
 
     createSpecialty: (body: AdminSpecialtyInput) =>
-      request("/api/v1/admin/specialties", envelopeOf(z.unknown()), {
-        method: "POST",
-        body,
-      }),
+      request(
+        "/api/v1/admin/specialties",
+        envelopeOf(AdminSpecialtyItemSchema),
+        {
+          method: "POST",
+          body,
+        },
+      ),
 
     createChamber: (body: AdminChamberInput) =>
-      request("/api/v1/admin/chambers", envelopeOf(z.unknown()), {
-        method: "POST",
-        body,
-      }),
+      request(
+        "/api/v1/admin/chambers",
+        envelopeOf(AdminChamberMutationSchema),
+        {
+          method: "POST",
+          body,
+        },
+      ),
 
     createFacility: (body: AdminFacilityInput) =>
-      request("/api/v1/admin/facilities", envelopeOf(z.unknown()), {
-        method: "POST",
-        body,
-      }),
+      request(
+        "/api/v1/admin/facilities",
+        envelopeOf(AdminFacilityMutationSchema),
+        {
+          method: "POST",
+          body,
+        },
+      ),
 
     updateFacility: (id: string, body: AdminFacilityUpdate) =>
       request(
         `/api/v1/admin/facilities/${encodeURIComponent(id)}`,
-        envelopeOf(z.unknown()),
+        envelopeOf(AdminFacilityMutationSchema),
         { method: "PATCH", body },
       ),
 
     createMedicalTest: (body: AdminMedicalTestInput) =>
-      request("/api/v1/admin/tests", envelopeOf(z.unknown()), {
+      request("/api/v1/admin/tests", envelopeOf(AdminMedicalTestItemSchema), {
         method: "POST",
         body,
       }),
@@ -205,6 +233,7 @@ export function createAdminClient(config: ApiClientConfig) {
         limit?: number
         testId?: string
         facilityId?: string
+        verificationStatus?: z.output<typeof VerificationStatusSchema>
         upazila?: string
         q?: string
       } = {},
@@ -232,33 +261,183 @@ export function createAdminClient(config: ApiClientConfig) {
         },
       ),
 
+    createAmbulance: (body: z.input<typeof AdminAmbulanceInputSchema>) =>
+      request(
+        "/api/v1/admin/ambulances",
+        envelopeOf(AdminAmbulanceMutationSchema),
+        { method: "POST", body },
+      ),
+    listSpecialties: () =>
+      request(
+        "/api/v1/admin/specialties",
+        envelopeOf(z.array(AdminSpecialtyItemSchema)),
+      ),
+    listMedicalTests: () =>
+      request(
+        "/api/v1/admin/tests",
+        envelopeOf(z.array(AdminMedicalTestItemSchema)),
+      ),
+    archiveSpecialty: (id: string) =>
+      request(
+        `/api/v1/admin/specialties/${encodeURIComponent(id)}`,
+        envelopeOf(AdminArchivedResultSchema),
+        { method: "DELETE" },
+      ),
+    archiveMedicalTest: (id: string) =>
+      request(
+        `/api/v1/admin/tests/${encodeURIComponent(id)}`,
+        envelopeOf(AdminArchivedResultSchema),
+        { method: "DELETE" },
+      ),
+    archiveTestPrice: (id: string) =>
+      request(
+        `/api/v1/admin/test-prices/${encodeURIComponent(id)}`,
+        envelopeOf(AdminArchivedResultSchema),
+        { method: "DELETE" },
+      ),
+    getTestPriceHistory: (id: string) =>
+      request(
+        `/api/v1/admin/test-prices/${encodeURIComponent(id)}/history`,
+        envelopeOf(z.array(AdminTestPriceHistoryItemSchema)),
+      ),
+
+    lookupPriceFacilities: (
+      filters: Partial<z.output<typeof AdminFacilityLookupQuerySchema>> = {},
+    ) => {
+      const params = new URLSearchParams()
+      if (filters.q) params.set("q", filters.q)
+      if (filters.upazila) params.set("upazila", filters.upazila)
+      if (filters.facilityType) params.set("facilityType", filters.facilityType)
+      if (filters.limit !== undefined)
+        params.set("limit", String(filters.limit))
+      return request(
+        `/api/v1/admin/lookups/facilities?${params}`,
+        envelopeOf(z.array(AdminFacilityLookupItemSchema)),
+      )
+    },
+    saveFacilityServices: (
+      id: string,
+      body: z.input<typeof AdminFacilityServiceUpdateSchema>,
+    ) =>
+      request(
+        `/api/v1/admin/facilities/${encodeURIComponent(id)}/services`,
+        envelopeOf(AdminFacilityDetailSchema),
+        { method: "PATCH", body },
+      ),
+
+    listBloodBankServices: (id: string) =>
+      request(
+        `/api/v1/admin/facilities/${encodeURIComponent(id)}/blood-bank-services`,
+        envelopeOf(AdminBloodBankServicesSchema),
+      ),
+    saveBloodBankServices: (
+      id: string,
+      body: z.input<typeof AdminBloodBankServicesUpdateSchema>,
+    ) =>
+      request(
+        `/api/v1/admin/facilities/${encodeURIComponent(id)}/blood-bank-services`,
+        envelopeOf(AdminBloodBankServicesSchema),
+        { method: "PATCH", body },
+      ),
+
+    listEmergencyContacts: () =>
+      request(
+        "/api/v1/admin/emergency",
+        envelopeOf(z.array(AdminEmergencyContactItemSchema)),
+      ),
+    updateEmergencyContact: (
+      id: string,
+      body: z.input<typeof AdminEmergencyContactUpdateSchema>,
+    ) =>
+      request(
+        `/api/v1/admin/emergency/${encodeURIComponent(id)}`,
+        envelopeOf(AdminEmergencyContactItemSchema),
+        { method: "PATCH", body },
+      ),
+    archiveEmergencyContact: (id: string) =>
+      request(
+        `/api/v1/admin/emergency/${encodeURIComponent(id)}`,
+        envelopeOf(AdminArchivedResultSchema),
+        { method: "DELETE" },
+      ),
+
     createEmergencyContact: (body: AdminEmergencyContactInput) =>
-      request("/api/v1/admin/emergency", envelopeOf(z.unknown()), {
-        method: "POST",
-        body,
-      }),
+      request(
+        "/api/v1/admin/emergency",
+        envelopeOf(AdminEmergencyContactItemSchema),
+        {
+          method: "POST",
+          body,
+        },
+      ),
+
+    listSources: () =>
+      request(
+        "/api/v1/admin/sources",
+        envelopeOf(z.array(AdminSourceItemSchema)),
+      ),
+
+    getVerificationQueue: (
+      options: Partial<z.output<typeof AdminVerificationQueueQuerySchema>> = {},
+    ) => {
+      const { page, limit, ...filters } = options
+      const query = paginatedQuery(page ?? 1, limit ?? 20, filters)
+      return request(
+        `/api/v1/admin/verification?${query}`,
+        paginatedEnvelopeOf(AdminVerificationQueueItemSchema),
+      )
+    },
 
     createSource: (body: AdminSourceInput) =>
-      request("/api/v1/admin/sources", envelopeOf(z.unknown()), {
+      request("/api/v1/admin/sources", envelopeOf(AdminSourceItemSchema), {
         method: "POST",
         body,
       }),
+
+    getVerificationHistory: (
+      entityType: AdminVerificationInput["entityType"],
+      id: string,
+    ) =>
+      request(
+        `/api/v1/admin/verification/${encodeURIComponent(entityType)}/${encodeURIComponent(id)}/history`,
+        envelopeOf(z.array(AdminVerificationHistoryItemSchema)),
+      ),
 
     verifyRecord: (body: AdminVerificationInput) =>
-      request("/api/v1/admin/verification", envelopeOf(z.unknown()), {
-        method: "POST",
-        body,
-      }),
-
-    getReviews: (page = 1, limit = 20, status?: ReviewStatus) =>
       request(
-        `/api/v1/admin/reviews?${paginatedQuery(page, limit, { status })}`,
+        "/api/v1/admin/verification",
+        envelopeOf(AdminVerificationResultSchema),
+        {
+          method: "POST",
+          body,
+        },
+      ),
+
+    getReviews: (
+      page = 1,
+      limit = 20,
+      status?: ReviewStatus,
+      filters: Pick<
+        z.output<typeof AdminReviewQueueQuerySchema>,
+        "q" | "upazila" | "targetType"
+      > = {},
+    ) =>
+      request(
+        `/api/v1/admin/reviews?${paginatedQuery(page, limit, { status, ...filters })}`,
         paginatedEnvelopeOf(AdminReviewQueueItemSchema),
       ),
 
-    getContributions: (page = 1, limit = 20, status?: ContributionStatus) =>
+    getContributions: (
+      page = 1,
+      limit = 20,
+      status?: ContributionStatus,
+      filters: Pick<
+        z.output<typeof AdminContributionQueueQuerySchema>,
+        "q" | "upazila" | "category"
+      > = {},
+    ) =>
       request(
-        `/api/v1/admin/contributions?${paginatedQuery(page, limit, { status })}`,
+        `/api/v1/admin/contributions?${paginatedQuery(page, limit, { status, ...filters })}`,
         paginatedEnvelopeOf(AdminContributionQueueItemSchema),
       ),
 

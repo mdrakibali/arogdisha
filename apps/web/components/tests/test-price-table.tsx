@@ -1,6 +1,11 @@
 import Link from "next/link"
 
-import type { TestPriceComparisonRow } from "@/types/test.type"
+import type { TestPriceComparisonRow } from "@arogdisha/contracts"
+import {
+  feeLabel,
+  freshnessLabel,
+  verificationLabel,
+} from "@/lib/public-display"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import {
   Table,
@@ -16,11 +21,6 @@ type TestPriceTableProps = {
   readonly testSlug: string
   readonly testName: string
   readonly onResetFilters: () => void
-}
-
-function formatPublishedPrice(price: number | null): string {
-  if (price === null) return "তথ্য নেই"
-  return `৳${price.toLocaleString("bn-BD")}`
 }
 
 export function TestPriceTable({
@@ -79,13 +79,32 @@ export function TestPriceTable({
                       )}
                     </TableCell>
                     <TableCell className="px-4 py-4 text-base text-foreground sm:text-lg">
-                      {row.testLabel}
+                      {row.testName}
+                      {row.method ? ` · ${row.method}` : ""}
                     </TableCell>
                     <TableCell className="px-4 py-4 text-base text-foreground sm:text-lg">
-                      {formatPublishedPrice(row.publishedPrice)}
+                      {feeLabel(row.priceBdt)}
+                      {row.unit ? ` / ${row.unit}` : ""}
+                      <Link
+                        className="block text-sm text-action underline"
+                        href={`/corrections?type=test_price&slug=${encodeURIComponent(row.facilitySlug)}&item=${encodeURIComponent(row.id)}`}
+                      >
+                        সংশোধন
+                      </Link>
                     </TableCell>
                     <TableCell className="px-4 py-4 text-base text-foreground sm:text-lg">
-                      {row.verificationStatus}
+                      {verificationLabel(row.verificationStatus)}
+                      <p className="text-sm text-muted-foreground">
+                        {[
+                          row.sourceName,
+                          freshnessLabel(
+                            row.lastVerifiedAt,
+                            row.isStale ?? false,
+                          ),
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
                     </TableCell>
                   </TableRow>
                 ))
@@ -132,7 +151,7 @@ export function TestPriceTable({
             className="w-full text-sm font-semibold text-primary sm:w-[240px] sm:text-base"
             render={
               <Link
-                href={`/corrections?type=test-price&slug=${encodeURIComponent(testSlug)}&name=${encodeURIComponent(testName)}`}
+                href={`/corrections?type=test_price&slug=${encodeURIComponent(testSlug)}&name=${encodeURIComponent(testName)}`}
               />
             }
           >

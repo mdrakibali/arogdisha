@@ -1,6 +1,7 @@
 import type { Context } from "hono"
 
 import { createDatabaseConnection } from "../../db"
+import { enforceRateLimit } from "../../middleware/rate-limit"
 import type { AppContext } from "../../types/env"
 import { AUTH_BASE_PATH, createAuth } from "./auth"
 import { resolveBetterAuthSession } from "./authenticated-session"
@@ -14,7 +15,6 @@ const sessionPaths = new Set([
   "/revoke-sessions",
   "/token",
 ])
-
 export async function handleAuth(c: Context<AppContext>) {
   c.header("Cache-Control", "private, no-store")
   c.header("Referrer-Policy", "no-referrer")
@@ -28,6 +28,7 @@ export async function handleAuth(c: Context<AppContext>) {
     )
   }
   const path = c.req.path.slice(AUTH_BASE_PATH.length)
+  await enforceRateLimit(c, "auth")
   const conn = await createDatabaseConnection(c.env)
   try {
     const auth = createAuth(c.env, conn.db)

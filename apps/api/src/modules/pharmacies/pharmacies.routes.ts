@@ -1,4 +1,5 @@
 import {
+  DirectoryListQuerySchema,
   FacilityServiceItemSchema,
   PublicFacilityDetailSchema,
   PublicFacilityListItemSchema,
@@ -17,7 +18,6 @@ import {
   uuidParamSchema,
 } from "../../validators/common.validator"
 import * as pharmaciesController from "./pharmacies.controller"
-import { listPharmaciesQuerySchema } from "./pharmacies.validation"
 
 export const listPharmaciesRoute = createRoute({
   method: "get",
@@ -25,7 +25,7 @@ export const listPharmaciesRoute = createRoute({
   operationId: "listPharmacies",
   tags: ["Pharmacies"],
   summary: "List published pharmacies in Thakurgaon",
-  request: { query: listPharmaciesQuerySchema },
+  request: { query: DirectoryListQuerySchema },
   responses: {
     200: createPaginatedApiResponseSchema(
       PublicFacilityListItemSchema,

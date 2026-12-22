@@ -1,4 +1,13 @@
 import {
+  PaginationQuerySchema,
+  AdminArchivedResultSchema,
+  VerificationStatusSchema,
+} from "@arogdisha/contracts"
+import {
+  AdminMedicalTestItemSchema,
+  AdminTestPriceHistoryItemSchema,
+} from "@arogdisha/contracts"
+import {
   AdminMedicalTestInputSchema,
   AdminTestPriceUpsertSchema,
   ThakurgaonUpazilaSlugSchema,
@@ -21,10 +30,7 @@ import {
   sendResponse,
 } from "../../../utils/apiResponse"
 import { catchAsyncWithDb } from "../../../utils/catchAsync"
-import {
-  paginationQuerySchema,
-  uuidParamSchema,
-} from "../../../validators/common.validator"
+import { uuidParamSchema } from "../../../validators/common.validator"
 import {
   getAdminTestPrice,
   listAdminTestPrices,
@@ -32,6 +38,7 @@ import {
 } from "./admin-test-prices.repository"
 import {
   createAdminMedicalTest,
+  archiveAdminTestPrice,
   listAdminMedicalTests,
   listAdminTestPriceHistory,
   upsertAdminTestPrice,
@@ -48,7 +55,10 @@ const listTestsRoute = createRoute({
   summary: "List diagnostic tests catalog for admin",
   middleware: [requirePermission("test_price:manage")] as const,
   responses: {
-    200: createApiResponseSchema(z.array(z.unknown()), "টেস্ট ক্যাটালগ"),
+    200: createApiResponseSchema(
+      z.array(AdminMedicalTestItemSchema),
+      "টেস্ট ক্যাটালগ",
+    ),
   },
 })
 
@@ -66,7 +76,7 @@ const createTestRoute = createRoute({
     },
   },
   responses: {
-    201: createApiResponseSchema(z.unknown(), "টেস্ট তৈরি হয়েছে"),
+    201: createApiResponseSchema(AdminMedicalTestItemSchema, "টেস্ট তৈরি হয়েছে"),
   },
 })
 
@@ -79,7 +89,8 @@ const listPricesRoute = createRoute({
   summary: "List facility-specific diagnostic prices with current versions",
   middleware: [requirePermission("test_price:manage")] as const,
   request: {
-    query: paginationQuerySchema.extend({
+    query: PaginationQuerySchema.extend({
+      verificationStatus: VerificationStatusSchema.optional(),
       testId: z.uuid().optional(),
       facilityId: z.uuid().optional(),
       upazila: ThakurgaonUpazilaSlugSchema.optional(),
@@ -139,7 +150,10 @@ const priceHistoryRoute = createRoute({
   middleware: [requirePermission("test_price:manage")] as const,
   request: { params: uuidParamSchema },
   responses: {
-    200: createApiResponseSchema(z.array(z.unknown()), "মূল্য ইতিহাস"),
+    200: createApiResponseSchema(
+      z.array(AdminTestPriceHistoryItemSchema),
+      "মূল্য ইতিহাস",
+    ),
   },
 })
 
@@ -231,6 +245,38 @@ adminTestsRouter.openapi(
     return sendResponse(c, {
       statusCode: 200,
       message: "মূল্যের ইতিহাস পাওয়া গেছে।",
+      data,
+    })
+  }),
+)
+
+const archivePriceRoute = createRoute({
+  method: "delete",
+  path: "/test-prices/{id}",
+  operationId: "archiveAdminTestPrice",
+  security: sessionSecurity,
+  tags: ["Admin Prices"],
+  middleware: [requirePermission("test_price:manage")] as const,
+  request: { params: uuidParamSchema },
+  responses: {
+    200: createApiResponseSchema(
+      AdminArchivedResultSchema,
+      "পরীক্ষার মূল্য আর্কাইভ হয়েছে।",
+    ),
+    404: createErrorResponseSchema("পরীক্ষার মূল্য খুঁজে পাওয়া যায়নি।"),
+  },
+})
+adminTestsRouter.openapi(
+  archivePriceRoute,
+  catchAsyncWithDb<typeof archivePriceRoute>(async (c) => {
+    const data = await archiveAdminTestPrice(
+      c.get("db")!,
+      c.get("user")!,
+      c.req.valid("param").id,
+    )
+    return sendResponse(c, {
+      statusCode: 200,
+      message: "পরীক্ষার মূল্য আর্কাইভ হয়েছে।",
       data,
     })
   }),

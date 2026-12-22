@@ -1,15 +1,21 @@
 import Link from "next/link"
 
-import type { HospitalProfileData } from "@/types/hospital.type"
+import type { HospitalDetail } from "@arogdisha/contracts"
+import {
+  externalHttpUrl,
+  freshnessLabel,
+  unavailable,
+} from "@/lib/public-display"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
 interface HospitalFeedbackSectionProps {
-  readonly hospital: HospitalProfileData
+  hospital: HospitalDetail
 }
 
 export function HospitalFeedbackSection({
   hospital,
 }: HospitalFeedbackSectionProps) {
+  const sourceUrl = externalHttpUrl(hospital.sourceUrl)
   return (
     <section
       id="feedback"
@@ -60,20 +66,22 @@ export function HospitalFeedbackSection({
             তথ্যের উৎস ও সীমাবদ্ধতা
           </h3>
           <p className="text-base font-medium text-action sm:text-lg">
-            {hospital.sourceRegistryName}
+            {hospital.sourceName ?? unavailable}
           </p>
-          <p className="break-all text-sm text-muted-foreground sm:text-base">
-            <Link
-              href={hospital.sourceRegistryUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:underline"
-            >
-              {hospital.sourceRegistryUrl}
-            </Link>
-          </p>
+          {sourceUrl ? (
+            <p className="break-all text-sm text-muted-foreground sm:text-base">
+              <Link
+                href={sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:underline"
+              >
+                {sourceUrl}
+              </Link>
+            </p>
+          ) : null}
           <p className="text-sm text-muted-foreground sm:text-base">
-            {hospital.sourceDisclosureNote}
+            {freshnessLabel(hospital.lastVerifiedAt, hospital.isStale)}
           </p>
         </div>
       </div>
