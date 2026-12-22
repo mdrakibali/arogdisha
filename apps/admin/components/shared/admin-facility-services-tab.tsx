@@ -3,7 +3,11 @@
 import { useState } from "react"
 import { Plus, Trash2 } from "lucide-react"
 
-import type { AdminAmbulanceItem, AdminFacilityDetail, AdminBloodBankServicesSchema } from "@arogdisha/contracts"
+import type {
+  AdminAmbulanceItem,
+  AdminFacilityDetail,
+  AdminBloodBankServicesSchema,
+} from "@arogdisha/contracts"
 import type { z } from "zod"
 import { saveFacilityServices } from "@/actions/facility-services.action"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
@@ -11,19 +15,33 @@ import Link from "next/link"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import { Input } from "@arogdisha/ui/components/ui/input"
 
-export function AdminFacilityServicesTab({ record, bloodBank }: {
+export function AdminFacilityServicesTab({
+  record,
+  bloodBank,
+}: {
   record: AdminFacilityDetail | AdminAmbulanceItem
   bloodBank?: z.output<typeof AdminBloodBankServicesSchema>
 }) {
   const [rows, setRows] = useState(
     bloodBank?.services.map((service) => ({
-      id: service.id, name: service.serviceName, fee: service.serviceFeeBdt ?? "", sourceId: service.sourceId,
-    })) ?? ("services" in record ? record.services.map(({ serviceKey, label }) => ({
-      id: serviceKey, name: label, fee: "", sourceId: null as string | null,
-    })) : []),
+      id: service.id,
+      name: service.serviceName,
+      fee: service.serviceFeeBdt ?? "",
+      sourceId: service.sourceId,
+    })) ??
+      ("services" in record
+        ? record.services.map(({ serviceKey, label }) => ({
+            id: serviceKey,
+            name: label,
+            fee: "",
+            sourceId: null as string | null,
+          }))
+        : []),
   )
   const [pending, setPending] = useState(false)
-  const [result, setResult] = useState<Awaited<ReturnType<typeof saveFacilityServices>> | null>(null)
+  const [result, setResult] = useState<Awaited<
+    ReturnType<typeof saveFacilityServices>
+  > | null>(null)
   const [newName, setNewName] = useState("")
   const [newFee, setNewFee] = useState("")
 
@@ -54,68 +72,98 @@ export function AdminFacilityServicesTab({ record, bloodBank }: {
         </p>
       </div>
 
-      {"facilityType" in record && record.facilityType === "clinic_diagnostic" && (
-        <Button variant="outline" render={<Link href={`/test-prices?facilityId=${record.id}`} />}>পরীক্ষার মূল্য দেখুন</Button>
-      )}
-      {result?.message && <FormAlert variant={result.status === "error" ? "error" : "success"} message={result.message} />}
-      {"version" in record && <>
-      <div className="grid gap-3 sm:grid-cols-[1fr_180px_auto]">
-        <Input
-          value={newName}
-          onChange={(e) => setNewName(e.target.value)}
-          aria-label="নতুন সেবার নাম"
-          placeholder="সেবা বা পরীক্ষার নাম"
-        />
-        <Input
-          value={newFee}
-          onChange={(e) => setNewFee(e.target.value)}
-          aria-label="প্রকাশিত মূল্য"
-          placeholder="যেমন: ৩০০"
-          disabled={!bloodBank || pending}
-        />
-        <Button
-          type="button"
-          variant="action"
-          className="gap-1.5"
-          onClick={addRow}
-          disabled={pending}
-        >
-          <Plus className="size-4" aria-hidden="true" />
-          <span>যোগ করুন</span>
-        </Button>
-      </div>
-
-      <div className="space-y-2">
-        {rows.map((row) => (
-          <div
-            key={row.id}
-            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/40 px-4 py-2.5"
+      {"facilityType" in record &&
+        record.facilityType === "clinic_diagnostic" && (
+          <Button
+            variant="outline"
+            render={<Link href={`/test-prices?facilityId=${record.id}`} />}
           >
-            <div>
-              <p className="text-sm font-semibold text-primary">{row.name}</p>
-              <p className="text-xs text-muted-foreground">{row.fee || "তথ্য পাওয়া যায়নি"}</p>
-            </div>
+            পরীক্ষার মূল্য দেখুন
+          </Button>
+        )}
+      {result?.message && (
+        <FormAlert
+          variant={result.status === "error" ? "error" : "success"}
+          message={result.message}
+        />
+      )}
+      {"version" in record && (
+        <>
+          <div className="grid gap-3 sm:grid-cols-[1fr_180px_auto]">
+            <Input
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              aria-label="নতুন সেবার নাম"
+              placeholder="সেবা বা পরীক্ষার নাম"
+            />
+            <Input
+              value={newFee}
+              onChange={(e) => setNewFee(e.target.value)}
+              aria-label="প্রকাশিত মূল্য"
+              placeholder="যেমন: ৩০০"
+              disabled={!bloodBank || pending}
+            />
             <Button
               type="button"
-              variant="ghost"
-              size="sm"
-              aria-label={`${row.name} মুছুন`}
-              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-              onClick={() =>
-                setRows((prev) => prev.filter((item) => item.id !== row.id))
-              }
+              variant="action"
+              className="gap-1.5"
+              onClick={addRow}
+              disabled={pending}
             >
-              <Trash2 className="size-4" aria-hidden="true" />
+              <Plus className="size-4" aria-hidden="true" />
+              <span>যোগ করুন</span>
             </Button>
           </div>
-        ))}
-      </div>
-      <Button type="button" variant="action" disabled={pending} onClick={async () => {
-        setPending(true)
-        setResult(await saveFacilityServices(record.id, bloodBank?.version ?? record.version, rows))
-        setPending(false)
-      }}>{pending ? "সংরক্ষণ হচ্ছে..." : "সেবা সংরক্ষণ করুন"}</Button>
-      </>}
+
+          <div className="space-y-2">
+            {rows.map((row) => (
+              <div
+                key={row.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/40 px-4 py-2.5"
+              >
+                <div>
+                  <p className="text-sm font-semibold text-primary">
+                    {row.name}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {row.fee || "তথ্য পাওয়া যায়নি"}
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  aria-label={`${row.name} মুছুন`}
+                  className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                  onClick={() =>
+                    setRows((prev) => prev.filter((item) => item.id !== row.id))
+                  }
+                >
+                  <Trash2 className="size-4" aria-hidden="true" />
+                </Button>
+              </div>
+            ))}
+          </div>
+          <Button
+            type="button"
+            variant="action"
+            disabled={pending}
+            onClick={async () => {
+              setPending(true)
+              setResult(
+                await saveFacilityServices(
+                  record.id,
+                  bloodBank?.version ?? record.version,
+                  rows,
+                ),
+              )
+              setPending(false)
+            }}
+          >
+            {pending ? "সংরক্ষণ হচ্ছে..." : "সেবা সংরক্ষণ করুন"}
+          </Button>
+        </>
+      )}
     </div>
   )
 }

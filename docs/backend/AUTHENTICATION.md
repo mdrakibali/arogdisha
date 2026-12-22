@@ -75,3 +75,9 @@ Arogdisha keeps host-only cookies, OAuth state checks, Google-only sign-in, and 
 **Affected configuration.** Web `wrangler` config (service binding and routes), API `BETTER_AUTH_URL`, `WEB_APP_URL`, `CORS_ALLOWED_ORIGINS`, Turnstile hostnames, Google redirect URIs, and `NEXT_PUBLIC_API_URL`.
 
 **Staging verification before any production use.** Confirm in a real browser: the state cookie is set on the Web host and survives the Google round trip; the session cookie is `HttpOnly; Secure; SameSite=Lax` with no `Domain`; `/account` renders for a signed-in user and redirects when signed out; logout and `revoke-other-sessions` take effect on the next request; the API host is unreachable for session routes from the browser; Turnstile accepts the Web hostname; and the cross-origin write guard still rejects a forged `Origin`.
+
+### Local Admin browser hostname
+
+Use the same loopback hostname in the Admin address, API origin and the Google OAuth callback URI. The default development topology opens Admin at `http://127.0.0.1:3001/login` and registers `http://127.0.0.1:8787/api/auth/callback/google`. On local Admin, aliases for that hostname canonicalize before the browser starts Google OAuth. This keeps the state cookie on the API host that receives the callback. An explicit local `NEXT_PUBLIC_API_URL` using `localhost` requires the matching Google callback configuration and an Admin origin using `localhost`.
+
+Admin and Web use the same Better Auth provider and host-only cookie transport. The Admin protected layout verifies the authenticated account and its approved role or delegation through the API. Production still requires an approved topology and verification with the real deployed origins.

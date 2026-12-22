@@ -2,8 +2,16 @@ import { AdminDirectoryTableClient } from "@/components/shared/admin-directory-t
 import type { AdminSearchParams } from "@/lib/admin-query"
 import { listAdminFacilities } from "@/services/directory.service"
 
-export default async function AdminBloodBanksPage({ searchParams }: { searchParams: AdminSearchParams }) {
-  const result = await listAdminFacilities(searchParams, "blood_bank", "/blood-banks")
+export default async function AdminBloodBanksPage({
+  searchParams,
+}: {
+  searchParams: AdminSearchParams
+}) {
+  const result = await listAdminFacilities(
+    searchParams,
+    "blood_bank",
+    "/blood-banks",
+  )
   return (
     <div className="space-y-6">
       <div className="space-y-1">

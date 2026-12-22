@@ -30,7 +30,13 @@ const CATEGORY_TABS = [
   { id: "blood_bank", label: "ব্লাড ব্যাংক" },
 ] as const
 
-export function ReviewQueue({ data, meta }: { data: z.output<typeof AdminReviewQueueItemSchema>[]; meta: PaginationMeta }) {
+export function ReviewQueue({
+  data,
+  meta,
+}: {
+  data: z.output<typeof AdminReviewQueueItemSchema>[]
+  meta: PaginationMeta
+}) {
   const filters = useAdminFilters()
   const category = filters.params.get("category") ?? "all"
   return (
@@ -82,11 +88,27 @@ export function ReviewQueue({ data, meta }: { data: z.output<typeof AdminReviewQ
           searchValue={filters.search}
           onSearchChange={filters.setSearch}
           statusValue={filters.params.get("status") ?? "all"}
-          statusOptions={[{ value: "all", label: "সব অবস্থা" }, ...["PENDING", "APPROVED", "REJECTED"].map((value) => ({ value, label: statusBadge(value).label }))]}
+          statusOptions={[
+            { value: "all", label: "সব অবস্থা" },
+            ...["PENDING", "APPROVED", "REJECTED"].map((value) => ({
+              value,
+              label: statusBadge(value).label,
+            })),
+          ]}
           onStatusChange={(value) => filters.update("status", value)}
           areaValue={filters.params.get("area") ?? "all"}
           onAreaChange={(value) => filters.update("area", value)}
-          onExport={() => exportAdminCsv("reviews.csv", [["আইডি", "লক্ষ্য", "রেটিং", "অবস্থা"], ...data.map((item) => [item.id, reviewTarget(item).name, String(item.rating), statusBadge(item.status).label])])}
+          onExport={() =>
+            exportAdminCsv("reviews.csv", [
+              ["আইডি", "লক্ষ্য", "রেটিং", "অবস্থা"],
+              ...data.map((item) => [
+                item.id,
+                reviewTarget(item).name,
+                String(item.rating),
+                statusBadge(item.status).label,
+              ]),
+            ])
+          }
         />
 
         <div className="overflow-x-auto rounded-lg border border-border">
@@ -102,49 +124,62 @@ export function ReviewQueue({ data, meta }: { data: z.output<typeof AdminReviewQ
               </TableRow>
             </TableHeader>
             <TableBody>
-              {data.length === 0 && <TableRow><TableCell colSpan={6}>কোনো রিভিউ পাওয়া যায়নি।</TableCell></TableRow>}
+              {data.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={6}>কোনো রিভিউ পাওয়া যায়নি।</TableCell>
+                </TableRow>
+              )}
               {data.map((item) => {
                 const target = reviewTarget(item)
                 return (
-                <TableRow key={item.id}>
-                  <TableCell className="font-semibold text-primary">
-                    {item.authorName}
-                  </TableCell>
-                  <TableCell>
-                    {target.url ? <Link
-                      href={target.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 font-medium text-action underline-offset-4 hover:underline"
-                    >
-                      <span>{target.name}</span>
-                      <ExternalLink className="size-3.5" aria-hidden="true" />
-                    </Link> : target.name}
-                  </TableCell>
-                  <TableCell>{target.title}</TableCell>
-                  <TableCell>{item.rating}</TableCell>
-                  <TableCell>
-                    <AdminStatusBadge
-                      {...statusBadge(item.status)}
-                    />
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="text-primary"
-                      render={<Link href={`/reviews/${item.id}`} />}
-                    >
-                      পর্যালোচনা করুন
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              )})}
+                  <TableRow key={item.id}>
+                    <TableCell className="font-semibold text-primary">
+                      {item.authorName}
+                    </TableCell>
+                    <TableCell>
+                      {target.url ? (
+                        <Link
+                          href={target.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 font-medium text-action underline-offset-4 hover:underline"
+                        >
+                          <span>{target.name}</span>
+                          <ExternalLink
+                            className="size-3.5"
+                            aria-hidden="true"
+                          />
+                        </Link>
+                      ) : (
+                        target.name
+                      )}
+                    </TableCell>
+                    <TableCell>{target.title}</TableCell>
+                    <TableCell>{item.rating}</TableCell>
+                    <TableCell>
+                      <AdminStatusBadge {...statusBadge(item.status)} />
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="text-primary"
+                        render={<Link href={`/reviews/${item.id}`} />}
+                      >
+                        পর্যালোচনা করুন
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                )
+              })}
             </TableBody>
           </Table>
         </div>
 
-        <AdminPagination meta={meta} changeLimit={(value) => filters.update("limit", value)} />
+        <AdminPagination
+          meta={meta}
+          changeLimit={(value) => filters.update("limit", value)}
+        />
       </div>
     </div>
   )

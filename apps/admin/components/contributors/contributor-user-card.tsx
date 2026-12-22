@@ -16,7 +16,6 @@ export function ContributorUserCard({
   onViewDetails: (user: AdminUserSummary) => void
   onStatusAction: (user: AdminUserSummary, status: AccountStatus) => void
 }) {
-
   return (
     <article className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-card p-5">
       <div className="space-y-2">
@@ -32,9 +31,7 @@ export function ContributorUserCard({
 
         <p className="text-xs text-muted-foreground">
           মোট অবদান: {user.contributionsCount ?? "—"} · ধরন:{" "}
-          <span className="font-semibold text-primary">
-            {user.role}
-          </span>
+          <span className="font-semibold text-primary">{user.role}</span>
         </p>
       </div>
 
@@ -77,7 +74,7 @@ export function ContributorUserCard({
             </Button>
           ) : null}
 
-          {(
+          {
             <Button
               type="button"
               variant="outline"
@@ -89,7 +86,7 @@ export function ContributorUserCard({
               <Ban className="size-3.5" aria-hidden="true" />
               <span>ব্লক করুন</span>
             </Button>
-          )}
+          }
         </div>
       </div>
     </article>

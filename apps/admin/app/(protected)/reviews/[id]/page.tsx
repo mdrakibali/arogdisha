@@ -10,7 +10,10 @@ export default async function AdminReviewDetailPage({
   params,
 }: AdminReviewDetailPageProps) {
   const { id } = await params
-  const { data: review } = await getAdminData((api) => api.getReviewById(id), `/reviews/${id}`)
+  const { data: review } = await getAdminData(
+    (api) => api.getReviewById(id),
+    `/reviews/${id}`,
+  )
 
   return <ReviewModerationDetailClient key={review.updatedAt} review={review} />
 }

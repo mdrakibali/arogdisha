@@ -40,6 +40,7 @@ import {
 } from "../src/modules/admin/directory/admin-emergency.service"
 import { executeVerificationDecision } from "../src/modules/admin/verification/admin-verification.service"
 import { listBloodBankFees } from "../src/modules/blood-banks/blood-banks.service"
+import { listAdminUsers } from "../src/modules/admin/users/admin-users.service"
 import { listClinicChambers } from "../src/modules/clinics/clinics.service"
 import {
   listPublishedDoctorChambers,
@@ -1331,5 +1332,19 @@ describe.skipIf(!pgBin)("isolated PostgreSQL migrations and integrity", () => {
         publicationStatus: "PUBLISHED",
       },
     ])
+  })
+
+  it("paginates Admin users with a per-user contribution count", async () => {
+    const result = await listAdminUsers(db, {
+      q: "Private account name",
+      page: 1,
+      limit: 10,
+    })
+    expect(result.meta.total).toBe(1)
+    expect(result.items[0]).toMatchObject({
+      id: authorId,
+      role: "USER",
+      contributionsCount: expect.any(Number),
+    })
   })
 })

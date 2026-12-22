@@ -1,8 +1,11 @@
 "use client"
 
 import { useState } from "react"
-import { WEEKDAY_LABEL_BN, WeekdaySchema, ContributionChamberSchema }
-from "@arogdisha/contracts"
+import {
+  WEEKDAY_LABEL_BN,
+  WeekdaySchema,
+  ContributionChamberSchema,
+} from "@arogdisha/contracts"
 import type { z } from "zod"
 import { toggleFilterValue } from "@/lib/filter-utils"
 import type { DoctorChamberDraft, SelectOption } from "@/types/contribute.type"
@@ -16,48 +19,91 @@ type Chamber = z.output<typeof ContributionChamberSchema>
 type Draft = DoctorChamberDraft & { originalSlots?: Chamber["slots"] }
 
 const newChamber = (id: string): Draft => ({
-  id, facilityId: "", weekdays: [], startTime: "", endTime: "",
-  serialPhone: "", visitFee: "", effectiveNote: "",
+  id,
+  facilityId: "",
+  weekdays: [],
+  startTime: "",
+  endTime: "",
+  serialPhone: "",
+  visitFee: "",
+  effectiveNote: "",
 })
 
-export function DoctorChamberListFields({ facilities, initial }: {
+export function DoctorChamberListFields({
+  facilities,
+  initial,
+}: {
   facilities: readonly SelectOption[]
   initial?: readonly Chamber[]
 }) {
   const [chambers, setChambers] = useState<Draft[]>(() =>
-    initial?.length ? initial.map((row, index) => ({
-      ...newChamber(`chamber-${index}`),
-      facilityId: row.facilityId,
-      weekdays: [...new Set(row.slots.filter((slot) => slot.isActive).map((slot) => slot.weekday))],
-      startTime: row.slots[0]?.startTimeDhaka.slice(0, 5) ?? "",
-      endTime: row.slots[0]?.endTimeDhaka.slice(0, 5) ?? "",
-      serialPhone: row.serialPhone ?? "",
-      visitFee: row.visitFeeBdt ?? "",
-      effectiveNote: row.evidence ?? "",
-      originalSlots: row.slots,
-    })) : [newChamber("chamber-initial")],
+    initial?.length
+      ? initial.map((row, index) => ({
+          ...newChamber(`chamber-${index}`),
+          facilityId: row.facilityId,
+          weekdays: [
+            ...new Set(
+              row.slots
+                .filter((slot) => slot.isActive)
+                .map((slot) => slot.weekday),
+            ),
+          ],
+          startTime: row.slots[0]?.startTimeDhaka.slice(0, 5) ?? "",
+          endTime: row.slots[0]?.endTimeDhaka.slice(0, 5) ?? "",
+          serialPhone: row.serialPhone ?? "",
+          visitFee: row.visitFeeBdt ?? "",
+          effectiveNote: row.evidence ?? "",
+          originalSlots: row.slots,
+        }))
+      : [newChamber("chamber-initial")],
   )
 
   function onUpdate(id: string, patch: Partial<DoctorChamberDraft>) {
-    setChambers((rows) => rows.map((row) => row.id === id ? {
-      ...row,
-      ...patch,
-      originalSlots: "weekdays" in patch || "startTime" in patch || "endTime" in patch ? undefined : row.originalSlots,
-    } : row))
+    setChambers((rows) =>
+      rows.map((row) =>
+        row.id === id
+          ? {
+              ...row,
+              ...patch,
+              originalSlots:
+                "weekdays" in patch ||
+                "startTime" in patch ||
+                "endTime" in patch
+                  ? undefined
+                  : row.originalSlots,
+            }
+          : row,
+      ),
+    )
   }
 
   const payload = chambers.flatMap((row) => {
-    if (!row.facilityId && !row.weekdays.length && !row.startTime && !row.endTime &&
-      !row.serialPhone && !row.visitFee && !row.effectiveNote) return []
-    return [{
-      facilityId: row.facilityId,
-      serialPhone: row.serialPhone || undefined,
-      visitFeeBdt: row.visitFee.trim() || null,
-      evidence: row.effectiveNote || undefined,
-      slots: row.originalSlots ?? row.weekdays.map((weekday) => ({
-        weekday, startTimeDhaka: row.startTime, endTimeDhaka: row.endTime, isActive: true,
-      })),
-    }]
+    if (
+      !row.facilityId &&
+      !row.weekdays.length &&
+      !row.startTime &&
+      !row.endTime &&
+      !row.serialPhone &&
+      !row.visitFee &&
+      !row.effectiveNote
+    )
+      return []
+    return [
+      {
+        facilityId: row.facilityId,
+        serialPhone: row.serialPhone || undefined,
+        visitFeeBdt: row.visitFee.trim() || null,
+        evidence: row.effectiveNote || undefined,
+        slots:
+          row.originalSlots ??
+          row.weekdays.map((weekday) => ({
+            weekday,
+            startTimeDhaka: row.startTime,
+            endTimeDhaka: row.endTime,
+            isActive: true,
+          })),
+      },
+    ]
   })
   return (
     <div className="space-y-4 rounded-xl border border-border bg-muted/60 p-4 sm:p-5">
@@ -76,7 +122,11 @@ export function DoctorChamberListFields({ facilities, initial }: {
                 type="button"
                 variant="ghost"
                 size="sm"
-                onClick={() => setChambers((rows) => rows.filter((row) => row.id !== chamber.id))}
+                onClick={() =>
+                  setChambers((rows) =>
+                    rows.filter((row) => row.id !== chamber.id),
+                  )
+                }
                 className="text-destructive hover:text-destructive"
               >
                 মুছুন
@@ -108,10 +158,7 @@ export function DoctorChamberListFields({ facilities, initial }: {
                     checked={chamber.weekdays.includes(day)}
                     onCheckedChange={() =>
                       onUpdate(chamber.id, {
-                        weekdays: toggleFilterValue(
-                          chamber.weekdays,
-                          day,
-                        ),
+                        weekdays: toggleFilterValue(chamber.weekdays, day),
                       })
                     }
                   />
@@ -179,8 +226,6 @@ export function DoctorChamberListFields({ facilities, initial }: {
             }
             placeholder="নোটিশ বা অফিশিয়াল লিংক"
           />
-
-
         </div>
       ))}
 
@@ -189,7 +234,9 @@ export function DoctorChamberListFields({ facilities, initial }: {
         variant="outline"
         size="lg"
         disabled={chambers.length >= 12}
-        onClick={() => setChambers((rows) => [...rows, newChamber(crypto.randomUUID())])}
+        onClick={() =>
+          setChambers((rows) => [...rows, newChamber(crypto.randomUUID())])
+        }
         className="w-full text-base font-semibold text-primary"
       >
         + আরও চেম্বার যোগ করুন

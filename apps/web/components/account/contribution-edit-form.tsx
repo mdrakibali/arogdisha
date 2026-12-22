@@ -68,8 +68,12 @@ export function ContributionEditForm({
   const slots = AdminChamberInputSchema.shape.slots.safeParse(
     item.proposedPayload.slots,
   )
-  const chambers = z.array(ContributionChamberSchema).safeParse(item.proposedPayload.chambers)
-  const services = z.array(ContributionClinicServiceSchema).safeParse(item.proposedPayload.services)
+  const chambers = z
+    .array(ContributionChamberSchema)
+    .safeParse(item.proposedPayload.chambers)
+  const services = z
+    .array(ContributionClinicServiceSchema)
+    .safeParse(item.proposedPayload.services)
   return (
     <div className="space-y-4">
       <details>
@@ -124,11 +128,22 @@ export function ContributionEditForm({
               />
             </>
           ) : null}
-          {!item.targetEntityType && item.category === "doctor" && facilities ? (
-            <DoctorChamberListFields facilities={facilities} initial={chambers.data} />
+          {!item.targetEntityType &&
+          item.category === "doctor" &&
+          facilities ? (
+            <DoctorChamberListFields
+              facilities={facilities}
+              initial={chambers.data}
+            />
           ) : null}
-          {!item.targetEntityType && (item.category === "clinic" || item.category === "blood_bank") ? (
-            <ServiceFeeListFields title="সেবা ও ফি" description="পর্যালোচনাধীন সেবা ও ফি হালনাগাদ করুন।" tests={tests} initial={services.data} />
+          {!item.targetEntityType &&
+          (item.category === "clinic" || item.category === "blood_bank") ? (
+            <ServiceFeeListFields
+              title="সেবা ও ফি"
+              description="পর্যালোচনাধীন সেবা ও ফি হালনাগাদ করুন।"
+              tests={tests}
+              initial={services.data}
+            />
           ) : null}
           <FormTextarea
             label="প্রকাশিত উৎস"

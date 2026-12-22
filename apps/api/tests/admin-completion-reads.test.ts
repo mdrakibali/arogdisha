@@ -278,7 +278,11 @@ describe("Admin catalog search", () => {
   })
 
   it("paginates active matching rows and counts the same filtered records", async () => {
-    const { queries } = mount("ADMIN", [[sampleId, "synthetic", "Test_20%", null, null]], [[3]])
+    const { queries } = mount(
+      "ADMIN",
+      [[sampleId, "synthetic", "Test_20%", null, null]],
+      [[3]],
+    )
     const response = await get(`${endpoint}?page=2&limit=1&q=20%25_`)
     expect(response.status).toBe(200)
     expect(await response.json()).toMatchObject({

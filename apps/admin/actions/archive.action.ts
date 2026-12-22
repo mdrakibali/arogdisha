@@ -8,12 +8,21 @@ import { adminClients } from "@/lib/api-client"
 import { adminActionError, type AdminActionState } from "@/lib/admin-action"
 
 const archiveInput = z.object({
-  kind: z.enum(["doctor", "facility", "ambulance", "specialty", "test", "test-price"]),
+  kind: z.enum([
+    "doctor",
+    "facility",
+    "ambulance",
+    "specialty",
+    "test",
+    "test-price",
+  ]),
   id: z.uuid(),
   reason: AdminArchiveInputSchema.shape.reason,
 })
 
-export async function archiveRecord(input: z.input<typeof archiveInput>): Promise<AdminActionState> {
+export async function archiveRecord(
+  input: z.input<typeof archiveInput>,
+): Promise<AdminActionState> {
   try {
     const { kind, id, reason } = archiveInput.parse(input)
     const { admin } = await adminClients()

@@ -55,7 +55,11 @@ export function AdminArchiveDialog({
           />
         </div>
 
-        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending}>বাতিল</AlertDialogCancel>
           <AlertDialogAction

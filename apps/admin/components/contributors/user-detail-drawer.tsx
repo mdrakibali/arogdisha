@@ -36,9 +36,7 @@ export function UserDetailDrawer({
         <DialogHeader className="border-b border-border pb-3">
           <div className="flex flex-wrap items-center gap-2">
             <AdminStatusBadge {...statusBadge(user.status)} />
-            <Badge variant="secondary">
-              {user.role}
-            </Badge>
+            <Badge variant="secondary">{user.role}</Badge>
           </div>
           <DialogTitle className="text-xl font-bold text-primary">
             {user.name}
@@ -49,9 +47,7 @@ export function UserDetailDrawer({
         <dl className="grid gap-3 py-2 sm:grid-cols-2">
           <div className="rounded-lg border border-border bg-muted/40 p-3">
             <dt className="text-xs text-muted-foreground">এলাকা / উপজেলা</dt>
-            <dd className="mt-0.5 text-sm font-semibold text-foreground">
-              —
-            </dd>
+            <dd className="mt-0.5 text-sm font-semibold text-foreground">—</dd>
           </div>
           <div className="rounded-lg border border-border bg-muted/40 p-3">
             <dt className="text-xs text-muted-foreground">মোট অবদান</dt>
@@ -99,7 +95,13 @@ export function UserDetailDrawer({
               <span>সাময়িক স্থগিত</span>
             </Button>
           ) : null}
-          <Button type="button" variant="outline" size="sm" disabled title="অ্যাকাউন্টের পৃথক ব্লক অবস্থা উপলব্ধ নয়">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled
+            title="অ্যাকাউন্টের পৃথক ব্লক অবস্থা উপলব্ধ নয়"
+          >
             <Ban className="size-3.5" aria-hidden="true" /> ব্লক করুন
           </Button>
         </DialogFooter>

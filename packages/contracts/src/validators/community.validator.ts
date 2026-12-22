@@ -193,11 +193,12 @@ function validateContributionPayload(
       message: issue.message,
     })
   }
-  if (!result) context.addIssue({
-    code: "custom",
-    path: ["proposedPayload"],
-    message: "এই রেকর্ডের জন্য অনুমোদিত প্রস্তাবিত তথ্য দিন।",
-  })
+  if (!result)
+    context.addIssue({
+      code: "custom",
+      path: ["proposedPayload"],
+      message: "এই রেকর্ডের জন্য অনুমোদিত প্রস্তাবিত তথ্য দিন।",
+    })
 }
 
 export const ContributionUpdateSchema = z
@@ -320,6 +321,16 @@ export const AdminContributionQueueItemSchema =
     baseVersion: z.number().int().positive().nullable(),
   })
 
-export const AdminContributionDetailSchema = AdminContributionQueueItemSchema.extend(
-  ContributionDetailSchema.pick({ moderationHistory: true, appliedAt: true, currentTargetVersion: true, conflict: true }).shape,
-).strict()
+export const AdminContributionDetailSchema =
+  AdminContributionQueueItemSchema.extend(
+    ContributionDetailSchema.pick({
+      moderationHistory: true,
+      appliedAt: true,
+      currentTargetVersion: true,
+      conflict: true,
+    }).shape,
+  )
+    .extend({
+      currentValues: z.record(z.string(), z.unknown()).nullable().optional(),
+    })
+    .strict()

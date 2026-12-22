@@ -119,11 +119,16 @@ export async function getCorrectionChildOptions(type: string, slug?: string) {
       return fees.map(({ id, serviceName }) => ({ id, label: serviceName }))
     }
     case "emergency_contact":
-      return (await getEmergencyContacts()).map(({ id, title }) => ({ id, label: title }))
+      return (await getEmergencyContacts()).map(({ id, title }) => ({
+        id,
+        label: title,
+      }))
     case "doctor_chamber": {
       if (!slug) return []
       const doctor = await getDoctor(slug)
-      return (await getDoctorChambers(doctor.id)).map(({ id, chamberName }) => ({ id, label: chamberName }))
+      return (await getDoctorChambers(doctor.id)).map(
+        ({ id, chamberName }) => ({ id, label: chamberName }),
+      )
     }
     case "test_price": {
       if (!slug) return []

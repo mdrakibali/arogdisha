@@ -31,14 +31,15 @@ export async function findUpazilaId(
   return upazila.id
 }
 
-
 export async function assertDirectoryImage(
   db: Pick<Database, "select">,
   id: string | null | undefined,
   purpose: "DOCTOR_PHOTO" | "FACILITY_PHOTO",
 ) {
   if (!id) return
-  const [file] = await db.select({ id: files.id }).from(files)
+  const [file] = await db
+    .select({ id: files.id })
+    .from(files)
     .where(and(eq(files.id, id), eq(files.purpose, purpose)))
     .limit(1)
     .for("share")

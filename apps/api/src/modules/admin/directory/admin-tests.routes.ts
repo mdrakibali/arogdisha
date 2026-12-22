@@ -45,6 +45,8 @@ import {
   upsertAdminTestPrice,
 } from "./admin-tests.service"
 
+import { acceptEmptyArchiveBody } from "./admin-archive-body"
+
 const adminTestsRouter = new OpenAPIHono<AppContext>({ defaultHook })
 
 const listTestsRoute = createRoute({
@@ -257,10 +259,16 @@ const archivePriceRoute = createRoute({
   operationId: "archiveAdminTestPrice",
   security: sessionSecurity,
   tags: ["Admin Prices"],
-  middleware: [requirePermission("test_price:manage")] as const,
+  middleware: [
+    requirePermission("test_price:manage"),
+    acceptEmptyArchiveBody,
+  ] as const,
   request: {
     params: uuidParamSchema,
-    body: { required: false, content: { "application/json": { schema: AdminArchiveInputSchema } } },
+    body: {
+      required: false,
+      content: { "application/json": { schema: AdminArchiveInputSchema } },
+    },
   },
   responses: {
     200: createApiResponseSchema(

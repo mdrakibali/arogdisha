@@ -28,7 +28,11 @@ export function DirectoryContributeForm({
       {fields(state)}
       {["chambers", "services", "proposedPayload"].map((field) => {
         const message = state.errors?.[field]?.[0]
-        return message ? <p key={field} role="alert" className="text-sm text-destructive">{message}</p> : null
+        return message ? (
+          <p key={field} role="alert" className="text-sm text-destructive">
+            {message}
+          </p>
+        ) : null
       })}
       <p className="text-sm text-muted-foreground">
         প্রকাশিত উৎসের লিংক বা বিবরণ দিতে পারবেন। ফাইল সংযুক্তি বর্তমানে উপলব্ধ নয়।

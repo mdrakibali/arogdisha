@@ -2,8 +2,16 @@ import { AdminDirectoryTableClient } from "@/components/shared/admin-directory-t
 import type { AdminSearchParams } from "@/lib/admin-query"
 import { listAdminFacilities } from "@/services/directory.service"
 
-export default async function AdminHospitalsPage({ searchParams }: { searchParams: AdminSearchParams }) {
-  const result = await listAdminFacilities(searchParams, "hospital", "/hospitals")
+export default async function AdminHospitalsPage({
+  searchParams,
+}: {
+  searchParams: AdminSearchParams
+}) {
+  const result = await listAdminFacilities(
+    searchParams,
+    "hospital",
+    "/hospitals",
+  )
   return (
     <div className="space-y-6">
       <div className="space-y-1">

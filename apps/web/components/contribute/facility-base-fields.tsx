@@ -28,7 +28,11 @@ export function FacilityBaseFields({
         const props = {
           id: `facility-${field}`,
           name: field,
-          label: labels?.[field] ?? (field === "name" ? "প্রতিষ্ঠানের নাম" : contributionFieldLabels[field]),
+          label:
+            labels?.[field] ??
+            (field === "name"
+              ? "প্রতিষ্ঠানের নাম"
+              : contributionFieldLabels[field]),
           defaultValue: state.inputs?.[field],
           error: state.errors?.[field],
         }

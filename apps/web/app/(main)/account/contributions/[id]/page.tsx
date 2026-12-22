@@ -1,4 +1,7 @@
-import { getContributionFacilityOptions, getContributionTestOptions } from "@/services/contribution-lookups.service"
+import {
+  getContributionFacilityOptions,
+  getContributionTestOptions,
+} from "@/services/contribution-lookups.service"
 import { notFound } from "next/navigation"
 import { z } from "zod"
 import { ApiClientError } from "@arogdisha/api-client"
@@ -44,8 +47,12 @@ export default async function ContributionDetailPage({
       ? getUpazilas()
       : [],
     editable && item.category === "doctor" ? getSpecialties() : [],
-    editable && !item.targetEntityId && item.category === "doctor" ? getContributionFacilityOptions() : undefined,
-    editable && !item.targetEntityId && item.category === "clinic" ? getContributionTestOptions() : undefined,
+    editable && !item.targetEntityId && item.category === "doctor"
+      ? getContributionFacilityOptions()
+      : undefined,
+    editable && !item.targetEntityId && item.category === "clinic"
+      ? getContributionTestOptions()
+      : undefined,
   ])
   const date = new Intl.DateTimeFormat("bn-BD", {
     dateStyle: "medium",

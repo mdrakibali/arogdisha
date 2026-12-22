@@ -2,7 +2,11 @@ import { VerificationQueue } from "@/components/verification/verification-queue"
 import type { AdminSearchParams } from "@/lib/admin-query"
 import { getVerification } from "@/services/verification.service"
 
-export default async function AdminVerificationPage({ searchParams }: { searchParams: AdminSearchParams }) {
+export default async function AdminVerificationPage({
+  searchParams,
+}: {
+  searchParams: AdminSearchParams
+}) {
   return (
     <div className="space-y-6">
       <div className="space-y-1">

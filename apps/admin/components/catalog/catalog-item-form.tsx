@@ -17,7 +17,10 @@ import {
 
 import { saveCatalogItem } from "@/actions/catalog.action"
 import type { AdminActionState } from "@/lib/admin-action"
-import type { AdminMedicalTestItem, AdminSpecialtyItem } from "@arogdisha/contracts"
+import type {
+  AdminMedicalTestItem,
+  AdminSpecialtyItem,
+} from "@arogdisha/contracts"
 import {
   ADMIN_SPECIALTY_ICON_OPTIONS,
   ADMIN_TEST_CATEGORY_OPTIONS,
@@ -48,10 +51,15 @@ export function CatalogItemForm({
   title,
   description,
   item,
-}: CatalogItemFormProps & { item?: AdminMedicalTestItem | AdminSpecialtyItem }) {
-  const [state, formAction] = useActionState(saveCatalogItem.bind(null, kind, item?.id), {
-    status: "idle",
-  } satisfies AdminActionState)
+}: CatalogItemFormProps & {
+  item?: AdminMedicalTestItem | AdminSpecialtyItem
+}) {
+  const [state, formAction] = useActionState(
+    saveCatalogItem.bind(null, kind, item?.id),
+    {
+      status: "idle",
+    } satisfies AdminActionState,
+  )
   const [category, setCategory] = useState<string>(
     item && "category" in item ? item.category : "blood",
   )
@@ -145,7 +153,9 @@ export function CatalogItemForm({
               id="cat-desc"
               name="sourceNote"
               label="সংক্ষিপ্ত বিবরণ (ঐচ্ছিক)"
-              defaultValue={item && "description" in item ? item.description ?? "" : ""}
+              defaultValue={
+                item && "description" in item ? (item.description ?? "") : ""
+              }
               placeholder="যেমন: জ্বর, ডায়াবেটিস ও সাধারণ রোগের চিকিৎসা"
             />
           </div>
@@ -165,7 +175,9 @@ export function CatalogItemForm({
               id="cat-short"
               name="sourceNote"
               label="সংক্ষিপ্ত নাম (ঐচ্ছিক)"
-              defaultValue={item && "shortName" in item ? item.shortName ?? "" : ""}
+              defaultValue={
+                item && "shortName" in item ? (item.shortName ?? "") : ""
+              }
               placeholder="যেমন: CBC"
             />
           </div>

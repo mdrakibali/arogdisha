@@ -27,7 +27,8 @@ export function ProfileClient({ profile }: { profile: MeUserDto }) {
   async function signOut() {
     if (pending) return
     setPending(true)
-    if (!(await signOutAdmin())) setSessionMessage("সেশন শেষ করা যায়নি। আবার চেষ্টা করুন।")
+    if (!(await signOutAdmin()))
+      setSessionMessage("সেশন শেষ করা যায়নি। আবার চেষ্টা করুন।")
     setPending(false)
   }
 
@@ -68,28 +69,35 @@ export function ProfileClient({ profile }: { profile: MeUserDto }) {
                 >
                   {profile.name}
                 </h2>
-                <p className="text-sm text-muted-foreground">
-                  {profile.email}
-                </p>
+                <p className="text-sm text-muted-foreground">{profile.email}</p>
               </div>
             </div>
-            <AdminStatusBadge status={statusBadge(profile.status).status} label={profile.role} />
+            <AdminStatusBadge
+              status={statusBadge(profile.status).status}
+              label={profile.role}
+            />
           </div>
 
           <dl className="divide-y divide-border border-t border-border">
             <div className="flex justify-between gap-4 py-3 text-sm">
               <dt className="text-muted-foreground">দায়িত্বপ্রাপ্ত এলাকা</dt>
-              <dd className="font-semibold text-primary">{profile.delegations?.length ? profile.delegations.map(({ upazilaSlug }) => upazilaSlug ?? "ঠাকুরগাঁও জেলা").join(", ") : "ঠাকুরগাঁও জেলা"}</dd>
-            </div>
-            <div className="flex justify-between gap-4 py-3 text-sm">
-              <dt className="text-muted-foreground">প্রবেশ পদ্ধতি</dt>
               <dd className="font-semibold text-primary">
-                Google Auth
+                {profile.delegations?.length
+                  ? profile.delegations
+                      .map(({ upazilaSlug }) => upazilaSlug ?? "ঠাকুরগাঁও জেলা")
+                      .join(", ")
+                  : "ঠাকুরগাঁও জেলা"}
               </dd>
             </div>
             <div className="flex justify-between gap-4 py-3 text-sm">
+              <dt className="text-muted-foreground">প্রবেশ পদ্ধতি</dt>
+              <dd className="font-semibold text-primary">Google Auth</dd>
+            </div>
+            <div className="flex justify-between gap-4 py-3 text-sm">
               <dt className="text-muted-foreground">অ্যাকাউন্ট তৈরির তারিখ</dt>
-              <dd className="font-semibold text-primary">{formatAdminDate(profile.createdAt)}</dd>
+              <dd className="font-semibold text-primary">
+                {formatAdminDate(profile.createdAt)}
+              </dd>
             </div>
           </dl>
 

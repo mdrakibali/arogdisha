@@ -15,7 +15,10 @@ export default async function ContributeDoctorPage() {
   const session = await requireProfile("/contribute/doctor")
   if (session.status !== "active")
     return <AccountAccessNotice status={session.status} />
-  const [specialties, facilities] = await Promise.all([getSpecialties(), getContributionFacilityOptions()])
+  const [specialties, facilities] = await Promise.all([
+    getSpecialties(),
+    getContributionFacilityOptions(),
+  ])
   return (
     <ContributeFormShell
       breadcrumbLabel="ডাক্তার"

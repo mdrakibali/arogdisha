@@ -43,6 +43,7 @@ export const AdminCatalogSearchQuerySchema = z.object({
 export const AdminDoctorListQuerySchema = z.object({
   ...listQuery,
   specialtyId: z.uuid().optional(),
+  slug: z.string().trim().min(1).max(160).optional(),
   upazila: ThakurgaonUpazilaSlugSchema.optional(),
   verificationStatus: VerificationStatusSchema.optional(),
 })

@@ -2,7 +2,11 @@ import { AdminDirectoryTableClient } from "@/components/shared/admin-directory-t
 import type { AdminSearchParams } from "@/lib/admin-query"
 import { listAdminPrices } from "@/services/directory.service"
 
-export default async function AdminTestPricesPage({ searchParams }: { searchParams: AdminSearchParams }) {
+export default async function AdminTestPricesPage({
+  searchParams,
+}: {
+  searchParams: AdminSearchParams
+}) {
   const result = await listAdminPrices(searchParams)
   return (
     <div className="space-y-6">

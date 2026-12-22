@@ -35,7 +35,11 @@ interface ListOptions {
     "PENDING" | "VERIFIED" | "NEEDS_REVERIFICATION" | "REJECTED"
 }
 
-export type AdminDoctorListOptions = ListOptions & { specialtyId?: string; upazila?: string }
+export type AdminDoctorListOptions = ListOptions & {
+  specialtyId?: string
+  upazila?: string
+  slug?: string
+}
 export type AdminFacilityListOptions = ListOptions & {
   facilityType?: AdminFacilityListItem["facilityType"]
   upazila?: string
@@ -70,12 +74,14 @@ export function createAdminDirectoryEndpoints(request: Request) {
 
     archiveDoctor: (id: string, reason?: string) =>
       request(path("doctors", id), envelopeOf(AdminArchiveResultSchema), {
-        method: "DELETE", body: reason ? { reason } : undefined,
+        method: "DELETE",
+        body: reason ? { reason } : undefined,
       }),
 
     archiveFacility: (id: string, reason?: string) =>
       request(path("facilities", id), envelopeOf(AdminArchiveResultSchema), {
-        method: "DELETE", body: reason ? { reason } : undefined,
+        method: "DELETE",
+        body: reason ? { reason } : undefined,
       }),
 
     listFacilities: (options: AdminFacilityListOptions = {}) =>
@@ -104,7 +110,8 @@ export function createAdminDirectoryEndpoints(request: Request) {
 
     archiveAmbulance: (id: string, reason?: string) =>
       request(path("ambulances", id), envelopeOf(AdminArchiveResultSchema), {
-        method: "DELETE", body: reason ? { reason } : undefined,
+        method: "DELETE",
+        body: reason ? { reason } : undefined,
       }),
 
     updateChamber: (id: string, body: AdminChamberUpdate) =>
@@ -120,11 +127,21 @@ export function createAdminDirectoryEndpoints(request: Request) {
         { method: "DELETE" },
       ),
 
-    searchSpecialties: (options: Partial<z.output<typeof AdminCatalogSearchQuerySchema>>) =>
-      request(listPath("specialties/search", options), paginatedEnvelopeOf(AdminSpecialtyItemSchema)),
+    searchSpecialties: (
+      options: Partial<z.output<typeof AdminCatalogSearchQuerySchema>>,
+    ) =>
+      request(
+        listPath("specialties/search", options),
+        paginatedEnvelopeOf(AdminSpecialtyItemSchema),
+      ),
 
-    searchMedicalTests: (options: Partial<z.output<typeof AdminCatalogSearchQuerySchema>>) =>
-      request(listPath("tests/search", options), paginatedEnvelopeOf(AdminMedicalTestItemSchema)),
+    searchMedicalTests: (
+      options: Partial<z.output<typeof AdminCatalogSearchQuerySchema>>,
+    ) =>
+      request(
+        listPath("tests/search", options),
+        paginatedEnvelopeOf(AdminMedicalTestItemSchema),
+      ),
 
     getSpecialty: (id: string) =>
       request(path("specialties", id), envelopeOf(AdminSpecialtyItemSchema)),

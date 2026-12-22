@@ -35,7 +35,9 @@ export function applyContributionRows(
   for (const [field, value] of nestedFields) {
     if (!value) continue
     try {
-      proposedPayload[field] = JSON.parse(value.length <= 24_000 ? value : "null")
+      proposedPayload[field] = JSON.parse(
+        value.length <= 24_000 ? value : "null",
+      )
     } catch {
       proposedPayload[field] = null
     }

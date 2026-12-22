@@ -22,7 +22,7 @@ export async function saveDoctor(
   _state: AdminActionState,
   form: FormData,
 ): Promise<AdminActionState> {
-  let savedId: string
+  let savedSlug: string
   try {
     const itemId = z.uuid().optional().parse(id)
     const intent = z
@@ -146,11 +146,11 @@ export async function saveDoctor(
             ),
           }),
         )
-    savedId = result.data.id
+    savedSlug = result.data.slug
   } catch (error) {
     return adminActionError(error)
   }
-  if (!id) redirect(`/doctors/${savedId}`)
+  if (!id) redirect(`/doctors/${encodeURIComponent(savedSlug)}`)
   refresh()
   return { status: "success", message: "ডাক্তারের তথ্য সংরক্ষণ করা হয়েছে।" }
 }

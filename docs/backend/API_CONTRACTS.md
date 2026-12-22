@@ -34,3 +34,10 @@ Community writes validate contribution payloads against the target category befo
 The shared Admin client covers the verification queue, decisions and history, source selection, hospital sections, blood-bank and facility services, emergency contacts, diagnostic lookups and archive results. Public chamber, hospital and blood-bank fees are nullable decimal BDT strings. Numeric amounts require recorded provenance and qualifying verification. These responses expose source name, last verification time and `isStale`. The public diagnostic comparison routes share `facilityId`, upazila, pagination and sort schemas with their typed client. See the [Phase 02 report](../audits/PHASE_02_BACKEND_CONTRACT_COMPLETION.md) for verification evidence.
 
 Public doctor, facility and hospital-step payloads may include a nullable `imageUrl` pointing at `/api/v1/media/{fileId}`. Binary media responses are not wrapped in the JSON envelope. The typed media client covers public retrieval, authorized private retrieval, multipart upload and deletion.
+
+## Phase 04 Admin contract changes
+
+- `AdminCatalogSearchQuerySchema` defines bounded search and pagination for active catalog records.
+- `AdminDoctorCreateSchema` adds an optional set of initial chambers to the existing doctor input. The doctor, facility and chamber update schemas accept `expectedVersion` when the caller has read a versioned record.
+- `AdminArchiveInputSchema` accepts an optional audit reason. Facility input can reference a single existing image uploaded for facility use.
+- `AdminContributionDetailSchema` includes restricted moderation history, publication timing and conflict metadata. Verification queue records can include public contact and registry fields, and Admin audit events can include the actor's current role.

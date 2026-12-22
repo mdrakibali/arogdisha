@@ -2,7 +2,11 @@ import { ContributorsManagementClient } from "@/components/contributors/contribu
 import { getUsers } from "@/services/governance.service"
 import type { AdminSearchParams } from "@/lib/admin-query"
 
-export default async function AdminContributorsPage({ searchParams }: { searchParams: AdminSearchParams }) {
+export default async function AdminContributorsPage({
+  searchParams,
+}: {
+  searchParams: AdminSearchParams
+}) {
   const { data, meta } = await getUsers(searchParams)
   return (
     <div className="space-y-6">

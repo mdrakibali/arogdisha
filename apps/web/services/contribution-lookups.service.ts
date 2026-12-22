@@ -20,7 +20,10 @@ export async function getContributionFacilityOptions() {
     getHospital(),
     collectCatalog((page) => getClinics({ page, limit: 100 })),
   ])
-  return [hospital, ...clinics].map(({ id, name }) => ({ value: id, label: name }))
+  return [hospital, ...clinics].map(({ id, name }) => ({
+    value: id,
+    label: name,
+  }))
 }
 
 export async function getContributionTestOptions() {

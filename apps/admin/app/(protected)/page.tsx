@@ -69,16 +69,19 @@ export default async function AdminOverviewPage() {
   const { counts } = summary
   const global = summary.scope === "GLOBAL"
   const moderation = global || summary.scope === "MODERATION"
+  const number = new Intl.NumberFormat("bn-BD")
   const kpis = [
     {
       id: "doctors",
-      label: "ডাক্তার",
+      label: "ডাক্তার রেকর্ড",
       value: global ? counts.doctors : null,
-      caption: global ? `${counts.publishedDoctors} প্রকাশিত` : "",
+      caption: global
+        ? `${number.format(counts.publishedDoctors)} প্রকাশিত প্রোফাইল`
+        : "",
     },
     {
       id: "clinics",
-      label: "ক্লিনিক ও ডায়াগনস্টিক",
+      label: "ক্লিনিক রেকর্ড",
       value: global ? counts.publishedClinics : null,
       caption: "প্রকাশিত",
     },
@@ -90,12 +93,12 @@ export default async function AdminOverviewPage() {
     },
     {
       id: "community",
-      label: moderation ? "মডারেশন কিউ" : "যাচাই কিউ",
+      label: moderation ? "কমিউনিটি পর্যালোচনা" : "যাচাই কিউ",
       value: moderation
         ? counts.pendingContributions + counts.pendingReviews
         : summary.pendingVerification,
       caption: moderation
-        ? `${counts.pendingContributions} অবদান · ${counts.pendingReviews} রিভিউ`
+        ? `${number.format(counts.pendingContributions)} অবদান · ${number.format(counts.pendingReviews)} রিভিউ`
         : "অপেক্ষমাণ",
     },
   ] as const
@@ -138,7 +141,7 @@ export default async function AdminOverviewPage() {
 
               <div className="space-y-1">
                 <p className="text-3xl font-extrabold tracking-tight text-primary">
-                  {kpi.value ?? "—"}
+                  {kpi.value == null ? "—" : number.format(kpi.value)}
                 </p>
                 <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
                   <span>{kpi.caption}</span>

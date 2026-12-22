@@ -35,6 +35,8 @@ import {
   updateAdminDoctor,
 } from "./admin-doctors.service"
 
+import { acceptEmptyArchiveBody } from "./admin-archive-body"
+
 const adminDoctorsRouter = new OpenAPIHono<AppContext>({ defaultHook })
 
 const listRoute = createRoute({
@@ -108,7 +110,10 @@ const archiveDoctorRoute = createRoute({
   security: sessionSecurity,
   tags: ["Admin Doctors"],
   summary: "Soft-archive a doctor profile",
-  middleware: [requirePermission("doctor:manage")] as const,
+  middleware: [
+    requirePermission("doctor:manage"),
+    acceptEmptyArchiveBody,
+  ] as const,
   request: {
     params: uuidParamSchema,
     body: {

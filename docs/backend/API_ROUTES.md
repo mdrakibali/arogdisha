@@ -161,3 +161,10 @@ The optional native handoff uses `GET/POST /api/v1/mobile-auth/authorize`, the b
 | `GET /api/v1/contributions/{id}` | The owner receives ordered moderation history with decisions and reasons. |
 | `GET /api/v1/me/reviews` and `GET /api/v1/reviews/me` | The owner receives the latest rejection reason and timestamp while a review is rejected. |
 | `GET /api/v1/reviews` and `GET /api/v1/reviews/{id}` | The `authorName` field uses the fixed Bengali label `পরিচয় গোপন`. |
+
+## Phase 04 Admin UI integration additions
+
+- `GET /api/v1/admin/specialties/search` and `GET /api/v1/admin/tests/search` accept `q`, `page` and `limit`. They return the standard paginated Admin envelopes and require `doctor:manage` and `test_price:manage`, respectively.
+- `GET /api/v1/admin/doctors` can match an exact `slug` and an active chamber's `upazila`. `POST /api/v1/admin/doctors` optionally creates initial chambers with the profile in one transaction.
+- Directory archive requests can carry a bounded optional JSON `reason`, saved with the audit event. Doctor, chamber and facility updates accept optional `expectedVersion` for optimistic concurrency.
+- Verification reads accept `q` and include public contact and registry data where available. Contribution details include moderation history and current target version. Audit reads include the current actor role where available.

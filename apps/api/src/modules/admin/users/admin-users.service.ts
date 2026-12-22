@@ -8,6 +8,7 @@ import {
   desc,
   eq,
   getTableColumns,
+  getTableName,
   ilike,
   or,
   sql,
@@ -71,7 +72,9 @@ export async function listAdminUsers(
     .select({
       ...getTableColumns(users),
       contributionsCount: sql<number>`(
-      select count(*)::int from ${contributions} where ${contributions.submittedByUserId} = ${users.id}
+      select count(*)::int from ${contributions}
+      where ${sql.identifier(getTableName(contributions))}.${sql.identifier(contributions.submittedByUserId.name)}
+        = ${sql.identifier(getTableName(users))}.${sql.identifier(users.id.name)}
     )`,
     })
     .from(users)

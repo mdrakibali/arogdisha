@@ -12,7 +12,10 @@ import {
   locations,
   upazilas,
 } from "../../../db/schema"
-import { assertDirectoryImage, assertSourceExists } from "./admin-directory-guards"
+import {
+  assertDirectoryImage,
+  assertSourceExists,
+} from "./admin-directory-guards"
 import { resolveFacilityLocation } from "./facility-location.service"
 import { ApiError } from "../../../utils/apiError"
 import { toAdminRecord } from "./admin-response"
@@ -132,11 +135,15 @@ export async function updateAdminFacility(
       .for("update")
     if (!existing) throw ApiError.notFound("প্রতিষ্ঠান খুঁজে পাওয়া যায়নি।")
 
-    if (input.expectedVersion !== undefined && input.expectedVersion !== existing.version) {
+    if (
+      input.expectedVersion !== undefined &&
+      input.expectedVersion !== existing.version
+    ) {
       throw ApiError.conflict("প্রতিষ্ঠানের রেকর্ডটি পরিবর্তিত হয়েছে।")
     }
     await assertSourceExists(tx, input.sourceId)
-    if (input.photoFileId !== existing.photoFileId) await assertDirectoryImage(tx, input.photoFileId, "FACILITY_PHOTO")
+    if (input.photoFileId !== existing.photoFileId)
+      await assertDirectoryImage(tx, input.photoFileId, "FACILITY_PHOTO")
     let upazilaId = existing.upazilaId
     if (input.upazilaSlug !== undefined) {
       const [upazila] = await tx

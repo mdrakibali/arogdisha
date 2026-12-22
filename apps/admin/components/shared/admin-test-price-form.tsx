@@ -28,19 +28,18 @@ export function AdminTestPriceForm({
   tests,
   facilities,
   history,
-}: Awaited<ReturnType<typeof getPriceEditor>> & { title: string; description: string }) {
+}: Awaited<ReturnType<typeof getPriceEditor>> & {
+  title: string
+  description: string
+}) {
   const initialState: AdminActionState = { status: "idle" }
   const [state, formAction] = useActionState(
     saveTestPrice.bind(null, price?.id),
     initialState,
   )
   const [area, setArea] = useState(price?.upazila ?? "sadar")
-  const [testSlug, setTestSlug] = useState<string>(
-    price?.testId ?? "",
-  )
-  const [facilityId, setFacilityId] = useState<string>(
-    price?.facilityId ?? "",
-  )
+  const [testSlug, setTestSlug] = useState<string>(price?.testId ?? "")
+  const [facilityId, setFacilityId] = useState<string>(price?.facilityId ?? "")
 
   return (
     <div className="space-y-6">
@@ -73,20 +72,30 @@ export function AdminTestPriceForm({
         </Button>
       </div>
 
-      {!price && <form method="get" className="flex flex-wrap items-end gap-2">
-        <FormInput id="price-facility-search" name="facility" label="প্রতিষ্ঠান খুঁজুন" />
-        <Button type="submit" variant="outline">খুঁজুন</Button>
-      </form>}
+      {!price && (
+        <form method="get" className="flex flex-wrap items-end gap-2">
+          <FormInput
+            id="price-facility-search"
+            name="facility"
+            label="প্রতিষ্ঠান খুঁজুন"
+          />
+          <Button type="submit" variant="outline">
+            খুঁজুন
+          </Button>
+        </form>
+      )}
       <form
         action={formAction}
         className="space-y-5 rounded-xl border border-border bg-card p-6"
         noValidate
       >
-        {price && <>
-          <input type="hidden" name="version" value={price.version} />
-          <input type="hidden" name="name" value={price.testId} />
-          <input type="hidden" name="facilityId" value={price.facilityId} />
-        </>}
+        {price && (
+          <>
+            <input type="hidden" name="version" value={price.version} />
+            <input type="hidden" name="name" value={price.testId} />
+            <input type="hidden" name="facilityId" value={price.facilityId} />
+          </>
+        )}
         {state.status !== "idle" && state.message ? (
           <FormAlert
             variant={state.status === "success" ? "success" : "error"}
@@ -102,7 +111,10 @@ export function AdminTestPriceForm({
             required
             value={testSlug}
             onValueChange={setTestSlug}
-            options={tests.map((test) => ({ value: test.id, label: test.name }))}
+            options={tests.map((test) => ({
+              value: test.id,
+              label: test.name,
+            }))}
             disabled={!!price}
             error={state.errors?.name}
           />
@@ -118,9 +130,11 @@ export function AdminTestPriceForm({
               const facility = facilities.find((entry) => entry.id === id)
               if (facility) setArea(facility.upazila)
             }}
-            options={price
-              ? [{ value: price.facilityId, label: price.facilityName }]
-              : facilities.map(({ id, name }) => ({ value: id, label: name }))}
+            options={
+              price
+                ? [{ value: price.facilityId, label: price.facilityName }]
+                : facilities.map(({ id, name }) => ({ value: id, label: name }))
+            }
             disabled={!!price}
           />
         </div>
@@ -172,17 +186,28 @@ export function AdminTestPriceForm({
           pendingLabel="সংরক্ষণ হচ্ছে..."
         />
       </form>
-      {price && <section className="space-y-3 rounded-xl border border-border bg-card p-6">
-        <h2 className="text-lg font-bold text-primary">মূল্য পরিবর্তন ইতিহাস</h2>
-        {history.length === 0 && <p className="text-sm text-muted-foreground">পরিবর্তনের ইতিহাস নেই।</p>}
-        <ul className="space-y-2">
-          {history.map((entry) => (
-            <li key={entry.id} className="rounded-lg border border-border p-3 text-sm">
-              {formatAdminDate(entry.recordedAt)} · {entry.previousPriceBdt ?? "তথ্য পাওয়া যায়নি"} → {entry.newPriceBdt ?? "তথ্য পাওয়া যায়নি"}
-            </li>
-          ))}
-        </ul>
-      </section>}
+      {price && (
+        <section className="space-y-3 rounded-xl border border-border bg-card p-6">
+          <h2 className="text-lg font-bold text-primary">মূল্য পরিবর্তন ইতিহাস</h2>
+          {history.length === 0 && (
+            <p className="text-sm text-muted-foreground">
+              পরিবর্তনের ইতিহাস নেই।
+            </p>
+          )}
+          <ul className="space-y-2">
+            {history.map((entry) => (
+              <li
+                key={entry.id}
+                className="rounded-lg border border-border p-3 text-sm"
+              >
+                {formatAdminDate(entry.recordedAt)} ·{" "}
+                {entry.previousPriceBdt ?? "তথ্য পাওয়া যায়নি"} →{" "}
+                {entry.newPriceBdt ?? "তথ্য পাওয়া যায়নি"}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   )
 }

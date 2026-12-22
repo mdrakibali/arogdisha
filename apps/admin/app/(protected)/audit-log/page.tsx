@@ -2,7 +2,11 @@ import { AuditLogTable } from "@/components/shared/audit-log-table"
 import type { AdminSearchParams } from "@/lib/admin-query"
 import { getAuditEvents } from "@/services/governance.service"
 
-export default async function AdminAuditLogPage({ searchParams }: { searchParams: AdminSearchParams }) {
+export default async function AdminAuditLogPage({
+  searchParams,
+}: {
+  searchParams: AdminSearchParams
+}) {
   const { data, meta } = await getAuditEvents(searchParams)
   return (
     <div className="space-y-6">

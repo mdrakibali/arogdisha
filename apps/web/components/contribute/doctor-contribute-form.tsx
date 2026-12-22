@@ -54,17 +54,22 @@ export function DoctorContributeFields({
   )
 }
 
-
-export function DoctorContributeForm({ specialties, facilities }: {
+export function DoctorContributeForm({
+  specialties,
+  facilities,
+}: {
   specialties: readonly SpecialtyItem[]
   facilities: readonly SelectOption[]
 }) {
   return (
-    <DirectoryContributeForm category="doctor" fields={(state) => (
-      <>
-        <DoctorContributeFields specialties={specialties} state={state} />
-        <DoctorChamberListFields facilities={facilities} />
-      </>
-    )} />
+    <DirectoryContributeForm
+      category="doctor"
+      fields={(state) => (
+        <>
+          <DoctorContributeFields specialties={specialties} state={state} />
+          <DoctorChamberListFields facilities={facilities} />
+        </>
+      )}
+    />
   )
 }

@@ -128,10 +128,22 @@ export async function listAdminDoctors(
       ilike(doctors.fullName, pattern),
       ilike(doctors.bmdcRegistration, pattern),
       ilike(doctors.workplace, pattern),
-      exists(db.select({ id: specialties.id }).from(doctorSpecialties)
-        .innerJoin(specialties, eq(doctorSpecialties.specialtyId, specialties.id))
-        .where(and(eq(doctorSpecialties.doctorId, doctors.id), isNull(specialties.archivedAt), ilike(specialties.name, pattern)))),
-
+      exists(
+        db
+          .select({ id: specialties.id })
+          .from(doctorSpecialties)
+          .innerJoin(
+            specialties,
+            eq(doctorSpecialties.specialtyId, specialties.id),
+          )
+          .where(
+            and(
+              eq(doctorSpecialties.doctorId, doctors.id),
+              isNull(specialties.archivedAt),
+              ilike(specialties.name, pattern),
+            ),
+          ),
+      ),
     )
     if (search) conditions.push(search)
   }
@@ -142,10 +154,23 @@ export async function listAdminDoctors(
     conditions.push(eq(doctors.verificationStatus, query.verificationStatus))
   }
   if (query.upazila) {
-    conditions.push(exists(db.select({ id: doctorChambers.id }).from(doctorChambers)
-      .innerJoin(upazilas, eq(doctorChambers.upazilaId, upazilas.id))
-      .where(and(eq(doctorChambers.doctorId, doctors.id), eq(doctorChambers.isActive, true), eq(upazilas.slug, query.upazila)))))
+    conditions.push(
+      exists(
+        db
+          .select({ id: doctorChambers.id })
+          .from(doctorChambers)
+          .innerJoin(upazilas, eq(doctorChambers.upazilaId, upazilas.id))
+          .where(
+            and(
+              eq(doctorChambers.doctorId, doctors.id),
+              eq(doctorChambers.isActive, true),
+              eq(upazilas.slug, query.upazila),
+            ),
+          ),
+      ),
+    )
   }
+  if (query.slug) conditions.push(eq(doctors.slug, query.slug))
   if (query.specialtyId) {
     conditions.push(
       exists(

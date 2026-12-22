@@ -1,10 +1,17 @@
 "use server"
 
 import { refresh } from "next/cache"
-import { AdminMedicalTestInputSchema, AdminSpecialtyInputSchema } from "@arogdisha/contracts"
+import {
+  AdminMedicalTestInputSchema,
+  AdminSpecialtyInputSchema,
+} from "@arogdisha/contracts"
 import { z } from "zod"
 
-import { adminActionError, formText, type AdminActionState } from "@/lib/admin-action"
+import {
+  adminActionError,
+  formText,
+  type AdminActionState,
+} from "@/lib/admin-action"
 import { adminClients } from "@/lib/api-client"
 
 export async function saveCatalogItem(
@@ -20,11 +27,19 @@ export async function saveCatalogItem(
     const option = formText(form, "area")
     const { admin } = await adminClients()
     if (kind === "specialty") {
-      const body = AdminSpecialtyInputSchema.parse({ name, iconName: option, description: detail })
+      const body = AdminSpecialtyInputSchema.parse({
+        name,
+        iconName: option,
+        description: detail,
+      })
       if (itemId) await admin.updateSpecialty(itemId, body)
       else await admin.createSpecialty(body)
     } else {
-      const body = AdminMedicalTestInputSchema.parse({ name, category: option, shortName: detail })
+      const body = AdminMedicalTestInputSchema.parse({
+        name,
+        category: option,
+        shortName: detail,
+      })
       if (itemId) await admin.updateMedicalTest(itemId, body)
       else await admin.createMedicalTest(body)
     }

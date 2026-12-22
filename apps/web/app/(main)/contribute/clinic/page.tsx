@@ -15,7 +15,10 @@ export default async function ContributeClinicPage() {
   const session = await requireProfile("/contribute/clinic")
   if (session.status !== "active")
     return <AccountAccessNotice status={session.status} />
-  const [upazilas, tests] = await Promise.all([getUpazilas(), getContributionTestOptions()])
+  const [upazilas, tests] = await Promise.all([
+    getUpazilas(),
+    getContributionTestOptions(),
+  ])
   return (
     <ContributeFormShell
       breadcrumbLabel="ক্লিনিক ও ডায়াগনস্টিক"

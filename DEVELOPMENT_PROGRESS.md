@@ -30,6 +30,12 @@ The final backend refinement pass is on `fix/final-backend-refinement` at `d8ccc
 
 ---
 
+## Phase 04 Admin API integration (2026-12-22)
+
+- **Status** `ADMIN_INTEGRATION_PARTIALLY_COMPLETE` on `develop` against the original Admin baseline `b4ec268`.
+- The protected Admin routes now use the shared API client, live directory records and moderation queues, and Better Auth session checks. The implementation preserves the existing route URLs and reuses the original Admin shell and components.
+- An isolated PostgreSQL suite and the running API, Admin and Web apps verified core directory, price, moderation, audit and authorization workflows. Live Google consent, staging session transport and the outstanding UI/data cases are tracked in the [Phase 04 integration report](./docs/audits/PHASE_04_ADMIN_API_INTEGRATION.md).
+
 ## Historical Snapshot (2026-12-18, pre-integration audit)
 
 > The phase table and narrative below were last maintained at Phase 04B and are **historical**. The verified state of the repository is:

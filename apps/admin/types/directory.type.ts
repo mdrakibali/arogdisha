@@ -1,6 +1,10 @@
 import type {
-  AdminAmbulanceItem, AdminDoctorListItem, AdminFacilityListItem,
-  AdminMedicalTestItem, AdminSpecialtyItem, AdminTestPriceItemSchema,
+  AdminAmbulanceItem,
+  AdminDoctorListItem,
+  AdminFacilityListItem,
+  AdminMedicalTestItem,
+  AdminSpecialtyItem,
+  AdminTestPriceItemSchema,
 } from "@arogdisha/contracts"
 import type { z } from "zod"
 

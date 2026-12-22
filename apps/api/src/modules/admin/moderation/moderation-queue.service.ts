@@ -15,6 +15,7 @@ import {
   users,
 } from "../../../db/schema"
 import type { AuthUser } from "../../../types/env"
+import { getContributionCurrentValues } from "./contribution-current-values"
 import { containsPattern } from "../../../utils/like"
 import {
   contributionTargetFields,
@@ -129,18 +130,36 @@ export async function getModerationContribution(
     and(eq(contributions.id, id), contributionScope(db, actor)),
   )
   if (!row) throw ApiError.notFound("অবদান খুঁজে পাওয়া যায়নি।")
-  const target = ContributionTargetEntityTypeSchema.safeParse(row.row.targetEntityType)
+  const target = ContributionTargetEntityTypeSchema.safeParse(
+    row.row.targetEntityType,
+  )
   const targetId = row.row.targetEntityId
   const [moderationHistory, currentTargetVersion] = await Promise.all([
     listContributionDecisions(db, id),
-    target.success && targetId ? getPublishedTargetVersion(db, target.data, targetId) : undefined,
+    target.success && targetId
+      ? getPublishedTargetVersion(db, target.data, targetId)
+      : undefined,
   ])
+  const currentValues =
+    target.success && targetId && currentTargetVersion !== undefined
+      ? await getContributionCurrentValues(
+          db,
+          target.data,
+          targetId,
+          currentTargetVersion,
+        )
+      : null
   return {
     ...contributionDto(row),
+    currentValues,
     moderationHistory,
     appliedAt: row.appliedAt?.toISOString() ?? null,
     currentTargetVersion: currentTargetVersion ?? null,
-    conflict: row.baseVersion !== null && !!targetId && !row.appliedAt && row.baseVersion !== currentTargetVersion,
+    conflict:
+      row.baseVersion !== null &&
+      !!targetId &&
+      !row.appliedAt &&
+      row.baseVersion !== currentTargetVersion,
   }
 }
 

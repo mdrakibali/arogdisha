@@ -27,6 +27,8 @@ import {
   updateAdminAmbulance,
 } from "./admin-ambulances.service"
 
+import { acceptEmptyArchiveBody } from "./admin-archive-body"
+
 const adminAmbulancesRouter = new OpenAPIHono<AppContext>({ defaultHook })
 const notFound = createErrorResponseSchema("অ্যাম্বুলেন্স সেবা খুঁজে পাওয়া যায়নি।")
 
@@ -92,10 +94,16 @@ const archiveRoute = createRoute({
   security: sessionSecurity,
   tags: ["Admin Ambulances"],
   summary: "Soft-archive an ambulance service",
-  middleware: [requirePermission("directory:manage")] as const,
+  middleware: [
+    requirePermission("directory:manage"),
+    acceptEmptyArchiveBody,
+  ] as const,
   request: {
     params: uuidParamSchema,
-    body: { required: false, content: { "application/json": { schema: AdminArchiveInputSchema } } },
+    body: {
+      required: false,
+      content: { "application/json": { schema: AdminArchiveInputSchema } },
+    },
   },
   responses: {
     200: createApiResponseSchema(

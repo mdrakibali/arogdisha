@@ -13,44 +13,96 @@ import { statusBadge } from "@/lib/admin-display"
 import { contributionTitle } from "@/lib/moderation-display"
 import { useAdminFilters } from "@/lib/use-admin-filters"
 
-const statuses = ["PENDING", "APPROVED", "REJECTED", "NEEDS_REVISION", "WITHDRAWN"].map((value) => ({
-  value, label: statusBadge(value).label,
+const statuses = [
+  "PENDING",
+  "APPROVED",
+  "REJECTED",
+  "NEEDS_REVISION",
+  "WITHDRAWN",
+].map((value) => ({
+  value,
+  label: statusBadge(value).label,
 }))
 
-export function SubmissionsQueue({ data, meta }: { data: z.output<typeof AdminContributionQueueItemSchema>[]; meta: PaginationMeta }) {
+export function SubmissionsQueue({
+  data,
+  meta,
+}: {
+  data: z.output<typeof AdminContributionQueueItemSchema>[]
+  meta: PaginationMeta
+}) {
   const filters = useAdminFilters()
   return (
     <div className="space-y-4">
-      <AdminToolbar searchPlaceholder="প্রতিষ্ঠান বা অবদান খুঁজুন" searchValue={filters.search}
-        onSearchChange={filters.setSearch} statusValue={filters.params.get("status") ?? "all"}
+      <AdminToolbar
+        searchPlaceholder="প্রতিষ্ঠান বা অবদান খুঁজুন"
+        searchValue={filters.search}
+        onSearchChange={filters.setSearch}
+        statusValue={filters.params.get("status") ?? "all"}
         statusOptions={[{ value: "all", label: "সব অবস্থা" }, ...statuses]}
         onStatusChange={(value) => filters.update("status", value)}
-        areaValue={filters.params.get("area") ?? "all"} onAreaChange={(value) => filters.update("area", value)}
+        areaValue={filters.params.get("area") ?? "all"}
+        onAreaChange={(value) => filters.update("area", value)}
       />
-      {data.length === 0 && <p className="rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground">কোনো অনুরোধ পাওয়া যায়নি।</p>}
+      {data.length === 0 && (
+        <p className="rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground">
+          কোনো অনুরোধ পাওয়া যায়নি।
+        </p>
+      )}
       {data.map((item) => (
-        <article key={item.id} className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-card p-5 sm:flex-row sm:items-center">
+        <article
+          key={item.id}
+          className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-card p-5 sm:flex-row sm:items-center"
+        >
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-semibold text-primary">{item.category}</span>
+              <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-semibold text-primary">
+                {item.category}
+              </span>
               <AdminStatusBadge {...statusBadge(item.status)} />
             </div>
-            <h2 className="text-lg font-bold text-primary">{contributionTitle(item)}</h2>
-            <p className="text-sm text-muted-foreground">{item.sourceNote ?? item.submittedByName}</p>
+            <h2 className="text-lg font-bold text-primary">
+              {contributionTitle(item)}
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              {item.sourceNote ?? item.submittedByName}
+            </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
-            <Button variant="outline" size="sm" className="text-primary" render={<Link href={`/submissions/${item.id}`} />}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="text-primary"
+              render={<Link href={`/submissions/${item.id}`} />}
+            >
               বিস্তারিত পর্যালোচনা
             </Button>
-            {item.status === "PENDING" && <>
-              <Button variant="action" size="sm" render={<Link href={`/submissions/${item.id}#sub-reason`} />}>অনুমোদন করুন</Button>
-              <Button variant="outline" size="sm" className="text-destructive"
-                render={<Link href={`/submissions/${item.id}#sub-reason`} />}>বাতিল করুন</Button>
-            </>}
+            {item.status === "PENDING" && (
+              <>
+                <Button
+                  variant="action"
+                  size="sm"
+                  render={<Link href={`/submissions/${item.id}#sub-reason`} />}
+                >
+                  অনুমোদন করুন
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="text-destructive"
+                  render={<Link href={`/submissions/${item.id}#sub-reason`} />}
+                >
+                  বাতিল করুন
+                </Button>
+              </>
+            )}
           </div>
         </article>
       ))}
-      <AdminPagination meta={meta} changeLimit={(value) => filters.update("limit", value)} />
+      <AdminPagination
+        meta={meta}
+        changeLimit={(value) => filters.update("limit", value)}
+      />
     </div>
   )
 }

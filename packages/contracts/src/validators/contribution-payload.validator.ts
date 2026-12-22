@@ -48,16 +48,25 @@ const fee = z
 
 const evidence = z.string().trim().max(250).optional()
 
-export const ContributionChamberSchema = AdminChamberInputSchema
-  .pick({ facilityId: true, serialPhone: true, slots: true })
+export const ContributionChamberSchema = AdminChamberInputSchema.pick({
+  facilityId: true,
+  serialPhone: true,
+  slots: true,
+})
   .extend({
     facilityId: z.uuid(),
     visitFeeBdt: fee,
     evidence,
   })
   .strict()
-  .refine((chamber) => chamber.slots.length > 0, "Add at least one chamber schedule.")
-  .refine((chamber) => !findOverlappingChamberSlotDay(chamber.slots), "Chamber schedules overlap.")
+  .refine(
+    (chamber) => chamber.slots.length > 0,
+    "Add at least one chamber schedule.",
+  )
+  .refine(
+    (chamber) => !findOverlappingChamberSlotDay(chamber.slots),
+    "Chamber schedules overlap.",
+  )
 
 export const ContributionServiceSchema = z.strictObject({
   serviceName: z.string().trim().min(2).max(160),
@@ -66,21 +75,21 @@ export const ContributionServiceSchema = z.strictObject({
   evidence,
 })
 
-export const ContributionClinicServiceSchema = ContributionServiceSchema
-  .extend({ testId: z.uuid().optional() })
-  .refine((row) => row.serviceFeeBdt === null || Boolean(row.testId), {
-    message: "Select a catalog test to submit a fee.",
-    path: ["testId"],
-  })
+export const ContributionClinicServiceSchema = ContributionServiceSchema.extend(
+  { testId: z.uuid().optional() },
+).refine((row) => row.serviceFeeBdt === null || Boolean(row.testId), {
+  message: "Select a catalog test to submit a fee.",
+  path: ["testId"],
+})
 
 const serviceRows = z.array(ContributionServiceSchema).max(20)
-const clinicRows = z.array(ContributionClinicServiceSchema).max(20).refine(
-  (rows) => {
-    const ids = rows.flatMap((row) => row.testId ? [row.testId] : [])
+const clinicRows = z
+  .array(ContributionClinicServiceSchema)
+  .max(20)
+  .refine((rows) => {
+    const ids = rows.flatMap((row) => (row.testId ? [row.testId] : []))
     return new Set(ids).size === ids.length
-  },
-  "A catalog test can only be listed once.",
-)
+  }, "A catalog test can only be listed once.")
 
 export const NewContributionPayloadSchemas = {
   doctor: doctor.extend({

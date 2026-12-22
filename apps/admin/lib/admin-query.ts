@@ -1,6 +1,8 @@
 import { ThakurgaonUpazilaSlugSchema } from "@arogdisha/contracts"
 
-export type AdminSearchParams = Promise<Record<string, string | string[] | undefined>>
+export type AdminSearchParams = Promise<
+  Record<string, string | string[] | undefined>
+>
 
 export async function adminQuery(searchParams: AdminSearchParams) {
   const params = await searchParams
@@ -30,5 +32,7 @@ export const verificationFilters = {
 } as const
 
 export function verificationFilter(key: string) {
-  return Object.entries(verificationFilters).find(([value]) => value === key)?.[1]
+  return Object.entries(verificationFilters).find(
+    ([value]) => value === key,
+  )?.[1]
 }

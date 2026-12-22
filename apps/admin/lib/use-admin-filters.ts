@@ -21,7 +21,9 @@ export function useAdminFilters() {
       if (!value || value === "all") next.delete(key)
       else next.set(key, value)
     }
-    router.replace(next.size ? `${pathname}?${next}` : pathname, { scroll: false })
+    router.replace(next.size ? `${pathname}?${next}` : pathname, {
+      scroll: false,
+    })
   }
 
   function update(key: string, value: string) {

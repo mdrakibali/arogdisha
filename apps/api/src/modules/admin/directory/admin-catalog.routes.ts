@@ -27,6 +27,8 @@ import {
   updateAdminSpecialty,
 } from "./admin-catalog.service"
 
+import { acceptEmptyArchiveBody } from "./admin-archive-body"
+
 const adminCatalogRouter = new OpenAPIHono<AppContext>({ defaultHook })
 
 const getSpecialtyRoute = createRoute({
@@ -174,10 +176,16 @@ const archiveSpecialtyRoute = createRoute({
   operationId: "archiveAdminSpecialty",
   security: sessionSecurity,
   tags: ["Admin Catalog"],
-  middleware: [requirePermission("doctor:manage")] as const,
+  middleware: [
+    requirePermission("doctor:manage"),
+    acceptEmptyArchiveBody,
+  ] as const,
   request: {
     params: uuidParamSchema,
-    body: { required: false, content: { "application/json": { schema: AdminArchiveInputSchema } } },
+    body: {
+      required: false,
+      content: { "application/json": { schema: AdminArchiveInputSchema } },
+    },
   },
   responses: {
     200: createApiResponseSchema(
@@ -212,10 +220,16 @@ const archiveMedicalTestRoute = createRoute({
   operationId: "archiveAdminMedicalTest",
   security: sessionSecurity,
   tags: ["Admin Catalog"],
-  middleware: [requirePermission("test_price:manage")] as const,
+  middleware: [
+    requirePermission("test_price:manage"),
+    acceptEmptyArchiveBody,
+  ] as const,
   request: {
     params: uuidParamSchema,
-    body: { required: false, content: { "application/json": { schema: AdminArchiveInputSchema } } },
+    body: {
+      required: false,
+      content: { "application/json": { schema: AdminArchiveInputSchema } },
+    },
   },
   responses: {
     200: createApiResponseSchema(

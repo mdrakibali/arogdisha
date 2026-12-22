@@ -63,7 +63,10 @@ export async function updateAdminChamber(
       .for("update")
     if (!existing) throw ApiError.notFound(notFoundMessage)
 
-    if (input.expectedVersion !== undefined && input.expectedVersion !== existing.version) {
+    if (
+      input.expectedVersion !== undefined &&
+      input.expectedVersion !== existing.version
+    ) {
       throw ApiError.conflict("চেম্বারের রেকর্ডটি পরিবর্তিত হয়েছে।")
     }
     await assertSourceExists(tx, input.sourceId)

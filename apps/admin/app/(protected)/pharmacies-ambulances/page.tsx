@@ -3,7 +3,11 @@ import type { AdminSearchParams } from "@/lib/admin-query"
 import { listAdminTransport } from "@/services/directory.service"
 
 import { TransportTabs } from "@/components/shared/transport-tabs"
-export default async function AdminPharmaciesAmbulancesPage({ searchParams }: { searchParams: AdminSearchParams }) {
+export default async function AdminPharmaciesAmbulancesPage({
+  searchParams,
+}: {
+  searchParams: AdminSearchParams
+}) {
   const result = await listAdminTransport(searchParams)
   return (
     <div className="space-y-6">

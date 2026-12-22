@@ -8,7 +8,10 @@ export default async function AdminEditSpecialtyPage({
   readonly params: Promise<{ readonly id: string }>
 }) {
   const { id } = await params
-  const { data: item } = await getAdminData((api) => api.getSpecialty(id), `/specialties/${id}`)
+  const { data: item } = await getAdminData(
+    (api) => api.getSpecialty(id),
+    `/specialties/${id}`,
+  )
 
   return (
     <CatalogItemForm

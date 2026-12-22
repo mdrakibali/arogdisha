@@ -22,10 +22,17 @@ export async function adminClients() {
     })
   }
 
-  const [incomingCookies, incomingHeaders] = await Promise.all([cookies(), headers()])
-  const credentials = incomingCookies.getAll().filter(({ name }) =>
-    name === "better-auth.session_token" || name === "__Secure-better-auth.session_token",
-  )
+  const [incomingCookies, incomingHeaders] = await Promise.all([
+    cookies(),
+    headers(),
+  ])
+  const credentials = incomingCookies
+    .getAll()
+    .filter(
+      ({ name }) =>
+        name === "better-auth.session_token" ||
+        name === "__Secure-better-auth.session_token",
+    )
   const [session] = credentials
   if (!session || credentials.length !== 1) {
     throw new ApiClientError({
@@ -42,7 +49,10 @@ export async function adminClients() {
       const requestHeaders = new Headers(init?.headers)
       requestHeaders.delete("Authorization")
       requestHeaders.delete("Origin")
-      requestHeaders.set("Cookie", `${session.name}=${encodeURIComponent(session.value)}`)
+      requestHeaders.set(
+        "Cookie",
+        `${session.name}=${encodeURIComponent(session.value)}`,
+      )
       if (init?.method && init.method !== "GET" && init.method !== "HEAD") {
         if (incomingHeaders.get("origin") !== origins.admin) {
           throw new ApiClientError({
@@ -61,9 +71,12 @@ export async function adminClients() {
           cache: "no-store",
           credentials: "omit",
           redirect: "manual",
-          signal: init?.signal ? AbortSignal.any([init.signal, deadline]) : deadline,
+          signal: init?.signal
+            ? AbortSignal.any([init.signal, deadline])
+            : deadline,
         })
-        if (response.status >= 300 && response.status < 400) throw new Error("API redirect")
+        if (response.status >= 300 && response.status < 400)
+          throw new Error("API redirect")
         return response
       } catch {
         throw new ApiClientError({

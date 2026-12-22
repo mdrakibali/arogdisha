@@ -1,6 +1,9 @@
 import type { AdminRecordStatus } from "@/types/admin.type"
 
-export function statusBadge(status: string): { status: AdminRecordStatus; label: string } {
+export function statusBadge(status: string): {
+  status: AdminRecordStatus
+  label: string
+} {
   switch (status) {
     case "VERIFIED":
       return { status: "verified", label: "যাচাইকৃত" }
@@ -28,19 +31,30 @@ export function statusBadge(status: string): { status: AdminRecordStatus; label:
 }
 
 export function formatAdminDate(value: string | null | undefined) {
-  return value ? new Intl.DateTimeFormat("bn-BD", {
-    dateStyle: "medium",
-    timeZone: "Asia/Dhaka",
-  }).format(new Date(value)) : "—"
+  return value
+    ? new Intl.DateTimeFormat("bn-BD", {
+        dateStyle: "medium",
+        timeZone: "Asia/Dhaka",
+      }).format(new Date(value))
+    : "—"
 }
 
 export function exportAdminCsv(filename: string, rows: string[][]) {
   const cell = (value: string) =>
-    `"${(/^[=+@-]/.test(Array.from(value.trimStart()).filter((char) => char.charCodeAt(0) >= 32).join("")) ? "'" + value : value).replaceAll('"', '""')}"`
-  const url = URL.createObjectURL(new Blob(
-    ["\uFEFF", rows.map((row) => row.map(cell).join(",")).join("\r\n")],
-    { type: "text/csv;charset=utf-8" },
-  ))
+    `"${(/^[=+@-]/.test(
+      Array.from(value.trimStart())
+        .filter((char) => char.charCodeAt(0) >= 32)
+        .join(""),
+    )
+      ? "'" + value
+      : value
+    ).replaceAll('"', '""')}"`
+  const url = URL.createObjectURL(
+    new Blob(
+      ["\uFEFF", rows.map((row) => row.map(cell).join(",")).join("\r\n")],
+      { type: "text/csv;charset=utf-8" },
+    ),
+  )
   const link = document.createElement("a")
   link.href = url
   link.download = filename

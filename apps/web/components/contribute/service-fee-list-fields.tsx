@@ -13,43 +13,76 @@ import type { z } from "zod"
 type Draft = ServiceFeeDraft & { testId: string }
 
 const emptyRow = (id: string): Draft => ({
-  id, serviceName: "", publishedFee: "", unitOrType: "", effectiveNote: "", testId: "",
+  id,
+  serviceName: "",
+  publishedFee: "",
+  unitOrType: "",
+  effectiveNote: "",
+  testId: "",
 })
 
-export function ServiceFeeListFields({ title, description, tests, initial }: {
+export function ServiceFeeListFields({
+  title,
+  description,
+  tests,
+  initial,
+}: {
   title: string
   description: string
   tests?: readonly SelectOption[]
   initial?: readonly z.output<typeof ContributionClinicServiceSchema>[]
 }) {
   const [items, setItems] = useState<Draft[]>(() =>
-    initial?.length ? initial.map((row, index) => ({
-      id: `service-${index}`,
-      serviceName: row.serviceName,
-      publishedFee: row.serviceFeeBdt ?? "",
-      unitOrType: row.unit ?? "",
-      effectiveNote: row.evidence ?? "",
-      testId: row.testId ?? "",
-    })) : [emptyRow("service-initial")],
+    initial?.length
+      ? initial.map((row, index) => ({
+          id: `service-${index}`,
+          serviceName: row.serviceName,
+          publishedFee: row.serviceFeeBdt ?? "",
+          unitOrType: row.unit ?? "",
+          effectiveNote: row.evidence ?? "",
+          testId: row.testId ?? "",
+        }))
+      : [emptyRow("service-initial")],
   )
 
   function onChange(id: string, field: keyof Omit<Draft, "id">, value: string) {
-    setItems((rows) => rows.map((row) => row.id === id ? {
-      ...row,
-      [field]: value,
-      ...(field === "testId" && value ? { serviceName: tests?.find((test) => test.value === value)?.label ?? row.serviceName } : {}),
-    } : row))
+    setItems((rows) =>
+      rows.map((row) =>
+        row.id === id
+          ? {
+              ...row,
+              [field]: value,
+              ...(field === "testId" && value
+                ? {
+                    serviceName:
+                      tests?.find((test) => test.value === value)?.label ??
+                      row.serviceName,
+                  }
+                : {}),
+            }
+          : row,
+      ),
+    )
   }
 
   const payload = items.flatMap((item) => {
-    if (!item.serviceName && !item.testId && !item.publishedFee && !item.unitOrType && !item.effectiveNote) return []
-    return [{
-      serviceName: item.serviceName,
-      serviceFeeBdt: item.publishedFee.trim() || null,
-      unit: item.unitOrType || undefined,
-      evidence: item.effectiveNote || undefined,
-      ...(item.testId ? { testId: item.testId } : {}),
-    }]
+    if (
+      !item.serviceName &&
+      !item.testId &&
+      !item.publishedFee &&
+      !item.unitOrType &&
+      !item.effectiveNote
+    )
+      return []
+    return [
+      {
+        serviceName: item.serviceName,
+        serviceFeeBdt: item.publishedFee.trim() || null,
+        unit: item.unitOrType || undefined,
+        evidence: item.effectiveNote || undefined,
+        ...(item.testId ? { testId: item.testId } : {}),
+      },
+    ]
   })
   return (
     <div className="space-y-4 rounded-xl border border-border bg-muted/60 p-4 sm:p-5">
@@ -76,7 +109,9 @@ export function ServiceFeeListFields({ title, description, tests, initial }: {
                   type="button"
                   variant="ghost"
                   size="sm"
-                  onClick={() => setItems((rows) => rows.filter((row) => row.id !== item.id))}
+                  onClick={() =>
+                    setItems((rows) => rows.filter((row) => row.id !== item.id))
+                  }
                   className="text-destructive hover:text-destructive"
                 >
                   মুছুন
@@ -91,7 +126,9 @@ export function ServiceFeeListFields({ title, description, tests, initial }: {
                 label="প্রকাশিত পরীক্ষার তালিকা"
                 options={[{ value: "none", label: "সাধারণ সেবা" }, ...tests]}
                 value={item.testId || "none"}
-                onValueChange={(value) => onChange(item.id, "testId", value === "none" ? "" : value)}
+                onValueChange={(value) =>
+                  onChange(item.id, "testId", value === "none" ? "" : value)
+                }
                 hint="ফি যোগ করতে তালিকা থেকে পরীক্ষা নির্বাচন করুন।"
               />
             ) : null}
@@ -153,7 +190,9 @@ export function ServiceFeeListFields({ title, description, tests, initial }: {
         variant="outline"
         size="lg"
         disabled={items.length >= 20}
-        onClick={() => setItems((rows) => [...rows, emptyRow(crypto.randomUUID())])}
+        onClick={() =>
+          setItems((rows) => [...rows, emptyRow(crypto.randomUUID())])
+        }
         className="w-full text-base font-semibold text-primary"
       >
         আরও সেবা বা পরীক্ষা যোগ করুন

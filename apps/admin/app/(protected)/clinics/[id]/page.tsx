@@ -10,7 +10,11 @@ export default async function AdminClinicEditPage({
   params,
 }: AdminClinicEditPageProps) {
   const { id } = await params
-  const { record, history } = await getFacilityRecord(id, "clinic_diagnostic", `/clinics/${id}`)
+  const { record, history } = await getFacilityRecord(
+    id,
+    "clinic_diagnostic",
+    `/clinics/${id}`,
+  )
 
   return (
     <AdminFacilityForm

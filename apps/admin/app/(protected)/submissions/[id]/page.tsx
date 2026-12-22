@@ -10,7 +10,15 @@ export default async function AdminSubmissionDetailPage({
   params,
 }: AdminSubmissionDetailPageProps) {
   const { id } = await params
-  const { data: submission } = await getAdminData((api) => api.getContributionById(id), `/submissions/${id}`)
+  const { data: submission } = await getAdminData(
+    (api) => api.getContributionById(id),
+    `/submissions/${id}`,
+  )
 
-  return <SubmissionReviewClient key={submission.updatedAt} submission={submission} />
+  return (
+    <SubmissionReviewClient
+      key={submission.updatedAt}
+      submission={submission}
+    />
+  )
 }

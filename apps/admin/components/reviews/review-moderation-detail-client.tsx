@@ -88,8 +88,12 @@ export function ReviewModerationDetailClient({
         <div className="space-y-5 rounded-xl border border-border bg-card p-6 lg:col-span-7">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="space-y-1">
-              <h2 className="text-xl font-bold text-primary">{review.authorName}</h2>
-              <p className="text-sm text-muted-foreground">{review.rejectionFeedback?.reason}</p>
+              <h2 className="text-xl font-bold text-primary">
+                {review.authorName}
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                {review.rejectionFeedback?.reason}
+              </p>
             </div>
             <AdminStatusBadge {...statusBadge(review.status)} />
           </div>
@@ -99,19 +103,19 @@ export function ReviewModerationDetailClient({
               <span className="text-muted-foreground">
                 সংশ্লিষ্ট {target.title}:{" "}
               </span>
-              <span className="font-bold text-primary">
-                {target.name}
-              </span>
+              <span className="font-bold text-primary">{target.name}</span>
             </div>
-            {target.url && <Link
-              href={target.url}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 font-semibold text-action underline-offset-4 hover:underline"
-            >
-              <span>ওয়েবসাইটে প্রোফাইল দেখুন</span>
-              <ExternalLink className="size-3.5" aria-hidden="true" />
-            </Link>}
+            {target.url && (
+              <Link
+                href={target.url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 font-semibold text-action underline-offset-4 hover:underline"
+              >
+                <span>ওয়েবসাইটে প্রোফাইল দেখুন</span>
+                <ExternalLink className="size-3.5" aria-hidden="true" />
+              </Link>
+            )}
           </div>
 
           <div className="space-y-2 rounded-lg border border-border bg-muted/50 p-4">
@@ -133,7 +137,8 @@ export function ReviewModerationDetailClient({
           />
 
           <label className="flex items-center gap-2 text-sm">
-            <Checkbox name="removeVisitContext" value="on" /> প্রকাশ থেকে ভিজিটের প্রসঙ্গ বাদ দিন
+            <Checkbox name="removeVisitContext" value="on" /> প্রকাশ থেকে ভিজিটের
+            প্রসঙ্গ বাদ দিন
           </label>
           <FormInput
             id="entity-chamber"
@@ -191,7 +196,10 @@ export function ReviewModerationDetailClient({
             <SubmitButton
               name="decision"
               value="approve"
-              disabled={review.status !== "PENDING" || checkedIds.length !== MODERATION_CHECKS.length}
+              disabled={
+                review.status !== "PENDING" ||
+                checkedIds.length !== MODERATION_CHECKS.length
+              }
               className="w-full"
               label="অনুমোদন ও প্রকাশ করুন"
               pendingLabel="প্রকাশ হচ্ছে..."

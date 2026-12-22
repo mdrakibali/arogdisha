@@ -1,16 +1,36 @@
 import Link from "next/link"
-import { Plus, Stethoscope, HeartPulse, Baby, Bone, Brain, Eye, Activity, Pill } from "lucide-react"
+import {
+  Plus,
+  Stethoscope,
+  HeartPulse,
+  Baby,
+  Bone,
+  Brain,
+  Eye,
+  Activity,
+  Pill,
+} from "lucide-react"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import { AdminDirectoryTableClient } from "@/components/shared/admin-directory-table-client"
 import type { AdminSearchParams } from "@/lib/admin-query"
 import { listCatalogSpecialties } from "@/services/catalog.service"
 
 const specialtyIcons = {
-  stethoscope: Stethoscope, "heart-pulse": HeartPulse, baby: Baby, bone: Bone,
-  brain: Brain, eye: Eye, activity: Activity, pill: Pill,
+  stethoscope: Stethoscope,
+  "heart-pulse": HeartPulse,
+  baby: Baby,
+  bone: Bone,
+  brain: Brain,
+  eye: Eye,
+  activity: Activity,
+  pill: Pill,
 }
 
-export default async function AdminSpecialtiesPage({ searchParams }: { searchParams: AdminSearchParams }) {
+export default async function AdminSpecialtiesPage({
+  searchParams,
+}: {
+  searchParams: AdminSearchParams
+}) {
   const result = await listCatalogSpecialties(searchParams)
   return (
     <div className="space-y-6">
@@ -37,7 +57,10 @@ export default async function AdminSpecialtiesPage({ searchParams }: { searchPar
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {result.data.map((item) => {
-          const Icon = Object.entries(specialtyIcons).find(([key]) => key === item.iconName)?.[1] ?? Stethoscope
+          const Icon =
+            Object.entries(specialtyIcons).find(
+              ([key]) => key === item.iconName,
+            )?.[1] ?? Stethoscope
           return (
             <Link
               key={item.id}

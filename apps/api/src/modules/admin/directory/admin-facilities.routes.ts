@@ -38,6 +38,8 @@ import {
 } from "./admin-facilities.service"
 import { listAdminFacilities } from "./admin-facilities-read.service"
 
+import { acceptEmptyArchiveBody } from "./admin-archive-body"
+
 const adminFacilitiesRouter = new OpenAPIHono<AppContext>({ defaultHook })
 
 const listRoute = createRoute({
@@ -110,10 +112,16 @@ const archiveFacilityRoute = createRoute({
   security: sessionSecurity,
   tags: ["Admin Facilities"],
   summary: "Soft-archive a healthcare facility",
-  middleware: [requirePermission("directory:manage")] as const,
+  middleware: [
+    requirePermission("directory:manage"),
+    acceptEmptyArchiveBody,
+  ] as const,
   request: {
     params: uuidParamSchema,
-    body: { required: false, content: { "application/json": { schema: AdminArchiveInputSchema } } },
+    body: {
+      required: false,
+      content: { "application/json": { schema: AdminArchiveInputSchema } },
+    },
   },
   responses: {
     200: createApiResponseSchema(
@@ -218,7 +226,12 @@ adminFacilitiesRouter.openapi(
   archiveFacilityRoute,
   catchAsyncWithDb<typeof archiveFacilityRoute>(async (c) => {
     const { id } = c.req.valid("param")
-    const data = await archiveAdminFacility(c.get("db")!, id, c.get("user")!.id, c.req.valid("json")?.reason)
+    const data = await archiveAdminFacility(
+      c.get("db")!,
+      id,
+      c.get("user")!.id,
+      c.req.valid("json")?.reason,
+    )
     return sendResponse(c, {
       statusCode: 200,
       message: "প্রতিষ্ঠান আর্কাইভ হয়েছে।",

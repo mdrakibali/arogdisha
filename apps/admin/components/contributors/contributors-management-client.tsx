@@ -5,7 +5,12 @@ import { Search } from "lucide-react"
 
 import { ContributorUserCard } from "@/components/contributors/contributor-user-card"
 import { UserDetailDrawer } from "@/components/contributors/user-detail-drawer"
-import { USER_ROLES, type AccountStatus, type AdminUserSummary, type PaginationMeta } from "@arogdisha/contracts"
+import {
+  USER_ROLES,
+  type AccountStatus,
+  type AdminUserSummary,
+  type PaginationMeta,
+} from "@arogdisha/contracts"
 import { changeUserStatus } from "@/actions/users.action"
 import { AdminPagination } from "@/components/shared/admin-pagination"
 import { statusBadge } from "@/lib/admin-display"
@@ -31,16 +36,28 @@ import {
 } from "@arogdisha/ui/components/ui/select"
 import { Textarea } from "@arogdisha/ui/components/ui/textarea"
 
-const ACCOUNT_TYPE_OPTIONS = [{ value: "all", label: "সব ভূমিকা" }, ...USER_ROLES.map((value) => ({ value, label: value }))]
-const ACCOUNT_STATUS_OPTIONS = [{ value: "all", label: "সব অবস্থা" },
-  { value: "ACTIVE", label: "সক্রিয়" }, { value: "SUSPENDED", label: "স্থগিত" }]
+const ACCOUNT_TYPE_OPTIONS = [
+  { value: "all", label: "সব ভূমিকা" },
+  ...USER_ROLES.map((value) => ({ value, label: value })),
+]
+const ACCOUNT_STATUS_OPTIONS = [
+  { value: "all", label: "সব অবস্থা" },
+  { value: "ACTIVE", label: "সক্রিয়" },
+  { value: "SUSPENDED", label: "স্থগিত" },
+]
 
-export function ContributorsManagementClient({ users, meta }: {
+export function ContributorsManagementClient({
+  users,
+  meta,
+}: {
   users: AdminUserSummary[]
   meta: PaginationMeta
 }) {
   const filters = useAdminFilters()
-  const [pendingAction, setPendingAction] = useState<{ user: AdminUserSummary; nextStatus: AccountStatus } | null>(null)
+  const [pendingAction, setPendingAction] = useState<{
+    user: AdminUserSummary
+    nextStatus: AccountStatus
+  } | null>(null)
   const [actionReason, setActionReason] = useState("")
   const [feedback, setFeedback] = useState<string | null>(null)
   const [inProgress, setInProgress] = useState(false)
@@ -51,7 +68,8 @@ export function ContributorsManagementClient({ users, meta }: {
     if (!pendingAction || inProgress) return
     setInProgress(true)
     const result = await changeUserStatus(pendingAction.user.id, {
-      status: pendingAction.nextStatus, reason: actionReason,
+      status: pendingAction.nextStatus,
+      reason: actionReason,
     })
     setFeedback(result.message ?? null)
     if (result.status === "success") {
@@ -154,15 +172,19 @@ export function ContributorsManagementClient({ users, meta }: {
               key={user.id}
               user={user}
               onViewDetails={(target) => setActiveId(target.id)}
-              onStatusAction={(target, nextStatus) =>
-                (setFeedback(null), setPendingAction({ user: target, nextStatus }))
-              }
+              onStatusAction={(target, nextStatus) => (
+                setFeedback(null),
+                setPendingAction({ user: target, nextStatus })
+              )}
             />
           ))}
         </div>
       )}
 
-      <AdminPagination meta={meta} changeLimit={(value) => filters.update("limit", value)} />
+      <AdminPagination
+        meta={meta}
+        changeLimit={(value) => filters.update("limit", value)}
+      />
 
       <UserDetailDrawer
         user={activeUser}
@@ -170,15 +192,20 @@ export function ContributorsManagementClient({ users, meta }: {
         onOpenChange={(open) => {
           if (!open) setActiveId(null)
         }}
-        onStatusAction={(user, nextStatus) =>
-          (setFeedback(null), setPendingAction({ user, nextStatus }))
-        }
+        onStatusAction={(user, nextStatus) => (
+          setFeedback(null),
+          setPendingAction({ user, nextStatus })
+        )}
       />
 
       <AlertDialog
         open={Boolean(pendingAction)}
         onOpenChange={(open) => {
-          if (!open && !inProgress) { setPendingAction(null); setFeedback(null); setActionReason("") }
+          if (!open && !inProgress) {
+            setPendingAction(null)
+            setFeedback(null)
+            setActionReason("")
+          }
         }}
       >
         <AlertDialogContent>
@@ -200,9 +227,15 @@ export function ContributorsManagementClient({ users, meta }: {
             placeholder="কারণ লিখুন (আবশ্যক)"
           />
 
-          {feedback && <p role="alert" className="text-sm text-destructive">{feedback}</p>}
+          {feedback && (
+            <p role="alert" className="text-sm text-destructive">
+              {feedback}
+            </p>
+          )}
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={inProgress}>বাতিল করুন</AlertDialogCancel>
+            <AlertDialogCancel disabled={inProgress}>
+              বাতিল করুন
+            </AlertDialogCancel>
             <AlertDialogAction
               variant={
                 pendingAction?.nextStatus === "ACTIVE"
@@ -210,7 +243,10 @@ export function ContributorsManagementClient({ users, meta }: {
                   : "destructive"
               }
               disabled={inProgress || actionReason.trim().length < 3}
-              onClick={(event) => { event.preventDefault(); void confirmStatusChange() }}
+              onClick={(event) => {
+                event.preventDefault()
+                void confirmStatusChange()
+              }}
             >
               নিশ্চিত করুন
             </AlertDialogAction>

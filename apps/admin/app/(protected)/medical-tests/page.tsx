@@ -2,7 +2,11 @@ import { AdminDirectoryTableClient } from "@/components/shared/admin-directory-t
 import type { AdminSearchParams } from "@/lib/admin-query"
 import { listCatalogTests } from "@/services/catalog.service"
 
-export default async function AdminMedicalTestsPage({ searchParams }: { searchParams: AdminSearchParams }) {
+export default async function AdminMedicalTestsPage({
+  searchParams,
+}: {
+  searchParams: AdminSearchParams
+}) {
   const result = await listCatalogTests(searchParams)
   return (
     <div className="space-y-6">

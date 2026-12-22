@@ -10,7 +10,11 @@ export default async function AdminBloodBankEditPage({
   params,
 }: AdminBloodBankEditPageProps) {
   const { id } = await params
-  const { record, history, bloodBank } = await getFacilityRecord(id, "blood_bank", `/blood-banks/${id}`)
+  const { record, history, bloodBank } = await getFacilityRecord(
+    id,
+    "blood_bank",
+    `/blood-banks/${id}`,
+  )
 
   return (
     <AdminFacilityForm

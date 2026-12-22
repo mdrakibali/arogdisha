@@ -7,7 +7,12 @@ import type { PaginationMeta } from "@arogdisha/contracts"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@arogdisha/ui/components/ui/table"
 
 import { archiveRecord } from "@/actions/archive.action"
@@ -39,24 +44,42 @@ type Props = {
 }
 
 export function AdminDirectoryTableClient({
-  title, description, notice, searchPlaceholder, nameColumnLabel, areaColumnLabel,
-  codeColumnLabel, addLabel, addHref, records, meta, supportsArea = true, supportsStatus = true, statusColumnLabel = "যাচাই অবস্থা",
+  title,
+  description,
+  notice,
+  searchPlaceholder,
+  nameColumnLabel,
+  areaColumnLabel,
+  codeColumnLabel,
+  addLabel,
+  addHref,
+  records,
+  meta,
+  supportsArea = true,
+  supportsStatus = true,
+  statusColumnLabel = "যাচাই অবস্থা",
 }: Props) {
   const filters = useAdminFilters()
   const [active, setActive] = useState<AdminDirectoryEntity | null>(null)
   const [target, setTarget] = useState<AdminDirectoryEntity | null>(null)
-  const [feedback, setFeedback] = useState<Awaited<ReturnType<typeof archiveRecord>> | null>(null)
+  const [feedback, setFeedback] = useState<Awaited<
+    ReturnType<typeof archiveRecord>
+  > | null>(null)
   const [pending, setPending] = useState(false)
   const section = addHref.replace(/\/new$/, "")
 
   function href(entity: AdminDirectoryEntity) {
-    return `${section}/${entity.id}`
+    return `${section}/${"fullName" in entity ? encodeURIComponent(entity.slug) : entity.id}`
   }
 
   async function archive(reason: string) {
     if (!target || pending) return
     setPending(true)
-    const result = await archiveRecord({ kind: directoryDisplay(target).kind, id: target.id, reason: reason.trim() || undefined })
+    const result = await archiveRecord({
+      kind: directoryDisplay(target).kind,
+      id: target.id,
+      reason: reason.trim() || undefined,
+    })
     setFeedback(result)
     if (result.status === "success") {
       setTarget(null)
@@ -70,8 +93,12 @@ export function AdminDirectoryTableClient({
     <div className="space-y-5 rounded-xl border border-border bg-card p-6">
       <div className="space-y-1">
         <h2 className="text-xl font-bold text-primary">{title}</h2>
-        <p className="text-sm text-muted-foreground sm:text-base">{description}</p>
-        {notice ? <p className="text-xs font-medium text-action sm:text-sm">{notice}</p> : null}
+        <p className="text-sm text-muted-foreground sm:text-base">
+          {description}
+        </p>
+        {notice ? (
+          <p className="text-xs font-medium text-action sm:text-sm">{notice}</p>
+        ) : null}
       </div>
 
       <AdminToolbar
@@ -79,22 +106,38 @@ export function AdminDirectoryTableClient({
         searchValue={filters.search}
         onSearchChange={filters.setSearch}
         statusValue={filters.params.get("status") ?? "all"}
-        onStatusChange={supportsStatus ? (value) => filters.update("status", value) : undefined}
+        onStatusChange={
+          supportsStatus
+            ? (value) => filters.update("status", value)
+            : undefined
+        }
         areaValue={filters.params.get("area") ?? "all"}
-        onAreaChange={supportsArea ? (value) => filters.update("area", value) : undefined}
+        onAreaChange={
+          supportsArea ? (value) => filters.update("area", value) : undefined
+        }
         addLabel={addLabel}
         addHref={addHref}
-        onExport={() => exportAdminCsv("directory.csv", [
-          [nameColumnLabel, areaColumnLabel, codeColumnLabel, "যাচাই অবস্থা"],
-          ...records.map((entity) => {
-            const row = directoryDisplay(entity)
-            return [row.name, row.area, row.reference, statusBadge(row.status).label]
-          }),
-        ])}
+        onExport={() =>
+          exportAdminCsv("directory.csv", [
+            [nameColumnLabel, areaColumnLabel, codeColumnLabel, "যাচাই অবস্থা"],
+            ...records.map((entity) => {
+              const row = directoryDisplay(entity)
+              return [
+                row.name,
+                row.area,
+                row.reference,
+                statusBadge(row.status).label,
+              ]
+            }),
+          ])
+        }
       />
 
       {feedback?.message && !target ? (
-        <FormAlert variant={feedback.status === "error" ? "error" : "success"} message={feedback.message} />
+        <FormAlert
+          variant={feedback.status === "error" ? "error" : "success"}
+          message={feedback.message}
+        />
       ) : null}
 
       <div className="overflow-x-auto rounded-lg border border-border">
@@ -113,21 +156,47 @@ export function AdminDirectoryTableClient({
               const row = directoryDisplay(entity)
               return (
                 <TableRow key={entity.id}>
-                  <TableCell className="font-semibold text-primary">{row.name}</TableCell>
+                  <TableCell className="font-semibold text-primary">
+                    {row.name}
+                  </TableCell>
                   <TableCell>{row.area}</TableCell>
-                  <TableCell className="text-muted-foreground">{row.reference}</TableCell>
-                  <TableCell><AdminStatusBadge {...statusBadge(row.status)} /></TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {row.reference}
+                  </TableCell>
+                  <TableCell>
+                    <AdminStatusBadge {...statusBadge(row.status)} />
+                  </TableCell>
                   <TableCell className="text-right">
                     <div className="inline-flex items-center justify-end gap-1.5">
-                      <Button type="button" variant="ghost" size="sm" className="gap-1 text-primary" onClick={() => setActive(entity)}>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="gap-1 text-primary"
+                        onClick={() => setActive(entity)}
+                      >
                         <Eye className="size-3.5" aria-hidden="true" /> দেখুন
                       </Button>
-                      <Button variant="outline" size="sm" className="gap-1 text-primary" render={<Link href={href(entity)} />}>
-                        <Pencil className="size-3.5" aria-hidden="true" /> সম্পাদনা
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="gap-1 text-primary"
+                        render={<Link href={href(entity)} />}
+                      >
+                        <Pencil className="size-3.5" aria-hidden="true" />{" "}
+                        সম্পাদনা
                       </Button>
-                      <Button type="button" variant="ghost" size="sm" aria-label={`${row.name} আর্কাইভ করুন`}
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        aria-label={`${row.name} আর্কাইভ করুন`}
                         className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                        onClick={() => { setFeedback(null); setTarget(entity) }}>
+                        onClick={() => {
+                          setFeedback(null)
+                          setTarget(entity)
+                        }}
+                      >
                         <Trash2 className="size-3.5" aria-hidden="true" />
                       </Button>
                     </div>
@@ -138,8 +207,16 @@ export function AdminDirectoryTableClient({
             {!records.length && (
               <TableRow>
                 <TableCell colSpan={5} className="py-8 text-center">
-                  <p className="text-sm text-muted-foreground">নির্বাচিত ফিল্টারে কোনো রেকর্ড পাওয়া যায়নি।</p>
-                  <Button type="button" variant="outline" size="sm" onClick={filters.reset} className="mt-3 text-primary">
+                  <p className="text-sm text-muted-foreground">
+                    নির্বাচিত ফিল্টারে কোনো রেকর্ড পাওয়া যায়নি।
+                  </p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={filters.reset}
+                    className="mt-3 text-primary"
+                  >
                     ফিল্টার রিসেট করুন
                   </Button>
                 </TableCell>
@@ -149,35 +226,56 @@ export function AdminDirectoryTableClient({
         </Table>
       </div>
 
-      {meta && <AdminPagination meta={meta} changeLimit={(value) => filters.update("limit", value)} />}
+      {meta && (
+        <AdminPagination
+          meta={meta}
+          changeLimit={(value) => filters.update("limit", value)}
+        />
+      )}
 
       <AdminRecordDrawer
-        record={active && selected ? {
-          id: active.id,
-          title: selected.name,
-          subtitle: selected.area,
-          status: statusBadge(selected.status).status,
-          statusLabel: statusBadge(selected.status).label,
-          editHref: href(active),
-          fields: [
-            { label: nameColumnLabel, value: selected.name },
-            { label: areaColumnLabel, value: selected.area },
-            { label: codeColumnLabel, value: selected.reference },
-            { label: "যাচাই অবস্থা", value: statusBadge(selected.status).label },
-          ],
-        } : null}
+        record={
+          active && selected
+            ? {
+                id: active.id,
+                title: selected.name,
+                subtitle: selected.area,
+                status: statusBadge(selected.status).status,
+                statusLabel: statusBadge(selected.status).label,
+                editHref: href(active),
+                fields: [
+                  { label: nameColumnLabel, value: selected.name },
+                  { label: areaColumnLabel, value: selected.area },
+                  { label: codeColumnLabel, value: selected.reference },
+                  {
+                    label: "যাচাই অবস্থা",
+                    value: statusBadge(selected.status).label,
+                  },
+                ],
+              }
+            : null
+        }
         open={active !== null}
-        onOpenChange={(open) => { if (!open) setActive(null) }}
-        onRequestArchive={() => { setFeedback(null); setTarget(active) }}
+        onOpenChange={(open) => {
+          if (!open) setActive(null)
+        }}
+        onRequestArchive={() => {
+          setFeedback(null)
+          setTarget(active)
+        }}
       />
 
       <AdminArchiveDialog
         open={target !== null}
         targetName={target ? directoryDisplay(target).name : null}
-        onOpenChange={(open) => { if (!open && !pending) setTarget(null) }}
+        onOpenChange={(open) => {
+          if (!open && !pending) setTarget(null)
+        }}
         onConfirm={archive}
         pending={pending}
-        error={target && feedback?.status === "error" ? feedback.message : undefined}
+        error={
+          target && feedback?.status === "error" ? feedback.message : undefined
+        }
       />
     </div>
   )

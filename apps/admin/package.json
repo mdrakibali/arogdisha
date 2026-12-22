@@ -11,6 +11,7 @@
     "deploy:dry-run": "vinext-cloudflare deploy --dry-run",
     "start": "vite preview --host 127.0.0.1 --port 3001 --strictPort",
     "lint": "eslint .",
+    "test": "vitest run",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {

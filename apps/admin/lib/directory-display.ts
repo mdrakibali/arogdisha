@@ -15,7 +15,10 @@ export function directoryDisplay(entity: AdminDirectoryEntity) {
       kind: "test-price" as const,
       name: `${entity.testName} — ${entity.facilityName}`,
       area: entity.upazila,
-      reference: entity.priceBdt === null ? "তথ্য পাওয়া যায়নি" : `${entity.priceBdt} টাকা`,
+      reference:
+        entity.priceBdt === null
+          ? "তথ্য পাওয়া যায়নি"
+          : `${entity.priceBdt} টাকা`,
       status: entity.verificationStatus,
     }
   }
@@ -38,7 +41,7 @@ export function directoryDisplay(entity: AdminDirectoryEntity) {
     }
   }
   return {
-    kind: "category" in entity ? "test" as const : "specialty" as const,
+    kind: "category" in entity ? ("test" as const) : ("specialty" as const),
     name: entity.name,
     area: "category" in entity ? entity.category : "সব উপজেলা",
     reference: entity.slug,

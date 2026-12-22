@@ -8,7 +8,10 @@ export default async function AdminEditMedicalTestPage({
   readonly params: Promise<{ readonly id: string }>
 }) {
   const { id } = await params
-  const { data: item } = await getAdminData((api) => api.getMedicalTest(id), `/medical-tests/${id}`)
+  const { data: item } = await getAdminData(
+    (api) => api.getMedicalTest(id),
+    `/medical-tests/${id}`,
+  )
 
   return (
     <CatalogItemForm

@@ -7,7 +7,11 @@ import { z } from "zod"
 import { getAdminData } from "@/services/session.service"
 import type { AdminFacilityDetail } from "@arogdisha/contracts"
 
-export async function getFacilityRecord(id: string, kind: AdminFacilityDetail["facilityType"], next: string) {
+export async function getFacilityRecord(
+  id: string,
+  kind: AdminFacilityDetail["facilityType"],
+  next: string,
+) {
   if (!z.uuid().safeParse(id).success) notFound()
   return getAdminData(async (api) => {
     const { data } = await api.getFacility(id)
@@ -29,9 +33,13 @@ export function getTransportRecord(id: string) {
       const { data: history } = await api.getVerificationHistory("facility", id)
       return { record: data, history }
     } catch (error) {
-      if (!(error instanceof ApiClientError) || error.statusCode !== 404) throw error
+      if (!(error instanceof ApiClientError) || error.statusCode !== 404)
+        throw error
       const { data } = await api.getAmbulance(id)
-      const { data: history } = await api.getVerificationHistory("ambulance", id)
+      const { data: history } = await api.getVerificationHistory(
+        "ambulance",
+        id,
+      )
       return { record: data, history }
     }
   }, `/pharmacies-ambulances/${id}`)
