@@ -3,6 +3,7 @@ export {
   AdminChamberInputSchema,
   findOverlappingChamberSlotDay,
   AdminChamberSlotInputSchema,
+  AdminDoctorCreateSchema,
   AdminDoctorInputSchema,
   AdminDoctorUpdateSchema,
   AdminEmergencyContactInputSchema,

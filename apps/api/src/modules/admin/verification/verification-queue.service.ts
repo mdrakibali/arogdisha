@@ -22,45 +22,48 @@ import type { DirectoryActor } from "../directory/directory-scope"
 const records = sql`
   select 'doctor' as entity_type, id, full_name as name,
     null::uuid as upazila_id, 'doctor' as category,
-    verification_status, source_id, last_verified_at, version
+    verification_status, source_id, last_verified_at, version,
+    null::text as contact_phone, bmdc_registration as registry_code
     from doctors where deleted_at is null
   union all
   select 'facility', id, name, upazila_id,
     case facility_type when 'hospital' then null when 'clinic_diagnostic' then 'clinic'
       else facility_type::text end,
-    verification_status, source_id, last_verified_at, version
+    verification_status, source_id, last_verified_at, version,
+    phone_primary, coalesce(dghs_code, license_no)
     from healthcare_facilities where deleted_at is null
   union all
   select 'ambulance', id, name, upazila_id, 'ambulance',
-    verification_status, source_id, last_verified_at, version
+    verification_status, source_id, last_verified_at, version, phone_primary, null::text
     from ambulance_services where deleted_at is null
   union all
   select 'test_price', price.id, test.name || ' — ' || facility.name,
     facility.upazila_id, case price.facility_type when 'clinic_diagnostic' then 'clinic' end,
-    price.verification_status, price.source_id, price.last_verified_at, price.version
+    price.verification_status, price.source_id, price.last_verified_at, price.version,
+    facility.phone_primary, coalesce(facility.dghs_code, facility.license_no)
     from test_prices price
     join healthcare_facilities facility on facility.id = price.facility_id
     join medical_tests test on test.id = price.test_id
     where facility.deleted_at is null and price.archived_at is null and test.archived_at is null
   union all
   select 'emergency_contact', id, title, upazila_id, null,
-    verification_status, source_id, last_verified_at, version
+    verification_status, source_id, last_verified_at, version, phone, null::text
     from emergency_contacts where deleted_at is null
   union all
   select 'doctor_chamber', chamber.id, doctor.full_name || ' — ' || chamber.chamber_name,
     chamber.upazila_id, 'doctor', chamber.verification_status, chamber.source_id,
-    chamber.last_verified_at, chamber.version
+    chamber.last_verified_at, chamber.version, chamber.serial_phone, doctor.bmdc_registration
     from doctor_chambers chamber join doctors doctor on doctor.id = chamber.doctor_id
     where chamber.is_active and doctor.deleted_at is null
   union all
   select 'hospital_fee', fee.id, facility.name || ' — ' || fee.service_name,
-    facility.upazila_id, null, fee.verification_status, fee.source_id, fee.last_verified_at, fee.version
+    facility.upazila_id, null, fee.verification_status, fee.source_id, fee.last_verified_at, fee.version, facility.phone_primary, facility.dghs_code
     from hospital_fees fee join healthcare_facilities facility on facility.id = fee.facility_id
     where facility.deleted_at is null
   union all
   select 'blood_bank_service', service.id, facility.name || ' — ' || service.service_name,
     facility.upazila_id, 'blood_bank', service.verification_status, service.source_id,
-    service.last_verified_at, service.version
+    service.last_verified_at, service.version, facility.phone_primary, coalesce(facility.dghs_code, facility.license_no)
     from blood_bank_services service join healthcare_facilities facility on facility.id = service.facility_id
     where facility.deleted_at is null
 `
@@ -136,6 +139,7 @@ export async function listVerificationQueue(
     select record.entity_type as "entityType", record.id as "entityId",
       record.name, record.version, area.slug as upazila, record.verification_status as "verificationStatus",
       record.source_id as "sourceId", record.last_verified_at as "lastVerifiedAt",
+      record.contact_phone as "contactPhone", record.registry_code as "registryCode",
       (select name from information_sources where id = record.source_id) as "sourceName"
     ${from}
     order by record.entity_type, record.name, record.id

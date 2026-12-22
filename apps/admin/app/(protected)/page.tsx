@@ -10,17 +10,9 @@ import {
 
 import { OverviewAnalyticsCharts } from "@/components/overview/overview-analytics-charts"
 import { getDashboard } from "@/services/dashboard.service"
-import { formatAdminDate, statusBadge } from "@/lib/admin-display"
-import { AdminStatusBadge } from "@/components/shared/admin-status-badge"
+import { formatAdminDate } from "@/lib/admin-display"
+import { RecentFacilities } from "@/components/overview/recent-facilities"
 import { Button } from "@arogdisha/ui/components/ui/button"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@arogdisha/ui/components/ui/table"
 
 const WORK_QUEUE_ITEMS = [
   {
@@ -72,21 +64,40 @@ const KPI_META = {
   },
 } as const
 
-const facilityPaths = {
-  hospital: "/hospitals", clinic_diagnostic: "/clinics", blood_bank: "/blood-banks", pharmacy: "/pharmacies-ambulances",
-}
-
 export default async function AdminOverviewPage() {
   const { summary, recent, canReadAudit } = await getDashboard()
   const { counts } = summary
   const global = summary.scope === "GLOBAL"
   const moderation = global || summary.scope === "MODERATION"
   const kpis = [
-    { id: "doctors", label: "ডাক্তার", value: global ? counts.doctors : null, caption: global ? `${counts.publishedDoctors} প্রকাশিত` : "" },
-    { id: "clinics", label: "ক্লিনিক ও ডায়াগনস্টিক", value: global ? counts.publishedClinics : null, caption: "প্রকাশিত" },
-    { id: "blood-banks", label: "ব্লাড ব্যাংক", value: global ? counts.bloodBanks : null, caption: "ডিরেক্টরি রেকর্ড" },
-    { id: "community", label: moderation ? "মডারেশন কিউ" : "যাচাই কিউ", value: moderation ? counts.pendingContributions + counts.pendingReviews : summary.pendingVerification,
-      caption: moderation ? `${counts.pendingContributions} অবদান · ${counts.pendingReviews} রিভিউ` : "অপেক্ষমাণ" },
+    {
+      id: "doctors",
+      label: "ডাক্তার",
+      value: global ? counts.doctors : null,
+      caption: global ? `${counts.publishedDoctors} প্রকাশিত` : "",
+    },
+    {
+      id: "clinics",
+      label: "ক্লিনিক ও ডায়াগনস্টিক",
+      value: global ? counts.publishedClinics : null,
+      caption: "প্রকাশিত",
+    },
+    {
+      id: "blood-banks",
+      label: "ব্লাড ব্যাংক",
+      value: global ? counts.bloodBanks : null,
+      caption: "ডিরেক্টরি রেকর্ড",
+    },
+    {
+      id: "community",
+      label: moderation ? "মডারেশন কিউ" : "যাচাই কিউ",
+      value: moderation
+        ? counts.pendingContributions + counts.pendingReviews
+        : summary.pendingVerification,
+      caption: moderation
+        ? `${counts.pendingContributions} অবদান · ${counts.pendingReviews} রিভিউ`
+        : "অপেক্ষমাণ",
+    },
   ] as const
   return (
     <div className="space-y-6">
@@ -107,7 +118,11 @@ export default async function AdminOverviewPage() {
           return (
             <Link
               key={kpi.id}
-              href={kpi.id === "community" && !moderation ? "/verification" : meta.href}
+              href={
+                kpi.id === "community" && !moderation
+                  ? "/verification"
+                  : meta.href
+              }
               className="group flex flex-col justify-between gap-4 rounded-xl border border-border bg-card p-5 transition-all hover:border-action/50 hover:shadow-sm"
             >
               <div className="flex items-center justify-between gap-3">
@@ -138,7 +153,12 @@ export default async function AdminOverviewPage() {
         })}
       </section>
 
-      <OverviewAnalyticsCharts verified={global ? counts.verifiedFacilities : undefined} pending={global ? counts.unverifiedFacilities : summary.pendingVerification} />
+      <OverviewAnalyticsCharts
+        verified={global ? counts.verifiedFacilities : undefined}
+        pending={
+          global ? counts.unverifiedFacilities : summary.pendingVerification
+        }
+      />
 
       <div className="grid gap-6 lg:grid-cols-12">
         <section
@@ -158,7 +178,13 @@ export default async function AdminOverviewPage() {
           </div>
 
           <div className="divide-y divide-border border-t border-border">
-            {WORK_QUEUE_ITEMS.filter((item) => global || (moderation ? item.id !== "verification" : item.id === "verification")).map((item) => (
+            {WORK_QUEUE_ITEMS.filter(
+              (item) =>
+                global ||
+                (moderation
+                  ? item.id !== "verification"
+                  : item.id === "verification"),
+            ).map((item) => (
               <div
                 key={item.id}
                 className="flex items-center justify-between gap-4 py-3.5"
@@ -206,83 +232,33 @@ export default async function AdminOverviewPage() {
             </ul>
           </div>
 
-          {canReadAudit && <Button
-            variant="outline"
-            size="default"
-            className="w-fit text-primary"
-            render={<Link href="/audit-log" />}
-          >
-            অডিট লগ দেখুন
-          </Button>}
+          {canReadAudit && (
+            <Button
+              variant="outline"
+              size="default"
+              className="w-fit text-primary"
+              render={<Link href="/audit-log" />}
+            >
+              অডিট লগ দেখুন
+            </Button>
+          )}
         </aside>
       </div>
 
-      <section
-        aria-labelledby="recent-records-heading"
-        className="space-y-4 rounded-xl border border-border bg-card p-6"
-      >
-        <h2
-          id="recent-records-heading"
-          className="text-xl font-bold text-primary"
-        >
-          সাম্প্রতিক প্রতিষ্ঠানের রেকর্ড
-        </h2>
-
-        <div className="overflow-x-auto rounded-lg border border-border">
-          <Table>
-            <TableHeader className="bg-muted/70">
-              <TableRow>
-                <TableHead>প্রতিষ্ঠান</TableHead>
-                <TableHead>ধরন</TableHead>
-                <TableHead>উৎস</TableHead>
-                <TableHead>যাচাই অবস্থা</TableHead>
-                <TableHead className="text-right">খুলুন</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {recent.length === 0 && <TableRow><TableCell colSpan={5}>কোনো রেকর্ড পাওয়া যায়নি।</TableCell></TableRow>}
-              {recent.map((row) => (
-                <TableRow key={row.id}>
-                  <TableCell className="font-semibold text-primary">
-                    {row.name}
-                  </TableCell>
-                  <TableCell>{row.facilityType}</TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {row.dghsCode ?? row.licenseNo ?? "—"}
-                  </TableCell>
-                  <TableCell>
-                    <AdminStatusBadge
-                      {...statusBadge(row.verificationStatus)}
-                    />
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label={`${row.name} খুলুন`}
-                      render={<Link href={`${facilityPaths[row.facilityType]}/${row.id}`} />}
-                    >
-                      <ArrowUpRight className="size-4" aria-hidden="true" />
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-
-        <p className="text-sm text-muted-foreground">
-          মোট {recent.length}টি রেকর্ড দেখানো হচ্ছে
-        </p>
-      </section>
-      {summary.recentAuditEvents.length > 0 && <section className="space-y-3 rounded-xl border border-border bg-card p-6">
-        <h2 className="text-xl font-bold text-primary">সাম্প্রতিক কার্যক্রম</h2>
-        <ul className="divide-y divide-border">
-          {summary.recentAuditEvents.map((item) => <li key={item.id} className="py-2 text-sm">
-            {item.action} · {item.entityType} · {formatAdminDate(item.createdAt)}
-          </li>)}
-        </ul>
-      </section>}
+      <RecentFacilities records={recent} />
+      {summary.recentAuditEvents.length > 0 && (
+        <section className="space-y-3 rounded-xl border border-border bg-card p-6">
+          <h2 className="text-xl font-bold text-primary">সাম্প্রতিক কার্যক্রম</h2>
+          <ul className="divide-y divide-border">
+            {summary.recentAuditEvents.map((item) => (
+              <li key={item.id} className="py-2 text-sm">
+                {item.action} · {item.entityType} ·{" "}
+                {formatAdminDate(item.createdAt)}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   )
 }

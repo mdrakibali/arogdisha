@@ -1,9 +1,11 @@
-import type {
-  AdminDoctorInput,
-  AdminDoctorUpdate,
-  AdminSpecialtyInput,
+import {
+  type AdminDoctorCreateSchema,
+  type AdminDoctorUpdate,
+  type AdminSpecialtyInput,
 } from "@arogdisha/contracts"
 import { generateSlug } from "@arogdisha/utils"
+import type { z } from "zod"
+import { createAdminChamber } from "./admin-chambers.service"
 import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm"
 
 import type { Database } from "../../../db"
@@ -15,7 +17,10 @@ import {
 } from "../../../db/schema"
 import { ApiError } from "../../../utils/apiError"
 import { specialtyFields } from "./admin-catalog.service"
-import { assertDirectoryImage, assertSourceExists } from "./admin-directory-guards"
+import {
+  assertDirectoryImage,
+  assertSourceExists,
+} from "./admin-directory-guards"
 import { toAdminRecord } from "./admin-response"
 
 export async function assertActiveSpecialties(
@@ -35,7 +40,7 @@ export async function assertActiveSpecialties(
 export async function createAdminDoctor(
   db: Pick<Database, "transaction">,
   actorUserId: string,
-  input: AdminDoctorInput,
+  input: z.output<typeof AdminDoctorCreateSchema>,
 ) {
   return db.transaction(async (tx) => {
     await assertSourceExists(tx, input.sourceId)
@@ -75,6 +80,12 @@ export async function createAdminDoctor(
       entityId: created.id,
     })
 
+    for (const chamber of input.chambers ?? []) {
+      await createAdminChamber(tx, actorUserId, {
+        ...chamber,
+        doctorId: created.id,
+      })
+    }
     return toAdminRecord(created)
   })
 }
@@ -94,11 +105,15 @@ export async function updateAdminDoctor(
       .for("update")
     if (!existing) throw ApiError.notFound("ডাক্তারের তথ্য খুঁজে পাওয়া যায়নি।")
 
-    if (input.expectedVersion !== undefined && input.expectedVersion !== existing.version) {
+    if (
+      input.expectedVersion !== undefined &&
+      input.expectedVersion !== existing.version
+    ) {
       throw ApiError.conflict("ডাক্তারের রেকর্ডটি পরিবর্তিত হয়েছে।")
     }
     await assertSourceExists(tx, input.sourceId)
-    if (input.photoFileId !== existing.photoFileId) await assertDirectoryImage(tx, input.photoFileId, "DOCTOR_PHOTO")
+    if (input.photoFileId !== existing.photoFileId)
+      await assertDirectoryImage(tx, input.photoFileId, "DOCTOR_PHOTO")
     if (input.specialtyIds)
       await assertActiveSpecialties(tx, input.specialtyIds)
 

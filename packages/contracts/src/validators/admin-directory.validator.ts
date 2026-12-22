@@ -109,6 +109,13 @@ export const AdminChamberInputSchema = z
   })
   .strict()
 
+export const AdminDoctorCreateSchema = AdminDoctorInputSchema.extend({
+  chambers: z
+    .array(AdminChamberInputSchema.omit({ doctorId: true }))
+    .max(12)
+    .optional(),
+})
+
 export const AdminFacilityInputSchema = z
   .object({
     facilityType: AdminFacilityTypeSchema,

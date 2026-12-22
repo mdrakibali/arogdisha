@@ -17,7 +17,7 @@ import {
   AdminDashboardSummarySchema,
   type AdminReviewQueueQuerySchema,
   type AdminContributionQueueQuerySchema,
-  type AdminDoctorInput,
+  type AdminDoctorCreateSchema,
   type AdminDoctorUpdate,
   type AdminEmergencyContactInput,
   AdminArchivedResultSchema,
@@ -172,7 +172,7 @@ export function createAdminClient(config: ApiClientConfig) {
         { method: "DELETE" },
       ),
 
-    createDoctor: (body: AdminDoctorInput) =>
+    createDoctor: (body: z.input<typeof AdminDoctorCreateSchema>) =>
       request("/api/v1/admin/doctors", envelopeOf(AdminDoctorMutationSchema), {
         method: "POST",
         body,

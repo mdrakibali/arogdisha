@@ -43,6 +43,8 @@ export async function listAdminAuditEvents(
     or(
       ilike(auditEvents.action, pattern),
       ilike(auditEvents.entityType, pattern),
+      ilike(auditEvents.entityId, pattern),
+      ilike(sql`${users.role}::text`, pattern),
       ilike(users.name, pattern),
     )
   if (search) conditions.push(search)
@@ -60,6 +62,7 @@ export async function listAdminAuditEvents(
       id: auditEvents.id,
       actorUserId: auditEvents.actorUserId,
       actorName: users.name,
+      actorRole: users.role,
       action: auditEvents.action,
       entityType: auditEvents.entityType,
       entityId: auditEvents.entityId,
@@ -76,6 +79,7 @@ export async function listAdminAuditEvents(
     id: row.id,
     actorUserId: row.actorUserId ?? null,
     actorName: row.actorName ?? null,
+    actorRole: row.actorRole ?? null,
     action: row.action,
     entityType: row.entityType,
     entityId: row.entityId ?? null,

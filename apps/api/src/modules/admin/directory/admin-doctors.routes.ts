@@ -4,7 +4,7 @@ import {
   AdminSpecialtyItemSchema,
 } from "@arogdisha/contracts"
 import {
-  AdminDoctorInputSchema,
+  AdminDoctorCreateSchema,
   AdminDoctorListItemSchema,
   AdminDoctorListQuerySchema,
   AdminDoctorUpdateSchema,
@@ -66,7 +66,7 @@ const createDoctorRoute = createRoute({
   middleware: [requirePermission("doctor:manage")] as const,
   request: {
     body: {
-      content: { "application/json": { schema: AdminDoctorInputSchema } },
+      content: { "application/json": { schema: AdminDoctorCreateSchema } },
     },
   },
   responses: {
@@ -111,7 +111,10 @@ const archiveDoctorRoute = createRoute({
   middleware: [requirePermission("doctor:manage")] as const,
   request: {
     params: uuidParamSchema,
-    body: { required: false, content: { "application/json": { schema: AdminArchiveInputSchema } } },
+    body: {
+      required: false,
+      content: { "application/json": { schema: AdminArchiveInputSchema } },
+    },
   },
   responses: {
     200: createApiResponseSchema(
@@ -209,7 +212,12 @@ adminDoctorsRouter.openapi(
   archiveDoctorRoute,
   catchAsyncWithDb<typeof archiveDoctorRoute>(async (c) => {
     const { id } = c.req.valid("param")
-    const data = await archiveAdminDoctor(c.get("db")!, id, c.get("user")!.id, c.req.valid("json")?.reason)
+    const data = await archiveAdminDoctor(
+      c.get("db")!,
+      id,
+      c.get("user")!.id,
+      c.req.valid("json")?.reason,
+    )
     return sendResponse(c, {
       statusCode: 200,
       message: "ডাক্তার আর্কাইভ হয়েছে।",

@@ -12,6 +12,7 @@ export const AdminAuditEventItemSchema = z
     id: z.string().min(1),
     actorUserId: z.string().nullable(),
     actorName: z.string().nullable().optional(),
+    actorRole: z.enum(USER_ROLES).nullable().optional(),
     action: z.string().min(1),
     entityType: z.string().min(1),
     entityId: z.string().nullable(),
@@ -119,6 +120,8 @@ export const AdminVerificationQueueItemSchema =
     upazila: ThakurgaonUpazilaSlugSchema.nullable(),
     sourceId: z.uuid().nullable(),
     sourceName: z.string().nullable(),
+    contactPhone: z.string().nullable().optional(),
+    registryCode: z.string().nullable().optional(),
     lastVerifiedAt: z.iso.datetime().nullable(),
   }).strict()
 
