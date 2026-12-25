@@ -12,6 +12,7 @@ import {
   unavailable,
 } from "@/lib/public-display"
 import { buildGoogleMapsDirectionsUrl } from "@arogdisha/utils"
+import { CopyPhoneButton } from "@/components/shared/copy-phone-button"
 import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
 
 interface DoctorChambersSectionProps {
@@ -115,14 +116,20 @@ export function DoctorChambersSection({
                   <dd className="text-lg font-semibold text-primary">
                     {(() => {
                       const dial = phoneHref(chamber.serialPhone)
-                      return dial ? (
-                        <a
-                          href={dial}
-                          className="inline-flex min-h-9 items-center gap-1.5 text-action hover:underline"
-                        >
-                          <Phone className="size-4 shrink-0" aria-hidden="true" />
-                          <span>{chamber.serialPhone}</span>
-                        </a>
+                      return dial && chamber.serialPhone ? (
+                        <div className="flex flex-wrap items-center gap-2">
+                          <a
+                            href={dial}
+                            className="inline-flex min-h-9 items-center gap-1.5 text-action hover:underline"
+                          >
+                            <Phone
+                              className="size-4 shrink-0"
+                              aria-hidden="true"
+                            />
+                            <span>{chamber.serialPhone}</span>
+                          </a>
+                          <CopyPhoneButton phone={chamber.serialPhone} />
+                        </div>
                       ) : (
                         (chamber.serialPhone ?? unavailable)
                       )

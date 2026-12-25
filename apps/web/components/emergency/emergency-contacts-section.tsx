@@ -2,6 +2,7 @@ import Link from "next/link"
 import { Phone } from "lucide-react"
 import type { EmergencyContactItem } from "@arogdisha/contracts"
 
+import { CopyPhoneButton } from "@/components/shared/copy-phone-button"
 import { freshnessLabel, phoneHref } from "@/lib/public-display"
 import { LinkButton } from "@arogdisha/ui/components/ui/button"
 
@@ -54,7 +55,7 @@ export function EmergencyContactsSection({
                     .join(" · ")}
                 </p>
 
-                <div className="flex w-full items-center gap-2.5 pt-1 sm:w-auto">
+                <div className="flex w-full flex-wrap items-center gap-2.5 pt-1 sm:w-auto">
                   {dial ? (
                     <LinkButton
                       href={dial}
@@ -66,6 +67,10 @@ export function EmergencyContactsSection({
                       <span>কল করুন</span>
                     </LinkButton>
                   ) : null}
+                  <CopyPhoneButton
+                    phone={helpline.phone}
+                    className="min-h-11 rounded-lg px-3.5 text-sm"
+                  />
                   <Link
                     href={`/corrections?type=emergency_contact&item=${encodeURIComponent(helpline.id)}`}
                     className="inline-flex min-h-11 shrink-0 items-center rounded-lg px-3 text-sm font-medium text-action hover:bg-muted"
