@@ -8,9 +8,9 @@ export function PharmacyDetailIntro({ name }: PharmacyDetailIntroProps) {
   return (
     <section
       aria-labelledby="pharmacy-detail-heading"
-      className="bg-muted py-9"
+      className="bg-muted py-5 sm:py-9"
     >
-      <div className="container space-y-3">
+      <div className="container space-y-2.5 sm:space-y-3">
         <PageBreadcrumb
           items={[
             { label: "হোম", href: "/" },
@@ -23,11 +23,11 @@ export function PharmacyDetailIntro({ name }: PharmacyDetailIntroProps) {
 
         <h1
           id="pharmacy-detail-heading"
-          className="text-3xl font-bold leading-tight text-primary sm:text-4xl"
+          className="text-2xl font-bold leading-snug text-primary sm:text-4xl"
         >
           {name}
         </h1>
-        <p className="text-base text-muted-foreground sm:text-lg">
+        <p className="text-sm text-muted-foreground sm:text-lg">
           ঠিকানা, খোলার সময়, নিবন্ধন ও যোগাযোগ।
         </p>
       </div>

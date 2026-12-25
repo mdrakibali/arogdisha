@@ -38,7 +38,7 @@ export function AdminMobileBottomNav({
   return (
     <nav
       aria-label="অ্যাডমিন মোবাইল দ্রুত নেভিগেশন"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_-4px_rgb(23_43_35_/_0.08)] backdrop-blur-md md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:hidden"
     >
       <div className="mx-auto grid h-16 max-w-lg grid-cols-5 items-stretch px-1">
         {ADMIN_BOTTOM_TABS.map((item) => {
@@ -50,19 +50,30 @@ export function AdminMobileBottomNav({
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1.5 text-[11px] font-medium transition-colors active:scale-95",
+                "relative flex min-h-11 flex-col items-center justify-center gap-0.5 px-1 pt-2 pb-1.5 text-[11px] leading-none transition-colors",
                 active
                   ? "font-semibold text-primary"
-                  : "text-muted-foreground hover:text-primary",
+                  : "font-medium text-muted-foreground hover:text-primary",
               )}
             >
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "absolute top-0 h-[3px] w-8 rounded-b-full transition-opacity",
+                  active ? "bg-primary opacity-100" : "opacity-0",
+                )}
+              />
               <span
                 className={cn(
                   "flex h-7 w-11 items-center justify-center rounded-full transition-colors",
                   active ? "bg-accent text-primary" : "bg-transparent",
                 )}
               >
-                <Icon className="size-[18px]" aria-hidden="true" />
+                <Icon
+                  className="size-[19px]"
+                  strokeWidth={active ? 2.25 : 1.85}
+                  aria-hidden="true"
+                />
               </span>
               <span className="leading-tight">{item.label}</span>
             </Link>
@@ -75,19 +86,30 @@ export function AdminMobileBottomNav({
           aria-expanded={openMobile}
           aria-label="সকল অ্যাডমিন মেনু খুলুন"
           className={cn(
-            "flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1.5 text-[11px] font-medium transition-colors active:scale-95",
+            "relative flex min-h-11 flex-col items-center justify-center gap-0.5 px-1 pt-2 pb-1.5 text-[11px] leading-none transition-colors",
             openMobile
               ? "font-semibold text-primary"
-              : "text-muted-foreground hover:text-primary",
+              : "font-medium text-muted-foreground hover:text-primary",
           )}
         >
+          <span
+            aria-hidden="true"
+            className={cn(
+              "absolute top-0 h-[3px] w-8 rounded-b-full transition-opacity",
+              openMobile ? "bg-primary opacity-100" : "opacity-0",
+            )}
+          />
           <span
             className={cn(
               "flex h-7 w-11 items-center justify-center rounded-full transition-colors",
               openMobile ? "bg-accent text-primary" : "bg-transparent",
             )}
           >
-            <Menu className="size-[18px]" aria-hidden="true" />
+            <Menu
+              className="size-[19px]"
+              strokeWidth={openMobile ? 2.25 : 1.85}
+              aria-hidden="true"
+            />
           </span>
           <span className="leading-tight">মেনু</span>
         </button>
@@ -95,4 +117,3 @@ export function AdminMobileBottomNav({
     </nav>
   )
 }
-

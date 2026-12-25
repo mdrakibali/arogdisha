@@ -43,7 +43,7 @@ export function MobileBottomNav({
   return (
     <nav
       aria-label="মোবাইল দ্রুত নেভিগেশন"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_-4px_rgb(23_43_35_/_0.08)] backdrop-blur-md lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg lg:hidden"
     >
       <div className="mx-auto grid h-16 max-w-lg grid-cols-5 items-stretch px-1">
         {BOTTOM_NAV_ITEMS.map((item) => {
@@ -55,14 +55,21 @@ export function MobileBottomNav({
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1.5 text-[11px] font-medium transition-colors active:scale-95",
+                "relative flex min-h-11 flex-col items-center justify-center gap-0.5 px-1 pt-2 pb-1.5 text-[11px] leading-none transition-colors",
                 active
                   ? "font-semibold text-primary"
                   : item.emphasis
-                    ? "text-destructive"
-                    : "text-muted-foreground hover:text-primary",
+                    ? "font-medium text-destructive"
+                    : "font-medium text-muted-foreground hover:text-primary",
               )}
             >
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "absolute top-0 h-[3px] w-8 rounded-b-full transition-opacity",
+                  active ? "bg-primary opacity-100" : "opacity-0",
+                )}
+              />
               <span
                 className={cn(
                   "flex h-7 w-11 items-center justify-center rounded-full transition-colors",
@@ -73,7 +80,11 @@ export function MobileBottomNav({
                       : "bg-transparent",
                 )}
               >
-                <Icon className="size-[18px]" aria-hidden="true" />
+                <Icon
+                  className="size-[19px]"
+                  strokeWidth={active ? 2.25 : 1.85}
+                  aria-hidden="true"
+                />
               </span>
               <span className="leading-tight">{item.label}</span>
             </Link>
@@ -86,19 +97,30 @@ export function MobileBottomNav({
           aria-expanded={menuOpen}
           aria-label="আরও মেনু খুলুন"
           className={cn(
-            "flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1.5 text-[11px] font-medium transition-colors active:scale-95",
+            "relative flex min-h-11 flex-col items-center justify-center gap-0.5 px-1 pt-2 pb-1.5 text-[11px] leading-none transition-colors",
             menuOpen
               ? "font-semibold text-primary"
-              : "text-muted-foreground hover:text-primary",
+              : "font-medium text-muted-foreground hover:text-primary",
           )}
         >
+          <span
+            aria-hidden="true"
+            className={cn(
+              "absolute top-0 h-[3px] w-8 rounded-b-full transition-opacity",
+              menuOpen ? "bg-primary opacity-100" : "opacity-0",
+            )}
+          />
           <span
             className={cn(
               "flex h-7 w-11 items-center justify-center rounded-full transition-colors",
               menuOpen ? "bg-accent text-primary" : "bg-transparent",
             )}
           >
-            <Menu className="size-[18px]" aria-hidden="true" />
+            <Menu
+              className="size-[19px]"
+              strokeWidth={menuOpen ? 2.25 : 1.85}
+              aria-hidden="true"
+            />
           </span>
           <span className="leading-tight">মেনু</span>
         </button>
@@ -106,4 +128,3 @@ export function MobileBottomNav({
     </nav>
   )
 }
-

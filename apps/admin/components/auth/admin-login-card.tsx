@@ -62,12 +62,12 @@ export function AdminLoginCard({
   }
 
   return (
-    <div className="mx-auto max-w-md space-y-6 rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
-      <div className="space-y-2">
-        <h1 className="text-2xl font-bold text-primary">
+    <div className="mx-auto max-w-md space-y-5 rounded-xl border border-border bg-card p-5 sm:space-y-6 sm:p-8">
+      <div className="space-y-1.5">
+        <h1 className="text-xl font-bold text-primary sm:text-2xl">
           অ্যাডমিন পোর্টালে প্রবেশ
         </h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm leading-relaxed text-muted-foreground">
           শুধুমাত্র অনুমোদিত যাচাইকারী, মডারেটর ও অ্যাডমিন অ্যাকাউন্টের জন্য।
         </p>
       </div>

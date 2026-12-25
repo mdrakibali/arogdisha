@@ -4,7 +4,7 @@ import { useState } from "react"
 import { WEEKDAY_LABEL_BN, WeekdaySchema } from "@arogdisha/contracts"
 
 import { DirectoryFilterSelect } from "@/components/shared/directory-filter-form"
-import { FormInput } from "@arogdisha/ui/components/common/form-input"
+import { FormTimePicker } from "@arogdisha/ui/components/common/form-time-picker"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
 type Slot = { weekday: string; startTimeDhaka: string; endTimeDhaka: string }
@@ -14,9 +14,10 @@ export function ScheduleFields({ initial }: { initial: readonly Slot[] }) {
     initial.map((slot, key) => ({ key, slot })),
   )
   const [nextKey, setNextKey] = useState(initial.length)
+
   return (
     <fieldset className="space-y-3">
-      <legend className="font-semibold text-primary">
+      <legend className="text-base font-semibold text-primary">
         সম্পূর্ণ সাপ্তাহিক সময়সূচি
       </legend>
       <p className="text-sm text-muted-foreground">
@@ -25,7 +26,7 @@ export function ScheduleFields({ initial }: { initial: readonly Slot[] }) {
       {rows.map(({ key, slot }) => (
         <div
           key={key}
-          className="grid items-end gap-2 rounded-lg border border-border p-3 sm:grid-cols-4"
+          className="grid items-end gap-3 rounded-lg border border-border bg-background p-3 sm:grid-cols-4"
         >
           <DirectoryFilterSelect
             name="slot.day"
@@ -36,15 +37,15 @@ export function ScheduleFields({ initial }: { initial: readonly Slot[] }) {
               label: WEEKDAY_LABEL_BN[part],
             }))}
           />
-          <FormInput
-            type="time"
+          <FormTimePicker
+            id={`slot-start-${key}`}
             name="slot.start"
             label="শুরু"
             required
             defaultValue={slot?.startTimeDhaka}
           />
-          <FormInput
-            type="time"
+          <FormTimePicker
+            id={`slot-end-${key}`}
             name="slot.end"
             label="শেষ"
             required
@@ -53,6 +54,7 @@ export function ScheduleFields({ initial }: { initial: readonly Slot[] }) {
           <Button
             type="button"
             variant="outline"
+            className="min-h-11 rounded-lg text-destructive hover:text-destructive"
             onClick={() =>
               setRows((prior) => prior.filter((row) => row.key !== key))
             }
@@ -64,6 +66,7 @@ export function ScheduleFields({ initial }: { initial: readonly Slot[] }) {
       <Button
         type="button"
         variant="outline"
+        className="min-h-11 w-full rounded-lg sm:w-auto"
         disabled={rows.length >= 21}
         onClick={() => {
           setRows((prior) => [
@@ -76,7 +79,7 @@ export function ScheduleFields({ initial }: { initial: readonly Slot[] }) {
           setNextKey(nextKey + 1)
         }}
       >
-        সময় যোগ করুন
+        + সময় যোগ করুন
       </Button>
     </fieldset>
   )

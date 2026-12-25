@@ -81,8 +81,8 @@ export function ContributorsManagementClient({
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-4">
-        <div className="relative min-w-[220px] flex-1 sm:max-w-xs">
+      <div className="flex flex-col gap-2.5 rounded-lg border border-border bg-card p-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3 sm:rounded-xl sm:p-4">
+        <div className="relative w-full sm:min-w-[220px] sm:max-w-xs sm:flex-1">
           <Search
             className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
@@ -92,53 +92,55 @@ export function ContributorsManagementClient({
             onChange={(e) => filters.setSearch(e.target.value)}
             aria-label="ব্যবহারকারী খুঁজুন"
             placeholder="নাম, ইমেইল বা এলাকা খুঁজুন"
-            className="pl-9"
+            className="min-h-10 rounded-lg pl-9"
           />
         </div>
 
-        <Select
-          items={ACCOUNT_TYPE_OPTIONS}
-          value={filters.params.get("role") ?? "all"}
-          onValueChange={(val) => {
-            if (val) filters.update("role", val)
-          }}
-        >
-          <SelectTrigger
-            aria-label="অ্যাকাউন্টের ধরন ফিল্টার"
-            className="w-[160px] bg-background"
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-3">
+          <Select
+            items={ACCOUNT_TYPE_OPTIONS}
+            value={filters.params.get("role") ?? "all"}
+            onValueChange={(val) => {
+              if (val) filters.update("role", val)
+            }}
           >
-            <SelectValue placeholder="সব ধরন" />
-          </SelectTrigger>
-          <SelectContent>
-            {ACCOUNT_TYPE_OPTIONS.map((opt) => (
-              <SelectItem key={opt.value} value={opt.value}>
-                {opt.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+            <SelectTrigger
+              aria-label="অ্যাকাউন্টের ধরন ফিল্টার"
+              className="min-h-10 w-full rounded-lg bg-background sm:w-[160px]"
+            >
+              <SelectValue placeholder="সব ধরন" />
+            </SelectTrigger>
+            <SelectContent>
+              {ACCOUNT_TYPE_OPTIONS.map((opt) => (
+                <SelectItem key={opt.value} value={opt.value}>
+                  {opt.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
-        <Select
-          items={ACCOUNT_STATUS_OPTIONS}
-          value={filters.params.get("status") ?? "all"}
-          onValueChange={(val) => {
-            if (val) filters.update("status", val)
-          }}
-        >
-          <SelectTrigger
-            aria-label="অ্যাকাউন্টের অবস্থা ফিল্টার"
-            className="w-[180px] bg-background"
+          <Select
+            items={ACCOUNT_STATUS_OPTIONS}
+            value={filters.params.get("status") ?? "all"}
+            onValueChange={(val) => {
+              if (val) filters.update("status", val)
+            }}
           >
-            <SelectValue placeholder="সব অবস্থা" />
-          </SelectTrigger>
-          <SelectContent>
-            {ACCOUNT_STATUS_OPTIONS.map((opt) => (
-              <SelectItem key={opt.value} value={opt.value}>
-                {opt.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+            <SelectTrigger
+              aria-label="অ্যাকাউন্টের অবস্থা ফিল্টার"
+              className="min-h-10 w-full rounded-lg bg-background sm:w-[180px]"
+            >
+              <SelectValue placeholder="সব অবস্থা" />
+            </SelectTrigger>
+            <SelectContent>
+              {ACCOUNT_STATUS_OPTIONS.map((opt) => (
+                <SelectItem key={opt.value} value={opt.value}>
+                  {opt.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       {feedback && !pendingAction ? (

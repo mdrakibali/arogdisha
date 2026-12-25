@@ -208,9 +208,13 @@ export function FilterSidebar({
             <SheetContent
               side="bottom"
               showCloseButton={false}
-              className="max-h-[82vh] rounded-t-2xl p-0"
+              className="max-h-[84vh] rounded-t-3xl p-0"
             >
-              <SheetHeader className="flex-row items-center justify-between border-b border-border px-4 py-3">
+              <div
+                aria-hidden="true"
+                className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-border"
+              />
+              <SheetHeader className="flex-row items-center justify-between border-b border-border px-4 py-2.5">
                 <div className="flex items-center gap-2">
                   <SheetTitle className="text-base font-bold text-primary">
                     ফিল্টার

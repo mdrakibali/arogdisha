@@ -1,11 +1,11 @@
 import Image from "next/image"
-import Link from "next/link"
-import { MapPin } from "lucide-react"
+import { ExternalLink, MapPin, ShieldCheck } from "lucide-react"
 
 import type { ClinicDetailWithServices } from "@arogdisha/contracts"
+import { buildGoogleMapsDirectionsUrl } from "@arogdisha/utils"
 import { publicMediaUrl } from "@/lib/api-client"
 import { unavailable, verificationLabel } from "@/lib/public-display"
-import { buildGoogleMapsDirectionsUrl } from "@arogdisha/utils"
+import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { LinkButton } from "@arogdisha/ui/components/ui/button"
 
@@ -20,65 +20,68 @@ export function ClinicProfileHeader({ clinic }: ClinicProfileHeaderProps) {
   )
 
   return (
-    <section className="bg-muted py-8 md:py-10">
-      <div className="container flex flex-col gap-5">
-        <nav
-          aria-label="ব্রেডক্রাম্ব"
-          className="flex items-center gap-2 text-sm text-muted-foreground"
-        >
-          <Link
-            href="/"
-            className="inline-flex min-h-11 items-center rounded-sm hover:text-primary"
-          >
-            হোম
-          </Link>
-          <span aria-hidden="true">/</span>
-          <Link
-            href="/clinics"
-            className="inline-flex min-h-11 items-center rounded-sm hover:text-primary"
-          >
-            ক্লিনিক ও ডায়াগনস্টিক
-          </Link>
-        </nav>
-        <div className="flex flex-col gap-2">
-          <Badge variant="secondary" className="w-fit">
-            {verificationLabel(clinic.verificationStatus)}
-          </Badge>
-          <h1 className="text-3xl font-bold leading-tight text-primary sm:text-4xl">
-            {clinic.name}
-          </h1>
-          <p className="max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            প্রতিষ্ঠানের পরিচিতি, পরীক্ষার মূল্য ও যোগাযোগের তথ্য।
-          </p>
-        </div>
+    <section className="bg-muted py-5 sm:py-8 md:py-10">
+      <div className="container space-y-4 sm:space-y-5">
+        <PageBreadcrumb
+          items={[
+            { label: "হোম", href: "/" },
+            { label: "ক্লিনিক ও ডায়াগনস্টিক", href: "/clinics" },
+            { label: "প্রতিষ্ঠানের তথ্য" },
+          ]}
+          backHref="/clinics"
+          backLabel="সব ক্লিনিক"
+        />
 
-        <div className="grid items-center gap-5 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-          <div className="relative order-2 aspect-[4/3] overflow-hidden rounded-xl border border-border bg-background md:order-1">
-            {image ? (
+        <div
+          className={
+            image
+              ? "grid items-center gap-5 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]"
+              : "space-y-4"
+          }
+        >
+          {image ? (
+            <div className="relative aspect-[16/10] overflow-hidden rounded-xl border border-border bg-background md:aspect-[4/3]">
               <Image
                 src={image}
                 unoptimized
                 alt={clinic.name}
                 fill
-                sizes="(max-width: 768px) 100vw, 560px"
+                sizes="(max-width: 768px) 100vw, 500px"
                 className="object-cover"
                 priority
               />
-            ) : null}
-          </div>
+            </div>
+          ) : null}
 
-          <div className="order-1 flex flex-col items-start gap-4 md:order-2">
-            <p className="flex items-center gap-2 text-base text-muted-foreground">
+          <div className="flex flex-col items-start gap-2.5 sm:gap-3">
+            <Badge
+              variant="secondary"
+              className="inline-flex items-center gap-1 rounded-md px-2.5 py-0.5 text-xs font-medium"
+            >
+              <ShieldCheck
+                className="size-3.5 text-action"
+                aria-hidden="true"
+              />
+              {verificationLabel(clinic.verificationStatus)}
+            </Badge>
+
+            <h1 className="text-2xl font-bold leading-snug text-primary sm:text-4xl">
+              {clinic.name}
+            </h1>
+
+            <p className="flex items-center gap-1.5 text-sm text-muted-foreground sm:text-base">
               <MapPin
-                className="size-5 shrink-0 text-action"
+                className="size-4 shrink-0 text-action"
                 aria-hidden="true"
               />
               {clinic.upazilaName}
             </p>
-            <p className="text-base text-foreground">
+
+            <p className="text-sm text-foreground sm:text-base">
               DGHS নিবন্ধন কোড: {clinic.dghsCode ?? "প্রকাশিত হয়নি"}
             </p>
-            <div className="flex flex-wrap gap-3">
+
+            <div className="flex w-full flex-col gap-2.5 pt-1 sm:w-auto sm:flex-row sm:flex-wrap sm:gap-3">
               {directionsUrl ? (
                 <LinkButton
                   href={directionsUrl}
@@ -86,23 +89,26 @@ export function ClinicProfileHeader({ clinic }: ClinicProfileHeaderProps) {
                   size="lg"
                   target="_blank"
                   rel="noopener noreferrer"
+                  className="min-h-11 w-full gap-1.5 rounded-lg sm:w-auto"
                 >
-                  Google Maps-এ খুঁজুন
+                  <span>Google Maps-এ খুঁজুন</span>
+                  <ExternalLink className="size-4" aria-hidden="true" />
                 </LinkButton>
               ) : null}
               <LinkButton
                 href={`/corrections?type=clinic&slug=${encodeURIComponent(clinic.slug)}&name=${encodeURIComponent(clinic.name)}`}
                 variant="outline"
                 size="lg"
-                className="bg-background text-primary"
+                className="min-h-11 w-full rounded-lg bg-background text-primary sm:w-auto"
               >
-                তথ্য সম্পাদনা / হালনাগাদ প্রস্তাব করুন
+                তথ্য সংশোধন প্রস্তাব
               </LinkButton>
             </div>
           </div>
         </div>
-        <p className="rounded-lg border border-border bg-background px-4 py-3 text-sm text-muted-foreground sm:text-base">
-          {clinic.sourceName ?? unavailable}
+
+        <p className="rounded-lg border border-border bg-background px-3.5 py-2.5 text-xs text-muted-foreground sm:px-4 sm:py-3 sm:text-sm">
+          উৎস: {clinic.sourceName ?? unavailable}
         </p>
       </div>
     </section>
