@@ -12,6 +12,7 @@ export function Pagination({
   ariaLabel = "পৃষ্ঠা নেভিগেশন",
   showSinglePage = false,
   hrefForPage,
+  linkComponent: PageLink = "a",
   className,
 }: PaginationProps) {
   const computedTotalPages =
@@ -54,14 +55,14 @@ export function Pagination({
 
       <div className="flex items-center gap-1.5">
         {canGoPrev ? (
-          <a
+          <PageLink
             href={hrefForPage(page - 1)}
             aria-label="আগের পৃষ্ঠা"
             className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-border bg-background px-3 text-sm font-medium text-primary transition-colors hover:border-action/50 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             <ChevronLeft className="size-4" aria-hidden="true" />
             <span>আগে</span>
-          </a>
+          </PageLink>
         ) : (
           <span
             aria-disabled="true"
@@ -88,7 +89,7 @@ export function Pagination({
 
             const active = item === page
             return (
-              <a
+              <PageLink
                 key={item}
                 href={hrefForPage(item)}
                 aria-current={active ? "page" : undefined}
@@ -100,7 +101,7 @@ export function Pagination({
                 )}
               >
                 {formatBnNumber(item)}
-              </a>
+              </PageLink>
             )
           })}
         </div>
@@ -113,14 +114,14 @@ export function Pagination({
         </span>
 
         {canGoNext ? (
-          <a
+          <PageLink
             href={hrefForPage(page + 1)}
             aria-label="পরের পৃষ্ঠা"
             className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-border bg-background px-3 text-sm font-medium text-primary transition-colors hover:border-action/50 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             <span>পরে</span>
             <ChevronRight className="size-4" aria-hidden="true" />
-          </a>
+          </PageLink>
         ) : (
           <span
             aria-disabled="true"

@@ -1,4 +1,6 @@
-import { LinkButton } from "@arogdisha/ui/components/ui/button"
+import Link from "next/link"
+
+import { Button } from "@arogdisha/ui/components/ui/button"
 
 const number = new Intl.NumberFormat("bn-BD")
 
@@ -45,9 +47,9 @@ export function VerificationProgress({
           ? "ফোন করে ঠিকানা, নম্বর ও সময় মিলিয়ে নিন, তারপর যাচাই চিহ্ন দিন।"
           : "সব প্রতিষ্ঠান যাচাই করা আছে।"}
       </p>
-      <LinkButton href="/verification" variant="outline">
+      <Button variant="outline" render={<Link href="/verification" />}>
         যাচাই শুরু করুন
-      </LinkButton>
+      </Button>
     </section>
   )
 }

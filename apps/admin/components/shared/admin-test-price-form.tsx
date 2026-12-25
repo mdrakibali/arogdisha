@@ -1,6 +1,7 @@
 "use client"
 
 import { useActionState, useState } from "react"
+import Form from "next/form"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 
@@ -73,7 +74,10 @@ export function AdminTestPriceForm({
       </div>
 
       {!price && (
-        <form method="get" className="flex flex-wrap items-end gap-2">
+        <Form
+          action="/test-prices/new"
+          className="flex flex-wrap items-end gap-2"
+        >
           <FormInput
             id="price-facility-search"
             name="facility"
@@ -82,7 +86,7 @@ export function AdminTestPriceForm({
           <Button type="submit" variant="outline">
             খুঁজুন
           </Button>
-        </form>
+        </Form>
       )}
       <form
         action={formAction}

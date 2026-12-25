@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { usePathname, useSearchParams } from "next/navigation"
 import type { PaginationMeta } from "@arogdisha/contracts"
 import { Pagination } from "@arogdisha/ui/components/common/pagination"
@@ -68,6 +69,7 @@ export function AdminPagination({
         ariaLabel="পৃষ্ঠা পরিবর্তন"
         showSinglePage
         hrefForPage={href}
+        linkComponent={Link}
         className="flex-1 pt-0 lg:justify-end"
       />
     </div>

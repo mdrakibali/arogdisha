@@ -6,7 +6,7 @@ import { FormInput } from "../src/components/common/form-input"
 import { FormSelect } from "../src/components/common/form-select"
 import { FormTextarea } from "../src/components/common/form-textarea"
 import { SubmitButton } from "../src/components/common/submit-button"
-import { Button, LinkButton, buttonVariants } from "../src/components/ui/button"
+import { Button, buttonVariants } from "../src/components/ui/button"
 import { useActionForm } from "../src/hooks/use-action-form"
 import {
   buildFieldDescribedBy,
@@ -66,7 +66,6 @@ describe("@arogdisha/ui foundation", () => {
       "border-border",
     )
     expect(typeof Button).toBe("function")
-    expect(typeof LinkButton).toBe("function")
     expect(typeof FormInput).toBe("function")
     expect(typeof FormTextarea).toBe("function")
     expect(typeof FormSelect).toBe("function")
