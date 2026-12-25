@@ -1,3 +1,5 @@
+import type { ReactNode } from "react"
+
 export interface FilterOption {
   readonly id: string
   readonly label: string
@@ -9,6 +11,25 @@ export interface FilterGroupConfig {
   readonly options: readonly FilterOption[]
   readonly selectedIds: readonly string[]
   readonly onToggle: (id: string) => void
+}
+
+export type FilterSidebarProps = {
+  readonly ariaLabel: string
+  readonly groups: readonly FilterGroupConfig[]
+  readonly onApply: () => void
+  readonly extraFields?: ReactNode
+  readonly onReset?: () => void
+}
+
+export type ActiveFilterChipsProps = {
+  readonly groups: readonly FilterGroupConfig[]
+  readonly onReset?: () => void
+}
+
+export type FilterGroupListProps = {
+  readonly groups: readonly FilterGroupConfig[]
+  readonly extraFields?: ReactNode
+  readonly idPrefix: string
 }
 
 export type DirectorySearchProps = {

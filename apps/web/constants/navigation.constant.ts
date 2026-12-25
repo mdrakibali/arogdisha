@@ -1,4 +1,5 @@
 import type {
+  BottomNavItem,
   FooterColumn,
   MobileDrawerCategory,
   NavDropdownGroup,
@@ -51,6 +52,13 @@ export const MOBILE_DRAWER_CATEGORIES: readonly MobileDrawerCategory[] = [
   { label: "ব্লাড ব্যাংক", href: "/blood-banks" },
   { label: "অ্যাম্বুলেন্স", href: "/ambulances" },
   { label: "জরুরি ও নাগরিক সহায়তা", href: "/emergency" },
+] as const
+
+export const MOBILE_BOTTOM_NAV_ITEMS: readonly BottomNavItem[] = [
+  { id: "home", label: "হোম", href: "/" },
+  { id: "search", label: "খুঁজুন", href: "/search" },
+  { id: "doctors", label: "ডাক্তার", href: "/doctors" },
+  { id: "emergency", label: "জরুরি", href: "/emergency", emphasis: true },
 ] as const
 
 export const FOOTER_COLUMNS: readonly FooterColumn[] = [

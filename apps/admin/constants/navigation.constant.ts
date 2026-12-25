@@ -1,4 +1,11 @@
-import type { AdminNavGroup } from "@/types/admin.type"
+import type { AdminBottomTab, AdminNavGroup } from "@/types/admin.type"
+
+export const ADMIN_BOTTOM_TABS: readonly AdminBottomTab[] = [
+  { id: "overview", label: "ওভারভিউ", href: "/" },
+  { id: "submissions", label: "জমা", href: "/submissions" },
+  { id: "verification", label: "যাচাই", href: "/verification" },
+  { id: "reviews", label: "রিভিউ", href: "/reviews" },
+] as const
 
 export const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = [
   {

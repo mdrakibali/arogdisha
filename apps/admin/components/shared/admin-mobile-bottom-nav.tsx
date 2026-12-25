@@ -9,24 +9,19 @@ import {
   ShieldCheck,
   Star,
 } from "lucide-react"
-
 import { cn } from "cn"
 
+import { ADMIN_BOTTOM_TABS } from "@/constants/navigation.constant"
 import { isAdminRouteActive } from "@/lib/navigation"
+import type { AdminBottomTabIconId } from "@/types/admin.type"
 import { useSidebar } from "@arogdisha/ui/components/ui/sidebar"
 
-type AdminBottomTab = {
-  readonly label: string
-  readonly href: string
-  readonly icon: LucideIcon
+const ADMIN_BOTTOM_TAB_ICONS: Record<AdminBottomTabIconId, LucideIcon> = {
+  overview: LayoutGrid,
+  submissions: FilePlus2,
+  verification: ShieldCheck,
+  reviews: Star,
 }
-
-const ADMIN_BOTTOM_TABS: readonly AdminBottomTab[] = [
-  { label: "ওভারভিউ", href: "/", icon: LayoutGrid },
-  { label: "জমা", href: "/submissions", icon: FilePlus2 },
-  { label: "যাচাই", href: "/verification", icon: ShieldCheck },
-  { label: "রিভিউ", href: "/reviews", icon: Star },
-] as const
 
 export function AdminMobileBottomNav({
   pathname,
@@ -42,7 +37,7 @@ export function AdminMobileBottomNav({
     >
       <div className="mx-auto grid h-16 max-w-lg grid-cols-5 items-stretch px-1">
         {ADMIN_BOTTOM_TABS.map((item) => {
-          const Icon = item.icon
+          const Icon = ADMIN_BOTTOM_TAB_ICONS[item.id]
           const active = isAdminRouteActive(pathname, item.href)
           return (
             <Link

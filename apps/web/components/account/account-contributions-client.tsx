@@ -1,40 +1,20 @@
 import Link from "next/link"
-import {
-  ChevronRight,
-  Clock,
-  FileCheck2,
-  FilePlus2,
-  FileX2,
-} from "lucide-react"
+import { ChevronRight, Clock, FileCheck2, FilePlus2, FileX2 } from "lucide-react"
 import type { ContributionSummary } from "@arogdisha/contracts"
-
 import { cn } from "cn"
+
 import {
   CONTRIBUTION_CATEGORY_LABELS,
   CONTRIBUTION_STATUS_LABELS,
 } from "@/constants/account.constant"
+import { getContributionStatusMeta } from "@/lib/account-status"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
-function statusMeta(status: ContributionSummary["status"]) {
-  switch (status) {
-    case "APPROVED":
-      return {
-        className: "bg-status-verified-bg text-status-verified",
-        icon: FileCheck2,
-      }
-    case "REJECTED":
-    case "WITHDRAWN":
-      return {
-        className: "bg-status-rejected-bg text-status-rejected",
-        icon: FileX2,
-      }
-    default:
-      return {
-        className: "bg-status-pending-bg text-status-pending",
-        icon: Clock,
-      }
-  }
-}
+const STATUS_ICONS = {
+  approved: FileCheck2,
+  rejected: FileX2,
+  pending: Clock,
+} as const
 
 export function AccountContributionsList({
   items,
@@ -76,8 +56,8 @@ export function AccountContributionsList({
   return (
     <ul className="space-y-2.5 sm:space-y-3">
       {items.map((item) => {
-        const meta = statusMeta(item.status)
-        const StatusIcon = meta.icon
+        const meta = getContributionStatusMeta(item.status)
+        const StatusIcon = STATUS_ICONS[meta.tone]
         return (
           <li key={item.id}>
             <Link

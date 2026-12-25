@@ -1,14 +1,13 @@
 "use client"
 
-import { type ReactNode, useState } from "react"
-import { ChevronDown, SlidersHorizontal, X } from "lucide-react"
+import { useState } from "react"
+import { SlidersHorizontal, X } from "lucide-react"
 
-import { cn } from "cn"
-
-import type { FilterGroupConfig } from "@/types/filter.type"
+import { ActiveFilterChips } from "@/components/shared/active-filter-chips"
+import { FilterGroupList } from "@/components/shared/filter-group-list"
+import type { FilterSidebarProps } from "@/types/filter.type"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { Button } from "@arogdisha/ui/components/ui/button"
-import { Checkbox } from "@arogdisha/ui/components/ui/checkbox"
 import {
   Sheet,
   SheetClose,
@@ -17,177 +16,6 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@arogdisha/ui/components/ui/sheet"
-
-interface FilterSidebarProps {
-  readonly ariaLabel: string
-  readonly groups: readonly FilterGroupConfig[]
-  readonly onApply: () => void
-  readonly extraFields?: ReactNode
-  readonly onReset?: () => void
-}
-
-function ActiveFilterChips({
-  groups,
-  onReset,
-}: {
-  readonly groups: readonly FilterGroupConfig[]
-  readonly onReset?: () => void
-}) {
-  const chips = groups.flatMap((group) =>
-    group.selectedIds.map((id) => {
-      const option = group.options.find((item) => item.id === id)
-      return {
-        key: `${group.id}:${id}`,
-        label: option?.label ?? id,
-        onRemove: () => group.onToggle(id),
-      }
-    }),
-  )
-
-  if (chips.length === 0) return null
-
-  return (
-    <div
-      aria-label="নির্বাচিত ফিল্টারসমূহ"
-      className="flex flex-wrap items-center gap-1.5"
-    >
-      {chips.map((chip) => (
-        <button
-          key={chip.key}
-          type="button"
-          onClick={chip.onRemove}
-          className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-action/30 bg-accent px-2.5 py-1 text-xs font-medium text-primary transition-colors hover:border-action hover:bg-accent/80"
-          aria-label={`${chip.label} ফিল্টার সরান`}
-        >
-          <span className="max-w-[160px] truncate">{chip.label}</span>
-          <X className="size-3.5 shrink-0 text-action" aria-hidden="true" />
-        </button>
-      ))}
-      {onReset && chips.length > 1 ? (
-        <button
-          type="button"
-          onClick={onReset}
-          className="inline-flex min-h-8 items-center px-2 text-xs font-medium text-destructive hover:underline"
-        >
-          সব মুছুন
-        </button>
-      ) : null}
-    </div>
-  )
-}
-
-const INITIAL_VISIBLE_OPTIONS = 6
-
-function FilterGroupList({
-  groups,
-  extraFields,
-  idPrefix,
-}: {
-  readonly groups: readonly FilterGroupConfig[]
-  readonly extraFields?: ReactNode
-  readonly idPrefix: string
-}) {
-  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(groups.map((group, index) => [group.id, index < 2])),
-  )
-  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>(
-    {},
-  )
-
-  function toggleGroup(id: string) {
-    setOpenGroups((prev) => ({ ...prev, [id]: !prev[id] }))
-  }
-
-  function toggleExpanded(id: string) {
-    setExpandedGroups((prev) => ({ ...prev, [id]: !prev[id] }))
-  }
-
-  return (
-    <div className="divide-y divide-border">
-      {groups.map((group) => {
-        const isOpen = openGroups[group.id] ?? true
-        const isExpanded = expandedGroups[group.id] ?? false
-        const count = group.selectedIds.length
-        const hasMoreOptions = group.options.length > INITIAL_VISIBLE_OPTIONS
-        const visibleOptions =
-          isExpanded || !hasMoreOptions
-            ? group.options
-            : group.options.slice(0, INITIAL_VISIBLE_OPTIONS)
-        const hiddenCount = group.options.length - INITIAL_VISIBLE_OPTIONS
-
-        return (
-          <fieldset key={group.id} className="py-3 first:pt-1">
-            <legend className="sr-only">{group.title}</legend>
-            <button
-              type="button"
-              onClick={() => toggleGroup(group.id)}
-              aria-expanded={isOpen}
-              className="flex min-h-9 w-full items-center justify-between gap-2 text-left text-sm font-semibold text-primary transition-colors hover:text-action"
-            >
-              <span className="flex items-center gap-2">
-                <span>{group.title}</span>
-                {count > 0 ? (
-                  <span className="inline-flex size-5 items-center justify-center rounded-full bg-accent text-[11px] font-bold text-primary">
-                    {count}
-                  </span>
-                ) : null}
-              </span>
-              <ChevronDown
-                className={cn(
-                  "size-4 shrink-0 text-muted-foreground transition-transform duration-150",
-                  isOpen ? "rotate-180" : "rotate-0",
-                )}
-                aria-hidden="true"
-              />
-            </button>
-
-            {isOpen ? (
-              <div className="mt-1.5 flex flex-col gap-0.5">
-                {visibleOptions.map((option) => {
-                  const inputId = `${idPrefix}-${group.id}-${option.id}`
-                  const checked = group.selectedIds.includes(option.id)
-
-                  return (
-                    <label
-                      key={option.id}
-                      htmlFor={inputId}
-                      className={cn(
-                        "flex min-h-9 cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1 text-sm transition-colors",
-                        checked
-                          ? "bg-accent/70 font-medium text-primary"
-                          : "text-foreground hover:bg-muted",
-                      )}
-                    >
-                      <Checkbox
-                        id={inputId}
-                        checked={checked}
-                        onCheckedChange={() => group.onToggle(option.id)}
-                      />
-                      <span className="leading-snug">{option.label}</span>
-                    </label>
-                  )
-                })}
-
-                {hasMoreOptions ? (
-                  <button
-                    type="button"
-                    onClick={() => toggleExpanded(group.id)}
-                    className="mt-1 inline-flex min-h-8 w-fit items-center rounded-md px-2 text-xs font-semibold text-action transition-colors hover:bg-accent/60 hover:text-primary"
-                  >
-                    {isExpanded
-                      ? "কম দেখুন"
-                      : `আরও দেখুন (+${new Intl.NumberFormat("bn-BD").format(hiddenCount)})`}
-                  </button>
-                ) : null}
-              </div>
-            ) : null}
-          </fieldset>
-        )
-      })}
-      {extraFields ? <div className="pt-3">{extraFields}</div> : null}
-    </div>
-  )
-}
 
 export function FilterSidebar({
   ariaLabel,

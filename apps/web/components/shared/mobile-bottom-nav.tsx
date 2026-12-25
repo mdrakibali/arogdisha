@@ -10,28 +10,20 @@ import {
   Search,
   Stethoscope,
 } from "lucide-react"
-
 import { cn } from "cn"
 
+import { MOBILE_BOTTOM_NAV_ITEMS } from "@/constants/navigation.constant"
 import { isRouteActive } from "@/lib/navigation"
+import type {
+  BottomNavIconId,
+  MobileBottomNavProps,
+} from "@/types/navigation.type"
 
-type BottomNavItem = {
-  readonly label: string
-  readonly href: string
-  readonly icon: LucideIcon
-  readonly emphasis?: boolean
-}
-
-const BOTTOM_NAV_ITEMS: readonly BottomNavItem[] = [
-  { label: "হোম", href: "/", icon: Home },
-  { label: "খুঁজুন", href: "/search", icon: Search },
-  { label: "ডাক্তার", href: "/doctors", icon: Stethoscope },
-  { label: "জরুরি", href: "/emergency", icon: PhoneCall, emphasis: true },
-] as const
-
-type MobileBottomNavProps = {
-  readonly menuOpen: boolean
-  readonly onOpenMenu: () => void
+const BOTTOM_NAV_ICONS: Record<BottomNavIconId, LucideIcon> = {
+  home: Home,
+  search: Search,
+  doctors: Stethoscope,
+  emergency: PhoneCall,
 }
 
 export function MobileBottomNav({
@@ -46,8 +38,8 @@ export function MobileBottomNav({
       className="fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg lg:hidden"
     >
       <div className="mx-auto grid h-16 max-w-lg grid-cols-5 items-stretch px-1">
-        {BOTTOM_NAV_ITEMS.map((item) => {
-          const Icon = item.icon
+        {MOBILE_BOTTOM_NAV_ITEMS.map((item) => {
+          const Icon = BOTTOM_NAV_ICONS[item.id]
           const active = isRouteActive(pathname, item.href)
           return (
             <Link

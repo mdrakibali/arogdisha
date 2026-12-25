@@ -5,6 +5,7 @@ import Link from "next/link"
 import {
   ChevronRight,
   FilePlus2,
+  type LucideIcon,
   MessageSquareText,
   Pencil,
   PlusCircle,
@@ -14,6 +15,7 @@ import {
 import type { MeUserDto } from "@arogdisha/contracts"
 
 import { updateProfileAction } from "@/actions/account.action"
+import { ACCOUNT_QUICK_LINKS } from "@/constants/account.constant"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
 import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
@@ -22,33 +24,15 @@ import { Avatar, AvatarFallback } from "@arogdisha/ui/components/ui/avatar"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
-const QUICK_LINKS = [
-  {
-    href: "/contribute",
-    title: "তথ্য যোগ করুন",
-    subtitle: "নতুন ডাক্তার বা প্রতিষ্ঠান",
-    icon: PlusCircle,
-    highlight: true,
-  },
-  {
-    href: "/account/contributions",
-    title: "আমার অবদান",
-    subtitle: "জমা দেওয়া তথ্যের অবস্থা",
-    icon: FilePlus2,
-  },
-  {
-    href: "/account/reviews",
-    title: "আমার রিভিউ",
-    subtitle: "প্রকাশিত ও পর্যালোচনাধীন",
-    icon: MessageSquareText,
-  },
-  {
-    href: "/account/settings",
-    title: "সেটিংস ও সেশন",
-    subtitle: "নিরাপত্তা ও গোপনীয়তা",
-    icon: Settings,
-  },
-] as const
+const QUICK_LINK_ICONS: Record<
+  (typeof ACCOUNT_QUICK_LINKS)[number]["id"],
+  LucideIcon
+> = {
+  contribute: PlusCircle,
+  contributions: FilePlus2,
+  reviews: MessageSquareText,
+  settings: Settings,
+}
 
 export function AccountProfileClient({
   profile,
@@ -179,15 +163,14 @@ export function AccountProfileClient({
         </h3>
 
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3">
-          {QUICK_LINKS.map((item) => {
-            const Icon = item.icon
-            const isHighlight = "highlight" in item && item.highlight
+          {ACCOUNT_QUICK_LINKS.map((item) => {
+            const Icon = QUICK_LINK_ICONS[item.id]
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 className={
-                  isHighlight
+                  item.highlight
                     ? "group flex items-center justify-between gap-3 rounded-xl border border-action/30 bg-accent/60 p-4 transition-colors hover:border-action hover:bg-accent"
                     : "group flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-action/40 hover:bg-muted/40"
                 }
@@ -195,7 +178,7 @@ export function AccountProfileClient({
                 <div className="flex min-w-0 items-center gap-3">
                   <span
                     className={
-                      isHighlight
+                      item.highlight
                         ? "flex size-10 shrink-0 items-center justify-center rounded-lg bg-action text-action-foreground"
                         : "flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-action"
                     }

@@ -97,3 +97,15 @@ export type HospitalVisitorStepDraft = {
   title: string
   description: string
 }
+
+export type AdminBottomTabIconId =
+  | "overview"
+  | "submissions"
+  | "verification"
+  | "reviews"
+
+export type AdminBottomTab = Readonly<{
+  id: AdminBottomTabIconId
+  label: string
+  href: string
+}>

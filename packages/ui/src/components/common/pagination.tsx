@@ -1,35 +1,8 @@
 import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react"
 import { cn } from "cn"
 
-export type PaginationProps = {
-  readonly page: number
-  readonly totalPages?: number
-  readonly hasMore: boolean
-  readonly totalItems?: number
-  readonly ariaLabel?: string
-  readonly showSinglePage?: boolean
-  readonly hrefForPage: (page: number) => string
-  readonly className?: string
-}
-
-const BN_NUMBER = new Intl.NumberFormat("bn-BD")
-
-function buildPageRange(current: number, total: number): (number | "ellipsis")[] {
-  if (total <= 7) {
-    return Array.from({ length: total }, (_, index) => index + 1)
-  }
-
-  const pages: (number | "ellipsis")[] = [1]
-  const start = Math.max(2, current - 1)
-  const end = Math.min(total - 1, current + 1)
-
-  if (start > 2) pages.push("ellipsis")
-  for (let p = start; p <= end; p++) pages.push(p)
-  if (end < total - 1) pages.push("ellipsis")
-  pages.push(total)
-
-  return pages
-}
+import { buildPageRange, formatBnNumber } from "../../lib/pagination"
+import type { PaginationProps } from "../../types/pagination.type"
 
 export function Pagination({
   page,
@@ -60,19 +33,17 @@ export function Pagination({
       )}
     >
       <p className="text-xs text-muted-foreground sm:text-sm">
-        পৃষ্ঠা <span className="font-semibold text-foreground">{BN_NUMBER.format(page)}</span>
-        {computedTotalPages > 1 ? (
-          <>
-            {" "}
-            / {BN_NUMBER.format(computedTotalPages)}
-          </>
-        ) : null}
+        পৃষ্ঠা{" "}
+        <span className="font-semibold text-foreground">
+          {formatBnNumber(page)}
+        </span>
+        {computedTotalPages > 1 ? ` / ${formatBnNumber(computedTotalPages)}` : null}
         {typeof totalItems === "number" ? (
           <>
             {" "}
             · মোট{" "}
             <span className="font-semibold text-foreground">
-              {BN_NUMBER.format(totalItems)}
+              {formatBnNumber(totalItems)}
             </span>
             টি ফলাফল
           </>
@@ -126,7 +97,7 @@ export function Pagination({
                     : "border-border bg-background text-foreground hover:border-action/50 hover:bg-muted hover:text-primary",
                 )}
               >
-                {BN_NUMBER.format(item)}
+                {formatBnNumber(item)}
               </a>
             )
           })}
@@ -136,7 +107,7 @@ export function Pagination({
           aria-current="page"
           className="inline-flex min-h-10 min-w-12 items-center justify-center rounded-lg border border-action bg-accent px-3 text-sm font-semibold text-primary sm:hidden"
         >
-          {BN_NUMBER.format(page)}
+          {formatBnNumber(page)}
         </span>
 
         {canGoNext ? (
@@ -161,4 +132,3 @@ export function Pagination({
     </nav>
   )
 }
-

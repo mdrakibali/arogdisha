@@ -18,3 +18,17 @@ export type MobileDrawerCategory = Readonly<{
   label: string
   href: string
 }>
+
+export type BottomNavIconId = "home" | "search" | "doctors" | "emergency"
+
+export type BottomNavItem = Readonly<{
+  id: BottomNavIconId
+  label: string
+  href: string
+  emphasis?: boolean
+}>
+
+export type MobileBottomNavProps = Readonly<{
+  menuOpen: boolean
+  onOpenMenu: () => void
+}>
