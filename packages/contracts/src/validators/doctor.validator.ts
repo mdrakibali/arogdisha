@@ -26,6 +26,8 @@ export const DoctorChamberFacilityRefSchema = z
     slug: z.string().min(1),
     name: z.string().min(1),
     facilityType: FacilityTypeSchema,
+    latitude: z.string().nullable().optional(),
+    longitude: z.string().nullable().optional(),
   })
   .strict()
 

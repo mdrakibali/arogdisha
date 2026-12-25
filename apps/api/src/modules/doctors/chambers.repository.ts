@@ -60,6 +60,12 @@ export async function findActiveChambersByDoctorId(
       upazilaSlug: upazilas.slug,
       address: locations.address,
       googleMapsUrl: locations.googleMapsUrl,
+      latitude: sql<
+        string | null
+      >`case when ${doctorChambers.locationId} is null or ${doctorChambers.locationId} = ${healthcareFacilities.locationId} then ${locations.latitude} end`,
+      longitude: sql<
+        string | null
+      >`case when ${doctorChambers.locationId} is null or ${doctorChambers.locationId} = ${healthcareFacilities.locationId} then ${locations.longitude} end`,
       sourceName: informationSources.name,
     })
     .from(doctorChambers)

@@ -1,10 +1,13 @@
 import {
+  ChamberProposalSchema,
   ContributionDetailSchema,
   type ContributionStatus,
   type ContributeCategory,
   type ContributionSubmission,
   ContributionSummarySchema,
   type ContributionUpdate,
+  type ProposalVoteInput,
+  ProposalVoteResultSchema,
   MyReviewItemSchema,
   PaginationMetaSchema,
   PublishedReviewItemSchema,
@@ -133,6 +136,19 @@ export function createCommunityClient(config: ApiClientConfig) {
       request(
         activityPath("/api/v1/me/contributions", params),
         paginatedEnvelopeOf(ContributionSummarySchema),
+      ),
+
+    getChamberProposals: (doctorId: string) =>
+      request(
+        `/api/v1/contributions/open?doctorId=${encodeURIComponent(doctorId)}`,
+        envelopeOf(z.array(ChamberProposalSchema)),
+      ),
+
+    voteOnProposal: (id: string, body: ProposalVoteInput) =>
+      request(
+        `/api/v1/contributions/${encodeURIComponent(id)}/votes`,
+        envelopeOf(ProposalVoteResultSchema),
+        { method: "POST", body },
       ),
 
     getMyContributionById: (id: string) =>

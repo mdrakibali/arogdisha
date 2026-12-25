@@ -58,6 +58,8 @@ export async function listDoctorChambers(db: Database, doctorId: string) {
         ? {
             id: ch.facilityId,
             slug: ch.facilitySlug,
+            latitude: ch.latitude,
+            longitude: ch.longitude,
             name: ch.facilityName,
             facilityType: ch.facilityType,
           }

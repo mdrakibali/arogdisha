@@ -92,6 +92,13 @@
       "when": 1798196217643,
       "tag": "0012_government_test_rates",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798198865956,
+      "tag": "0013_contribution_votes",
+      "breakpoints": true
     }
   ]
 }

@@ -5,7 +5,7 @@ import type { z } from "zod"
 import type { Database } from "../../../db"
 
 export async function getContributionCurrentValues(
-  db: Database,
+  db: Pick<Database, "execute">,
   kind: z.output<typeof ContributionTargetEntityTypeSchema>,
   id: string,
   version: number,

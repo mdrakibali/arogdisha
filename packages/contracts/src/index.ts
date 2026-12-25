@@ -116,6 +116,10 @@ export {
 export {
   ContributionStatusSchema,
   ContributionSummarySchema,
+  ChamberProposalQuerySchema,
+  ChamberProposalSchema,
+  ProposalVoteInputSchema,
+  ProposalVoteResultSchema,
 } from "./validators/contribution.validator"
 export { TestPriceComparisonRowSchema } from "./validators/diagnostic.validator"
 export {
@@ -193,7 +197,9 @@ export type {
 } from "./types/common.type"
 export type {
   ContributionStatus,
+  ChamberProposal,
   ContributionSummary,
+  ProposalVoteInput,
 } from "./types/contribution.type"
 export type { TestPriceComparisonRow } from "./types/diagnostic.type"
 export type {

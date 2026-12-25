@@ -27,7 +27,8 @@ async function readGeneration(cache: KVNamespace, group: string) {
 export function invalidationGroups(path: string) {
   if (path.startsWith("/api/v1/reviews") || path.includes("/admin/reviews"))
     return ["ratings"]
-  if (path.startsWith("/api/v1/contributions")) return []
+  if (path.startsWith("/api/v1/contributions"))
+    return path.endsWith("/votes") ? ["doctors"] : []
   if (!path.startsWith("/api/v1/admin/")) return []
   if (path.includes("/admin/specialties")) return ["specialties", "doctors"]
   if (path.includes("/admin/tests") || path.includes("/admin/test-prices"))

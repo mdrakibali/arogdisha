@@ -1,11 +1,17 @@
 import { sendPaginatedResponse, sendResponse } from "../../utils/apiResponse"
 import { catchAsyncWithDb } from "../../utils/catchAsync"
 import { createContribution } from "./contribution-submission.service"
+import {
+  listChamberProposals,
+  voteOnProposal,
+} from "./chamber-proposals.service"
 import type {
   getMyContributionByIdRoute,
+  listChamberProposalsRoute,
   listMyContributionsRoute,
   submitContributionRoute,
   updateMyContributionRoute,
+  voteOnProposalRoute,
   withdrawMyContributionRoute,
 } from "./contributions.routes"
 import {
@@ -92,3 +98,32 @@ export const postWithdrawContribution = catchAsyncWithDb<
     data,
   })
 })
+
+export const getChamberProposals = catchAsyncWithDb<
+  typeof listChamberProposalsRoute
+>(async (c) => {
+  const { doctorId } = c.req.valid("query")
+  return sendResponse(c, {
+    statusCode: 200,
+    message: "অপেক্ষমাণ প্রস্তাব পাওয়া গেছে।",
+    data: await listChamberProposals(c.get("db")!, doctorId),
+  })
+})
+
+export const postProposalVote = catchAsyncWithDb<typeof voteOnProposalRoute>(
+  async (c) => {
+    const data = await voteOnProposal(
+      c.get("db")!,
+      c.get("user")!.id,
+      c.req.valid("param").id,
+      c.req.valid("json"),
+    )
+    return sendResponse(c, {
+      statusCode: 200,
+      message: data.published
+        ? "সবার মতামতে সময়টি হালনাগাদ হয়েছে।"
+        : "আপনার মতামত জমা হয়েছে।",
+      data,
+    })
+  },
+)

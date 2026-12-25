@@ -1,10 +1,14 @@
 import {
+  ChamberProposalQuerySchema,
+  ChamberProposalSchema,
   ContributionDetailSchema,
   ContributionSubmissionSchema,
   ContributionSummarySchema,
   ContributionUpdateSchema,
+  ProposalVoteInputSchema,
+  ProposalVoteResultSchema,
 } from "@arogdisha/contracts"
-import { OpenAPIHono, createRoute } from "@hono/zod-openapi"
+import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi"
 
 import { sessionSecurity } from "../../lib/auth/auth.config"
 import { requireAuth } from "../../middleware/authentication"
@@ -130,6 +134,47 @@ export const withdrawMyContributionRoute = createRoute({
   },
 })
 
+export const listChamberProposalsRoute = createRoute({
+  method: "get",
+  path: "/open",
+  operationId: "listChamberProposals",
+  tags: ["Contributions"],
+  summary: "List waiting changes to the chambers of one published doctor",
+  request: { query: ChamberProposalQuerySchema },
+  responses: {
+    200: createApiResponseSchema(
+      z.array(ChamberProposalSchema),
+      "অপেক্ষমাণ প্রস্তাব",
+    ),
+    400: createErrorResponseSchema("ভুল অনুরোধ।"),
+  },
+})
+
+export const voteOnProposalRoute = createRoute({
+  method: "post",
+  path: "/{id}/votes",
+  operationId: "voteOnProposal",
+  security: sessionSecurity,
+  tags: ["Contributions"],
+  summary: "Say whether a proposed chamber time is right",
+  middleware: [requireAuth, limitCommunityWrites] as const,
+  request: {
+    params: uuidParamSchema,
+    body: {
+      required: true,
+      content: { "application/json": { schema: ProposalVoteInputSchema } },
+    },
+  },
+  responses: {
+    429: createErrorResponseSchema("অতিরিক্ত অনুরোধ পাঠানো হয়েছে।"),
+    200: createApiResponseSchema(ProposalVoteResultSchema, "মতামত জমা হয়েছে"),
+    401: createErrorResponseSchema("লগইন প্রয়োজন।"),
+    403: createErrorResponseSchema("অনুমতি নেই।"),
+    404: createErrorResponseSchema("প্রস্তাব খুঁজে পাওয়া যায়নি।"),
+    409: createErrorResponseSchema("প্রস্তাব ইতিমধ্যে পরিবর্তিত হয়েছে।"),
+  },
+})
+
 const contributionsRouter = new OpenAPIHono<AppContext>({ defaultHook })
 
 contributionsRouter.openapi(
@@ -139,6 +184,14 @@ contributionsRouter.openapi(
 contributionsRouter.openapi(
   listMyContributionsRoute,
   contributionsController.getMyContributions,
+)
+contributionsRouter.openapi(
+  listChamberProposalsRoute,
+  contributionsController.getChamberProposals,
+)
+contributionsRouter.openapi(
+  voteOnProposalRoute,
+  contributionsController.postProposalVote,
 )
 contributionsRouter.openapi(
   getMyContributionByIdRoute,

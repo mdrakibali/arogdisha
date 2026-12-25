@@ -6,6 +6,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   smallint,
   text,
   timestamp,
@@ -49,6 +50,10 @@ export const contributions = pgTable(
       table.status,
     ),
     index("contributions_status_idx").on(table.status),
+    index("contributions_target_status_idx").on(
+      table.targetEntityId,
+      table.status,
+    ),
   ],
 )
 
@@ -63,6 +68,29 @@ export const stagedRevisions = pgTable("staged_revisions", {
   diffSummary: jsonb("diff_summary"),
   appliedAt: timestamp("applied_at", { withTimezone: true }),
 })
+
+/** One answer per person to "is this proposed change right?". */
+export const contributionVotes = pgTable(
+  "contribution_votes",
+  {
+    contributionId: uuid("contribution_id")
+      .notNull()
+      .references(() => contributions.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "restrict" }),
+    /** The version that was read. An edited proposal starts again from zero. */
+    contributionVersion: integer("contribution_version").notNull(),
+    agrees: boolean("agrees").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.contributionId, table.userId] }),
+    index("contribution_votes_user_idx").on(table.userId),
+  ],
+)
 
 export const reviews = pgTable(
   "reviews",

@@ -82,13 +82,14 @@ describe("@arogdisha/api database connection and schema", () => {
       schema.testPriceHistory,
       schema.contributions,
       schema.stagedRevisions,
+      schema.contributionVotes,
       schema.reviews,
       schema.moderationDecisions,
       schema.auditEvents,
       schema.emergencyContacts,
       schema.files,
     ]
-    expect(tables).toHaveLength(31)
+    expect(tables).toHaveLength(32)
     for (const table of tables) {
       expect(table).toBeDefined()
     }
