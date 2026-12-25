@@ -51,13 +51,13 @@ export function ReviewQueue({
         </p>
       </div>
 
-      <div className="space-y-5 rounded-xl border border-border bg-card p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="space-y-1">
-            <h2 className="text-xl font-bold text-primary">
-              প্রতিষ্ঠান ও ডাক্তারভিত্তিক রিভিউ কিউ
+      <div className="space-y-4 rounded-lg border border-border bg-card p-4 sm:space-y-5 sm:rounded-xl sm:p-6">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="space-y-0.5">
+            <h2 className="text-lg font-bold text-primary sm:text-xl">
+              রিভিউ কিউ
             </h2>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-xs text-muted-foreground sm:text-sm">
               অনুমোদিত রিভিউ সংশ্লিষ্ট সেবার পাবলিক প্রোফাইলে প্রকাশিত হয়।
             </p>
           </div>
@@ -69,12 +69,15 @@ export function ReviewQueue({
               if (matched) filters.update("category", matched.id)
             }}
           >
-            <TabsList aria-label="রিভিউ ক্যাটাগরি ফিল্টার" className="min-h-11">
+            <TabsList
+              aria-label="রিভিউ ক্যাটাগরি ফিল্টার"
+              className="flex h-auto max-w-full flex-nowrap gap-1.5 overflow-x-auto bg-transparent p-0 pb-1 sm:flex-wrap sm:pb-0"
+            >
               {CATEGORY_TABS.map((tab) => (
                 <TabsTrigger
                   key={tab.id}
                   value={tab.id}
-                  className="min-h-9 px-3"
+                  className="min-h-9 shrink-0 rounded-full border border-border px-3.5 text-sm whitespace-nowrap data-[state=active]:border-action data-[state=active]:bg-accent data-[state=active]:text-primary sm:rounded-lg"
                 >
                   {tab.label}
                 </TabsTrigger>
@@ -111,7 +114,51 @@ export function ReviewQueue({
           }
         />
 
-        <div className="overflow-x-auto rounded-lg border border-border">
+        <div className="space-y-2.5 md:hidden">
+          {data.length === 0 ? (
+            <div className="rounded-lg border border-border bg-background p-6 text-center text-sm text-muted-foreground">
+              কোনো রিভিউ পাওয়া যায়নি।
+            </div>
+          ) : (
+            data.map((item) => {
+              const target = reviewTarget(item)
+              return (
+                <article
+                  key={item.id}
+                  className="space-y-2.5 rounded-lg border border-border bg-background p-3.5"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 space-y-0.5">
+                      <p className="truncate text-sm font-semibold text-primary">
+                        {item.authorName}
+                      </p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {target.name} · {target.title}
+                      </p>
+                    </div>
+                    <AdminStatusBadge {...statusBadge(item.status)} />
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 border-t border-border pt-2.5">
+                    <span className="text-xs font-semibold text-primary">
+                      রেটিং: {item.rating} / ৫
+                    </span>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="min-h-9 rounded-lg text-xs text-primary"
+                      render={<Link href={`/reviews/${item.id}`} />}
+                    >
+                      পর্যালোচনা করুন
+                    </Button>
+                  </div>
+                </article>
+              )
+            })
+          )}
+        </div>
+
+        <div className="hidden overflow-x-auto rounded-lg border border-border md:block">
           <Table>
             <TableHeader className="bg-muted/70">
               <TableRow>

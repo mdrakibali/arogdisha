@@ -3,11 +3,12 @@
 import { useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { ChevronDown, MapPin } from "lucide-react"
+import { ChevronDown, MapPin, Search } from "lucide-react"
 
 import { cn } from "cn"
 
 import { BrandLogo } from "@/components/shared/brand-logo"
+import { MobileBottomNav } from "@/components/shared/mobile-bottom-nav"
 import { NavbarMobileDrawer } from "@/components/shared/navbar-mobile-drawer"
 import { NavbarUserMenu } from "@/components/shared/navbar-user-menu"
 import {
@@ -52,34 +53,35 @@ export function PublicNavbar({ user }: { user: NavbarUser | null }) {
   }
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border bg-background/95 backdrop-blur-xs">
-      {logoutError ? (
-        <p role="alert" className="container py-2 text-destructive">
-          লগ আউট করা যায়নি। আবার চেষ্টা করুন।
-        </p>
-      ) : null}
-      <div className="border-b border-border bg-muted/70">
-        <div className="container flex min-h-10 flex-wrap items-center justify-between gap-2 py-1.5 text-xs sm:text-sm">
-          <div className="flex items-center gap-1.5 font-medium text-primary">
-            <MapPin className="size-4 text-action" aria-hidden="true" />
-            <span>{UTILITY_BAR_CONFIG.districtLabel}</span>
-          </div>
-
-          <p className="hidden text-muted-foreground md:block">
-            {UTILITY_BAR_CONFIG.helplineSummary}
+    <>
+      <header className="sticky top-0 z-40 w-full border-b border-border bg-background/95 backdrop-blur-md">
+        {logoutError ? (
+          <p role="alert" className="container py-2 text-destructive">
+            লগ আউট করা যায়নি। আবার চেষ্টা করুন।
           </p>
+        ) : null}
+        <div className="hidden border-b border-border bg-muted/70 sm:block">
+          <div className="container flex min-h-9 items-center justify-between gap-2 py-1 text-xs sm:text-sm">
+            <div className="flex items-center gap-1.5 font-medium text-primary">
+              <MapPin className="size-4 text-action" aria-hidden="true" />
+              <span>{UTILITY_BAR_CONFIG.districtLabel}</span>
+            </div>
 
-          <Link
-            href={UTILITY_BAR_CONFIG.contributeHref}
-            className="font-semibold text-action transition-colors hover:text-primary"
-          >
-            {UTILITY_BAR_CONFIG.contributeLabel}
-          </Link>
+            <p className="hidden text-muted-foreground md:block">
+              {UTILITY_BAR_CONFIG.helplineSummary}
+            </p>
+
+            <Link
+              href={UTILITY_BAR_CONFIG.contributeHref}
+              className="font-semibold text-action transition-colors hover:text-primary"
+            >
+              {UTILITY_BAR_CONFIG.contributeLabel}
+            </Link>
+          </div>
         </div>
-      </div>
 
-      <div className="container flex h-16 items-center justify-between gap-4">
-        <BrandLogo tone="light" />
+        <div className="container flex h-14 items-center justify-between gap-3 sm:h-16 sm:gap-4">
+          <BrandLogo tone="light" />
 
         <nav
           aria-label="মূল নেভিগেশন"
@@ -155,7 +157,16 @@ export function PublicNavbar({ user }: { user: NavbarUser | null }) {
           })}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-11 rounded-full text-primary lg:hidden"
+            aria-label="অনুসন্ধান করুন"
+            render={<Link href="/search" />}
+          >
+            <Search className="size-5" aria-hidden="true" />
+          </Button>
           <NavbarUserMenu user={user} onLogout={requestLogout} />
           <NavbarMobileDrawer
             open={mobileOpen}
@@ -186,5 +197,11 @@ export function PublicNavbar({ user }: { user: NavbarUser | null }) {
         </AlertDialogContent>
       </AlertDialog>
     </header>
+
+    <MobileBottomNav
+      menuOpen={mobileOpen}
+      onOpenMenu={() => setMobileOpen(true)}
+    />
+  </>
   )
 }

@@ -30,12 +30,22 @@ export function AccountStatusTabs({
         })
       }}
     >
-      <TabsList aria-label={label} className="h-auto min-h-11 flex-wrap">
-        <TabsTrigger value="all" className="min-h-9 px-3">
+      <TabsList
+        aria-label={label}
+        className="flex h-auto max-w-full flex-nowrap gap-1.5 overflow-x-auto bg-transparent p-0 pb-1 sm:flex-wrap sm:pb-0"
+      >
+        <TabsTrigger
+          value="all"
+          className="min-h-9 shrink-0 rounded-full border border-border px-3.5 text-sm whitespace-nowrap data-[state=active]:border-action data-[state=active]:bg-accent data-[state=active]:text-primary sm:rounded-lg"
+        >
           সব
         </TabsTrigger>
         {options.map(({ value, label }) => (
-          <TabsTrigger key={value} value={value} className="min-h-9 px-3">
+          <TabsTrigger
+            key={value}
+            value={value}
+            className="min-h-9 shrink-0 rounded-full border border-border px-3.5 text-sm whitespace-nowrap data-[state=active]:border-action data-[state=active]:bg-accent data-[state=active]:text-primary sm:rounded-lg"
+          >
             {label}
           </TabsTrigger>
         ))}

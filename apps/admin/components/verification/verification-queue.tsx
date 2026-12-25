@@ -27,20 +27,24 @@ export function VerificationQueue({
         areaValue={filters.params.get("area") ?? "all"}
         onAreaChange={(value) => filters.update("area", value)}
       />
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:pb-0">
         {queue.data.map((item) => {
           const query = new URLSearchParams(filters.params)
           query.set("id", item.entityId)
+          const isCurrent = active?.entityId === item.entityId
           return (
             <Button
               key={`${item.entityType}-${item.entityId}`}
               variant="outline"
-              aria-current={
-                active?.entityId === item.entityId ? "true" : undefined
+              aria-current={isCurrent ? "true" : undefined}
+              className={
+                isCurrent
+                  ? "min-h-10 shrink-0 rounded-full border-action bg-accent text-primary"
+                  : "min-h-10 shrink-0 rounded-full"
               }
               render={<Link href={`/verification?${query}`} />}
             >
-              {item.name}{" "}
+              <span>{item.name}</span>
               <AdminStatusBadge {...statusBadge(item.verificationStatus)} />
             </Button>
           )

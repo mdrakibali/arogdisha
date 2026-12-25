@@ -17,29 +17,34 @@ export function DiagnosticDirectorySection({
   return (
     <section
       aria-labelledby="diagnostic-directory-heading"
-      className="bg-background py-12 md:py-[60px]"
+      className="bg-background py-7 sm:py-12 md:py-[60px]"
     >
-      <div className="container space-y-6">
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div className="max-w-2xl space-y-1.5">
+      <div className="container space-y-5 sm:space-y-6">
+        <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between md:gap-4">
+          <div className="max-w-2xl space-y-1">
             <h2
               id="diagnostic-directory-heading"
-              className="text-2xl font-bold text-primary sm:text-3xl"
+              className="text-xl font-bold text-primary sm:text-3xl"
             >
               ক্লিনিক ও ডায়াগনস্টিক সেন্টার
             </h2>
-            <p className="text-base text-muted-foreground sm:text-lg">
+            <p className="text-sm text-muted-foreground sm:text-lg">
               কোথায় কী সেবা বা পরীক্ষা পাওয়া যায়, প্রকাশিত ফি কত এবং কীভাবে
               যাবেন—জেনে নিন।
             </p>
           </div>
 
-          <LinkButton href="/clinics" variant="outline" size="lg">
+          <LinkButton
+            href="/clinics"
+            variant="outline"
+            size="lg"
+            className="w-full sm:w-auto"
+          >
             সব সেন্টার দেখুন
           </LinkButton>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-3 md:gap-6">
           {centers.map((center) => {
             const image = publicMediaUrl(center.imageUrl)
             return (
