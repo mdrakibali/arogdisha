@@ -2,26 +2,21 @@
 
 import { useMemo, useState } from "react"
 import type { PublicFacilityListItem, UpazilaItem } from "@arogdisha/contracts"
-import { cn } from "cn"
+
+import { Map } from "lucide-react"
 
 import { LocationPanel } from "@/components/nearby/location-panel"
 import { NearbyPlaceCard } from "@/components/nearby/nearby-place-card"
+import {
+  FacilityTypeChips,
+  type FacilityTypeFilter,
+} from "@/components/shared/facility-type-chips"
 import { EmptyState } from "@/components/shared/empty-state"
+import { LinkButton } from "@/components/shared/link-button"
 import { useUserLocation } from "@/hooks/use-user-location"
 import { placesByDistance } from "@/lib/nearby"
 import { FormSelect } from "@arogdisha/ui/components/common/form-select"
 import { Button } from "@arogdisha/ui/components/ui/button"
-
-type FacilityType = PublicFacilityListItem["facilityType"]
-
-const TYPE_OPTIONS: readonly { value: FacilityType | "all"; label: string }[] =
-  [
-    { value: "all", label: "সব" },
-    { value: "hospital", label: "হাসপাতাল" },
-    { value: "clinic_diagnostic", label: "ক্লিনিক ও ডায়াগনস্টিক" },
-    { value: "pharmacy", label: "ফার্মেসি" },
-    { value: "blood_bank", label: "ব্লাড ব্যাংক" },
-  ]
 
 export function NearbyClient({
   facilities,
@@ -31,7 +26,7 @@ export function NearbyClient({
   upazilas: UpazilaItem[]
 }) {
   const location = useUserLocation()
-  const [type, setType] = useState<FacilityType | "all">("all")
+  const [type, setType] = useState<FacilityTypeFilter>("all")
   const [upazila, setUpazila] = useState("all")
   const point = location.status === "ready" ? location.point : null
   const places = useMemo(
@@ -53,29 +48,22 @@ export function NearbyClient({
     <div className="container space-y-6 py-6 sm:py-9">
       <LocationPanel location={location} />
 
+      <LinkButton
+        href="/map"
+        variant="outline"
+        size="lg"
+        className="w-full gap-2 text-primary sm:w-auto"
+      >
+        <Map className="size-5" aria-hidden="true" />
+        মানচিত্রে দেখুন
+      </LinkButton>
+
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div
-          role="group"
-          aria-label="সেবার ধরন"
-          className="flex flex-wrap gap-2"
-        >
-          {TYPE_OPTIONS.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              aria-pressed={type === option.value}
-              onClick={() => setType(option.value)}
-              className={cn(
-                "min-h-11 rounded-full border px-4 text-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring",
-                type === option.value
-                  ? "border-action bg-accent text-primary"
-                  : "border-border bg-background text-muted-foreground hover:border-action/40 hover:text-primary",
-              )}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
+        <FacilityTypeChips
+          value={type}
+          onChange={setType}
+          className="flex-wrap"
+        />
         <FormSelect
           id="nearby-upazila"
           name="upazila"
@@ -132,14 +120,18 @@ export function NearbyClient({
             </h2>
             {point ? (
               <p className="text-base text-muted-foreground">
-                মানচিত্রে এদের সঠিক জায়গা এখনো যাচাই হয়নি। “পথ দেখুন” চাপলে Google
-                Maps নাম দিয়ে খুঁজবে।
+                আমাদের মানচিত্রে এদের জায়গা এখনো বসানো হয়নি। “পথ দেখুন” চাপলে
+                Google Maps নাম দিয়ে খুঁজবে।
               </p>
             ) : null}
           </div>
           <ul className="space-y-3">
             {unmeasured.map((place) => (
-              <NearbyPlaceCard key={place.facility.id} place={place} />
+              <NearbyPlaceCard
+                key={place.facility.id}
+                place={place}
+                askForPoint={point !== null}
+              />
             ))}
           </ul>
         </section>

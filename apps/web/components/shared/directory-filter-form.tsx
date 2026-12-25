@@ -1,5 +1,6 @@
 "use client"
 
+import Form from "next/form"
 import { useId } from "react"
 import { FormSelect } from "@arogdisha/ui/components/common/form-select"
 import Link from "next/link"
@@ -69,9 +70,8 @@ export function DirectoryFilterForm({
         <p className="text-base text-muted-foreground sm:text-lg">
           {description}
         </p>
-        <form
+        <Form
           action={pathname}
-          method="get"
           role="search"
           aria-label={title}
           className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-card p-4"
@@ -107,7 +107,7 @@ export function DirectoryFilterForm({
           <Button variant="outline" size="lg" render={<Link href={pathname} />}>
             ফিল্টার মুছুন
           </Button>
-        </form>
+        </Form>
       </div>
     </section>
   )

@@ -2,8 +2,9 @@ import Link from "next/link"
 import { Ambulance, MapPin, Phone } from "lucide-react"
 
 import type { AmbulanceSummary } from "@arogdisha/contracts"
+import { LinkButton } from "@/components/shared/link-button"
 import { phoneHref, unavailable } from "@/lib/public-display"
-import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
+import { Button } from "@arogdisha/ui/components/ui/button"
 
 type AmbulanceDirectoryCardProps = {
   item: AmbulanceSummary

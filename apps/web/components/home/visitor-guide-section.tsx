@@ -1,9 +1,9 @@
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 
+import { LinkButton } from "@/components/shared/link-button"
 import { Illustration } from "@/components/shared/illustration"
 import { GUIDE_NEEDS } from "@/constants/hospital-guide.constant"
-import { LinkButton } from "@arogdisha/ui/components/ui/button"
 
 export function VisitorGuideSection() {
   return (

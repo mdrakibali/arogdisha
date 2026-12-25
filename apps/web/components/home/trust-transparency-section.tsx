@@ -1,8 +1,8 @@
 import { FlaskConical, HelpCircle, ShieldCheck } from "lucide-react"
 
+import { LinkButton } from "@/components/shared/link-button"
 import { HOME_TRUST_PILLARS } from "@/constants/home.constant"
 import type { TrustPillarItem } from "@/types/home.type"
-import { LinkButton } from "@arogdisha/ui/components/ui/button"
 
 function renderTrustIcon(icon: TrustPillarItem["icon"]) {
   const iconClass = "size-6 text-action"

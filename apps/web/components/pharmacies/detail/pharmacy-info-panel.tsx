@@ -1,3 +1,4 @@
+import { LinkButton } from "@/components/shared/link-button"
 import {
   externalHttpUrl,
   freshnessLabel,
@@ -7,9 +8,9 @@ import {
 import Link from "next/link"
 
 import type { PublicFacilityDetail } from "@arogdisha/contracts"
-import { buildGoogleMapsDirectionsUrl } from "@arogdisha/utils"
+import { directionsLink } from "@/lib/directions-link"
 import { SourceAttributionSection } from "@/components/shared/source-attribution-section"
-import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
+import { Button } from "@arogdisha/ui/components/ui/button"
 
 type PharmacyInfoPanelProps = {
   profile: PublicFacilityDetail
@@ -17,9 +18,7 @@ type PharmacyInfoPanelProps = {
 
 export function PharmacyInfoPanel({ profile }: PharmacyInfoPanelProps) {
   const phone = phoneHref(profile.phonePrimary)
-  const directionsUrl = buildGoogleMapsDirectionsUrl(
-    profile.location?.googleMapsUrl,
-  )
+  const directions = directionsLink({ ...profile.location, slug: profile.slug })
   const infoRows = [
     { label: "প্রতিষ্ঠানের নাম", value: profile.name },
     { label: "ঠিকানা", value: profile.location?.address ?? unavailable },
@@ -85,13 +84,11 @@ export function PharmacyInfoPanel({ profile }: PharmacyInfoPanelProps) {
               সেবা গ্রহণের আগে সরাসরি যোগাযোগ করে নিশ্চিত করুন।
             </p>
             <div className="flex flex-col gap-2.5 pt-1">
-              {directionsUrl ? (
+              {directions ? (
                 <LinkButton
-                  href={directionsUrl}
+                  {...directions}
                   variant="outline"
                   size="lg"
-                  target="_blank"
-                  rel="noreferrer"
                   className="w-full text-sm font-semibold text-primary sm:w-[220px] sm:text-base"
                 >
                   মানচিত্রে দেখুন

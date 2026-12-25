@@ -1,20 +1,21 @@
 import Link from "next/link"
-import { ExternalLink, MapPin, Pill } from "lucide-react"
+import { Navigation, MapPin, Pill } from "lucide-react"
 
 import type { PublicFacilityListItem } from "@arogdisha/contracts"
+import { LinkButton } from "@/components/shared/link-button"
 import { DistanceBadge } from "@/components/shared/distance-badge"
 import { VerificationIcon } from "@/components/shared/verification-icon"
-import { buildGoogleMapsDirectionsUrl } from "@arogdisha/utils"
+import { directionsLink } from "@/lib/directions-link"
 import { verificationLabel } from "@/lib/public-display"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
-import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
+import { Button } from "@arogdisha/ui/components/ui/button"
 
 type PharmacyDirectoryCardProps = {
   item: PublicFacilityListItem
 }
 
 export function PharmacyDirectoryCard({ item }: PharmacyDirectoryCardProps) {
-  const directionsUrl = buildGoogleMapsDirectionsUrl(item.googleMapsUrl)
+  const directions = directionsLink(item)
   const detailHref = `/pharmacies/${item.slug}`
 
   return (
@@ -65,17 +66,15 @@ export function PharmacyDirectoryCard({ item }: PharmacyDirectoryCardProps) {
         >
           তথ্য দেখুন
         </Button>
-        {directionsUrl ? (
+        {directions ? (
           <LinkButton
-            href={directionsUrl}
+            {...directions}
             variant="ghost"
             size="default"
-            target="_blank"
-            rel="noreferrer"
             className="min-h-10 flex-1 gap-1.5 rounded-lg text-sm text-action sm:w-full sm:flex-none"
           >
             <span>মানচিত্র</span>
-            <ExternalLink className="size-3.5" aria-hidden="true" />
+            <Navigation className="size-3.5" aria-hidden="true" />
           </LinkButton>
         ) : null}
       </div>

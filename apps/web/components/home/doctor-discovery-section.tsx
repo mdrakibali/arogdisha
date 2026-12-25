@@ -1,127 +1,85 @@
 import Link from "next/link"
-import { Clock, MapPin } from "lucide-react"
+import { MapPin } from "lucide-react"
 
 import type { DoctorSummary } from "@arogdisha/contracts"
 import { DoctorAvatar } from "@/components/doctors/doctor-avatar"
-import { unavailable, verificationLabel } from "@/lib/public-display"
-import { Badge } from "@arogdisha/ui/components/ui/badge"
-import { LinkButton } from "@arogdisha/ui/components/ui/button"
-import { Card, CardContent } from "@arogdisha/ui/components/ui/card"
+import { CardSlider } from "@/components/shared/card-slider"
+import { LinkButton } from "@/components/shared/link-button"
+import { unavailable } from "@/lib/public-display"
+
+type DoctorDiscoverySectionProps = {
+  readonly doctors: readonly DoctorSummary[]
+  /** Set when the list holds the doctors who sit today. */
+  readonly todayLabel: string | null
+}
 
 export function DoctorDiscoverySection({
   doctors,
-}: {
-  doctors: DoctorSummary[]
-}) {
+  todayLabel,
+}: DoctorDiscoverySectionProps) {
   return (
     <section
       aria-labelledby="doctor-discovery-heading"
-      className="bg-background py-7 sm:py-10"
+      className="bg-background py-7 sm:py-12"
     >
-      <div className="container space-y-5 sm:space-y-6">
-        <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between md:gap-4">
-          <div className="max-w-2xl space-y-1">
-            <h2
-              id="doctor-discovery-heading"
-              className="text-xl font-bold text-primary sm:text-3xl"
-            >
-              ঠাকুরগাঁওয়ের ডাক্তার খুঁজুন
-            </h2>
-            <p className="text-sm text-muted-foreground sm:text-lg">
-              বিশেষজ্ঞ বিভাগ অনুযায়ী ডাক্তার খুঁজুন। চেম্বারের ঠিকানা, প্রকাশিত সময়সূচি ও
-              ভিজিট ফি দেখুন।
-            </p>
-          </div>
-
+      <CardSlider
+        headingId="doctor-discovery-heading"
+        title={
+          todayLabel ? `আজ ${todayLabel} যাঁরা বসেন` : "ঠাকুরগাঁওয়ের ডাক্তার খুঁজুন"
+        }
+        description="প্রকাশিত সময়সূচি থেকে নেওয়া। যাওয়ার আগে ফোন করে সময় জেনে নিন।"
+        action={
           <LinkButton
-            href="/doctors"
+            href={todayLabel ? "/doctors?day=today" : "/doctors"}
             variant="outline"
             size="lg"
-            className="w-full sm:w-auto"
           >
-            সব ডাক্তার দেখুন
+            {todayLabel ? "আজকের সবাই" : "সব ডাক্তার"}
           </LinkButton>
-        </div>
-
-        <div className="grid gap-4 md:grid-cols-3 md:gap-6">
-          {doctors.map((doctor) => {
-            const href = `/doctors/${encodeURIComponent(doctor.slug)}`
-            return (
-              <Card
-                key={doctor.id}
-                className="group h-full border-border bg-background py-0 transition-colors hover:border-action/50"
-              >
-                <CardContent className="flex h-full flex-col gap-3 p-4">
-                  <div className="flex items-start gap-3.5">
-                    <DoctorAvatar
-                      name={doctor.fullName}
-                      imageUrl={doctor.imageUrl}
-                      imageAlt={doctor.imageAlt}
-                      className="size-20 text-2xl"
-                    />
-                    <div className="min-w-0 space-y-1">
-                      <Badge
-                        variant="secondary"
-                        className="rounded-md px-2.5 py-0.5 text-xs"
-                      >
-                        {doctor.specialties
-                          .map((item) => item.name)
-                          .join(", ") || unavailable}
-                      </Badge>
-                      <h3 className="text-lg font-semibold text-primary sm:text-xl">
-                        <Link
-                          href={href}
-                          className="rounded-sm transition-colors hover:text-action focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
-                        >
-                          {doctor.fullName}
-                        </Link>
-                      </h3>
-                      <p className="text-sm text-foreground">
-                        {doctor.degrees}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="space-y-1 text-sm text-muted-foreground">
-                    <p className="flex items-start gap-2">
-                      <MapPin
-                        className="mt-0.5 size-4 shrink-0 text-action"
-                        aria-hidden="true"
-                      />
-                      <span>{doctor.workplace ?? unavailable}</span>
-                    </p>
-                    <p className="flex items-start gap-2">
-                      <Clock
-                        className="mt-0.5 size-4 shrink-0 text-action"
-                        aria-hidden="true"
-                      />
-                      <span>
-                        {verificationLabel(doctor.verificationStatus)}
-                      </span>
-                    </p>
-                  </div>
-
-                  <div className="mt-auto space-y-2.5 border-t border-border pt-2.5">
-                    <LinkButton
-                      href={href}
-                      variant="outline"
-                      size="lg"
-                      className="w-full text-primary hover:border-action/60 hover:text-action"
-                    >
-                      প্রোফাইল দেখুন
-                    </LinkButton>
-                  </div>
-                </CardContent>
-              </Card>
-            )
-          })}
-        </div>
-
-        <p className="text-sm text-muted-foreground">
-          তথ্যের উৎস প্রতিটি প্রোফাইলে দেওয়া আছে। যাওয়ার আগে চেম্বারে ফোন করে সময়
-          জেনে নিন।
-        </p>
-      </div>
+        }
+      >
+        {doctors.map((doctor) => (
+          <article
+            key={doctor.id}
+            className="group relative flex w-full flex-col gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-action/50 has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring"
+          >
+            <div className="flex items-center gap-3">
+              <DoctorAvatar
+                name={doctor.fullName}
+                imageUrl={doctor.imageUrl}
+                imageAlt={doctor.imageAlt}
+                className="size-14"
+              />
+              <p className="line-clamp-2 min-w-0 text-sm font-semibold text-action">
+                {doctor.specialties.map((item) => item.name).join(", ") ||
+                  unavailable}
+              </p>
+            </div>
+            <div className="space-y-1">
+              <h3 className="text-lg font-semibold leading-snug text-primary">
+                <Link
+                  href={`/doctors/${encodeURIComponent(doctor.slug)}`}
+                  className="outline-none after:absolute after:inset-0 group-hover:text-action"
+                >
+                  {doctor.fullName}
+                </Link>
+              </h3>
+              <p className="line-clamp-2 text-sm text-foreground">
+                {doctor.degrees}
+              </p>
+            </div>
+            <p className="mt-auto flex items-start gap-1.5 border-t border-border pt-3 text-sm text-muted-foreground">
+              <MapPin
+                className="mt-0.5 size-4 shrink-0 text-action"
+                aria-hidden="true"
+              />
+              <span className="line-clamp-2">
+                {doctor.workplace ?? unavailable}
+              </span>
+            </p>
+          </article>
+        ))}
+      </CardSlider>
     </section>
   )
 }

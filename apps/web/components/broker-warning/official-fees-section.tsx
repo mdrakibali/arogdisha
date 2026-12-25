@@ -1,7 +1,7 @@
 import type { HospitalDetail, HospitalFeeItem } from "@arogdisha/contracts"
 
+import { LinkButton } from "@/components/shared/link-button"
 import { feeLabel } from "@/lib/public-display"
-import { LinkButton } from "@arogdisha/ui/components/ui/button"
 
 /** Only published fees are listed, so nobody is told a wrong amount. */
 export function OfficialFeesSection({

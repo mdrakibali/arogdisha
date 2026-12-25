@@ -4,8 +4,9 @@ import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { Home, PhoneCall, RotateCcw } from "lucide-react"
 
+import { LinkButton } from "@/components/shared/link-button"
 import { Illustration } from "@/components/shared/illustration"
-import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
+import { Button } from "@arogdisha/ui/components/ui/button"
 
 type GlobalRouteErrorProps = {
   readonly error: Error & { digest?: string }

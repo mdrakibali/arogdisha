@@ -1,9 +1,9 @@
 import Link from "next/link"
+import { LinkButton } from "@/components/shared/link-button"
 import { feeLabel, freshnessLabel } from "@/lib/public-display"
 import type { ClinicTestPriceItemSchema } from "@arogdisha/contracts"
 import type { z } from "zod"
 import { EmptyState } from "@/components/shared/empty-state"
-import { LinkButton } from "@arogdisha/ui/components/ui/button"
 
 interface ClinicTestPricesSectionProps {
   tests: z.infer<typeof ClinicTestPriceItemSchema>[]

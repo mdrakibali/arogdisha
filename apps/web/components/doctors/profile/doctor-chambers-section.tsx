@@ -1,29 +1,38 @@
+import { LinkButton } from "@/components/shared/link-button"
 import { EmptyState } from "@/components/shared/empty-state"
 import { scheduleLines } from "@/lib/chamber-schedule"
 import Link from "next/link"
-import { ExternalLink, Phone } from "lucide-react"
+import { Navigation, Phone } from "lucide-react"
 
-import { type DoctorChamberSummary } from "@arogdisha/contracts"
+import type {
+  ChamberProposal,
+  DoctorChamberSummary,
+} from "@arogdisha/contracts"
+import { ChamberProposalNotice } from "@/components/doctors/profile/chamber-proposal-notice"
 import {
   feeLabel,
   freshnessLabel,
   phoneHref,
   unavailable,
 } from "@/lib/public-display"
-import { buildGoogleMapsDirectionsUrl } from "@arogdisha/utils"
+import { directionsLink } from "@/lib/directions-link"
 import { CopyPhoneButton } from "@/components/shared/copy-phone-button"
-import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
+import { Button } from "@arogdisha/ui/components/ui/button"
 
 interface DoctorChambersSectionProps {
   chambers: DoctorChamberSummary[]
   doctorSlug: string
   doctorName: string
+  proposals: ChamberProposal[]
+  viewer: "signed-in" | "signed-out"
 }
 
 export function DoctorChambersSection({
   chambers,
   doctorSlug,
   doctorName,
+  proposals,
+  viewer,
 }: DoctorChambersSectionProps) {
   return (
     <section
@@ -68,20 +77,21 @@ export function DoctorChambersSection({
                 </div>
 
                 {(() => {
-                  const directionsUrl = buildGoogleMapsDirectionsUrl(
-                    chamber.googleMapsUrl,
-                  )
-                  return directionsUrl ? (
+                  const directions = directionsLink({
+                    slug: chamber.facility?.slug ?? "",
+                    latitude: chamber.facility?.latitude,
+                    longitude: chamber.facility?.longitude,
+                    googleMapsUrl: chamber.googleMapsUrl,
+                  })
+                  return directions ? (
                     <LinkButton
-                      href={directionsUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      {...directions}
                       variant="outline"
                       size="default"
                       className="min-h-10 w-full rounded-lg text-primary sm:w-44"
                     >
                       <span>যাওয়ার পথ</span>
-                      <ExternalLink className="size-4" aria-hidden="true" />
+                      <Navigation className="size-4" aria-hidden="true" />
                     </LinkButton>
                   ) : null
                 })()}
@@ -142,6 +152,16 @@ export function DoctorChambersSection({
                   </dd>
                 </div>
               </dl>
+              {proposals
+                .filter((proposal) => proposal.chamberId === chamber.id)
+                .map((proposal) => (
+                  <ChamberProposalNotice
+                    key={proposal.id}
+                    proposal={proposal}
+                    doctorSlug={doctorSlug}
+                    viewer={viewer}
+                  />
+                ))}
               <Link
                 className="inline-flex min-h-11 items-center text-action underline"
                 href={`/corrections?type=doctor_chamber&slug=${encodeURIComponent(doctorSlug)}&item=${encodeURIComponent(chamber.id)}`}

@@ -1,3 +1,4 @@
+import Form from "next/form"
 import Link from "next/link"
 import { Search } from "lucide-react"
 
@@ -27,9 +28,8 @@ export function HeroSearchSection() {
             জায়গায়। যাওয়ার আগে জেনে নিন।
           </p>
 
-          <form
+          <Form
             action="/search"
-            method="get"
             role="search"
             aria-label="স্বাস্থ্যসেবা অনুসন্ধান"
             className="flex max-w-xl items-center gap-2 rounded-2xl border border-action/30 bg-background p-2 shadow-sm focus-within:border-action"
@@ -53,7 +53,7 @@ export function HeroSearchSection() {
             >
               খুঁজুন
             </Button>
-          </form>
+          </Form>
 
           <ul className="flex flex-wrap gap-2" aria-label="দ্রুত শুরু করুন">
             {HERO_QUICK_LINKS.map((item) => (

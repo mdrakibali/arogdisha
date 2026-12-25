@@ -6,6 +6,7 @@ import Link from "next/link"
 import type { ContributionSubmission } from "@arogdisha/contracts"
 
 import { submitCorrectionAction } from "@/actions/correction.action"
+import { MapLinkField } from "@/components/corrections/map-link-field"
 import { ScheduleFields } from "@/components/corrections/schedule-fields"
 import { TurnstileField } from "@/components/shared/turnstile-field"
 import {
@@ -87,20 +88,30 @@ export function CorrectionForm({
         <ScheduleFields initial={slots} />
       ) : (
         <>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm break-all text-muted-foreground">
             প্রকাশিত তথ্য · {values[field] ?? "প্রকাশিত মূল্য বা তথ্য নেই"}
           </p>
-          <FormInput
-            key={field}
-            name="value"
-            label="প্রস্তাবিত তথ্য"
-            required
-            defaultValue={
-              state.inputs?.field === field
-                ? state.inputs?.value
-                : values[field]
-            }
-          />
+          {field === "googleMapsUrl" ? (
+            <MapLinkField
+              defaultValue={
+                state.inputs?.field === field
+                  ? state.inputs?.value
+                  : values[field]
+              }
+            />
+          ) : (
+            <FormInput
+              key={field}
+              name="value"
+              label="প্রস্তাবিত তথ্য"
+              required
+              defaultValue={
+                state.inputs?.field === field
+                  ? state.inputs?.value
+                  : values[field]
+              }
+            />
+          )}
           {field === "googleMapsUrl" ? (
             <FormInput
               name="address"

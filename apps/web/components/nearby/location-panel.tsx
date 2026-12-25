@@ -48,7 +48,7 @@ export function LocationPanel({ location }: { location: UserLocation }) {
         variant={ready ? "outline" : "action"}
         size="lg"
         disabled={asking}
-        onClick={ready ? forgetLocation : requestLocation}
+        onClick={() => (ready ? forgetLocation() : void requestLocation())}
         className="min-h-12 w-full shrink-0 gap-2 rounded-xl text-base font-semibold sm:w-auto"
       >
         {asking ? (

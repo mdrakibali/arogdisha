@@ -5,12 +5,12 @@ import type {
   PaginationMeta,
 } from "@arogdisha/contracts"
 
+import { LinkButton } from "@/components/shared/link-button"
 import { DoctorDirectoryCard } from "@/components/doctors/doctor-directory-card"
 import { DepartmentFinder } from "@/components/hospitals/department-finder"
 import { DirectoryPagination } from "@/components/shared/directory-pagination"
 import { EmptyState } from "@/components/shared/empty-state"
 import type { RouteQuery } from "@/lib/route-query"
-import { LinkButton } from "@arogdisha/ui/components/ui/button"
 
 export function HospitalDirectorySections({
   departments,

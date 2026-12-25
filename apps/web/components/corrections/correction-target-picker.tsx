@@ -1,3 +1,4 @@
+import Form from "next/form"
 import Link from "next/link"
 
 import { DirectoryFilterSelect } from "@/components/shared/directory-filter-form"
@@ -47,11 +48,7 @@ export async function CorrectionTargetPicker({
       >
         প্রকাশিত রেকর্ড বেছে নিন
       </h2>
-      <form
-        action="/corrections"
-        method="get"
-        className="grid gap-4 sm:grid-cols-2"
-      >
+      <Form action="/corrections" className="grid gap-4 sm:grid-cols-2">
         <DirectoryFilterSelect
           key={type}
           name="type"
@@ -71,7 +68,7 @@ export async function CorrectionTargetPicker({
         <Button type="submit" variant="outline" className="w-fit">
           রেকর্ড খুঁজুন
         </Button>
-      </form>
+      </Form>
       {showResults ? (
         <ul className="space-y-2">
           {results.length ? (

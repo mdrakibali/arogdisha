@@ -1,15 +1,16 @@
 import Image from "next/image"
 import Link from "next/link"
-import { Building2, ExternalLink, MapPin } from "lucide-react"
+import { Building2, Navigation, MapPin } from "lucide-react"
 
 import type { PublicFacilityListItem } from "@arogdisha/contracts"
+import { LinkButton } from "@/components/shared/link-button"
 import { DistanceBadge } from "@/components/shared/distance-badge"
 import { VerificationIcon } from "@/components/shared/verification-icon"
-import { buildGoogleMapsDirectionsUrl } from "@arogdisha/utils"
+import { directionsLink } from "@/lib/directions-link"
 import { publicMediaUrl } from "@/lib/api-configuration"
 import { verificationLabel } from "@/lib/public-display"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
-import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
+import { Button } from "@arogdisha/ui/components/ui/button"
 
 interface ClinicDirectoryCardProps {
   clinic: PublicFacilityListItem
@@ -17,7 +18,7 @@ interface ClinicDirectoryCardProps {
 
 export function ClinicDirectoryCard({ clinic }: ClinicDirectoryCardProps) {
   const image = publicMediaUrl(clinic.imageUrl)
-  const directionsUrl = buildGoogleMapsDirectionsUrl(clinic.googleMapsUrl)
+  const directions = directionsLink(clinic)
   const detailHref = `/clinics/${encodeURIComponent(clinic.slug)}`
 
   return (
@@ -87,17 +88,15 @@ export function ClinicDirectoryCard({ clinic }: ClinicDirectoryCardProps) {
         >
           বিস্তারিত দেখুন
         </Button>
-        {directionsUrl ? (
+        {directions ? (
           <LinkButton
-            href={directionsUrl}
+            {...directions}
             variant="ghost"
             size="default"
             className="min-h-10 flex-1 gap-1.5 rounded-lg text-sm text-action sm:w-full sm:flex-none"
-            target="_blank"
-            rel="noreferrer"
           >
             <span>মানচিত্র</span>
-            <ExternalLink className="size-3.5" aria-hidden="true" />
+            <Navigation className="size-3.5" aria-hidden="true" />
           </LinkButton>
         ) : null}
       </div>

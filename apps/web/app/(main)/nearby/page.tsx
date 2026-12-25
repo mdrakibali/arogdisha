@@ -8,7 +8,7 @@ import { getAllFacilities } from "@/services/nearby.service"
 export const metadata: Metadata = {
   title: "কাছের হাসপাতাল, ক্লিনিক ও ফার্মেসি | আরোগদিশা",
   description:
-    "আপনার অবস্থান থেকে ঠাকুরগাঁওয়ের কোন হাসপাতাল, ক্লিনিক, ব্লাড ব্যাংক ও ফার্মেসি কত দূরে দেখুন এবং Google Maps-এ পথ খুলুন।",
+    "আপনার অবস্থান থেকে ঠাকুরগাঁওয়ের কোন হাসপাতাল, ক্লিনিক, ব্লাড ব্যাংক ও ফার্মেসি কত দূরে দেখুন এবং পথ দেখে যান।",
 }
 
 export default async function NearbyPage() {

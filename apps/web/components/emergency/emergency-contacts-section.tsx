@@ -2,10 +2,10 @@ import Link from "next/link"
 import { Phone } from "lucide-react"
 import type { EmergencyContactItem } from "@arogdisha/contracts"
 
+import { LinkButton } from "@/components/shared/link-button"
 import { EmptyState } from "@/components/shared/empty-state"
 import { CopyPhoneButton } from "@/components/shared/copy-phone-button"
 import { freshnessLabel, phoneHref } from "@/lib/public-display"
-import { LinkButton } from "@arogdisha/ui/components/ui/button"
 
 export function EmergencyContactsSection({
   contacts,

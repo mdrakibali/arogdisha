@@ -3,8 +3,9 @@
 import "./globals.css"
 import { PhoneCall, RotateCcw } from "lucide-react"
 
+import { LinkButton } from "@/components/shared/link-button"
 import { Illustration } from "@/components/shared/illustration"
-import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
+import { Button } from "@arogdisha/ui/components/ui/button"
 
 /** Shown when the root layout itself fails, so it carries its own document. */
 export default function GlobalErrorPage() {

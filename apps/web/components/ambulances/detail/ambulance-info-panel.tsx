@@ -1,8 +1,9 @@
+import { LinkButton } from "@/components/shared/link-button"
 import { feeLabel, phoneHref, unavailable } from "@/lib/public-display"
 import Link from "next/link"
 
 import type { AmbulanceSummary } from "@arogdisha/contracts"
-import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
+import { Button } from "@arogdisha/ui/components/ui/button"
 
 type AmbulanceInfoPanelProps = {
   profile: AmbulanceSummary

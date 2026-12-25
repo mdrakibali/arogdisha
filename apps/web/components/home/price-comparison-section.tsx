@@ -1,6 +1,6 @@
 import type { TestPriceComparisonRow } from "@arogdisha/contracts"
+import { LinkButton } from "@/components/shared/link-button"
 import { feeLabel } from "@/lib/public-display"
-import { LinkButton } from "@arogdisha/ui/components/ui/button"
 
 export function PriceComparisonSection({
   rows,

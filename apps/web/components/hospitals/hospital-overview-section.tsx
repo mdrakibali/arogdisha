@@ -2,9 +2,9 @@ import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 
 import type { HospitalDetail, HospitalContacts } from "@arogdisha/contracts"
+import { LinkButton } from "@/components/shared/link-button"
 import { HOSPITAL_SECTIONS } from "@/constants/hospital.constant"
 import { unavailable } from "@/lib/public-display"
-import { LinkButton } from "@arogdisha/ui/components/ui/button"
 
 interface HospitalOverviewSectionProps {
   hospital: HospitalDetail

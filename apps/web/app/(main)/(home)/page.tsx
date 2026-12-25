@@ -8,6 +8,7 @@ import { EmergencyAssistanceSection } from "@/components/home/emergency-assistan
 import { HeroSearchSection } from "@/components/home/hero-search-section"
 import { HospitalHighlightSection } from "@/components/home/hospital-highlight-section"
 import { PriceComparisonSection } from "@/components/home/price-comparison-section"
+import { SavedStrip } from "@/components/home/saved-strip"
 import { ServiceCategoriesSection } from "@/components/home/service-categories-section"
 import { TrustTransparencySection } from "@/components/home/trust-transparency-section"
 import { VisitorGuideSection } from "@/components/home/visitor-guide-section"
@@ -19,6 +20,7 @@ export default function HomePage() {
   return (
     <>
       <HeroSearchSection />
+      <SavedStrip />
       <ServiceCategoriesSection />
       <BrokerWarningCallout />
       <Suspense fallback={<HomeSkeleton />}>
@@ -31,12 +33,21 @@ export default function HomePage() {
 }
 
 async function HomeDirectorySections() {
-  const { summary, hospital, doctors, clinics, bloodBanks, prices } =
-    await getHome()
+  const {
+    summary,
+    hospital,
+    doctors,
+    todayLabel,
+    clinics,
+    bloodBanks,
+    prices,
+  } = await getHome()
   return (
     <>
       {hospital ? <HospitalHighlightSection hospital={hospital} /> : null}
-      {doctors.length ? <DoctorDiscoverySection doctors={doctors} /> : null}
+      {doctors.length ? (
+        <DoctorDiscoverySection doctors={doctors} todayLabel={todayLabel} />
+      ) : null}
       {clinics.length ? <DiagnosticDirectorySection centers={clinics} /> : null}
       {prices.length ? <PriceComparisonSection rows={prices} /> : null}
       {bloodBanks.length ? <BloodBankSection banks={bloodBanks} /> : null}

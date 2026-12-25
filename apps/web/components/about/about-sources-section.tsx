@@ -1,9 +1,9 @@
+import { LinkButton } from "@/components/shared/link-button"
 import {
   TRANSPARENCY_SOURCES,
   VERIFICATION_STATUSES,
 } from "@/constants/pages.constant"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
-import { LinkButton } from "@arogdisha/ui/components/ui/button"
 
 export function AboutSourcesSection() {
   return (

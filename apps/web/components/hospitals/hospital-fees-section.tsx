@@ -1,8 +1,8 @@
 import Link from "next/link"
 import type { HospitalFeeItem } from "@arogdisha/contracts"
+import { LinkButton } from "@/components/shared/link-button"
 import { EmptyState } from "@/components/shared/empty-state"
 import { feeLabel, freshnessLabel, unavailable } from "@/lib/public-display"
-import { LinkButton } from "@arogdisha/ui/components/ui/button"
 import {
   Table,
   TableBody,

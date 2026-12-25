@@ -1,7 +1,8 @@
 import Link from "next/link"
-import { ExternalLink } from "lucide-react"
+import { Navigation } from "lucide-react"
 
 import type { HospitalDetail } from "@arogdisha/contracts"
+import { LinkButton } from "@/components/shared/link-button"
 import { EntityActions } from "@/components/shared/entity-actions"
 import { HospitalPhoto } from "@/components/hospitals/hospital-photo"
 import {
@@ -9,9 +10,9 @@ import {
   unavailable,
   verificationLabel,
 } from "@/lib/public-display"
-import { buildGoogleMapsDirectionsUrl } from "@arogdisha/utils"
+import { directionsLink } from "@/lib/directions-link"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
-import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
+import { Button } from "@arogdisha/ui/components/ui/button"
 
 interface HospitalIdentitySectionProps {
   hospital: HospitalDetail
@@ -20,9 +21,10 @@ interface HospitalIdentitySectionProps {
 export function HospitalIdentitySection({
   hospital,
 }: HospitalIdentitySectionProps) {
-  const directionsUrl = buildGoogleMapsDirectionsUrl(
-    hospital.location?.googleMapsUrl,
-  )
+  const directions = directionsLink({
+    ...hospital.location,
+    slug: hospital.slug,
+  })
 
   const facts = hospital.dghsCode
     ? [{ id: "dghs", label: "প্রতিষ্ঠান কোড", value: hospital.dghsCode }]
@@ -87,17 +89,15 @@ export function HospitalIdentitySection({
               <LinkButton href="#contacts" variant="action" size="lg">
                 যোগাযোগ দেখুন
               </LinkButton>
-              {directionsUrl ? (
+              {directions ? (
                 <LinkButton
-                  href={directionsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  {...directions}
                   variant="outline"
                   size="lg"
                   className="text-primary"
                 >
                   <span>যাওয়ার পথ</span>
-                  <ExternalLink className="size-4" aria-hidden="true" />
+                  <Navigation className="size-4" aria-hidden="true" />
                 </LinkButton>
               ) : null}
               <Button

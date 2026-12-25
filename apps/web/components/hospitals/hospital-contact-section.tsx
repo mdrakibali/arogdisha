@@ -1,9 +1,9 @@
 import Link from "next/link"
-import { ExternalLink } from "lucide-react"
+import { Navigation } from "lucide-react"
 
 import type { HospitalDetail, HospitalContacts } from "@arogdisha/contracts"
 import { phoneHref, unavailable } from "@/lib/public-display"
-import { buildGoogleMapsDirectionsUrl } from "@arogdisha/utils"
+import { directionsLink } from "@/lib/directions-link"
 
 interface HospitalContactSectionProps {
   hospital: HospitalDetail
@@ -14,7 +14,10 @@ export function HospitalContactSection({
   hospital,
   contacts,
 }: HospitalContactSectionProps) {
-  const mapsUrl = buildGoogleMapsDirectionsUrl(hospital.location?.googleMapsUrl)
+  const directions = directionsLink({
+    ...hospital.location,
+    slug: hospital.slug,
+  })
   const fields = [
     {
       id: "address",
@@ -91,36 +94,33 @@ export function HospitalContactSection({
               ))}
             </dl>
 
-            {mapsUrl ? (
+            {directions ? (
               <Link
-                href={mapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                {...directions}
                 className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-border bg-background px-5 text-base font-semibold text-primary transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
               >
                 <span>যাওয়ার পথ</span>
-                <ExternalLink className="size-4" aria-hidden="true" />
+                <Navigation className="size-4" aria-hidden="true" />
               </Link>
             ) : null}
           </div>
 
-          {mapsUrl ? (
+          {directions ? (
             <div className="space-y-3 rounded-xl bg-muted p-6 lg:col-span-7">
               <h3 className="text-2xl font-bold text-primary sm:text-[1.75rem]">
                 হাসপাতালে যাওয়ার পথ
               </h3>
               <p className="text-base text-muted-foreground">
-                Google Maps-এ খুলে নিজের অবস্থান থেকে দূরত্ব, সময় ও রুট দেখুন।
+                আপনার জায়গা থেকে কত দূর, কোন মোড়ে কোন দিকে ঘুরবেন, মানচিত্রে দেখে
+                যান।
               </p>
               <div className="pt-1">
                 <Link
-                  href={mapsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  {...directions}
                   className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-action px-6 text-base font-semibold text-action-foreground transition-colors hover:bg-action/90 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring sm:text-lg"
                 >
-                  <span>Google Maps-এ খুলুন</span>
-                  <ExternalLink className="size-4" aria-hidden="true" />
+                  <span>মানচিত্রে পথ দেখুন</span>
+                  <Navigation className="size-4" aria-hidden="true" />
                 </Link>
               </div>
             </div>

@@ -63,10 +63,10 @@ export function DoctorQualificationsSection({
             <TableBody>
               {rows.map((row) => (
                 <TableRow key={row.id}>
-                  <TableCell className="px-4 py-4 text-sm text-foreground sm:text-base">
+                  <TableCell className="px-4 py-4 text-sm whitespace-normal text-foreground sm:text-base">
                     {row.label}
                   </TableCell>
-                  <TableCell className="px-4 py-4 text-sm text-foreground sm:text-base">
+                  <TableCell className="px-4 py-4 text-sm whitespace-normal text-foreground sm:text-base">
                     {row.value}
                   </TableCell>
                 </TableRow>

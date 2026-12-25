@@ -1,3 +1,4 @@
+import Form from "next/form"
 import Link from "next/link"
 import type { ReviewTargetType } from "@arogdisha/contracts"
 
@@ -40,9 +41,8 @@ export async function EntityReviews({
       headingId="public-reviews-heading"
       filters={
         showFilters ? (
-          <form
+          <Form
             action={pathname + "#reviews"}
-            method="get"
             className="grid grid-cols-2 items-end gap-2 sm:flex sm:flex-wrap sm:gap-2.5"
           >
             {typeof query.doctorPage === "string" ? (
@@ -81,7 +81,7 @@ export async function EntityReviews({
             >
               ফিল্টার করুন
             </Button>
-          </form>
+          </Form>
         ) : undefined
       }
     >

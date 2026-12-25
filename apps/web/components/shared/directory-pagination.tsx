@@ -1,3 +1,4 @@
+import Link from "next/link"
 import type { PaginationMeta } from "@arogdisha/contracts"
 
 import type { RouteQuery } from "@/lib/route-query"
@@ -39,6 +40,7 @@ export function DirectoryPagination({
       ariaLabel="ফলাফলের পৃষ্ঠা"
       showSinglePage={showSinglePage}
       hrefForPage={href}
+      linkComponent={Link}
     />
   )
 }

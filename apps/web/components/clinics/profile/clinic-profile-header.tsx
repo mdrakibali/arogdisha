@@ -1,15 +1,15 @@
 import Image from "next/image"
-import { ExternalLink, MapPin, Phone } from "lucide-react"
+import { Navigation, MapPin, Phone } from "lucide-react"
 
 import type { ClinicDetailWithServices } from "@arogdisha/contracts"
+import { LinkButton } from "@/components/shared/link-button"
 import { EntityActions } from "@/components/shared/entity-actions"
 import { VerificationIcon } from "@/components/shared/verification-icon"
-import { buildGoogleMapsDirectionsUrl } from "@arogdisha/utils"
+import { directionsLink } from "@/lib/directions-link"
 import { publicMediaUrl } from "@/lib/api-configuration"
 import { phoneHref, unavailable, verificationLabel } from "@/lib/public-display"
 import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
-import { LinkButton } from "@arogdisha/ui/components/ui/button"
 
 interface ClinicProfileHeaderProps {
   clinic: ClinicDetailWithServices
@@ -17,9 +17,7 @@ interface ClinicProfileHeaderProps {
 
 export function ClinicProfileHeader({ clinic }: ClinicProfileHeaderProps) {
   const image = publicMediaUrl(clinic.imageUrl)
-  const directionsUrl = buildGoogleMapsDirectionsUrl(
-    clinic.location?.googleMapsUrl,
-  )
+  const directions = directionsLink({ ...clinic.location, slug: clinic.slug })
 
   const dial = phoneHref(clinic.phonePrimary)
 
@@ -94,17 +92,15 @@ export function ClinicProfileHeader({ clinic }: ClinicProfileHeaderProps) {
                   <span>কল করুন</span>
                 </LinkButton>
               ) : null}
-              {directionsUrl ? (
+              {directions ? (
                 <LinkButton
-                  href={directionsUrl}
+                  {...directions}
                   variant={dial ? "outline" : "action"}
                   size="lg"
-                  target="_blank"
-                  rel="noopener noreferrer"
                   className="min-h-11 w-full gap-1.5 rounded-lg sm:w-auto"
                 >
                   <span>যাওয়ার পথ</span>
-                  <ExternalLink className="size-4" aria-hidden="true" />
+                  <Navigation className="size-4" aria-hidden="true" />
                 </LinkButton>
               ) : null}
               <LinkButton

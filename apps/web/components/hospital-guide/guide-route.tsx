@@ -15,10 +15,11 @@ import {
 } from "lucide-react"
 import { cn } from "cn"
 
+import { LinkButton } from "@/components/shared/link-button"
 import { Illustration } from "@/components/shared/illustration"
 import type { GuideNeed, GuideNeedIcon } from "@/types/hospital-guide.type"
 import { toBengaliNumber } from "@arogdisha/utils"
-import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
+import { Button } from "@arogdisha/ui/components/ui/button"
 
 const NEED_ICONS: Record<GuideNeedIcon, typeof Stethoscope> = {
   doctor: Stethoscope,

@@ -2,8 +2,8 @@ import Link from "next/link"
 import { ArrowRight, Droplets } from "lucide-react"
 
 import type { PublicFacilityListItem } from "@arogdisha/contracts"
+import { LinkButton } from "@/components/shared/link-button"
 import { Illustration } from "@/components/shared/illustration"
-import { LinkButton } from "@arogdisha/ui/components/ui/button"
 
 export function BloodBankSection({
   banks,

@@ -1,8 +1,10 @@
+import type { ReactNode } from "react"
 import Link from "next/link"
 import { cn } from "cn"
 
 import type { TestPriceComparisonRow } from "@arogdisha/contracts"
 import { EmptyState } from "@/components/shared/empty-state"
+import { LinkButton } from "@/components/shared/link-button"
 import {
   feeLabel,
   freshnessLabel,
@@ -34,26 +36,38 @@ function correctionHref(row: TestPriceComparisonRow) {
 
 type TestPriceTableProps = {
   readonly rows: readonly TestPriceComparisonRow[]
+  readonly filtered: boolean
+  readonly areaFilter: ReactNode
   readonly onResetFilters: () => void
 }
 
-export function TestPriceTable({ rows, onResetFilters }: TestPriceTableProps) {
+export function TestPriceTable({
+  rows,
+  filtered,
+  areaFilter,
+  onResetFilters,
+}: TestPriceTableProps) {
   return (
     <section
       aria-labelledby="facility-prices-heading"
       className="py-6 sm:py-10"
     >
       <div className="container space-y-5 sm:space-y-6">
-        <div className="space-y-1">
-          <h2
-            id="facility-prices-heading"
-            className="text-xl font-bold leading-tight text-primary sm:text-3xl"
-          >
-            প্রতিষ্ঠানভিত্তিক মূল্য
-          </h2>
-          <p className="text-sm text-muted-foreground sm:text-lg">
-            মূল্য না পাওয়া গেলে সেটি বিনামূল্যের সেবা বোঝায় না।
-          </p>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-1">
+            <h2
+              id="facility-prices-heading"
+              className="text-xl font-bold leading-tight text-primary sm:text-3xl"
+            >
+              প্রতিষ্ঠানভিত্তিক মূল্য
+            </h2>
+            <p className="text-sm text-muted-foreground sm:text-lg">
+              মূল্য না পাওয়া গেলে সেটি বিনামূল্যের সেবা বোঝায় না।
+            </p>
+          </div>
+          {rows.length || filtered ? (
+            <div className="shrink-0 sm:w-64">{areaFilter}</div>
+          ) : null}
         </div>
 
         {rows.length ? null : (
@@ -61,14 +75,20 @@ export function TestPriceTable({ rows, onResetFilters }: TestPriceTableProps) {
             title="এই পরীক্ষার দাম কোনো প্রতিষ্ঠান এখনো প্রকাশ করেনি"
             description="ক্লিনিকে ফোন করে দাম জেনে নিন। রসিদসহ দাম জানা থাকলে আমাদের জানাতে পারেন।"
           >
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onResetFilters}
-              className="text-primary"
-            >
-              সকল প্রতিষ্ঠান দেখুন
-            </Button>
+            {filtered ? (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onResetFilters}
+                className="text-primary"
+              >
+                সকল প্রতিষ্ঠান দেখুন
+              </Button>
+            ) : (
+              <LinkButton href="/clinics" variant="outline">
+                ক্লিনিকের নম্বর দেখুন
+              </LinkButton>
+            )}
           </EmptyState>
         )}
 
@@ -160,7 +180,7 @@ export function TestPriceTable({ rows, onResetFilters }: TestPriceTableProps) {
             <TableBody>
               {rows.map((row) => (
                 <TableRow key={row.id} className="border-border">
-                  <TableCell className="px-4 py-4 text-base text-foreground sm:text-lg">
+                  <TableCell className="px-4 py-4 text-base whitespace-normal text-foreground">
                     {row.facilitySlug ? (
                       <Link
                         href={facilityHref(row)}
@@ -172,11 +192,11 @@ export function TestPriceTable({ rows, onResetFilters }: TestPriceTableProps) {
                       row.facilityName
                     )}
                   </TableCell>
-                  <TableCell className="px-4 py-4 text-base text-foreground sm:text-lg">
+                  <TableCell className="px-4 py-4 text-base whitespace-normal text-foreground">
                     {row.testName}
                     {row.method ? ` · ${row.method}` : ""}
                   </TableCell>
-                  <TableCell className="px-4 py-4 text-base text-foreground sm:text-lg">
+                  <TableCell className="px-4 py-4 text-base whitespace-normal text-foreground">
                     {feeLabel(row.priceBdt)}
                     {row.unit ? ` / ${row.unit}` : ""}
                     <Link
@@ -186,7 +206,7 @@ export function TestPriceTable({ rows, onResetFilters }: TestPriceTableProps) {
                       সংশোধন
                     </Link>
                   </TableCell>
-                  <TableCell className="px-4 py-4 text-base text-foreground sm:text-lg">
+                  <TableCell className="px-4 py-4 text-base whitespace-normal text-foreground">
                     {verificationLabel(row.verificationStatus)}
                     <p className="text-sm text-muted-foreground">
                       {[

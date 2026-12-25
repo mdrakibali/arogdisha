@@ -1,37 +1,37 @@
 import Link from "next/link"
-import {
-  Building2,
-  Droplets,
-  type LucideIcon,
-  Microscope,
-  Navigation,
-  Phone,
-  Pill,
-} from "lucide-react"
-import type { PublicFacilityListItem } from "@arogdisha/contracts"
-import { buildGoogleMapsDirectionsUrl } from "@arogdisha/utils"
+import { Navigation, Phone } from "lucide-react"
+import { geoPointOf } from "@arogdisha/utils"
 
+import { FacilityIcon } from "@/components/map/facility-icon"
+import { directionsLink } from "@/lib/directions-link"
+
+import { LinkButton } from "@/components/shared/link-button"
 import { distanceLabel, FACILITY_PATHS, type NearbyPlace } from "@/lib/nearby"
 import { phoneHref } from "@/lib/public-display"
-import { LinkButton } from "@arogdisha/ui/components/ui/button"
 
-const ICONS: Record<PublicFacilityListItem["facilityType"], LucideIcon> = {
-  hospital: Building2,
-  clinic_diagnostic: Microscope,
-  blood_bank: Droplets,
-  pharmacy: Pill,
-}
+const CORRECTION_TYPES = {
+  hospital: "hospital",
+  clinic_diagnostic: "clinic",
+  blood_bank: "blood-bank",
+  pharmacy: "pharmacy",
+} as const
 
-export function NearbyPlaceCard({ place }: { place: NearbyPlace }) {
+export function NearbyPlaceCard({
+  place,
+  askForPoint = false,
+}: {
+  readonly place: NearbyPlace
+  /** Ask the visitor to add the missing map point of this place. */
+  readonly askForPoint?: boolean
+}) {
   const { facility, km } = place
-  const Icon = ICONS[facility.facilityType]
-  const directions = buildGoogleMapsDirectionsUrl(facility.googleMapsUrl)
+  const directions = directionsLink(facility)
   const dial = phoneHref(facility.phonePrimary)
   return (
     <li className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:gap-5">
       <div className="flex min-w-0 flex-1 items-start gap-3.5">
         <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-accent text-action">
-          <Icon className="size-6" aria-hidden="true" />
+          <FacilityIcon type={facility.facilityType} className="size-6" />
         </span>
         <div className="min-w-0 space-y-0.5">
           <h3 className="text-lg font-semibold leading-snug text-primary">
@@ -51,6 +51,14 @@ export function NearbyPlaceCard({ place }: { place: NearbyPlace }) {
               <span className="font-normal text-muted-foreground"> দূরে</span>
             </p>
           )}
+          {askForPoint && !geoPointOf(facility) ? (
+            <Link
+              href={`/corrections?type=${CORRECTION_TYPES[facility.facilityType]}&slug=${encodeURIComponent(facility.slug)}&field=googleMapsUrl`}
+              className="inline-flex min-h-9 items-center text-sm text-action underline"
+            >
+              জায়গাটি চেনেন? মানচিত্রে বসিয়ে দিন
+            </Link>
+          ) : null}
         </div>
       </div>
       {dial || directions ? (
@@ -68,12 +76,10 @@ export function NearbyPlaceCard({ place }: { place: NearbyPlace }) {
           ) : null}
           {directions ? (
             <LinkButton
-              href={directions}
+              {...directions}
               variant="action"
-              target="_blank"
-              rel="noopener noreferrer"
               className="min-h-11 flex-1 gap-1.5 rounded-lg"
-              aria-label={`${facility.name}: Google Maps-এ পথ দেখুন`}
+              aria-label={`${facility.name}: পথ দেখুন`}
             >
               <Navigation className="size-4" aria-hidden="true" />
               পথ দেখুন

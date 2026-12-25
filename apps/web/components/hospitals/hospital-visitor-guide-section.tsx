@@ -3,8 +3,8 @@ import type {
   HospitalDepartmentItem,
 } from "@arogdisha/contracts"
 import { toBengaliNumber } from "@arogdisha/utils"
+import { LinkButton } from "@/components/shared/link-button"
 import { EmptyState } from "@/components/shared/empty-state"
-import { LinkButton } from "@arogdisha/ui/components/ui/button"
 
 interface HospitalVisitorGuideSectionProps {
   hospital: HospitalDetail

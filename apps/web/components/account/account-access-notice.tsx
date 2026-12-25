@@ -1,5 +1,5 @@
+import { LinkButton } from "@/components/shared/link-button"
 import { Illustration } from "@/components/shared/illustration"
-import { LinkButton } from "@arogdisha/ui/components/ui/button"
 
 export function AccountAccessNotice({
   status,

@@ -30,6 +30,7 @@ export const NAV_DROPDOWN_GROUPS: readonly NavDropdownGroup[] = [
       { label: "ফার্মেসি", href: "/pharmacies" },
       { label: "অ্যাম্বুলেন্স", href: "/ambulances" },
       { label: "কাছের সেবা", href: "/nearby" },
+      { label: "মানচিত্র", href: "/map" },
       { label: "সেভ করা তালিকা", href: "/saved" },
     ],
   },
@@ -54,6 +55,7 @@ export const MOBILE_DRAWER_CATEGORIES: readonly MobileDrawerCategory[] = [
   { label: "ব্লাড ব্যাংক", href: "/blood-banks" },
   { label: "অ্যাম্বুলেন্স", href: "/ambulances" },
   { label: "কাছের সেবা", href: "/nearby" },
+  { label: "মানচিত্র", href: "/map" },
   { label: "সেভ করা তালিকা", href: "/saved" },
   { label: "জরুরি যোগাযোগ", href: "/emergency" },
 ] as const
@@ -85,6 +87,7 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
       { label: "হাসপাতাল গাইড", href: "/hospital-guide" },
       { label: "দালাল থেকে সাবধান", href: "/broker-warning" },
       { label: "কাছের সেবা", href: "/nearby" },
+      { label: "মানচিত্র ও পথ", href: "/map" },
       { label: "জরুরি যোগাযোগ", href: "/emergency" },
     ],
   },

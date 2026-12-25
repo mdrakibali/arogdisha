@@ -3,11 +3,12 @@
 import Link from "next/link"
 import { Phone, Trash2 } from "lucide-react"
 
+import { LinkButton } from "@/components/shared/link-button"
 import { EmptyState } from "@/components/shared/empty-state"
 import { useSavedPlaces } from "@/hooks/use-saved-places"
 import { phoneHref } from "@/lib/public-display"
 import { toggleSavedPlace } from "@/lib/saved-places"
-import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
+import { Button } from "@arogdisha/ui/components/ui/button"
 
 export function SavedPlacesClient() {
   const places = useSavedPlaces()

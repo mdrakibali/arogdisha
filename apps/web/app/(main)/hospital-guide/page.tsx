@@ -1,5 +1,6 @@
-import { ExternalLink, Phone } from "lucide-react"
+import { Navigation, Phone } from "lucide-react"
 
+import { LinkButton } from "@/components/shared/link-button"
 import { GuideDepartmentsSection } from "@/components/hospital-guide/guide-departments-section"
 import { GuidePreparationSection } from "@/components/hospital-guide/guide-preparation-section"
 import { GuideQuickContactsSection } from "@/components/hospital-guide/guide-quick-contacts-section"
@@ -16,8 +17,7 @@ import {
   getHospitalIfPublished,
   getHospitalSections,
 } from "@/services/hospital.service"
-import { buildGoogleMapsDirectionsUrl } from "@arogdisha/utils"
-import { LinkButton } from "@arogdisha/ui/components/ui/button"
+import { directionsLink } from "@/lib/directions-link"
 
 export const metadata = {
   title: "হাসপাতালে যাওয়ার গাইড | আরোগদিশা",
@@ -37,9 +37,9 @@ export default async function HospitalGuidePage({
   const sections = hospital
     ? await getHospitalSections(1, hospital.slug)
     : undefined
-  const mapsUrl = buildGoogleMapsDirectionsUrl(
-    hospital?.location?.googleMapsUrl,
-  )
+  const directions = hospital
+    ? directionsLink({ ...hospital.location, slug: hospital.slug })
+    : null
   const phone = phoneHref(sections?.contacts.hospitalPhonePrimary)
   const initialNeedId = GUIDE_NEEDS.some(({ id }) => id === need)
     ? String(need)
@@ -58,18 +58,12 @@ export default async function HospitalGuidePage({
         ]}
         illustration="banner-guide"
       >
-        {mapsUrl || phone ? (
+        {directions || phone ? (
           <div className="flex flex-wrap gap-2.5 pt-1">
-            {mapsUrl ? (
-              <LinkButton
-                href={mapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                variant="action"
-                size="lg"
-              >
+            {directions ? (
+              <LinkButton {...directions} variant="action" size="lg">
                 হাসপাতালে যাওয়ার পথ
-                <ExternalLink className="size-4" aria-hidden="true" />
+                <Navigation className="size-4" aria-hidden="true" />
               </LinkButton>
             ) : null}
             {phone ? (

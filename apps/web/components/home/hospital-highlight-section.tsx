@@ -1,18 +1,21 @@
 import Link from "next/link"
-import { ExternalLink } from "lucide-react"
+import { Navigation } from "lucide-react"
 
 import type { HospitalDetail } from "@arogdisha/contracts"
+import { LinkButton } from "@/components/shared/link-button"
 import { HospitalPhoto } from "@/components/hospitals/hospital-photo"
 import { freshnessLabel, unavailable } from "@/lib/public-display"
-import { buildGoogleMapsDirectionsUrl } from "@arogdisha/utils"
-import { LinkButton } from "@arogdisha/ui/components/ui/button"
+import { directionsLink } from "@/lib/directions-link"
 
 export function HospitalHighlightSection({
   hospital,
 }: {
   hospital: HospitalDetail
 }) {
-  const mapsUrl = buildGoogleMapsDirectionsUrl(hospital.location?.googleMapsUrl)
+  const directions = directionsLink({
+    ...hospital.location,
+    slug: hospital.slug,
+  })
   return (
     <section
       aria-labelledby="hospital-highlight-heading"
@@ -43,15 +46,13 @@ export function HospitalHighlightSection({
             <LinkButton href="/hospitals" variant="action" size="lg">
               হাসপাতালের বিস্তারিত
             </LinkButton>
-            {mapsUrl ? (
+            {directions ? (
               <Link
-                href={mapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                {...directions}
                 className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-border bg-background px-5 text-base font-semibold text-primary transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
               >
-                <span>Google Maps-এ যাওয়ার পথ</span>
-                <ExternalLink className="size-4" aria-hidden="true" />
+                <span>যাওয়ার পথ</span>
+                <Navigation className="size-4" aria-hidden="true" />
               </Link>
             ) : null}
           </div>

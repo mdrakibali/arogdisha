@@ -2,9 +2,9 @@ import { Phone } from "lucide-react"
 import type { EmergencyContactItem } from "@arogdisha/contracts"
 import { toBengaliNumber } from "@arogdisha/utils"
 
+import { LinkButton } from "@/components/shared/link-button"
 import { BROKER_HELP_STEPS } from "@/constants/broker-warning.constant"
 import { phoneHref } from "@/lib/public-display"
-import { LinkButton } from "@arogdisha/ui/components/ui/button"
 
 const HELP_CATEGORIES = ["national_emergency", "police", "health_office"]
 

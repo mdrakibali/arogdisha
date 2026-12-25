@@ -1,3 +1,4 @@
+import Form from "next/form"
 import { AccountStatusTabs } from "@/components/account/account-status-tabs"
 import { AccountContributionsList } from "@/components/account/account-contributions-client"
 import {
@@ -58,11 +59,7 @@ export default async function AccountContributionsPage({
             ([value, label]) => ({ value, label }),
           )}
         />
-        <form
-          action={pathname}
-          method="get"
-          className="flex flex-wrap items-end gap-3"
-        >
+        <Form action={pathname} className="flex flex-wrap items-end gap-3">
           {status.data ? (
             <input name="status" type="hidden" value={status.data} />
           ) : null}
@@ -80,7 +77,7 @@ export default async function AccountContributionsPage({
           <Button type="submit" variant="outline">
             ফিল্টার করুন
           </Button>
-        </form>
+        </Form>
         <AccountContributionsList items={result.data} />
         <DirectoryPagination
           pathname={pathname}
