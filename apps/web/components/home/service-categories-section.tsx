@@ -54,21 +54,21 @@ export function ServiceCategoriesSection() {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-6">
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4 lg:gap-6">
           {HOME_CATEGORY_ITEMS.map((item) => (
             <Link
               key={item.id}
               href={item.href}
-              className="group flex flex-col gap-2.5 rounded-2xl border border-border bg-background p-3.5 shadow-xs transition-all hover:border-action/50 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring active:scale-[0.98] sm:gap-3 sm:p-5"
+              className="group flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-background p-3 transition-colors hover:border-action/50 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring sm:gap-3 sm:rounded-2xl sm:p-5"
             >
-              <span className="flex size-10 items-center justify-center rounded-xl bg-accent sm:size-12">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent sm:size-12">
                 {renderCategoryIcon(item.icon)}
               </span>
-              <div className="space-y-0.5 sm:space-y-1">
-                <h3 className="text-[15px] font-semibold leading-snug text-primary group-hover:text-action sm:text-xl">
+              <div className="min-w-0 space-y-0.5 sm:space-y-1">
+                <h3 className="break-words text-sm font-semibold leading-snug text-primary group-hover:text-action sm:text-xl">
                   {item.title}
                 </h3>
-                <p className="line-clamp-2 text-xs leading-snug text-muted-foreground sm:text-sm">
+                <p className="line-clamp-2 break-words text-xs leading-snug text-muted-foreground sm:text-sm">
                   {item.subtitle}
                 </p>
               </div>

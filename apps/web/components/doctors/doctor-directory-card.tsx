@@ -1,9 +1,8 @@
 import Link from "next/link"
-import { MapPin, ShieldCheck } from "lucide-react"
+import { MapPin, ShieldCheck, Stethoscope } from "lucide-react"
 
 import type { DoctorSummary } from "@arogdisha/contracts"
 import { unavailable, verificationLabel } from "@/lib/public-display"
-import { Avatar, AvatarFallback } from "@arogdisha/ui/components/ui/avatar"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
@@ -12,25 +11,18 @@ interface DoctorDirectoryCardProps {
 }
 
 export function DoctorDirectoryCard({ doctor }: DoctorDirectoryCardProps) {
-  const initials = doctor.fullName
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part.charAt(0))
-    .join("")
   const specialtiesText =
     doctor.specialties.map((item) => item.name).join(", ") || unavailable
 
   return (
     <article className="flex flex-col gap-3.5 rounded-lg border border-border bg-background p-4 transition-colors hover:border-action/40 sm:flex-row sm:items-center sm:gap-5 sm:p-5">
       <div className="flex items-start gap-3.5 sm:contents">
-        <Avatar
-          aria-label={`${doctor.fullName} এর প্রতীকী পরিচিতি`}
-          className="size-14 shrink-0 border border-border bg-muted sm:size-20"
+        <div
+          aria-hidden="true"
+          className="flex size-14 shrink-0 items-center justify-center rounded-full border border-border bg-accent text-action sm:size-16"
         >
-          <AvatarFallback className="bg-accent text-base font-bold text-primary sm:text-xl">
-            {initials}
-          </AvatarFallback>
-        </Avatar>
+          <Stethoscope className="size-6 sm:size-7" />
+        </div>
 
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-1.5">

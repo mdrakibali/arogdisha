@@ -25,7 +25,7 @@ export function VisitorGuideSection() {
           </span>
         </div>
 
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <p className="text-base font-semibold text-action">
             হাসপাতালে যাওয়ার আগে
           </p>

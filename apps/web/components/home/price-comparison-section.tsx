@@ -13,7 +13,7 @@ export function PriceComparisonSection({
       className="bg-accent py-12 md:py-16"
     >
       <div className="container grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
-        <div className="space-y-4 lg:col-span-5">
+        <div className="min-w-0 space-y-4 lg:col-span-5">
           <h2
             id="price-comparison-heading"
             className="text-2xl font-bold leading-snug text-primary sm:text-3xl lg:text-4xl"
@@ -33,9 +33,9 @@ export function PriceComparisonSection({
           </div>
         </div>
 
-        <div className="rounded-2xl border border-border bg-background p-5 lg:col-span-7">
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left">
+        <div className="min-w-0 rounded-xl border border-border bg-background p-4 sm:rounded-2xl sm:p-5 lg:col-span-7">
+          <div className="w-full overflow-x-auto">
+            <table className="w-full min-w-0 border-collapse text-left">
               <thead>
                 <tr className="bg-muted text-sm font-semibold text-primary sm:text-base">
                   <th className="rounded-l-lg px-3 py-2.5">পরীক্ষার নাম</th>

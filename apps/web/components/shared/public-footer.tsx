@@ -7,8 +7,8 @@ export function PublicFooter() {
   return (
     <footer className="bg-primary text-primary-foreground">
       <div className="container py-8 sm:py-12 md:py-14">
-        <div className="grid grid-cols-2 gap-8 md:grid-cols-2 lg:grid-cols-4 lg:gap-10">
-          <div className="col-span-2 space-y-2.5 lg:col-span-1 lg:space-y-3">
+        <div className="grid grid-cols-2 gap-6 sm:gap-8 lg:grid-cols-4 lg:gap-10">
+          <div className="col-span-2 min-w-0 space-y-2.5 lg:col-span-1 lg:space-y-3">
             <BrandLogo tone="dark" />
             <p className="text-base font-semibold text-primary-foreground">
               সঠিক তথ্য, সুস্থতার পথে।
@@ -19,7 +19,7 @@ export function PublicFooter() {
           </div>
 
           {FOOTER_COLUMNS.map((column) => (
-            <div key={column.title} className="space-y-2.5 sm:space-y-3">
+            <div key={column.title} className="min-w-0 space-y-2.5 sm:space-y-3">
               <h2 className="text-sm font-semibold text-primary-foreground sm:text-base">
                 {column.title}
               </h2>

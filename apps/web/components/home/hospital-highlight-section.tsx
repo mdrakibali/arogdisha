@@ -32,7 +32,7 @@ export function HospitalHighlightSection({
           </span>
         </div>
 
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <p className="text-base font-semibold text-action">হাসপাতালের তথ্য</p>
           <h2
             id="hospital-highlight-heading"

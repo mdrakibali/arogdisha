@@ -36,7 +36,7 @@ export function BloodBankSection({
         </div>
 
         <div className="grid gap-6 lg:grid-cols-12">
-          <div className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-destructive/5 p-6 lg:col-span-4">
+          <div className="flex min-w-0 flex-col justify-between gap-4 rounded-xl border border-border bg-destructive/5 p-4 sm:rounded-2xl sm:p-6 lg:col-span-4">
             <div className="space-y-3">
               <span className="flex size-12 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
                 <Droplets className="size-6" aria-hidden="true" />
@@ -65,7 +65,7 @@ export function BloodBankSection({
             </p>
           </div>
 
-          <div className="flex flex-col justify-between rounded-2xl border border-border bg-background p-4 sm:p-6 lg:col-span-8">
+          <div className="flex min-w-0 flex-col justify-between rounded-xl border border-border bg-background p-4 sm:rounded-2xl sm:p-6 lg:col-span-8">
             <div className="divide-y divide-border">
               {banks.map((bank) => (
                 <div
