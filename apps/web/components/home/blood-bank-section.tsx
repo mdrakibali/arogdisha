@@ -1,8 +1,8 @@
-import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight, Droplets } from "lucide-react"
 
 import type { PublicFacilityListItem } from "@arogdisha/contracts"
+import { Illustration } from "@/components/shared/illustration"
 import { LinkButton } from "@arogdisha/ui/components/ui/button"
 
 export function BloodBankSection({
@@ -48,15 +48,10 @@ export function BloodBankSection({
                 প্রয়োজনীয় রক্তের গ্রুপ, মজুত ও সেবার সময় সরাসরি কেন্দ্রে নিশ্চিত করুন।
               </p>
             </div>
-            <div className="relative aspect-[358/150] w-full overflow-hidden rounded-xl border border-border bg-background">
-              <Image
-                src="/images/home/blood-bank-lab.png"
-                alt="রক্ত পরীক্ষাগার"
-                fill
-                sizes="(max-width: 1024px) 100vw, 358px"
-                className="object-cover"
-              />
-            </div>
+            <Illustration
+              name="place-blood"
+              className="h-auto w-full rounded-xl border border-border"
+            />
             <p className="rounded-lg bg-background px-3 py-2 text-xs font-medium text-destructive sm:text-sm">
               রিয়েল-টাইম মজুত দেখানো হয় না।
             </p>

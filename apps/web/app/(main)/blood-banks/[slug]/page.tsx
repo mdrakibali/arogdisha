@@ -1,4 +1,4 @@
-import { publicMediaUrl } from "@/lib/api-client"
+import { publicMediaUrl } from "@/lib/api-configuration"
 import { BloodBankDetailHero } from "@/components/blood-banks/detail/blood-bank-detail-hero"
 import { BloodBankDetailIntro } from "@/components/blood-banks/detail/blood-bank-detail-intro"
 import { BloodBankInfoPanel } from "@/components/blood-banks/detail/blood-bank-info-panel"

@@ -1,59 +1,40 @@
-import Image from "next/image"
 import { Check } from "lucide-react"
 
-import type { HospitalGuideData } from "@/types/hospital-guide.type"
+import { Illustration } from "@/components/shared/illustration"
+import { PREPARATION_CHECKLIST } from "@/constants/hospital-guide.constant"
 
-interface GuidePreparationSectionProps {
-  guide: Omit<HospitalGuideData, "steps">
-}
-
-export function GuidePreparationSection({
-  guide,
-}: GuidePreparationSectionProps) {
+export function GuidePreparationSection() {
   return (
     <section
       aria-labelledby="guide-preparation-heading"
-      className="bg-background py-10"
+      className="py-10 md:py-12"
     >
-      <div className="container grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
-        <div className="space-y-3.5 lg:col-span-6">
-          <div className="space-y-1">
-            <h2
-              id="guide-preparation-heading"
-              className="text-2xl font-bold text-primary sm:text-3xl"
-            >
-              {guide.preparationHeading}
-            </h2>
-            <p className="text-base text-muted-foreground">
-              {guide.preparationSubtitle}
-            </p>
-          </div>
-
-          <ul className="space-y-3 pt-1">
-            {guide.preparationChecklist.map((item) => (
+      <div className="container grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
+        <Illustration
+          name="step-prepare"
+          className="h-auto w-full rounded-2xl"
+        />
+        <div className="space-y-4">
+          <h2
+            id="guide-preparation-heading"
+            className="text-2xl font-bold text-primary sm:text-3xl"
+          >
+            বাড়ি থেকে বের হওয়ার আগে
+          </h2>
+          <ul className="divide-y divide-border border-y border-border">
+            {PREPARATION_CHECKLIST.map((item) => (
               <li
                 key={item}
-                className="flex items-start gap-3 text-base text-foreground sm:text-lg"
+                className="flex items-center gap-3 py-3 text-base text-foreground sm:text-lg"
               >
                 <Check
-                  className="mt-1 size-5 shrink-0 text-primary"
+                  className="size-5 shrink-0 text-action"
                   aria-hidden="true"
                 />
-                <span>{item}</span>
+                {item}
               </li>
             ))}
           </ul>
-        </div>
-
-        <div className="relative aspect-[560/340] w-full overflow-hidden rounded-2xl border border-border bg-muted lg:col-span-6">
-          <Image
-            src={guide.imageSrc}
-            alt={guide.imageAlt}
-            fill
-            priority
-            sizes="(max-width: 1024px) 100vw, 560px"
-            className="object-cover"
-          />
         </div>
       </div>
     </section>

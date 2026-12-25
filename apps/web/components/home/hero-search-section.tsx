@@ -1,7 +1,8 @@
-import Image from "next/image"
 import Link from "next/link"
 import { Search } from "lucide-react"
 
+import { Illustration } from "@/components/shared/illustration"
+import { HERO_QUICK_LINKS } from "@/constants/home.constant"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import { Input } from "@arogdisha/ui/components/ui/input"
 
@@ -9,21 +10,21 @@ export function HeroSearchSection() {
   return (
     <section
       aria-labelledby="hero-heading"
-      className="bg-muted py-6 sm:py-10 md:py-[58px]"
+      className="overflow-hidden bg-accent"
     >
-      <div className="container grid items-center gap-6 lg:grid-cols-2 lg:gap-10">
-        <div className="space-y-3.5 sm:space-y-4">
+      <div className="container grid items-end gap-x-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+        <div className="space-y-4 self-center pt-7 pb-5 sm:pt-10 lg:py-14">
           <h1
             id="hero-heading"
-            className="text-[26px] font-bold leading-snug text-primary sm:text-4xl lg:text-5xl lg:leading-[1.35]"
+            className="text-[2rem] font-bold leading-[1.3] text-primary sm:text-5xl sm:leading-[1.3] lg:text-[3.25rem]"
           >
-            স্বাস্থ্যসেবার তথ্য,
+            অসুখে পথ হারাবেন না,
             <br />
-            এখন আরও সহজে।
+            দিশা সঙ্গে আছে।
           </h1>
-          <p className="max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-lg">
-            ডাক্তার, হাসপাতাল, ক্লিনিক, পরীক্ষার খরচ ও ব্লাড ব্যাংকের তথ্য খুঁজুন। যাওয়ার
-            আগে জেনে নিন সময়সূচি, ঠিকানা ও মানুষের অভিজ্ঞতা।
+          <p className="max-w-xl text-base leading-relaxed text-foreground sm:text-lg">
+            ঠাকুরগাঁওয়ের হাসপাতাল, ডাক্তার, পরীক্ষার খরচ ও ব্লাড ব্যাংকের তথ্য এক
+            জায়গায়। যাওয়ার আগে জেনে নিন।
           </p>
 
           <form
@@ -31,66 +32,49 @@ export function HeroSearchSection() {
             method="get"
             role="search"
             aria-label="স্বাস্থ্যসেবা অনুসন্ধান"
-            className="flex flex-col gap-2 rounded-2xl border border-border bg-background p-2 shadow-sm sm:flex-row sm:items-center"
+            className="flex max-w-xl items-center gap-2 rounded-2xl border border-action/30 bg-background p-2 shadow-sm focus-within:border-action"
           >
-            <div className="flex flex-1 items-center gap-2 px-2">
-              <Search
-                className="size-5 shrink-0 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <Input
-                type="search"
-                name="q"
-                aria-label="হাসপাতাল, ক্লিনিক বা পরীক্ষা খুঁজুন"
-                placeholder="হাসপাতাল, ক্লিনিক বা পরীক্ষা খুঁজুন"
-                className="h-11 min-w-0 flex-1 border-0 bg-transparent! px-1 text-base shadow-none! focus-visible:ring-0"
-              />
-            </div>
+            <Search
+              className="ml-2 size-5 shrink-0 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <Input
+              type="search"
+              name="q"
+              aria-label="ডাক্তার, হাসপাতাল বা পরীক্ষার নাম লিখুন"
+              placeholder="ডাক্তার, হাসপাতাল বা পরীক্ষা"
+              className="h-12 min-w-0 flex-1 border-0 bg-transparent! px-1 text-base shadow-none! focus-visible:ring-0 sm:text-lg"
+            />
             <Button
               type="submit"
               variant="action"
               size="lg"
-              className="h-11 w-full rounded-xl sm:h-12 sm:w-36"
+              className="h-12 rounded-xl px-5 sm:px-8"
             >
               খুঁজুন
             </Button>
           </form>
 
-          <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs font-medium text-action sm:gap-3 sm:text-sm">
-            <span className="text-muted-foreground">দ্রুত খুঁজুন:</span>
-            <Link
-              href="/test-prices?q=CBC"
-              className="inline-flex min-h-8 items-center rounded-full border border-border bg-background px-3 py-1 transition-colors hover:border-action/50 hover:bg-accent"
-              lang="en"
-            >
-              CBC
-            </Link>
-            <Link
-              href="/test-prices?q=X-ray"
-              className="inline-flex min-h-8 items-center rounded-full border border-border bg-background px-3 py-1 transition-colors hover:border-action/50 hover:bg-accent"
-              lang="en"
-            >
-              X-ray
-            </Link>
-            <Link
-              href="/hospitals"
-              className="inline-flex min-h-8 items-center rounded-full border border-border bg-background px-3 py-1 transition-colors hover:border-action/50 hover:bg-accent"
-            >
-              হাসপাতাল
-            </Link>
-          </div>
+          <ul className="flex flex-wrap gap-2" aria-label="দ্রুত শুরু করুন">
+            {HERO_QUICK_LINKS.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className="inline-flex min-h-11 items-center rounded-full border border-action/30 bg-background px-4 text-base font-medium text-primary transition-colors hover:border-action hover:text-action focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-border bg-background shadow-sm lg:aspect-[600/440]">
-          <Image
-            src="/images/home/hero-healthcare.png"
-            alt="চিকিৎসাসেবা"
-            fill
-            priority
-            sizes="(max-width: 1024px) 100vw, 600px"
-            className="object-cover"
-          />
-        </div>
+        <Illustration
+          name="home-hero"
+          alt="দিশা এক দাদি ও নাতিকে হাসপাতালের পথ দেখাচ্ছে"
+          priority
+          className="h-auto w-full lg:-mr-10 lg:w-[calc(100%+2.5rem)] lg:max-w-none"
+        />
       </div>
     </section>
   )

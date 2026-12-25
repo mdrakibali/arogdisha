@@ -1,59 +1,45 @@
-import type { HospitalGuideData } from "@/types/hospital-guide.type"
-import { LinkButton } from "@arogdisha/ui/components/ui/button"
+import Link from "next/link"
+import { ArrowRight } from "lucide-react"
 
-interface GuideQuickContactsSectionProps {
-  guide: Omit<HospitalGuideData, "steps">
-}
+import { GUIDE_QUICK_LINKS } from "@/constants/hospital-guide.constant"
 
-export function GuideQuickContactsSection({
-  guide,
-}: GuideQuickContactsSectionProps) {
+export function GuideQuickContactsSection() {
   return (
     <section
       aria-labelledby="guide-contacts-heading"
-      className="bg-background py-10"
+      className="border-t border-border py-10"
     >
       <div className="container space-y-5">
-        <div className="space-y-1">
-          <h2
-            id="guide-contacts-heading"
-            className="text-2xl font-bold text-primary sm:text-3xl"
-          >
-            {guide.contactsHeading}
-          </h2>
-          <p className="text-base text-muted-foreground">
-            {guide.contactsSubtitle}
-          </p>
-        </div>
-
-        <div className="grid gap-6 md:grid-cols-3">
-          {guide.quickLinks.map((item) => (
-            <article
-              key={item.id}
-              className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-background p-5"
-            >
-              <div className="space-y-1.5">
-                <h3 className="text-xl font-semibold text-primary sm:text-2xl">
+        <h2
+          id="guide-contacts-heading"
+          className="text-2xl font-bold text-primary sm:text-3xl"
+        >
+          আরও দরকারি তথ্য
+        </h2>
+        <ul className="grid gap-4 md:grid-cols-3">
+          {GUIDE_QUICK_LINKS.map((item) => (
+            <li key={item.id}>
+              <Link
+                href={item.href}
+                className="group flex h-full flex-col gap-1.5 rounded-xl border border-border bg-background p-5 transition-colors hover:border-action/50 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+              >
+                <span className="text-lg font-semibold text-primary sm:text-xl">
                   {item.title}
-                </h3>
-                <p className="text-sm text-muted-foreground sm:text-base">
+                </span>
+                <span className="text-base text-muted-foreground">
                   {item.description}
-                </p>
-              </div>
-
-              <div>
-                <LinkButton
-                  href={item.href}
-                  variant="outline"
-                  size="lg"
-                  className="w-full sm:w-48"
-                >
+                </span>
+                <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-base font-semibold text-action">
                   {item.ctaLabel}
-                </LinkButton>
-              </div>
-            </article>
+                  <ArrowRight
+                    className="size-4 transition-transform group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </span>
+              </Link>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   )

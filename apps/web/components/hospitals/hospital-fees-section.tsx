@@ -1,5 +1,6 @@
 import Link from "next/link"
 import type { HospitalFeeItem } from "@arogdisha/contracts"
+import { EmptyState } from "@/components/shared/empty-state"
 import { feeLabel, freshnessLabel, unavailable } from "@/lib/public-display"
 import { LinkButton } from "@arogdisha/ui/components/ui/button"
 import {
@@ -13,9 +14,13 @@ import {
 
 interface HospitalFeesSectionProps {
   fees: HospitalFeeItem[]
+  hospitalSlug: string
 }
 
-export function HospitalFeesSection({ fees }: HospitalFeesSectionProps) {
+export function HospitalFeesSection({
+  fees,
+  hospitalSlug,
+}: HospitalFeesSectionProps) {
   return (
     <section
       id="fees"
@@ -31,11 +36,16 @@ export function HospitalFeesSection({ fees }: HospitalFeesSectionProps) {
             টিকিট, কাউন্টার ও সেবার ফি
           </h2>
           <p className="text-base text-muted-foreground">
-            সরকারি প্রকাশিত মূল্য পাওয়া গেলে উৎসসহ এখানে দেখানো হবে।
+            হাসপাতালের প্রকাশিত ফি, উৎস ও যাচাইয়ের তারিখসহ।
           </p>
         </div>
 
-        {!fees.length ? <p>প্রকাশিত ফি পাওয়া যায়নি।</p> : null}
+        {!fees.length ? (
+          <EmptyState
+            title="ফি এখনো প্রকাশিত হয়নি"
+            description="টিকিট কাউন্টারের মূল্যতালিকা দেখে নিন। তালিকার তথ্য জানা থাকলে সংশোধনের অনুরোধে জানাতে পারেন।"
+          />
+        ) : null}
         <div className="space-y-3 md:hidden">
           {fees.map((row) => (
             <article
@@ -45,7 +55,7 @@ export function HospitalFeesSection({ fees }: HospitalFeesSectionProps) {
               <div className="flex items-start justify-between gap-2">
                 <h3 className="text-base font-semibold text-primary">
                   <Link
-                    href={`/corrections?type=hospital_fee&item=${encodeURIComponent(row.id)}`}
+                    href={`/corrections?type=hospital_fee&slug=${encodeURIComponent(hospitalSlug)}&item=${encodeURIComponent(row.id)}`}
                     className="text-action underline"
                   >
                     {row.serviceName}
@@ -71,7 +81,13 @@ export function HospitalFeesSection({ fees }: HospitalFeesSectionProps) {
           ))}
         </div>
 
-        <div className="hidden overflow-hidden rounded-xl border border-border bg-background md:block">
+        <div
+          className={
+            fees.length
+              ? "hidden overflow-hidden rounded-xl border border-border bg-background md:block"
+              : "hidden"
+          }
+        >
           <Table>
             <TableHeader className="bg-muted">
               <TableRow className="hover:bg-muted">
@@ -94,7 +110,7 @@ export function HospitalFeesSection({ fees }: HospitalFeesSectionProps) {
                 <TableRow key={row.id}>
                   <TableCell className="px-4 py-4 text-sm text-foreground sm:text-base">
                     <Link
-                      href={`/corrections?type=hospital_fee&item=${encodeURIComponent(row.id)}`}
+                      href={`/corrections?type=hospital_fee&slug=${encodeURIComponent(hospitalSlug)}&item=${encodeURIComponent(row.id)}`}
                       className="text-action underline"
                     >
                       {row.serviceName}

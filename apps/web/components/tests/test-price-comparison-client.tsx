@@ -90,12 +90,7 @@ export function TestPriceComparison({
           onValueChange={(order) => filters.apply({ order })}
         />
       </div>
-      <TestPriceTable
-        rows={result.data}
-        testSlug={test.slug}
-        testName={test.shortName ?? test.name}
-        onResetFilters={reset}
-      />
+      <TestPriceTable rows={result.data} onResetFilters={reset} />
       <div className="container pb-10">
         <DirectoryPagination
           pathname={pathname}

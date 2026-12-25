@@ -26,3 +26,16 @@ export function sessionCookieHeader(
   const [{ name, value }] = sessionCookies
   return `${name}=${encodeURIComponent(value)}`
 }
+
+export function apiOrigin() {
+  return parseApiOrigin(
+    process.env.NEXT_PUBLIC_API_URL ??
+      (process.env.NODE_ENV !== "production" ? "http://127.0.0.1:8787" : ""),
+  )
+}
+
+/** Browser-safe, so client components can show uploaded photos too. */
+export function publicMediaUrl(path: string | null | undefined) {
+  if (!path || !/^\/api\/v1\/media\/[a-f\d-]{36}$/i.test(path)) return undefined
+  return new URL(path, apiOrigin()).href
+}

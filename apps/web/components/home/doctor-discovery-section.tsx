@@ -1,11 +1,9 @@
-import Image from "next/image"
 import Link from "next/link"
 import { Clock, MapPin } from "lucide-react"
 
 import type { DoctorSummary } from "@arogdisha/contracts"
-import { publicMediaUrl } from "@/lib/api-client"
+import { DoctorAvatar } from "@/components/doctors/doctor-avatar"
 import { unavailable, verificationLabel } from "@/lib/public-display"
-import { Avatar, AvatarFallback } from "@arogdisha/ui/components/ui/avatar"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { LinkButton } from "@arogdisha/ui/components/ui/button"
 import { Card, CardContent } from "@arogdisha/ui/components/ui/card"
@@ -47,57 +45,41 @@ export function DoctorDiscoverySection({
 
         <div className="grid gap-4 md:grid-cols-3 md:gap-6">
           {doctors.map((doctor) => {
-            const imageSrc = publicMediaUrl(doctor.imageUrl)
             const href = `/doctors/${encodeURIComponent(doctor.slug)}`
             return (
               <Card
                 key={doctor.id}
                 className="group h-full border-border bg-background py-0 transition-colors hover:border-action/50"
               >
-                <CardContent className="flex h-full flex-col gap-2.5 p-4">
-                  <div>
-                    {imageSrc ? (
-                      <div className="relative aspect-[357/192] w-full overflow-hidden rounded-[10px] border border-border bg-muted">
-                        <Image
-                          src={imageSrc}
-                          unoptimized={imageSrc.startsWith("http")}
-                          alt={doctor.imageAlt ?? doctor.fullName}
-                          fill
-                          sizes="(max-width: 768px) 100vw, 357px"
-                          className="object-cover object-top"
-                        />
-                      </div>
-                    ) : (
-                      <div className="flex aspect-[357/192] w-full items-center justify-center rounded-[10px] border border-border bg-muted">
-                        <Avatar
-                          aria-label={doctor.fullName}
-                          className="size-20"
-                        >
-                          <AvatarFallback className="text-lg font-semibold">
-                            {doctor.fullName.split(/\s+/).slice(0, 2).join(" ")}
-                          </AvatarFallback>
-                        </Avatar>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="space-y-1">
-                    <Badge
-                      variant="secondary"
-                      className="rounded-md px-2.5 py-0.5 text-xs"
-                    >
-                      {doctor.specialties.map((item) => item.name).join(", ") ||
-                        unavailable}
-                    </Badge>
-                    <h3 className="text-lg font-semibold text-primary sm:text-xl">
-                      <Link
-                        href={href}
-                        className="rounded-sm transition-colors hover:text-action focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                <CardContent className="flex h-full flex-col gap-3 p-4">
+                  <div className="flex items-start gap-3.5">
+                    <DoctorAvatar
+                      name={doctor.fullName}
+                      imageUrl={doctor.imageUrl}
+                      imageAlt={doctor.imageAlt}
+                      className="size-20 text-2xl"
+                    />
+                    <div className="min-w-0 space-y-1">
+                      <Badge
+                        variant="secondary"
+                        className="rounded-md px-2.5 py-0.5 text-xs"
                       >
-                        {doctor.fullName}
-                      </Link>
-                    </h3>
-                    <p className="text-sm text-foreground">{doctor.degrees}</p>
+                        {doctor.specialties
+                          .map((item) => item.name)
+                          .join(", ") || unavailable}
+                      </Badge>
+                      <h3 className="text-lg font-semibold text-primary sm:text-xl">
+                        <Link
+                          href={href}
+                          className="rounded-sm transition-colors hover:text-action focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                        >
+                          {doctor.fullName}
+                        </Link>
+                      </h3>
+                      <p className="text-sm text-foreground">
+                        {doctor.degrees}
+                      </p>
+                    </div>
                   </div>
 
                   <div className="space-y-1 text-sm text-muted-foreground">
@@ -136,7 +118,8 @@ export function DoctorDiscoverySection({
         </div>
 
         <p className="text-sm text-muted-foreground">
-          প্রকাশিত তথ্য: Doclist BD · চেম্বার ও নিবন্ধন সরাসরি যাচাই করুন।
+          তথ্যের উৎস প্রতিটি প্রোফাইলে দেওয়া আছে। যাওয়ার আগে চেম্বারে ফোন করে সময়
+          জেনে নিন।
         </p>
       </div>
     </section>

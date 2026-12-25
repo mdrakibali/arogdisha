@@ -1,7 +1,8 @@
 import Link from "next/link"
-import { ExternalLink, MapPin, Pill, ShieldCheck } from "lucide-react"
+import { ExternalLink, MapPin, Pill } from "lucide-react"
 
 import type { PublicFacilityListItem } from "@arogdisha/contracts"
+import { VerificationIcon } from "@/components/shared/verification-icon"
 import { buildGoogleMapsDirectionsUrl } from "@arogdisha/utils"
 import { verificationLabel } from "@/lib/public-display"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
@@ -27,7 +28,7 @@ export function PharmacyDirectoryCard({ item }: PharmacyDirectoryCardProps) {
             variant="secondary"
             className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium"
           >
-            <ShieldCheck className="size-3.5 text-action" aria-hidden="true" />
+            <VerificationIcon status={item.verificationStatus} />
             {verificationLabel(item.verificationStatus)}
           </Badge>
 

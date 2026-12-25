@@ -1,15 +1,30 @@
+import { ApiClientError } from "@arogdisha/api-client"
 import type { ContributionSubmission } from "@arogdisha/contracts"
 
+import { getPublicData, publicDirectoryClient } from "@/lib/api-client"
 import { getAmbulance } from "@/services/ambulance.service"
 import {
   getBloodBank,
   getBloodBankSections,
 } from "@/services/blood-bank.service"
-import { getClinic, getClinicSections } from "@/services/clinic.service"
+import { getClinic } from "@/services/clinic.service"
 import { getDoctor, getDoctorChambers } from "@/services/doctor.service"
 import { getEmergencyContacts } from "@/services/emergency.service"
 import { getHospital, getHospitalSections } from "@/services/hospital.service"
 import { getPharmacy } from "@/services/pharmacy.service"
+
+/** A test price belongs to a clinic or to a government hospital. */
+async function getFacilityTests(slug: string) {
+  const api = publicDirectoryClient()
+  try {
+    const { data: clinic } = await api.getClinicBySlug(slug)
+    return (await api.getClinicTests(clinic.id)).data
+  } catch (error) {
+    if (!(error instanceof ApiClientError) || error.statusCode !== 404)
+      throw error
+    return getPublicData(api.getHospitalTests(slug))
+  }
+}
 
 type TargetType = NonNullable<ContributionSubmission["targetEntityType"]>
 
@@ -24,7 +39,7 @@ export async function getCorrectionTarget(
   values: Record<string, unknown>
 } | null> {
   if (type === "hospital") {
-    const hospital = await getHospital()
+    const hospital = await getHospital(slug)
     return {
       type,
       id: hospital.id,
@@ -33,7 +48,7 @@ export async function getCorrectionTarget(
     }
   }
   if (type === "hospital_fee" && item) {
-    const { fees } = await getHospitalSections(1)
+    const { fees } = await getHospitalSections(1, slug)
     const fee = fees.find((record) => record.id === item)
     return fee ? { type, id: fee.id, name: fee.serviceName, values: fee } : null
   }
@@ -70,8 +85,7 @@ export async function getCorrectionTarget(
       }
     }
     case "test_price": {
-      const clinic = await getClinic(slug)
-      const { tests } = await getClinicSections(clinic.id, 1)
+      const tests = await getFacilityTests(slug)
       const price = tests.find((record) => record.id === item)
       return price
         ? { type, id: price.id, name: price.testName, values: price }
@@ -115,7 +129,7 @@ export async function getCorrectionTarget(
 export async function getCorrectionChildOptions(type: string, slug?: string) {
   switch (type) {
     case "hospital_fee": {
-      const { fees } = await getHospitalSections(1)
+      const { fees } = await getHospitalSections(1, slug)
       return fees.map(({ id, serviceName }) => ({ id, label: serviceName }))
     }
     case "emergency_contact":
@@ -132,8 +146,7 @@ export async function getCorrectionChildOptions(type: string, slug?: string) {
     }
     case "test_price": {
       if (!slug) return []
-      const clinic = await getClinic(slug)
-      const { tests } = await getClinicSections(clinic.id, 1)
+      const tests = await getFacilityTests(slug)
       return tests.map(({ id, testName }) => ({ id, label: testName }))
     }
     case "blood_bank_service": {

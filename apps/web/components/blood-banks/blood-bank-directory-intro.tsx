@@ -22,6 +22,7 @@ export function BloodBankDirectoryIntro({
 }: BloodBankDirectoryIntroProps) {
   return (
     <DirectorySearch
+      illustration="banner-blood"
       headingId="blood-banks-heading"
       breadcrumb="ব্লাড ব্যাংক খুঁজুন"
       title="ব্লাড ব্যাংক খুঁজুন"

@@ -1,9 +1,8 @@
-import Image from "next/image"
 import Link from "next/link"
 import { ExternalLink } from "lucide-react"
 
 import type { HospitalDetail } from "@arogdisha/contracts"
-import { publicMediaUrl } from "@/lib/api-client"
+import { HospitalPhoto } from "@/components/hospitals/hospital-photo"
 import {
   freshnessLabel,
   unavailable,
@@ -24,7 +23,6 @@ export function HospitalIdentitySection({
     hospital.location?.googleMapsUrl,
   )
 
-  const photo = publicMediaUrl(hospital.imageUrl)
   const facts = hospital.dghsCode
     ? [{ id: "dghs", label: "প্রতিষ্ঠান কোড", value: hospital.dghsCode }]
     : []
@@ -110,7 +108,7 @@ export function HospitalIdentitySection({
                 হাসপাতাল গাইড
               </Button>
               <LinkButton
-                href={`/corrections?type=hospital&name=${encodeURIComponent(hospital.name)}`}
+                href={`/corrections?type=hospital&slug=${encodeURIComponent(hospital.slug)}`}
                 variant="outline"
                 size="lg"
                 className="text-primary"
@@ -121,17 +119,12 @@ export function HospitalIdentitySection({
           </div>
 
           <div className="lg:col-span-5">
-            <div className="relative aspect-[460/270] w-full overflow-hidden rounded-xl border border-border bg-background">
-              <Image
-                src={photo ?? "/images/hospitals/care-scene.png"}
-                unoptimized={Boolean(photo)}
-                alt={hospital.name}
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 460px"
-                className="object-cover"
-              />
-            </div>
+            <HospitalPhoto
+              hospital={hospital}
+              className="aspect-[460/270]"
+              sizes="(max-width: 1024px) 100vw, 460px"
+              priority
+            />
           </div>
         </div>
 

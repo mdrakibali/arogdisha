@@ -1,7 +1,7 @@
 import type { PaginationMeta } from "@arogdisha/contracts"
 
 import { getClinics } from "./clinic.service"
-import { getHospital } from "./hospital.service"
+import { getHospitals } from "./hospital.service"
 import { getTests } from "./test-price.service"
 
 async function collectCatalog<T>(
@@ -16,11 +16,11 @@ async function collectCatalog<T>(
 }
 
 export async function getContributionFacilityOptions() {
-  const [hospital, clinics] = await Promise.all([
-    getHospital(),
+  const [hospitals, clinics] = await Promise.all([
+    collectCatalog((page) => getHospitals({ page, limit: 100 })),
     collectCatalog((page) => getClinics({ page, limit: 100 })),
   ])
-  return [hospital, ...clinics].map(({ id, name }) => ({
+  return [...hospitals, ...clinics].map(({ id, name }) => ({
     value: id,
     label: name,
   }))

@@ -17,6 +17,7 @@ import { authenticatedClients } from "@/lib/api-client"
 import {
   applyContributionRows,
   contributionInput,
+  latinDigitFields,
   submittedSchedule,
 } from "@/lib/contribution-input"
 import {
@@ -139,7 +140,7 @@ export async function updateContributionAction(
       category: data.category,
       targetEntityType: data.targetEntityType ?? undefined,
       targetEntityId: data.targetEntityId ?? undefined,
-      proposedPayload,
+      proposedPayload: latinDigitFields(proposedPayload),
     })
     if (!checked.success) {
       return createValidationErrorState<Record<string, string>>({

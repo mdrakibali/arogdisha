@@ -1,7 +1,7 @@
+import { PageBanner } from "@/components/shared/page-banner"
 import type { ReactNode } from "react"
 
 import { ContributeHowItWorks } from "@/components/contribute/contribute-how-it-works"
-import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
 
 type ContributeFormShellProps = {
   readonly breadcrumbLabel: string
@@ -20,32 +20,18 @@ export function ContributeFormShell({
 }: ContributeFormShellProps) {
   return (
     <div className="bg-background">
-      <section
-        aria-labelledby="contribute-form-heading"
-        className="bg-muted py-5 sm:py-9"
-      >
-        <div className="container space-y-2.5 sm:space-y-3.5">
-          <PageBreadcrumb
-            items={[
-              { label: "হোম", href: "/" },
-              { label: "নতুন তথ্য দিন", href: "/contribute" },
-              { label: breadcrumbLabel },
-            ]}
-            backHref="/contribute"
-            backLabel="সব ধরন"
-          />
-
-          <h1
-            id="contribute-form-heading"
-            className="text-2xl font-bold leading-snug text-primary sm:text-4xl"
-          >
-            {title}
-          </h1>
-          <p className="text-sm text-muted-foreground sm:text-lg">
-            {description}
-          </p>
-        </div>
-      </section>
+      <PageBanner
+        headingId="contribute-form-heading"
+        title={title}
+        description={description}
+        breadcrumbs={[
+          { label: "হোম", href: "/" },
+          { label: "নতুন তথ্য দিন", href: "/contribute" },
+          { label: breadcrumbLabel },
+        ]}
+        illustration="banner-contribute"
+        compact
+      />
 
       <section className="py-5 sm:py-10">
         <div className="container grid items-start gap-5 lg:grid-cols-12 lg:gap-6">

@@ -22,6 +22,7 @@ export function DoctorDirectoryIntro({
 }: DoctorDirectoryIntroProps) {
   return (
     <DirectorySearch
+      illustration="banner-doctors"
       headingId="doctors-directory-heading"
       breadcrumb="ডাক্তার"
       title="ডাক্তার খুঁজুন"

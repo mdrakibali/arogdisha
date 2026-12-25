@@ -1,6 +1,6 @@
 import { getCurrentProfile } from "@/services/account.service"
-import Image from "next/image"
 
+import { Illustration } from "@/components/shared/illustration"
 import { LoginCardClient } from "@/components/auth/login-card-client"
 
 export const metadata = {
@@ -24,23 +24,19 @@ export default async function LoginPage({
       className="bg-muted py-12 sm:py-16"
     >
       <div className="container grid items-center gap-10 lg:grid-cols-12">
-        <div className="space-y-4 lg:col-span-7">
-          <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-border bg-card">
-            <Image
-              src="/images/auth/login-doctors.png"
-              alt="চিকিৎসক ও স্বাস্থ্যকর্মীদের প্রতীকী ছবি"
-              fill
-              sizes="(max-width: 1024px) 100vw, 60vw"
-              className="object-cover"
-              priority
-            />
-          </div>
-          <p className="text-xl font-bold text-primary sm:text-2xl">
-            আপনার অভিজ্ঞতা অন্যের পথ সহজ করতে পারে।
-          </p>
+        <div className="hidden overflow-hidden rounded-2xl bg-accent lg:col-span-6 lg:block">
+          <Illustration
+            name="login"
+            priority
+            alt="হাসপাতালের সামনে দিশা, এক কৃষক এবং কোলে শিশু নিয়ে এক মা"
+            className="aspect-[640/560] w-full object-cover object-bottom"
+          />
         </div>
 
-        <div className="lg:col-span-5">
+        <div className="lg:col-span-6">
+          <p className="mb-5 text-2xl font-bold leading-snug text-primary sm:text-3xl">
+            আপনার অভিজ্ঞতা অন্যের পথ সহজ করতে পারে।
+          </p>
           {query.oauthError ? (
             <p role="alert" className="mb-3 text-destructive">
               Google দিয়ে প্রবেশ সম্পন্ন হয়নি।

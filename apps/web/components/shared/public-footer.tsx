@@ -19,7 +19,10 @@ export function PublicFooter() {
           </div>
 
           {FOOTER_COLUMNS.map((column) => (
-            <div key={column.title} className="min-w-0 space-y-2.5 sm:space-y-3">
+            <div
+              key={column.title}
+              className="min-w-0 space-y-2.5 sm:space-y-3"
+            >
               <h2 className="text-sm font-semibold text-primary-foreground sm:text-base">
                 {column.title}
               </h2>

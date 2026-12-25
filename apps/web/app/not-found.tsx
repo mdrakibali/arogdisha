@@ -1,7 +1,8 @@
 import Link from "next/link"
-import { Compass, Home, PhoneCall, Search } from "lucide-react"
+import { Home, PhoneCall, Search } from "lucide-react"
 
 import { Button } from "@arogdisha/ui/components/ui/button"
+import { Illustration } from "@/components/shared/illustration"
 import { PublicFooter } from "@/components/shared/public-footer"
 import { PublicNavbar } from "@/components/shared/public-navbar"
 
@@ -21,17 +22,11 @@ export default function NotFoundPage() {
       <main className="flex flex-1 items-center bg-muted/40 py-14">
         <div className="container">
           <div className="mx-auto max-w-2xl space-y-6 rounded-2xl border border-border bg-card p-8 text-center shadow-xs sm:p-12">
-            <div className="space-y-3">
-              <p
-                aria-hidden="true"
-                className="text-6xl font-extrabold tracking-tight text-primary/20 sm:text-7xl"
-              >
-                404
-              </p>
-              <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-accent text-action">
-                <Compass className="size-8" aria-hidden="true" />
-              </div>
-            </div>
+            <Illustration
+              name="spot-lost"
+              priority
+              className="mx-auto h-auto w-72"
+            />
 
             <div className="space-y-2">
               <p className="text-sm font-semibold tracking-wide text-action">

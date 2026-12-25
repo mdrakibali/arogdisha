@@ -97,7 +97,11 @@ export function DoctorChamberListFields({
         evidence: row.effectiveNote || undefined,
         slots:
           row.originalSlots ??
-          row.weekdays.map((weekday) => ({
+          // A time without a day is sent, so the server can point it out.
+          (row.weekdays.length || !(row.startTime || row.endTime)
+            ? row.weekdays
+            : [""]
+          ).map((weekday) => ({
             weekday,
             startTimeDhaka: row.startTime,
             endTimeDhaka: row.endTime,
@@ -148,7 +152,7 @@ export function DoctorChamberListFields({
           />
 
           <FieldSet className="space-y-2">
-            <FieldLegend>সাপ্তাহিক দিন</FieldLegend>
+            <FieldLegend>সাপ্তাহিক দিন (জানা থাকলে)</FieldLegend>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-7">
               {WeekdaySchema.options.map((day) => (
                 <label

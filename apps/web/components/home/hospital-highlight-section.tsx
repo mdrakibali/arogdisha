@@ -1,8 +1,8 @@
-import Image from "next/image"
 import Link from "next/link"
 import { ExternalLink } from "lucide-react"
 
 import type { HospitalDetail } from "@arogdisha/contracts"
+import { HospitalPhoto } from "@/components/hospitals/hospital-photo"
 import { freshnessLabel, unavailable } from "@/lib/public-display"
 import { buildGoogleMapsDirectionsUrl } from "@arogdisha/utils"
 import { LinkButton } from "@arogdisha/ui/components/ui/button"
@@ -19,18 +19,13 @@ export function HospitalHighlightSection({
       className="bg-background py-12 md:py-16"
     >
       <div className="container grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
-        <div className="relative aspect-[560/340] w-full overflow-hidden rounded-2xl border border-border bg-muted">
-          <Image
-            src="/images/home/hospital-highlight.png"
-            alt={hospital.name}
-            fill
-            sizes="(max-width: 1024px) 100vw, 560px"
-            className="object-cover"
-          />
-        </div>
+        <HospitalPhoto
+          hospital={hospital}
+          className="aspect-[560/340] rounded-2xl"
+          sizes="(max-width: 1024px) 100vw, 560px"
+        />
 
         <div className="min-w-0 space-y-4">
-          <p className="text-base font-semibold text-action">হাসপাতালের তথ্য</p>
           <h2
             id="hospital-highlight-heading"
             className="text-2xl font-bold leading-snug text-primary sm:text-3xl lg:text-4xl"

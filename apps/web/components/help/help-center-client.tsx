@@ -54,6 +54,7 @@ export function HelpCenterClient({ topics }: HelpCenterClientProps) {
   return (
     <div className="bg-background">
       <DirectorySearch
+        illustration="banner-help"
         headingId="help-center-heading"
         breadcrumb="সহায়তা"
         title="কীভাবে সাহায্য করতে পারি?"

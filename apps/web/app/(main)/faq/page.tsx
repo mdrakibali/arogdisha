@@ -1,5 +1,5 @@
+import { PageBanner } from "@/components/shared/page-banner"
 import type { Metadata } from "next"
-import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
 import {
   Accordion,
   AccordionContent,
@@ -17,25 +17,13 @@ import { FAQ_ITEMS } from "@/constants/pages.constant"
 export default function FaqPage() {
   return (
     <>
-      <section aria-labelledby="faq-heading" className="bg-muted py-9">
-        <div className="container space-y-3">
-          <PageBreadcrumb
-            items={[{ label: "হোম", href: "/" }, { label: "সাধারণ জিজ্ঞাসা" }]}
-            backHref="/"
-            backLabel="হোমে ফিরুন"
-          />
-
-          <h1
-            id="faq-heading"
-            className="text-3xl font-bold leading-tight text-primary sm:text-4xl"
-          >
-            সাধারণ জিজ্ঞাসা
-          </h1>
-          <p className="text-base text-muted-foreground sm:text-lg">
-            আরোগদিশা ব্যবহার সম্পর্কে প্রয়োজনীয় উত্তর।
-          </p>
-        </div>
-      </section>
+      <PageBanner
+        headingId="faq-heading"
+        title="সাধারণ জিজ্ঞাসা"
+        description="আরোগদিশা ব্যবহার সম্পর্কে প্রয়োজনীয় উত্তর।"
+        breadcrumbs={[{ label: "হোম", href: "/" }, { label: "সাধারণ জিজ্ঞাসা" }]}
+        illustration="banner-help"
+      />
 
       <section aria-labelledby="faq-list-heading" className="py-10">
         <div className="container space-y-4">

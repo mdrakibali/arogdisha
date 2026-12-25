@@ -1,3 +1,4 @@
+import { PageBanner } from "@/components/shared/page-banner"
 import Link from "next/link"
 import { Ambulance, Building2, Droplets } from "lucide-react"
 
@@ -23,30 +24,14 @@ export default async function EmergencyPage() {
   const contacts = await getEmergencyContacts()
   return (
     <div className="bg-background">
-      <section aria-labelledby="emergency-heading" className="bg-muted py-9">
-        <div className="container space-y-3.5">
-          <nav
-            aria-label="ব্রেডক্রাম্ব"
-            className="flex flex-wrap items-center gap-2 text-sm font-medium text-muted-foreground sm:text-base"
-          >
-            <Link href="/" className="rounded-sm hover:text-primary">
-              হোম
-            </Link>
-            <span aria-hidden="true">/</span>
-            <span className="text-foreground">জরুরি যোগাযোগ</span>
-          </nav>
-
-          <h1
-            id="emergency-heading"
-            className="text-3xl font-bold leading-tight text-primary sm:text-4xl"
-          >
-            জরুরি যোগাযোগ
-          </h1>
-          <p className="text-base text-muted-foreground sm:text-lg">
-            জরুরি পরিস্থিতিতে প্রয়োজনীয় সরকারি সেবার যোগাযোগ।
-          </p>
-        </div>
-      </section>
+      <PageBanner
+        headingId="emergency-heading"
+        title="জরুরি যোগাযোগ"
+        description="জরুরি পরিস্থিতিতে প্রয়োজনীয় সরকারি সেবার যোগাযোগ।"
+        breadcrumbs={[{ label: "হোম", href: "/" }, { label: "জরুরি যোগাযোগ" }]}
+        illustration="banner-emergency"
+        compact
+      />
 
       <EmergencyContactsSection contacts={contacts} />
 

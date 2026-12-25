@@ -1,9 +1,10 @@
 import Image from "next/image"
-import { ExternalLink, MapPin, ShieldCheck } from "lucide-react"
+import { ExternalLink, MapPin } from "lucide-react"
 
 import type { ClinicDetailWithServices } from "@arogdisha/contracts"
+import { VerificationIcon } from "@/components/shared/verification-icon"
 import { buildGoogleMapsDirectionsUrl } from "@arogdisha/utils"
-import { publicMediaUrl } from "@/lib/api-client"
+import { publicMediaUrl } from "@/lib/api-configuration"
 import { unavailable, verificationLabel } from "@/lib/public-display"
 import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
@@ -58,10 +59,7 @@ export function ClinicProfileHeader({ clinic }: ClinicProfileHeaderProps) {
               variant="secondary"
               className="inline-flex items-center gap-1 rounded-md px-2.5 py-0.5 text-xs font-medium"
             >
-              <ShieldCheck
-                className="size-3.5 text-action"
-                aria-hidden="true"
-              />
+              <VerificationIcon status={clinic.verificationStatus} />
               {verificationLabel(clinic.verificationStatus)}
             </Badge>
 

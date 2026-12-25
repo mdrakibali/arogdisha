@@ -1,5 +1,6 @@
 "use client"
 
+import { CONTRIBUTION_FIELD_LABELS } from "@arogdisha/contracts"
 import { useActionState, useState } from "react"
 import Link from "next/link"
 import type { ContributionSubmission } from "@arogdisha/contracts"
@@ -8,7 +9,6 @@ import { submitCorrectionAction } from "@/actions/correction.action"
 import { ScheduleFields } from "@/components/corrections/schedule-fields"
 import { TurnstileField } from "@/components/shared/turnstile-field"
 import {
-  contributionFieldLabels,
   correctionFields,
   type ContributionField,
 } from "@/constants/contribution-fields.constant"
@@ -80,7 +80,7 @@ export function CorrectionForm({
         }
         options={fields.map((item) => ({
           value: item,
-          label: contributionFieldLabels[item],
+          label: CONTRIBUTION_FIELD_LABELS[item],
         }))}
       />
       {field === "slots" ? (

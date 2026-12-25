@@ -22,6 +22,7 @@ export function TestDirectoryIntro({
 }: TestDirectoryIntroProps) {
   return (
     <DirectorySearch
+      illustration="banner-tests"
       headingId="tests-directory-heading"
       breadcrumb="পরীক্ষার মূল্য"
       title="পরীক্ষার নাম খুঁজুন"

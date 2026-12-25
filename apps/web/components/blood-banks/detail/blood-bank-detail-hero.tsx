@@ -12,9 +12,9 @@ export function BloodBankDetailHero({
       <div className="container grid gap-6 md:grid-cols-[minmax(0,640px)_1fr] md:items-start">
         <div className="relative aspect-[640/300] w-full overflow-hidden rounded-xl border border-border bg-muted">
           <Image
-            src={photo ?? "/images/blood-banks/blood-lab-feature.png"}
-            alt={photo ? name : "রক্ত পরিসঞ্চালন সেবা ল্যাবরেটরির প্রতীকী ছবি"}
-            unoptimized={Boolean(photo)}
+            src={photo ?? "/illustrations/place-blood.svg"}
+            alt={photo ? name : ""}
+            unoptimized
             fill
             sizes="(max-width: 768px) 100vw, 640px"
             className="object-cover"

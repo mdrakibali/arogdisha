@@ -22,6 +22,7 @@ export function ClinicDirectoryIntro({
 }: ClinicDirectoryIntroProps) {
   return (
     <DirectorySearch
+      illustration="banner-tests"
       headingId="clinics-directory-heading"
       breadcrumb="ক্লিনিক ও ডায়াগনস্টিক"
       title="ক্লিনিক ও ডায়াগনস্টিক খুঁজুন"

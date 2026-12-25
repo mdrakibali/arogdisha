@@ -1,10 +1,11 @@
 import Image from "next/image"
 import Link from "next/link"
-import { Building2, ExternalLink, MapPin, ShieldCheck } from "lucide-react"
+import { Building2, ExternalLink, MapPin } from "lucide-react"
 
 import type { PublicFacilityListItem } from "@arogdisha/contracts"
+import { VerificationIcon } from "@/components/shared/verification-icon"
 import { buildGoogleMapsDirectionsUrl } from "@arogdisha/utils"
-import { publicMediaUrl } from "@/lib/api-client"
+import { publicMediaUrl } from "@/lib/api-configuration"
 import { verificationLabel } from "@/lib/public-display"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
@@ -43,7 +44,7 @@ export function ClinicDirectoryCard({ clinic }: ClinicDirectoryCardProps) {
             variant="secondary"
             className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium"
           >
-            <ShieldCheck className="size-3.5 text-action" aria-hidden="true" />
+            <VerificationIcon status={clinic.verificationStatus} />
             {verificationLabel(clinic.verificationStatus)}
           </Badge>
 

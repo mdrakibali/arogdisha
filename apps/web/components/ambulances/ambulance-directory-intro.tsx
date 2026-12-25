@@ -22,6 +22,7 @@ export function AmbulanceDirectoryIntro({
 }: AmbulanceDirectoryIntroProps) {
   return (
     <DirectorySearch
+      illustration="banner-emergency"
       headingId="ambulances-heading"
       breadcrumb="অ্যাম্বুলেন্স খুঁজুন"
       title="অ্যাম্বুলেন্স খুঁজুন"

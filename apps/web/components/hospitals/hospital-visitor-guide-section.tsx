@@ -3,6 +3,7 @@ import type {
   HospitalDepartmentItem,
 } from "@arogdisha/contracts"
 import { toBengaliNumber } from "@arogdisha/utils"
+import { EmptyState } from "@/components/shared/empty-state"
 import { LinkButton } from "@arogdisha/ui/components/ui/button"
 
 interface HospitalVisitorGuideSectionProps {
@@ -14,6 +15,8 @@ export function HospitalVisitorGuideSection({
   hospital,
   departments,
 }: HospitalVisitorGuideSectionProps) {
+  const floors = departments.filter((item) => item.floorOrBuilding)
+  const hasSteps = hospital.visitorSteps.length > 0
   return (
     <section
       id="visitor-guide"
@@ -34,7 +37,16 @@ export function HospitalVisitorGuideSection({
         </div>
 
         <div className="grid items-start gap-6 lg:grid-cols-12">
-          <ol className="space-y-3 lg:col-span-7">
+          {hasSteps ? null : (
+            <div className="lg:col-span-7">
+              <EmptyState
+                title="এই হাসপাতালের নিজস্ব গাইড এখনো নেই"
+                description="সরকারি হাসপাতালে সাধারণত কীভাবে চিকিৎসা নিতে হয়, তা সাধারণ গাইডে দেখুন।"
+                illustration="step-arrive"
+              />
+            </div>
+          )}
+          <ol className={hasSteps ? "space-y-3 lg:col-span-7" : "hidden"}>
             {hospital.visitorSteps.map((step) => (
               <li
                 key={toBengaliNumber(step.stepNumber)}
@@ -66,10 +78,9 @@ export function HospitalVisitorGuideSection({
               ভবন ও ফ্লোরের তথ্য
             </h3>
 
-            <dl className="divide-y divide-border border-t border-border">
-              {departments
-                .filter((department) => department.floorOrBuilding)
-                .map((field) => (
+            {floors.length ? (
+              <dl className="divide-y divide-border border-t border-border">
+                {floors.map((field) => (
                   <div key={field.id} className="space-y-1 py-3">
                     <dt className="text-sm font-medium text-muted-foreground">
                       {field.name}
@@ -79,10 +90,16 @@ export function HospitalVisitorGuideSection({
                     </dd>
                   </div>
                 ))}
-            </dl>
+              </dl>
+            ) : (
+              <p className="text-base text-muted-foreground">
+                কোন বিভাগ কোন তলায়, সেই তথ্য এখনো যাচাই হয়নি। পৌঁছে তথ্যকেন্দ্র বা
+                টিকিট কাউন্টারে জিজ্ঞেস করুন।
+              </p>
+            )}
 
             <LinkButton
-              href={"/hospital-guide"}
+              href="/hospital-guide"
               variant="outline"
               size="lg"
               className="w-full"

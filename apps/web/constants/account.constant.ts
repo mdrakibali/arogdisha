@@ -24,15 +24,6 @@ export const CONTRIBUTION_STATUS_LABELS = {
   WITHDRAWN: "প্রত্যাহার করা হয়েছে",
 } as const
 
-export const CONTRIBUTION_CATEGORY_LABELS = {
-  doctor: "ডাক্তার",
-  clinic: "ক্লিনিক ও ডায়াগনস্টিক",
-  blood_bank: "ব্লাড ব্যাংক",
-  pharmacy: "ফার্মেসি",
-  ambulance: "অ্যাম্বুলেন্স",
-  correction: "তথ্য সংশোধন",
-} as const
-
 export const ACCOUNT_QUICK_LINKS = [
   {
     id: "contribute",

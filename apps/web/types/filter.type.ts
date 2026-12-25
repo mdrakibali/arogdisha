@@ -1,5 +1,7 @@
 import type { ReactNode } from "react"
 
+import type { IllustrationName } from "@/constants/illustration.constant"
+
 export interface FilterOption {
   readonly id: string
   readonly label: string
@@ -33,6 +35,7 @@ export type FilterGroupListProps = {
 }
 
 export type DirectorySearchProps = {
+  readonly illustration?: IllustrationName
   readonly headingId: string
   readonly breadcrumb: string
   readonly title: string

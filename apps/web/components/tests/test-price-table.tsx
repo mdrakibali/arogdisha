@@ -16,19 +16,26 @@ import {
   TableRow,
 } from "@arogdisha/ui/components/ui/table"
 
+function facilityHref(row: TestPriceComparisonRow) {
+  const section = row.facilityType === "hospital" ? "hospitals" : "clinics"
+  return `/${section}/${encodeURIComponent(row.facilitySlug)}`
+}
+
+function correctionHref(row: TestPriceComparisonRow) {
+  const query = new URLSearchParams({
+    type: "test_price",
+    slug: row.facilitySlug,
+    item: row.id,
+  })
+  return `/corrections?${query}`
+}
+
 type TestPriceTableProps = {
   readonly rows: readonly TestPriceComparisonRow[]
-  readonly testSlug: string
-  readonly testName: string
   readonly onResetFilters: () => void
 }
 
-export function TestPriceTable({
-  rows,
-  testSlug,
-  testName,
-  onResetFilters,
-}: TestPriceTableProps) {
+export function TestPriceTable({ rows, onResetFilters }: TestPriceTableProps) {
   return (
     <section
       aria-labelledby="facility-prices-heading"
@@ -59,7 +66,7 @@ export function TestPriceTable({
                     <h3 className="text-base font-semibold leading-snug text-primary">
                       {row.facilitySlug ? (
                         <Link
-                          href={`/clinics/${row.facilitySlug}`}
+                          href={facilityHref(row)}
                           className="hover:underline"
                         >
                           {row.facilityName}
@@ -104,7 +111,7 @@ export function TestPriceTable({
                   </div>
                   <Link
                     className="inline-flex min-h-9 shrink-0 items-center rounded-lg border border-border px-2.5 font-medium text-action hover:bg-muted"
-                    href={`/corrections?type=test_price&slug=${encodeURIComponent(row.facilitySlug)}&item=${encodeURIComponent(row.id)}`}
+                    href={correctionHref(row)}
                   >
                     সংশোধন
                   </Link>
@@ -152,7 +159,7 @@ export function TestPriceTable({
                     <TableCell className="px-4 py-4 text-base text-foreground sm:text-lg">
                       {row.facilitySlug ? (
                         <Link
-                          href={`/clinics/${row.facilitySlug}`}
+                          href={facilityHref(row)}
                           className="rounded-sm hover:text-primary hover:underline"
                         >
                           {row.facilityName}
@@ -170,7 +177,7 @@ export function TestPriceTable({
                       {row.unit ? ` / ${row.unit}` : ""}
                       <Link
                         className="block text-sm text-action underline"
-                        href={`/corrections?type=test_price&slug=${encodeURIComponent(row.facilitySlug)}&item=${encodeURIComponent(row.id)}`}
+                        href={correctionHref(row)}
                       >
                         সংশোধন
                       </Link>
@@ -232,11 +239,7 @@ export function TestPriceTable({
             variant="outline"
             size="lg"
             className="w-full text-sm font-semibold text-primary sm:w-[240px] sm:text-base"
-            render={
-              <Link
-                href={`/corrections?type=test_price&slug=${encodeURIComponent(testSlug)}&name=${encodeURIComponent(testName)}`}
-              />
-            }
+            render={<Link href="/corrections?type=test_price" />}
           >
             তথ্য সম্পাদনা / সংশোধন প্রস্তাব
           </Button>

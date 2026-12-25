@@ -3,7 +3,7 @@ import Link from "next/link"
 import { MapPin } from "lucide-react"
 
 import type { PublicFacilityListItem } from "@arogdisha/contracts"
-import { publicMediaUrl } from "@/lib/api-client"
+import { publicMediaUrl } from "@/lib/api-configuration"
 import { freshnessLabel, verificationLabel } from "@/lib/public-display"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { LinkButton } from "@arogdisha/ui/components/ui/button"
@@ -55,18 +55,16 @@ export function DiagnosticDirectorySection({
               >
                 <Card className="h-full border-border bg-background transition-colors group-hover:border-action/50">
                   <CardContent className="flex h-full flex-col gap-3 p-4">
-                    {image ? (
-                      <div className="relative aspect-[365/184] w-full overflow-hidden rounded-[10px] border border-border bg-muted">
-                        <Image
-                          src={image}
-                          unoptimized={image.startsWith("http")}
-                          alt={center.name}
-                          fill
-                          sizes="(max-width: 768px) 100vw, 365px"
-                          className="object-cover"
-                        />
-                      </div>
-                    ) : null}
+                    <div className="relative aspect-[365/184] w-full overflow-hidden rounded-[10px] border border-border bg-accent">
+                      <Image
+                        src={image ?? "/illustrations/place-clinic.svg"}
+                        unoptimized
+                        alt={image ? center.name : ""}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 365px"
+                        className="object-cover"
+                      />
+                    </div>
 
                     <div className="space-y-1">
                       <h3 className="text-lg font-semibold text-primary group-hover:text-action sm:text-xl">

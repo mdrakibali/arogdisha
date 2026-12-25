@@ -13,7 +13,7 @@ const routes = {
 
 export function searchResultHref({ entityType, slug }: SearchResultItem) {
   const root = routes[entityType]
-  return entityType === "hospital" || entityType === "emergency"
+  return entityType === "emergency"
     ? root
     : `${root}/${encodeURIComponent(slug)}`
 }

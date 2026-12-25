@@ -28,6 +28,6 @@ export const getHome = async () => {
     doctors: doctors.data,
     clinics: clinics.data,
     bloodBanks: bloodBanks.data,
-    prices: prices.flat(),
+    prices: prices.flat().filter((row) => row.priceBdt !== null),
   }
 }

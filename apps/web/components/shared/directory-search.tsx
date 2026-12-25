@@ -4,7 +4,9 @@ import type { FormEvent } from "react"
 import Link from "next/link"
 import { Search } from "lucide-react"
 
+import { Illustration } from "@/components/shared/illustration"
 import type { DirectorySearchProps } from "@/types/filter.type"
+import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
 import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
 import { Input } from "@arogdisha/ui/components/ui/input"
 import {
@@ -30,6 +32,7 @@ export function DirectorySearch({
   showContributeButton = true,
   contributeHref = "/contribute",
   extraAction,
+  illustration = "banner-directory",
 }: DirectorySearchProps) {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -37,34 +40,40 @@ export function DirectorySearch({
   }
 
   return (
-    <section aria-labelledby={headingId} className="bg-muted py-5 sm:py-9">
+    <section
+      aria-labelledby={headingId}
+      className="overflow-hidden bg-muted py-5 sm:py-8"
+    >
       <div className="container space-y-2.5 sm:space-y-3.5">
-        <nav
-          aria-label="ব্রেডক্রাম্ব"
-          className="flex items-center gap-2 text-xs font-medium text-muted-foreground sm:text-base"
-        >
-          <Link href="/" className="rounded-sm hover:text-primary">
-            হোম
-          </Link>
-          <span aria-hidden="true">/</span>
-          <span className="truncate text-foreground">{breadcrumb}</span>
-        </nav>
-
-        <h1
-          id={headingId}
-          className="text-2xl font-bold leading-tight text-primary sm:text-4xl"
-        >
-          {title}
-        </h1>
-        <p className="text-sm text-muted-foreground sm:text-lg">
-          {description}
-        </p>
+        <div className="grid items-end gap-x-8 md:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
+          <div className="space-y-2.5 self-center sm:space-y-3 md:pb-5">
+            <PageBreadcrumb
+              items={[{ label: "হোম", href: "/" }, { label: breadcrumb }]}
+              LinkComponent={Link}
+            />
+            <h1
+              id={headingId}
+              className="text-2xl font-bold leading-tight text-primary sm:text-4xl"
+            >
+              {title}
+            </h1>
+            <p className="text-sm text-muted-foreground sm:text-lg">
+              {description}
+            </p>
+          </div>
+          {/* The scene stands on the search box. */}
+          <Illustration
+            name={illustration}
+            priority
+            className="hidden h-auto w-full md:-mb-3.5 md:block"
+          />
+        </div>
 
         <form
           role="search"
           aria-label={title}
           onSubmit={handleSubmit}
-          className="flex flex-col gap-2.5 rounded-2xl border border-border bg-background p-2 shadow-sm sm:gap-3 sm:rounded-xl sm:p-2.5 lg:flex-row lg:items-center"
+          className="relative flex flex-col gap-2.5 rounded-2xl border border-border bg-background p-2 shadow-sm sm:gap-3 sm:rounded-xl sm:p-2.5 lg:flex-row lg:items-center"
         >
           <div className="flex flex-1 items-center gap-2 px-2">
             <Search

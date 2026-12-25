@@ -7,12 +7,14 @@ import { getAmbulance } from "./ambulance.service"
 import { getBloodBank } from "./blood-bank.service"
 import { getClinic } from "./clinic.service"
 import { getDoctor } from "./doctor.service"
+import { getHospital } from "./hospital.service"
 import { getPharmacy } from "./pharmacy.service"
 import { getTest } from "./test-price.service"
 
 const detailLoaders = {
   doctors: getDoctor,
   clinics: getClinic,
+  hospitals: getHospital,
   "blood-banks": getBloodBank,
   pharmacies: getPharmacy,
   ambulances: getAmbulance,

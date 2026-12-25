@@ -1,5 +1,6 @@
 "use client"
 
+import { CONTRIBUTION_FIELD_LABELS } from "@arogdisha/contracts"
 import { DirectoryContributeForm } from "./directory-contribute-form"
 import { DoctorChamberListFields } from "./doctor-chamber-list-fields"
 import type { SelectOption } from "@/types/contribute.type"
@@ -8,10 +9,7 @@ import { FormInput } from "@arogdisha/ui/components/common/form-input"
 import { FormSelect } from "@arogdisha/ui/components/common/form-select"
 import type { FormActionState } from "@arogdisha/ui/types/form.type"
 
-import {
-  contributionFieldLabels,
-  newContributionFields,
-} from "@/constants/contribution-fields.constant"
+import { newContributionFields } from "@/constants/contribution-fields.constant"
 
 export function DoctorContributeFields({
   specialties,
@@ -28,7 +26,7 @@ export function DoctorContributeFields({
         const props = {
           id: `doctor-${field}`,
           name: field,
-          label: contributionFieldLabels[field],
+          label: CONTRIBUTION_FIELD_LABELS[field],
           defaultValue: state.inputs?.[field],
           error: state.errors?.[field],
         }

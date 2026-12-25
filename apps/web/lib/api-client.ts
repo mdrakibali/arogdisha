@@ -13,14 +13,11 @@ import {
 } from "@arogdisha/api-client"
 import { ZodError } from "zod"
 
-import { parseApiOrigin, sessionCookieHeader } from "./api-configuration"
-
-function apiOrigin() {
-  return parseApiOrigin(
-    process.env.NEXT_PUBLIC_API_URL ??
-      (process.env.NODE_ENV !== "production" ? "http://127.0.0.1:8787" : ""),
-  )
-}
+import {
+  apiOrigin,
+  parseApiOrigin,
+  sessionCookieHeader,
+} from "./api-configuration"
 
 function requestConfig(
   origin: URL,
@@ -164,9 +161,4 @@ export async function getPublicData<T>(
     }
     throw error
   }
-}
-
-export function publicMediaUrl(path: string | null | undefined) {
-  if (!path || !/^\/api\/v1\/media\/[a-f\d-]{36}$/i.test(path)) return undefined
-  return new URL(path, apiOrigin()).href
 }

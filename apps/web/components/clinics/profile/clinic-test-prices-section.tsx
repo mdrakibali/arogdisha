@@ -2,20 +2,25 @@ import Link from "next/link"
 import { feeLabel, freshnessLabel } from "@/lib/public-display"
 import type { ClinicTestPriceItemSchema } from "@arogdisha/contracts"
 import type { z } from "zod"
+import { EmptyState } from "@/components/shared/empty-state"
 import { LinkButton } from "@arogdisha/ui/components/ui/button"
 
 interface ClinicTestPricesSectionProps {
   tests: z.infer<typeof ClinicTestPriceItemSchema>[]
   slug: string
+  id?: string
+  description?: string
 }
 
 export function ClinicTestPricesSection({
   tests,
   slug,
+  id = "services",
+  description = "পরীক্ষার প্রকাশিত মূল্য বাংলাদেশি টাকায়।",
 }: ClinicTestPricesSectionProps) {
   return (
     <section
-      id="services"
+      id={id}
       aria-labelledby="clinic-test-prices-heading"
       className="scroll-mt-24 bg-background py-9 md:py-12"
     >
@@ -27,12 +32,19 @@ export function ClinicTestPricesSection({
           >
             পরীক্ষা ও প্রকাশিত মূল্য
           </h2>
-          <p className="text-base text-muted-foreground">
-            পরীক্ষার প্রকাশিত মূল্য বাংলাদেশি টাকায়।
-          </p>
+          <p className="text-base text-muted-foreground">{description}</p>
         </div>
 
-        {!tests.length ? <p>প্রকাশিত পরীক্ষার ফি পাওয়া যায়নি।</p> : null}
+        {!tests.length ? (
+          <EmptyState
+            title="পরীক্ষার মূল্য এখনো প্রকাশিত হয়নি"
+            description="মূল্যতালিকা জানা থাকলে রসিদ বা তালিকার ছবিসহ পাঠান। যাচাইয়ের পর প্রকাশ করা হবে।"
+          >
+            <LinkButton href="/contribute" variant="outline" size="lg">
+              মূল্যের তথ্য দিন
+            </LinkButton>
+          </EmptyState>
+        ) : null}
         <div className="space-y-3 md:hidden">
           {tests.map((test) => (
             <article
@@ -66,7 +78,13 @@ export function ClinicTestPricesSection({
           ))}
         </div>
 
-        <div className="hidden overflow-x-auto rounded-xl border border-border md:block">
+        <div
+          className={
+            tests.length
+              ? "hidden overflow-x-auto rounded-xl border border-border md:block"
+              : "hidden"
+          }
+        >
           <table className="w-full table-fixed border-collapse text-left">
             <caption className="sr-only">
               পরীক্ষার নাম, প্রকাশিত মূল্য এবং উৎস
@@ -121,8 +139,8 @@ export function ClinicTestPricesSection({
           যাওয়ার আগে সংশ্লিষ্ট প্রতিষ্ঠানে ফি নিশ্চিত করুন।
         </p>
         <div className="flex flex-wrap gap-3">
-          <LinkButton href="/clinics" variant="outline" size="lg">
-            অন্য প্রতিষ্ঠানের তালিকা
+          <LinkButton href="/test-prices" variant="outline" size="lg">
+            অন্য প্রতিষ্ঠানের সঙ্গে তুলনা
           </LinkButton>
         </div>
       </div>

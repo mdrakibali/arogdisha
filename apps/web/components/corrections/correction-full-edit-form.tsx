@@ -1,13 +1,11 @@
 "use client"
 
+import { CONTRIBUTION_FIELD_LABELS } from "@arogdisha/contracts"
 import { useActionState } from "react"
 import Link from "next/link"
 
 import { TurnstileField } from "@/components/shared/turnstile-field"
-import {
-  contributionFieldLabels,
-  type ContributionField,
-} from "@/constants/contribution-fields.constant"
+import { type ContributionField } from "@/constants/contribution-fields.constant"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
 import { FormTextarea } from "@arogdisha/ui/components/common/form-textarea"
@@ -61,7 +59,7 @@ export function CorrectionFullEditForm({
               <FormInput
                 key={field}
                 name={`edit.${field}`}
-                label={contributionFieldLabels[field]}
+                label={CONTRIBUTION_FIELD_LABELS[field]}
                 defaultValue={state.inputs?.[`edit.${field}`] ?? values[field]}
               />
             ))}

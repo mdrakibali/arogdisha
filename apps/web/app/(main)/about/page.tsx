@@ -1,7 +1,6 @@
+import { Illustration } from "@/components/shared/illustration"
+import { PageBanner } from "@/components/shared/page-banner"
 import type { Metadata } from "next"
-import Image from "next/image"
-
-import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
 
 export const metadata: Metadata = {
   title: "আমাদের সম্পর্কে | আরোগদিশা",
@@ -14,25 +13,13 @@ import { ABOUT_PRINCIPLES } from "@/constants/pages.constant"
 export default function AboutPage() {
   return (
     <>
-      <section aria-labelledby="about-heading" className="bg-muted py-9">
-        <div className="container space-y-3">
-          <PageBreadcrumb
-            items={[{ label: "হোম", href: "/" }, { label: "আমাদের সম্পর্কে" }]}
-            backHref="/"
-            backLabel="হোমে ফিরুন"
-          />
-
-          <h1
-            id="about-heading"
-            className="text-3xl font-bold leading-tight text-primary sm:text-4xl"
-          >
-            আরোগদিশা সম্পর্কে
-          </h1>
-          <p className="text-base text-muted-foreground sm:text-lg">
-            সঠিক তথ্য, সুস্থতার পথে।
-          </p>
-        </div>
-      </section>
+      <PageBanner
+        headingId="about-heading"
+        title="আরোগদিশা সম্পর্কে"
+        description="সঠিক তথ্য, সুস্থতার পথে।"
+        breadcrumbs={[{ label: "হোম", href: "/" }, { label: "আমাদের সম্পর্কে" }]}
+        illustration="banner-community"
+      />
 
       <section aria-labelledby="about-story-heading" className="py-12">
         <div className="container grid items-center gap-8 lg:grid-cols-12">
@@ -52,15 +39,10 @@ export default function AboutPage() {
             </p>
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-border bg-muted lg:col-span-6">
-            <Image
-              src="/images/hospitals/care-scene.png"
-              alt="স্বাস্থ্যসেবা কেন্দ্রে রোগী ও সেবাকর্মীর তথ্য সহায়তার দৃশ্য"
-              width={640}
-              height={388}
-              className="h-auto w-full object-cover"
-            />
-          </div>
+          <Illustration
+            name="step-arrive"
+            className="h-auto w-full rounded-2xl lg:col-span-6"
+          />
         </div>
       </section>
 

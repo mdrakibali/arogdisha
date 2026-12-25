@@ -1,3 +1,4 @@
+import { PageBanner } from "@/components/shared/page-banner"
 import type { Metadata } from "next"
 import Link from "next/link"
 
@@ -16,7 +17,6 @@ import { correctionFields } from "@/constants/contribution-fields.constant"
 import { requireProfile } from "@/services/account.service"
 import { getCorrectionTarget } from "@/services/correction.service"
 import { AdminChamberInputSchema } from "@arogdisha/contracts"
-import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
 
 export const metadata: Metadata = {
   title: "তথ্য সংশোধন | আরোগদিশা",
@@ -73,26 +73,14 @@ export default async function CorrectionsPage({
 
   return (
     <>
-      <section aria-labelledby="corrections-heading" className="bg-muted py-9">
-        <div className="container space-y-3">
-          <PageBreadcrumb
-            items={[{ label: "হোম", href: "/" }, { label: "তথ্য সংশোধন" }]}
-            backHref="/"
-            backLabel="হোমে ফিরুন"
-          />
-
-          <h1
-            id="corrections-heading"
-            className="text-3xl font-bold leading-tight text-primary sm:text-4xl"
-          >
-            তথ্য সংশোধনের অনুরোধ
-          </h1>
-          <p className="text-base text-muted-foreground sm:text-lg">
-            ভুল বা পুরোনো তথ্য, পরীক্ষার মূল্য, ডাক্তারের চেম্বার বা যোগাযোগের সংশোধন
-            উৎসসহ পাঠান।
-          </p>
-        </div>
-      </section>
+      <PageBanner
+        headingId="corrections-heading"
+        title="তথ্য সংশোধনের অনুরোধ"
+        description="ভুল বা পুরোনো তথ্য, পরীক্ষার মূল্য, ডাক্তারের চেম্বার বা যোগাযোগের সংশোধন উৎসসহ পাঠান।"
+        breadcrumbs={[{ label: "হোম", href: "/" }, { label: "তথ্য সংশোধন" }]}
+        illustration="banner-corrections"
+        compact
+      />
 
       <section className="py-10">
         <div className="container grid items-start gap-8 lg:grid-cols-12">

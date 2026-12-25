@@ -1,15 +1,13 @@
 "use client"
 
+import { CONTRIBUTION_FIELD_LABELS } from "@arogdisha/contracts"
 import type { UpazilaItem } from "@arogdisha/contracts"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
 import { FormSelect } from "@arogdisha/ui/components/common/form-select"
 import { FormTextarea } from "@arogdisha/ui/components/common/form-textarea"
 import type { FormActionState } from "@arogdisha/ui/types/form.type"
 
-import {
-  contributionFieldLabels,
-  type ContributionField,
-} from "@/constants/contribution-fields.constant"
+import { type ContributionField } from "@/constants/contribution-fields.constant"
 
 export function FacilityBaseFields({
   fields,
@@ -32,7 +30,7 @@ export function FacilityBaseFields({
             labels?.[field] ??
             (field === "name"
               ? "প্রতিষ্ঠানের নাম"
-              : contributionFieldLabels[field]),
+              : CONTRIBUTION_FIELD_LABELS[field]),
           defaultValue: state.inputs?.[field],
           error: state.errors?.[field],
         }

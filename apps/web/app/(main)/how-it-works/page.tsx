@@ -1,7 +1,7 @@
+import { PageBanner } from "@/components/shared/page-banner"
 import type { Metadata } from "next"
 import Link from "next/link"
 
-import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
@@ -15,25 +15,13 @@ import { HOW_IT_WORKS_STEPS } from "@/constants/pages.constant"
 export default function HowItWorksPage() {
   return (
     <>
-      <section aria-labelledby="how-it-works-heading" className="bg-muted py-9">
-        <div className="container space-y-3">
-          <PageBreadcrumb
-            items={[{ label: "হোম", href: "/" }, { label: "কীভাবে কাজ করে" }]}
-            backHref="/"
-            backLabel="হোমে ফিরুন"
-          />
-
-          <h1
-            id="how-it-works-heading"
-            className="text-3xl font-bold leading-tight text-primary sm:text-4xl"
-          >
-            আরোগদিশা কীভাবে কাজ করে
-          </h1>
-          <p className="text-base text-muted-foreground sm:text-lg">
-            তথ্য সংগ্রহ থেকে প্রকাশ ও সংশোধনের ধাপ।
-          </p>
-        </div>
-      </section>
+      <PageBanner
+        headingId="how-it-works-heading"
+        title="আরোগদিশা কীভাবে কাজ করে"
+        description="তথ্য সংগ্রহ থেকে প্রকাশ ও সংশোধনের ধাপ।"
+        breadcrumbs={[{ label: "হোম", href: "/" }, { label: "কীভাবে কাজ করে" }]}
+        illustration="banner-contribute"
+      />
 
       <section aria-labelledby="process-steps-heading" className="py-10">
         <div className="container space-y-6">

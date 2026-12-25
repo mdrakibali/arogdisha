@@ -52,7 +52,7 @@ export function HospitalFeedbackSection({
               className="text-primary"
               render={
                 <Link
-                  href={`/corrections?type=hospital&name=${encodeURIComponent(hospital.name)}`}
+                  href={`/corrections?type=hospital&slug=${encodeURIComponent(hospital.slug)}`}
                 />
               }
             >

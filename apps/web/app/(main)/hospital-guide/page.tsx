@@ -1,28 +1,99 @@
-import { GuideIntroSection } from "@/components/hospital-guide/guide-intro-section"
+import { ExternalLink, Phone } from "lucide-react"
+
+import { GuideDepartmentsSection } from "@/components/hospital-guide/guide-departments-section"
 import { GuidePreparationSection } from "@/components/hospital-guide/guide-preparation-section"
 import { GuideQuickContactsSection } from "@/components/hospital-guide/guide-quick-contacts-section"
+import { GuideRoute } from "@/components/hospital-guide/guide-route"
 import { GuideStepsSection } from "@/components/hospital-guide/guide-steps-section"
-import { HOSPITAL_GUIDE_CONTENT } from "@/constants/hospital-guide.constant"
-import { HospitalUnavailable } from "@/components/hospitals/hospital-unavailable"
-import { getHospitalIfPublished } from "@/services/hospital.service"
+import { PageBanner } from "@/components/shared/page-banner"
+import {
+  DEFAULT_GUIDE_NEED,
+  GUIDE_NEEDS,
+} from "@/constants/hospital-guide.constant"
+import { phoneHref } from "@/lib/public-display"
+import {
+  getHospitalIfPublished,
+  getHospitalSections,
+} from "@/services/hospital.service"
+import { buildGoogleMapsDirectionsUrl } from "@arogdisha/utils"
+import { LinkButton } from "@arogdisha/ui/components/ui/button"
 
 export const metadata = {
   title: "হাসপাতালে যাওয়ার গাইড | আরোগদিশা",
   description:
-    "যাওয়ার আগে প্রস্তুতি, হাসপাতালে পৌঁছে করণীয় ও প্রয়োজনীয় যোগাযোগের সহজ নির্দেশনা।",
+    "ডাক্তার দেখানো, পরীক্ষা, ওষুধ বা জরুরি অবস্থা—হাসপাতালে কোন ধাপের পর কী করবেন, ছবিসহ সহজ নির্দেশনা।",
 } as const
 
-export default async function HospitalGuidePage() {
-  const hospital = await getHospitalIfPublished()
-  if (!hospital) return <HospitalUnavailable />
-  const guide = HOSPITAL_GUIDE_CONTENT
+export default async function HospitalGuidePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ need?: string | string[] }>
+}) {
+  const [{ need }, hospital] = await Promise.all([
+    searchParams,
+    getHospitalIfPublished(),
+  ])
+  const sections = hospital
+    ? await getHospitalSections(1, hospital.slug)
+    : undefined
+  const mapsUrl = buildGoogleMapsDirectionsUrl(
+    hospital?.location?.googleMapsUrl,
+  )
+  const phone = phoneHref(sections?.contacts.hospitalPhonePrimary)
+  const initialNeedId = GUIDE_NEEDS.some(({ id }) => id === need)
+    ? String(need)
+    : DEFAULT_GUIDE_NEED
 
   return (
     <>
-      <GuideIntroSection title={guide.title} subtitle={guide.subtitle} />
-      <GuidePreparationSection guide={guide} />
-      <GuideStepsSection steps={hospital.visitorSteps} />
-      <GuideQuickContactsSection guide={guide} />
+      <PageBanner
+        headingId="hospital-guide-heading"
+        title="হাসপাতালে কোথায় যাবেন, কী করবেন"
+        description="দরকারটা বেছে নিন। দিশা আপনাকে এক ধাপ এক ধাপ করে পথ দেখাবে।"
+        breadcrumbs={[
+          { label: "হোম", href: "/" },
+          { label: "হাসপাতাল", href: "/hospitals" },
+          { label: "ভিজিটর গাইড" },
+        ]}
+        illustration="banner-guide"
+      >
+        {mapsUrl || phone ? (
+          <div className="flex flex-wrap gap-2.5 pt-1">
+            {mapsUrl ? (
+              <LinkButton
+                href={mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="action"
+                size="lg"
+              >
+                হাসপাতালে যাওয়ার পথ
+                <ExternalLink className="size-4" aria-hidden="true" />
+              </LinkButton>
+            ) : null}
+            {phone ? (
+              <LinkButton href={phone} variant="outline" size="lg">
+                <Phone className="size-4" aria-hidden="true" />
+                হাসপাতালে কল করুন
+              </LinkButton>
+            ) : null}
+          </div>
+        ) : null}
+      </PageBanner>
+      <GuideRoute
+        key={initialNeedId}
+        needs={GUIDE_NEEDS}
+        initialNeedId={initialNeedId}
+      />
+      {hospital ? (
+        <GuideStepsSection
+          hospitalName={hospital.name}
+          steps={hospital.visitorSteps}
+        />
+      ) : null}
+      <GuideDepartmentsSection departments={sections?.departments ?? []} />
+      <GuidePreparationSection />
+      <GuideQuickContactsSection />
     </>
   )
 }

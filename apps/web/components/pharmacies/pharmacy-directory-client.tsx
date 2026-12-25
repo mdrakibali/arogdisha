@@ -30,6 +30,7 @@ export function PharmacyDirectoryResults({
   return (
     <>
       <DirectorySearch
+        illustration="banner-pharmacy"
         headingId="pharmacy-directory-heading"
         breadcrumb="ফার্মেসি খুঁজুন"
         title="ফার্মেসি খুঁজুন"

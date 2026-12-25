@@ -1,9 +1,15 @@
 import { ContributionSubmissionSchema } from "@arogdisha/contracts"
+import { toLatinDigits } from "@arogdisha/utils"
+import { config } from "zod"
+import { bn } from "zod/locales"
 
 import {
   newContributionFields,
   type NewContributionCategory,
 } from "@/constants/contribution-fields.constant"
+
+// Default validation messages reach the form, so they must be in Bangla.
+config(bn())
 
 export function contributionInput(
   category: NewContributionCategory,
@@ -20,8 +26,26 @@ export function contributionInput(
   return ContributionSubmissionSchema.safeParse({
     category,
     sourceNote: values.sourceText,
-    proposedPayload,
+    proposedPayload: latinDigitFields(proposedPayload),
   })
+}
+
+/** Phone numbers, fees and codes may be typed with Bangla digits. */
+export function latinDigitFields(
+  payload: Record<string, unknown>,
+): Record<string, unknown> {
+  const convert = (key: string, value: unknown): unknown => {
+    if (Array.isArray(value)) return value.map((item) => convert(key, item))
+    if (value && typeof value === "object")
+      return latinDigitFields(Object.fromEntries(Object.entries(value)))
+    return typeof value === "string" &&
+      /phone|bdt$|^bmdc|^dghs|^license/i.test(key)
+      ? toLatinDigits(value)
+      : value
+  }
+  return Object.fromEntries(
+    Object.entries(payload).map(([key, value]) => [key, convert(key, value)]),
+  )
 }
 
 export function applyContributionRows(

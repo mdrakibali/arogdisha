@@ -1,3 +1,4 @@
+import { PageBanner } from "@/components/shared/page-banner"
 import Link from "next/link"
 import {
   Ambulance,
@@ -30,37 +31,13 @@ const CATEGORY_ICONS: Record<ContributeCategoryId, typeof HeartPulse> = {
 export default function ContributePage() {
   return (
     <div className="bg-background">
-      <section
-        aria-labelledby="contribute-hub-heading"
-        className="bg-muted py-9"
-      >
-        <div className="container space-y-3.5">
-          <nav
-            aria-label="ব্রেডক্রাম্ব"
-            className="flex flex-wrap items-center gap-2 text-sm font-medium text-muted-foreground sm:text-base"
-          >
-            <Link href="/" className="rounded-sm hover:text-primary">
-              হোম
-            </Link>
-            <span aria-hidden="true">/</span>
-            <Link href="/help" className="rounded-sm hover:text-primary">
-              সহায়তা
-            </Link>
-            <span aria-hidden="true">/</span>
-            <span className="text-foreground">নতুন তথ্য দিন</span>
-          </nav>
-
-          <h1
-            id="contribute-hub-heading"
-            className="text-3xl font-bold leading-tight text-primary sm:text-4xl"
-          >
-            নতুন তথ্য দিন
-          </h1>
-          <p className="text-base text-muted-foreground sm:text-lg">
-            নতুন প্রকাশিত স্বাস্থ্যসেবার তথ্য যোগ করার অনুরোধ পাঠান।
-          </p>
-        </div>
-      </section>
+      <PageBanner
+        headingId="contribute-hub-heading"
+        title="নতুন তথ্য দিন"
+        description="আপনার জানা ডাক্তার, ক্লিনিক, ফার্মেসি বা অ্যাম্বুলেন্সের তথ্য যোগ করুন। আপনার দেওয়া একটি তথ্য অন্য রোগীর পথ সহজ করে।"
+        breadcrumbs={[{ label: "হোম", href: "/" }, { label: "নতুন তথ্য দিন" }]}
+        illustration="banner-contribute"
+      />
 
       <section
         aria-labelledby="contribute-categories-heading"

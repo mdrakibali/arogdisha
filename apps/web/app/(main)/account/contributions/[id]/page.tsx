@@ -1,4 +1,8 @@
 import {
+  CONTRIBUTION_CATEGORY_LABELS,
+  CONTRIBUTION_FIELD_LABELS,
+} from "@arogdisha/contracts"
+import {
   getContributionFacilityOptions,
   getContributionTestOptions,
 } from "@/services/contribution-lookups.service"
@@ -9,14 +13,8 @@ import { ApiClientError } from "@arogdisha/api-client"
 import { AccountAccessNotice } from "@/components/account/account-access-notice"
 import { AccountShell } from "@/components/account/account-shell"
 import { ContributionEditForm } from "@/components/account/contribution-edit-form"
-import {
-  CONTRIBUTION_CATEGORY_LABELS,
-  CONTRIBUTION_STATUS_LABELS,
-} from "@/constants/account.constant"
-import {
-  contributionFieldLabels,
-  type ContributionField,
-} from "@/constants/contribution-fields.constant"
+import { CONTRIBUTION_STATUS_LABELS } from "@/constants/account.constant"
+import { type ContributionField } from "@/constants/contribution-fields.constant"
 import { requireProfile } from "@/services/account.service"
 import { getMyContribution } from "@/services/contribution.service"
 import {
@@ -76,7 +74,7 @@ export default async function ContributionDetailPage({
           {Object.entries(item.proposedPayload).map(([field, value]) => (
             <div key={field}>
               <dt className="font-semibold text-primary">
-                {contributionFieldLabels[field as ContributionField] ?? field}
+                {CONTRIBUTION_FIELD_LABELS[field as ContributionField] ?? field}
               </dt>
               <dd className="break-words">
                 {value === null

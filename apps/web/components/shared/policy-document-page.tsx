@@ -1,6 +1,5 @@
+import { PageBanner } from "@/components/shared/page-banner"
 import Link from "next/link"
-
-import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
 
 export interface PolicySectionItem {
   readonly id: string
@@ -27,25 +26,14 @@ export function PolicyDocumentPage({
 }: PolicyDocumentPageProps) {
   return (
     <>
-      <section aria-labelledby={headingId} className="bg-muted py-9">
-        <div className="container space-y-3">
-          <PageBreadcrumb
-            items={[{ label: "হোম", href: "/" }, { label: breadcrumbLabel }]}
-            backHref="/"
-            backLabel="হোমে ফিরুন"
-          />
-
-          <h1
-            id={headingId}
-            className="text-3xl font-bold leading-tight text-primary sm:text-4xl"
-          >
-            {title}
-          </h1>
-          <p className="text-base text-muted-foreground sm:text-lg">
-            {description}
-          </p>
-        </div>
-      </section>
+      <PageBanner
+        headingId={headingId}
+        title={title}
+        description={description}
+        breadcrumbs={[{ label: "হোম", href: "/" }, { label: breadcrumbLabel }]}
+        illustration="banner-help"
+        compact
+      />
 
       <section className="py-10">
         <div className="container grid items-start gap-8 lg:grid-cols-12">

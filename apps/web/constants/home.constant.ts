@@ -2,7 +2,6 @@ import type {
   FaqItem,
   ServiceCategoryItem,
   TrustPillarItem,
-  VisitorGuideLink,
 } from "@/types/home.type"
 
 export const HOME_CATEGORY_ITEMS: readonly ServiceCategoryItem[] = [
@@ -64,22 +63,11 @@ export const HOME_CATEGORY_ITEMS: readonly ServiceCategoryItem[] = [
   },
 ] as const
 
-export const HOME_VISITOR_GUIDE_LINKS: readonly VisitorGuideLink[] = [
-  {
-    id: "ticket",
-    label: "কোথায় টিকিট সংগ্রহ করবেন?",
-    href: "/hospital-guide",
-  },
-  {
-    id: "departments",
-    label: "কোন বিভাগে কী সেবা পাওয়া যায়?",
-    href: "/hospital-guide",
-  },
-  {
-    id: "counters",
-    label: "কোন কাউন্টার বা বিভাগে যাবেন?",
-    href: "/hospital-guide",
-  },
+export const HERO_QUICK_LINKS = [
+  { label: "ডাক্তার দেখাব", href: "/hospital-guide?need=doctor#route" },
+  { label: "পরীক্ষার খরচ", href: "/test-prices" },
+  { label: "রক্ত লাগবে", href: "/blood-banks" },
+  { label: "জরুরি নম্বর", href: "/emergency" },
 ] as const
 
 export const HOME_TRUST_PILLARS: readonly TrustPillarItem[] = [

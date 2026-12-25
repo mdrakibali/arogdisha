@@ -1,33 +1,4 @@
-export const contributionFieldLabels = {
-  fullName: "ডাক্তারের পূর্ণ নাম",
-  degrees: "ডিগ্রি ও যোগ্যতা",
-  bmdcRegistration: "বিএমডিসি নিবন্ধন নম্বর",
-  workplace: "কর্মস্থল",
-  specialtyIds: "বিশেষত্ব",
-  name: "নাম",
-  upazilaSlug: "উপজেলা",
-  address: "ঠিকানা",
-  googleMapsUrl: "Google Maps লিংক",
-  phonePrimary: "প্রধান ফোন",
-  phoneSecondary: "বিকল্প ফোন",
-  email: "ইমেইল",
-  overview: "পরিচিতি",
-  openingHours: "খোলার সময়",
-  dghsCode: "ডিজিএইচএস কোড",
-  licenseNo: "লাইসেন্স নম্বর",
-  vehicleType: "গাড়ির ধরন",
-  coverageArea: "সেবার এলাকা",
-  publishedFareBdt: "প্রকাশিত ভাড়া (৳)",
-  visitFeeBdt: "ভিজিট ফি (৳)",
-  serviceFeeBdt: "সেবার ফি (৳)",
-  feeBdt: "প্রকাশিত ফি (৳)",
-  priceBdt: "প্রকাশিত মূল্য (৳)",
-  serialPhone: "সিরিয়াল ফোন",
-  chamberName: "চেম্বারের নাম",
-  title: "নাম",
-  phone: "ফোন",
-  slots: "সাপ্তাহিক সময়সূচি",
-} as const
+import type { CONTRIBUTION_FIELD_LABELS } from "@arogdisha/contracts"
 
 const facilityFields = [
   "name",
@@ -82,5 +53,5 @@ export const correctionFields = {
   emergency_contact: ["title", "phone"],
 } as const
 
-export type ContributionField = keyof typeof contributionFieldLabels
+export type ContributionField = keyof typeof CONTRIBUTION_FIELD_LABELS
 export type NewContributionCategory = keyof typeof newContributionFields

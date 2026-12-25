@@ -1,12 +1,16 @@
+import { CONTRIBUTION_CATEGORY_LABELS } from "@arogdisha/contracts"
 import Link from "next/link"
-import { ChevronRight, Clock, FileCheck2, FilePlus2, FileX2 } from "lucide-react"
+import {
+  ChevronRight,
+  Clock,
+  FileCheck2,
+  FilePlus2,
+  FileX2,
+} from "lucide-react"
 import type { ContributionSummary } from "@arogdisha/contracts"
 import { cn } from "cn"
 
-import {
-  CONTRIBUTION_CATEGORY_LABELS,
-  CONTRIBUTION_STATUS_LABELS,
-} from "@/constants/account.constant"
+import { CONTRIBUTION_STATUS_LABELS } from "@/constants/account.constant"
 import { getContributionStatusMeta } from "@/lib/account-status"
 import { Button } from "@arogdisha/ui/components/ui/button"
 

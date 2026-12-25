@@ -2,10 +2,11 @@ import { ApiClientError } from "@arogdisha/api-client"
 
 import { getPublicData, publicDirectoryClient } from "@/lib/api-client"
 
-export const getHospital = () =>
-  getPublicData(publicDirectoryClient().getHospital())
+/** Without a slug this is the primary hospital. */
+export const getHospital = (slug?: string) =>
+  getPublicData(publicDirectoryClient().getHospital(slug))
 
-/** The hospital is a singleton: a 404 means it is not published yet. */
+/** A 404 means no hospital is published yet. */
 export async function getHospitalIfPublished() {
   try {
     return (await publicDirectoryClient().getHospital()).data
@@ -15,19 +16,30 @@ export async function getHospitalIfPublished() {
   }
 }
 
-export const getHospitalSections = async (page: number) => {
+export const getHospitals = (params: { page?: number; limit?: number }) =>
+  publicDirectoryClient().getHospitals(params)
+
+export async function getOtherHospitals(currentSlug: string) {
+  const { data } = await getHospitals({ limit: 100 })
+  return data.filter((hospital) => hospital.slug !== currentSlug)
+}
+
+export const getHospitalSections = async (page: number, slug?: string) => {
   const api = publicDirectoryClient()
-  const [departments, services, fees, contacts, doctors] = await Promise.all([
-    api.getHospitalDepartments(),
-    api.getHospitalServices(),
-    api.getHospitalFees(),
-    api.getHospitalContacts(),
-    api.getHospitalDoctors({ page }),
-  ])
+  const [departments, services, fees, tests, contacts, doctors] =
+    await Promise.all([
+      api.getHospitalDepartments(slug),
+      api.getHospitalServices(slug),
+      api.getHospitalFees(slug),
+      api.getHospitalTests(slug),
+      api.getHospitalContacts(slug),
+      api.getHospitalDoctors({ page, slug }),
+    ])
   return {
     departments: departments.data,
     services: services.data,
     fees: fees.data,
+    tests: tests.data,
     contacts: contacts.data,
     doctors,
   }

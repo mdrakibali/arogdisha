@@ -9,6 +9,7 @@ import { Button } from "@arogdisha/ui/components/ui/button"
 
 import { useActionState, useRef } from "react"
 import {
+  CONTRIBUTION_FIELD_LABELS,
   AdminChamberInputSchema,
   ContributionChamberSchema,
   ContributionClinicServiceSchema,
@@ -23,7 +24,6 @@ import { ScheduleFields } from "@/components/corrections/schedule-fields"
 import { DirectoryFilterSelect } from "@/components/shared/directory-filter-form"
 import { TurnstileField } from "@/components/shared/turnstile-field"
 import {
-  contributionFieldLabels,
   correctionFields,
   newContributionFields,
 } from "@/constants/contribution-fields.constant"
@@ -99,7 +99,7 @@ export function ContributionEditForm({
                 <DirectoryFilterSelect
                   key={field}
                   name={name}
-                  label={contributionFieldLabels[field]}
+                  label={CONTRIBUTION_FIELD_LABELS[field]}
                   value={typeof selected === "string" ? selected : ""}
                   options={[{ value: "", label: "নির্বাচন করুন" }, ...options]}
                 />
@@ -108,7 +108,7 @@ export function ContributionEditForm({
             return (
               <FormInput
                 key={field}
-                label={contributionFieldLabels[field]}
+                label={CONTRIBUTION_FIELD_LABELS[field]}
                 name={name}
                 defaultValue={
                   typeof value === "string" || typeof value === "number"

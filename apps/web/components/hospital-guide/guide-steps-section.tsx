@@ -1,50 +1,73 @@
-import type { HospitalVisitorStep } from "@arogdisha/contracts"
-import { HOSPITAL_GUIDE_CONTENT } from "@/constants/hospital-guide.constant"
-import { toBengaliNumber } from "@arogdisha/utils"
-import { Badge } from "@arogdisha/ui/components/ui/badge"
+import Image from "next/image"
 
-interface GuideStepsSectionProps {
-  steps: HospitalVisitorStep[]
+import type { HospitalVisitorStep } from "@arogdisha/contracts"
+import { publicMediaUrl } from "@/lib/api-configuration"
+import { toBengaliNumber } from "@arogdisha/utils"
+
+type GuideStepsSectionProps = {
+  readonly hospitalName: string
+  readonly steps: HospitalVisitorStep[]
 }
 
-export function GuideStepsSection({ steps }: GuideStepsSectionProps) {
+/** Steps published for this hospital, with real photos where they exist. */
+export function GuideStepsSection({
+  hospitalName,
+  steps,
+}: GuideStepsSectionProps) {
+  if (!steps.length) return null
   return (
-    <section aria-labelledby="guide-steps-heading" className="bg-muted py-10">
-      <div className="container space-y-5">
-        <div className="space-y-1">
+    <section
+      aria-labelledby="guide-steps-heading"
+      className="bg-muted py-10 md:py-12"
+    >
+      <div className="container space-y-6">
+        <div className="space-y-1.5">
           <h2
             id="guide-steps-heading"
             className="text-2xl font-bold text-primary sm:text-3xl"
           >
-            {HOSPITAL_GUIDE_CONTENT.stepsHeading}
+            এই হাসপাতালে কোথায় কী
           </h2>
-          <p className="text-base text-muted-foreground">
-            {HOSPITAL_GUIDE_CONTENT.stepsSubtitle}
+          <p className="text-base text-muted-foreground sm:text-lg">
+            {hospitalName}
           </p>
         </div>
-
-        <ol className="space-y-4">
-          {steps.map((step) => (
-            <li
-              key={step.id}
-              className="flex flex-col gap-3 rounded-xl border border-border bg-background p-5 sm:flex-row sm:items-start sm:gap-6"
-            >
-              <Badge
-                variant="secondary"
-                className="w-15 shrink-0 justify-center rounded-md bg-accent py-1.5 text-sm font-medium text-primary"
+        <ol className="grid gap-4 md:grid-cols-2">
+          {steps.map((step) => {
+            const photo = publicMediaUrl(step.imageUrl)
+            return (
+              <li
+                key={step.id}
+                className="overflow-hidden rounded-xl border border-border bg-background"
               >
-                {toBengaliNumber(step.stepNumber)}
-              </Badge>
-              <div className="space-y-1">
-                <h3 className="text-xl font-semibold text-primary sm:text-2xl">
-                  {step.title}
-                </h3>
-                <p className="text-sm text-muted-foreground sm:text-base">
-                  {step.description}
-                </p>
-              </div>
-            </li>
-          ))}
+                {photo ? (
+                  <div className="relative aspect-[16/9] w-full bg-muted">
+                    <Image
+                      src={photo}
+                      alt={step.imageAlt ?? step.title}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 560px"
+                      unoptimized
+                      className="object-cover"
+                    />
+                  </div>
+                ) : null}
+                <div className="flex gap-4 p-5">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary text-lg font-bold text-primary-foreground">
+                    {toBengaliNumber(step.stepNumber)}
+                  </span>
+                  <div className="space-y-1">
+                    <h3 className="text-lg font-semibold text-primary sm:text-xl">
+                      {step.title}
+                    </h3>
+                    <p className="text-base text-foreground">
+                      {step.description}
+                    </p>
+                  </div>
+                </div>
+              </li>
+            )
+          })}
         </ol>
       </div>
     </section>

@@ -1,7 +1,7 @@
+import { PageBanner } from "@/components/shared/page-banner"
 import type { Metadata } from "next"
 import Link from "next/link"
 
-import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
@@ -18,25 +18,13 @@ import {
 export default function TransparencyPage() {
   return (
     <>
-      <section aria-labelledby="transparency-heading" className="bg-muted py-9">
-        <div className="container space-y-3">
-          <PageBreadcrumb
-            items={[{ label: "হোম", href: "/" }, { label: "তথ্যের স্বচ্ছতা" }]}
-            backHref="/"
-            backLabel="হোমে ফিরুন"
-          />
-
-          <h1
-            id="transparency-heading"
-            className="text-3xl font-bold leading-tight text-primary sm:text-4xl"
-          >
-            তথ্যের উৎস ও স্বচ্ছতা
-          </h1>
-          <p className="text-base text-muted-foreground sm:text-lg">
-            কোন তথ্য কোথা থেকে আসে এবং তার সীমাবদ্ধতা কী।
-          </p>
-        </div>
-      </section>
+      <PageBanner
+        headingId="transparency-heading"
+        title="তথ্যের উৎস ও স্বচ্ছতা"
+        description="কোন তথ্য কোথা থেকে আসে এবং তার সীমাবদ্ধতা কী।"
+        breadcrumbs={[{ label: "হোম", href: "/" }, { label: "তথ্যের স্বচ্ছতা" }]}
+        illustration="banner-corrections"
+      />
 
       <section aria-labelledby="primary-sources-heading" className="py-10">
         <div className="container space-y-6">

@@ -1,7 +1,21 @@
-export interface HospitalGuideStep {
-  readonly stepNumber: string
+import type { IllustrationName } from "@/constants/illustration.constant"
+
+export type GuideNeedIcon =
+  "doctor" | "test" | "emergency" | "medicine" | "blood" | "admitted"
+
+export interface GuideRouteStep {
   readonly title: string
   readonly description: string
+  readonly illustration: IllustrationName
+}
+
+export interface GuideNeed {
+  readonly id: string
+  readonly label: string
+  readonly hint: string
+  readonly icon: GuideNeedIcon
+  readonly steps: readonly GuideRouteStep[]
+  readonly link?: { readonly label: string; readonly href: string }
 }
 
 export interface HospitalGuideQuickLink {
@@ -10,20 +24,4 @@ export interface HospitalGuideQuickLink {
   readonly description: string
   readonly href: string
   readonly ctaLabel: string
-}
-
-export interface HospitalGuideData {
-  readonly title: string
-  readonly subtitle: string
-  readonly preparationHeading: string
-  readonly preparationSubtitle: string
-  readonly preparationChecklist: readonly string[]
-  readonly imageSrc: string
-  readonly imageAlt: string
-  readonly stepsHeading: string
-  readonly stepsSubtitle: string
-  readonly steps: readonly HospitalGuideStep[]
-  readonly contactsHeading: string
-  readonly contactsSubtitle: string
-  readonly quickLinks: readonly HospitalGuideQuickLink[]
 }

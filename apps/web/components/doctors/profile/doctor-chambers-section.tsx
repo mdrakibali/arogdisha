@@ -1,10 +1,8 @@
+import { scheduleLines } from "@/lib/chamber-schedule"
 import Link from "next/link"
 import { ExternalLink, Phone } from "lucide-react"
 
-import {
-  WEEKDAY_LABEL_BN,
-  type DoctorChamberSummary,
-} from "@arogdisha/contracts"
+import { type DoctorChamberSummary } from "@arogdisha/contracts"
 import {
   feeLabel,
   freshnessLabel,
@@ -90,23 +88,20 @@ export function DoctorChambersSection({
               <dl className="grid gap-4 border-t border-border pt-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div className="space-y-1 lg:col-span-2">
                   <dt className="text-sm text-muted-foreground">দিন ও সময়</dt>
-                  <dd>
-                    {chamber.slots.some((slot) => slot.isActive) ? (
-                      <ul>
-                        {chamber.slots
-                          .filter((slot) => slot.isActive)
-                          .map((slot) => (
-                            <li key={slot.id}>
-                              {slot.weekdayLabelBn ??
-                                WEEKDAY_LABEL_BN[slot.weekday]}{" "}
-                              · {slot.startTimeDhaka.slice(0, 5)}–
-                              {slot.endTimeDhaka.slice(0, 5)}
-                            </li>
-                          ))}
-                      </ul>
-                    ) : (
-                      "প্রকাশিত সময়সূচি নেই"
-                    )}
+                  <dd className="space-y-1.5">
+                    {scheduleLines(chamber.slots).map(({ time, days }) => (
+                      <p key={time}>
+                        <span className="font-medium text-foreground">
+                          {days}
+                        </span>{" "}
+                        <span className="block text-muted-foreground">
+                          {time}
+                        </span>
+                      </p>
+                    ))}
+                    {chamber.slots.some((slot) => slot.isActive)
+                      ? null
+                      : "প্রকাশিত সময়সূচি নেই"}
                   </dd>
                 </div>
                 <div className="space-y-1">

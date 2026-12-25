@@ -2,8 +2,14 @@ import type { PublicFacilityDetail } from "@arogdisha/contracts"
 
 export const unavailable = "প্রকাশিত তথ্য নেই"
 
+const takaFormat = new Intl.NumberFormat("bn-BD", { maximumFractionDigits: 2 })
+
+/** An unpublished amount is `null`. A stored zero is a published free service. */
 export function feeLabel(value: string | null) {
-  return value === null ? "মূল্য প্রকাশিত হয়নি" : `৳${value}`
+  if (value === null) return "মূল্য প্রকাশিত হয়নি"
+  const amount = Number(value)
+  if (!Number.isFinite(amount)) return `৳${value}`
+  return amount === 0 ? "ফ্রি" : `৳${takaFormat.format(amount)}`
 }
 
 export function freshnessLabel(date: string | null, stale: boolean) {

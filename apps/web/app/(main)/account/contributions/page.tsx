@@ -1,6 +1,7 @@
 import { AccountStatusTabs } from "@/components/account/account-status-tabs"
 import { AccountContributionsList } from "@/components/account/account-contributions-client"
 import {
+  CONTRIBUTION_CATEGORY_LABELS,
   ContributeCategorySchema,
   ContributionStatusSchema,
 } from "@arogdisha/contracts"
@@ -9,10 +10,7 @@ import { AccountAccessNotice } from "@/components/account/account-access-notice"
 import { AccountShell } from "@/components/account/account-shell"
 import { DirectoryFilterSelect } from "@/components/shared/directory-filter-form"
 import { DirectoryPagination } from "@/components/shared/directory-pagination"
-import {
-  CONTRIBUTION_CATEGORY_LABELS,
-  CONTRIBUTION_STATUS_LABELS,
-} from "@/constants/account.constant"
+import { CONTRIBUTION_STATUS_LABELS } from "@/constants/account.constant"
 import { parsePage, queryValue, type RouteQuery } from "@/lib/route-query"
 import { requireProfile } from "@/services/account.service"
 import { getMyContributions } from "@/services/contribution.service"

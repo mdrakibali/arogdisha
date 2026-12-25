@@ -19,8 +19,13 @@ export const correctionTargetOptions = [
     entity: "clinic_diagnostic",
     child: true,
   },
-  { value: "hospital", label: "হাসপাতাল" },
-  { value: "hospital_fee", label: "হাসপাতালের ফি", child: true },
+  { value: "hospital", label: "হাসপাতাল", entity: "hospital" },
+  {
+    value: "hospital_fee",
+    label: "হাসপাতালের ফি",
+    entity: "hospital",
+    child: true,
+  },
   { value: "blood-bank", label: "ব্লাড ব্যাংক", entity: "blood_bank" },
   {
     value: "blood_bank_service",

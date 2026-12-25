@@ -9,7 +9,7 @@ import {
 import { correctionFields } from "@/constants/contribution-fields.constant"
 import { apiActionError, turnstileToken } from "@/lib/action-errors"
 import { authenticatedClients } from "@/lib/api-client"
-import { submittedSchedule } from "@/lib/contribution-input"
+import { latinDigitFields, submittedSchedule } from "@/lib/contribution-input"
 import {
   createFormActionSuccess,
   createValidationErrorState,
@@ -72,7 +72,7 @@ async function submitCorrection(
       targetEntityType: targetType,
       targetEntityId: targetId,
       sourceNote: raw.sourceNote,
-      proposedPayload,
+      proposedPayload: latinDigitFields(proposedPayload),
     })
     if (!parsed.success) {
       return createValidationErrorState<Record<string, string>>({
