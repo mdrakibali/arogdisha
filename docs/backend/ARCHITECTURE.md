@@ -136,7 +136,7 @@ apps/api/
 | `/blood-banks`, `/blood-banks/[slug]` | `facilities` (`blood_bank`, `transfusion_services`) | Public `GET`; service fees only (**no blood sales**) | MVP (R1.0) |
 | `/ambulances`, `/ambulances/[slug]` | `ambulances` (`ambulance_services`) | Public `GET` (Published only) | MVP (R1.0) |
 | `/pharmacies`, `/pharmacies/[slug]` | `pharmacies` (`pharmacies`, `medicines`, `medicine_prices`) | Public `GET`; Pharmacy MVP, Medicine prices R1.5 | R1.0 / R1.5 |
-| `/emergency`, `/help`, `/transparency` | `assistance` (`emergency_contacts`, `public_guides`) | Public `GET` | MVP (R1.0) |
+| `/emergency`, `/help` | `assistance` (`emergency_contacts`, `public_guides`) | Public `GET` | MVP (R1.0) |
 | `/search` | `search` (cross-domain BN/EN query) | Public `GET` (Published only) | MVP (R1.0) |
 | `/contribute/*`, `/corrections`, `/account/contributions` | `contributions` (`contributions`, `staged_revisions`) | Google Auth (`User`) to write/track own | MVP (R1.0) |
 | Doctor/Clinic/Blood-bank reviews, `/account/reviews` | `reviews` (`reviews`, `rating_aggregates`) | Public `GET` (Approved only); Auth `POST` (`PENDING`) | MVP (R1.0) |

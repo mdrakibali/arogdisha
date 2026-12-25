@@ -52,7 +52,10 @@ Public directory reads are anonymous. Account, contribution and review mutations
 | `/contribute/pharmacy` | `PharmacyContributeForm` | `/upazilas`. `POST /contributions` → `ContributionDetail` | Category `pharmacy`, approved staged facility fields. Invalidate own contributions. | Staged submission available for facilities. Medicine features remain deferred. |
 | `/contribute/ambulance` | `AmbulanceContributeForm` | `/upazilas`. `POST /contributions` → `ContributionDetail` | Category `ambulance`, approved staged fields. Invalidate own contributions. | Staged submission available. |
 | `/corrections` | `CorrectionForm`, mock `lookupCorrectionTarget` | Published directory detail reads. `POST /contributions` → `ContributionDetail` | Resolve trusted entity type and UUID first. Submit structured proposed changes and invalidate own contributions. | Requires adapting the mock slug lookup to real UUIDs. Public record stays unchanged before approval. |
-| `/about`, `/faq`, `/how-it-works`, `/privacy`, `/terms`, `/medical-disclaimer`, `/transparency` | Static editorial, policy, and educational content | No API required | Static state behavior. | Local content maintained independently of API integration. |
+| `/nearby` | Hospitals, clinics, blood banks and pharmacies | List operations of each directory, all pages | Sorted by distance in the browser. The position is never sent. | Uses `latitude` and `longitude` from the list items. |
+| `/broker-warning` | Published hospital fees | Primary hospital read | Static text when no fee is published. | Fees come from the hospital record. |
+| `/saved` | Places saved on the device | No API required | Empty and populated. | `localStorage` key `arogdisha.saved`. |
+| `/about`, `/privacy`, `/terms`, `/medical-disclaimer` | Static editorial, policy, and educational content | No API required | Static state behavior. | Local content maintained independently of API integration. |
 
 ## Admin
 

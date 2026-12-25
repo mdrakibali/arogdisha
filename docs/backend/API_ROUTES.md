@@ -180,3 +180,8 @@ The optional native handoff uses `GET/POST /api/v1/mobile-auth/authorize`, the b
 - Test price rows carry `facilityType`, so clients can link to the hospital or the clinic page.
 - A doctor contribution may name a chamber without a schedule. Overlapping times are still rejected.
 - `featuredEmergencyContacts` lists national numbers first.
+
+### List fields added on 2026-12-25
+
+- Hospital, clinic, blood bank and pharmacy list items carry `latitude` and `longitude`. Both are `null` when no checked map point exists.
+- Medical test list and detail responses carry `governmentRateBdt`, `governmentRateSourceName` and `governmentRateSourceUrl`. Admin screens do not edit them yet; the seed sets them.

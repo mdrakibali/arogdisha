@@ -24,10 +24,19 @@ Per Figma frame `18:138` (*Data & photography notes*):
 
 ### Current assets (2026-12-25)
 
-- **Illustrations:** 26 original SVG drawings in `apps/web/public/illustrations/`, listed in `apps/web/constants/illustration.constant.ts`. The recurring characters are Disha (the guide), a grandmother and her grandson. They decorate banners, guide steps and empty states. They never stand in for a named doctor or facility photo in a list.
+- **Illustrations:** original SVG drawings in `apps/web/public/illustrations/`, listed in `apps/web/constants/illustration.constant.ts`, and a smaller set in `apps/admin/public/illustrations/` for sign-in, overview, empty, error and not-found screens. The recurring characters are Disha (the guide), a grandmother and her grandson. They decorate banners, guide steps and empty states. They never stand in for a named doctor or facility photo in a list.
 - **Hospital photo:** `images/places/thakurgaon-sadar-hospital-gate.webp`. Photo by Anup Sadi, 2015, Wikimedia Commons, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Cropped. The credit must stay visible next to the photo. An uploaded hospital photo replaces it.
 - **Doctors without a photo:** initials from `DoctorAvatar`.
-- **Unused AI photos:** the older files in `images/home`, `images/auth`, `images/blood-banks`, `images/clinics` and `images/hospitals` are no longer referenced. Removing them needs the owner's approval.
+- **Unused AI photos:** the 19 older files in `images/home`, `images/auth`, `images/blood-banks`, `images/clinics` and `images/hospitals` were removed on 2026-12-25 with the owner's approval.
+
+### Photo or drawing
+
+| Place | Use |
+| --- | --- |
+| Hospital, clinic, blood bank and pharmacy profiles | A real photo that we took or may legally reuse, with its credit. Without one, show an icon. |
+| Doctor profiles | A photo the doctor agreed to. Without one, show initials. |
+| Guide steps, warnings, banners, empty, error and not-found screens | Drawings from the set above |
+| Doctor, clinic, price and contact lists | No characters. Text, icons and numbers only. |
 
 ---
 

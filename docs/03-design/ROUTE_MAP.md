@@ -24,7 +24,10 @@
 | `/search` | Global Bengali/English search | `21:1762` | *Missing (`390px`)* | `FR-013`, `FEAT-SEARCH-001` | Guest | Grouped results, empty-search tips |
 | `/help` & `/complaint-guidance` | Help centre & GRS/`16263` complaint guidance | `21:2124`, `21:2244` | *Missing (`390px`)* | `FR-015`, `FEAT-ASSIST-002` | Guest | Official external links |
 | `/experiences` & `/experiences/[id]` | Public approved experience feed & detail | `39:130`, `44:1099`, `45:176`, `45:257` | `51:573` (`M10`), `51:610` (`M11`) | `FR-030`, `FEAT-REV-001` | Guest | Approved-only feed, report post overlay (`49:165`) |
-| `/about`, `/how-it-works`, `/transparency`, `/contact`, `/faq`, `/privacy`, `/terms`, `/disclaimer` | Trust, transparency, and legal pages | `22:630`–`22:996`, `22:1267`–`22:1456` | *Missing (`390px`)* | `FR-022`, `NFR-013` | Guest | Static informational views |
+| `/about`, `/contact`, `/privacy`, `/terms`, `/disclaimer` | Trust, transparency, and legal pages. `/about` also holds how the site works and its sources (`/about#sources`); the FAQ is in `/help#faq` | `22:630`–`22:996`, `22:1267`–`22:1456` | *Missing (`390px`)* | `FR-022`, `NFR-013` | Guest | Static informational views |
+| `/nearby` | Hospitals, clinics, blood banks and pharmacies in one list, nearest first after the visitor shares a position | *None (2026-12-25)* | *None* | `FR-012`, `FEAT-MAP-002` | Guest | Position not shared, refused, unavailable, no coordinates |
+| `/broker-warning` | What brokers say, the published hospital fees, and whom to call | *None (2026-12-25)* | *None* | `FR-015`, `FEAT-ASSIST-002` | Guest | Static text with published fees |
+| `/saved` | Places and doctors the visitor saved on this device | *None (2026-12-25)* | *None* | `FR-013` | Guest | Empty, populated |
 
 ---
 

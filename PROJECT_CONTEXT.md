@@ -62,7 +62,7 @@ To prevent premature assumptions or fabricated claims, all project statements ar
 - **Database:** Neon PostgreSQL (preferred over Cloudflare D1), Drizzle ORM, Cloudflare Hyperdrive.
 - **Authentication:** Better Auth with Google OAuth (anonymous browsing; Google Auth required for contributions, corrections, reviews, and role-scoped operations; implemented locally, live OAuth unverified).
 - **Infrastructure:** Cloudflare Workers, R2, DNS, CDN, rate limiting, WAF.
-- **Directions:** External Google Maps direction links only (no embedded map, fabricated distance, or ETA).
+- **Directions:** External Google Maps direction links only (no embedded map, fabricated distance, or ETA). `/nearby` may show a labelled straight-line distance worked out on the visitor's device ([ADR-0003](./docs/adr/ADR-0003-on-device-distance.md)).
 - **Engineering tools:** ESLint, Prettier, and Vitest are configured and run locally. No CI workflow is configured (the GitHub Actions workflow and GitHub issue/PR templates were removed in commit `4e703dd`). Playwright, React Native Testing Library, and Maestro are not adopted.
 
 ### Research Hypotheses *(Unvalidated — To Be Tested in Phase 01)*
