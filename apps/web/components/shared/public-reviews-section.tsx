@@ -1,8 +1,9 @@
 import type { ReactNode } from "react"
-import { MessageSquareText, Star } from "lucide-react"
+import { Star } from "lucide-react"
 
 import { toBengaliNumber } from "@arogdisha/utils"
 import type { PublishedReviewItem, RatingSummary } from "@arogdisha/contracts"
+import { EmptyState } from "@/components/shared/empty-state"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 
 export function PublicReviewsSection({
@@ -111,18 +112,10 @@ export function PublicReviewsSection({
             </div>
             {filters}
             {approvedReviews.length === 0 ? (
-              <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border bg-muted/30 px-4 py-8 text-center">
-                <span className="flex size-11 items-center justify-center rounded-full bg-accent text-action">
-                  <MessageSquareText className="size-5" aria-hidden="true" />
-                </span>
-                <p className="text-sm font-semibold text-primary sm:text-base">
-                  এখনো কোনো অনুমোদিত রিভিউ নেই
-                </p>
-                <p className="max-w-sm text-xs text-muted-foreground sm:text-sm">
-                  আপনার অভিজ্ঞতা শেয়ার করুন; মডারেটরের যাচাইয়ের পর এখানে প্রকাশিত
-                  হবে।
-                </p>
-              </div>
+              <EmptyState
+                title="এখনো কোনো রিভিউ নেই"
+                description="আপনার অভিজ্ঞতা লিখুন। যাচাইয়ের পর এখানে দেখা যাবে।"
+              />
             ) : (
               <div className="space-y-3">
                 {approvedReviews.map((review) => (

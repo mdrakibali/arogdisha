@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/shared/empty-state"
 import { scheduleLines } from "@/lib/chamber-schedule"
 import Link from "next/link"
 import { ExternalLink, Phone } from "lucide-react"
@@ -46,9 +47,10 @@ export function DoctorChambersSection({
 
         <div className="space-y-3.5 sm:space-y-4">
           {!chambers.length ? (
-            <p className="rounded-lg border border-border bg-muted/40 p-4 text-sm text-muted-foreground">
-              প্রকাশিত চেম্বার নেই।
-            </p>
+            <EmptyState
+              title="চেম্বারের তথ্য এখনো যোগ হয়নি"
+              description="জানা থাকলে নিচের বোতাম থেকে যোগ করতে পারেন।"
+            />
           ) : null}
           {chambers.map((chamber) => (
             <article

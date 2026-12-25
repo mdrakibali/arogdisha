@@ -1,15 +1,10 @@
 import { CONTRIBUTION_CATEGORY_LABELS } from "@arogdisha/contracts"
 import Link from "next/link"
-import {
-  ChevronRight,
-  Clock,
-  FileCheck2,
-  FilePlus2,
-  FileX2,
-} from "lucide-react"
+import { ChevronRight, Clock, FileCheck2, FileX2 } from "lucide-react"
 import type { ContributionSummary } from "@arogdisha/contracts"
 import { cn } from "cn"
 
+import { EmptyState } from "@/components/shared/empty-state"
 import { CONTRIBUTION_STATUS_LABELS } from "@/constants/account.constant"
 import { getContributionStatusMeta } from "@/lib/account-status"
 import { Button } from "@arogdisha/ui/components/ui/button"
@@ -33,27 +28,14 @@ export function AccountContributionsList({
 
   if (!items.length) {
     return (
-      <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border bg-card p-8 text-center">
-        <span className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
-          <FilePlus2 className="size-6" aria-hidden="true" />
-        </span>
-        <div className="space-y-1">
-          <p className="text-base font-semibold text-primary">
-            এখনো কোনো অবদান নেই
-          </p>
-          <p className="text-sm text-muted-foreground">
-            ডাক্তার, ক্লিনিক বা ব্লাড ব্যাংকের নতুন তথ্য জমা দিন।
-          </p>
-        </div>
-        <Button
-          variant="action"
-          size="default"
-          className="mt-1 rounded-lg"
-          render={<Link href="/contribute" />}
-        >
+      <EmptyState
+        title="এখনো কোনো তথ্য জমা দেননি"
+        description="ডাক্তার, ক্লিনিক বা ফার্মেসির নতুন তথ্য জানা থাকলে যোগ করুন। আপনার এলাকার মানুষের কাজে লাগবে।"
+      >
+        <Button variant="action" size="lg" render={<Link href="/contribute" />}>
           নতুন তথ্য যোগ করুন
         </Button>
-      </div>
+      </EmptyState>
     )
   }
 

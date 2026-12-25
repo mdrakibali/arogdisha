@@ -4,9 +4,9 @@ import { getTests } from "@/services/test-price.service"
 import { getUpazilas } from "@/services/directory-lookups.service"
 
 export const metadata = {
-  title: "পরীক্ষার নাম খুঁজুন | আরোগদিশা",
+  title: "পরীক্ষার সরকারি রেট ও ক্লিনিকের দাম | আরোগদিশা",
   description:
-    "প্রকাশিত মূল্য তুলনার জন্য ঠাকুরগাঁও জেলার মানসম্মত মেডিকেল পরীক্ষার তালিকা দেখুন।",
+    "রক্ত পরীক্ষা, এক্স-রে, আলট্রাসনোগ্রাম, ইসিজি ও সিটি স্ক্যানের সরকারি রেট এবং ঠাকুরগাঁওয়ের ক্লিনিকের প্রকাশিত দাম।",
 } as const
 
 export default async function DirectoryPage({
@@ -15,7 +15,8 @@ export default async function DirectoryPage({
   searchParams: Promise<RouteQuery>
 }) {
   const query = await searchParams
-  const filters = directoryQuery(query)
+  // The whole catalogue fits on one page, so people can scan every price.
+  const filters = { ...directoryQuery(query), limit: 100 }
 
   const categoryValue = queryValue(query.category)
   const category =

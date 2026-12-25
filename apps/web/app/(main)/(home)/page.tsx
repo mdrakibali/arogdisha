@@ -5,7 +5,6 @@ import { ContributionCtaSection } from "@/components/home/contribution-cta-secti
 import { DiagnosticDirectorySection } from "@/components/home/diagnostic-directory-section"
 import { DoctorDiscoverySection } from "@/components/home/doctor-discovery-section"
 import { EmergencyAssistanceSection } from "@/components/home/emergency-assistance-section"
-import { FaqSection } from "@/components/home/faq-section"
 import { HeroSearchSection } from "@/components/home/hero-search-section"
 import { HospitalHighlightSection } from "@/components/home/hospital-highlight-section"
 import { PriceComparisonSection } from "@/components/home/price-comparison-section"
@@ -13,6 +12,7 @@ import { ServiceCategoriesSection } from "@/components/home/service-categories-s
 import { TrustTransparencySection } from "@/components/home/trust-transparency-section"
 import { VisitorGuideSection } from "@/components/home/visitor-guide-section"
 
+import { BrokerWarningCallout } from "@/components/shared/broker-warning-callout"
 import { getHome } from "@/services/home.service"
 
 export default function HomePage() {
@@ -20,12 +20,12 @@ export default function HomePage() {
     <>
       <HeroSearchSection />
       <ServiceCategoriesSection />
+      <BrokerWarningCallout />
       <Suspense fallback={<HomeSkeleton />}>
         <HomeDirectorySections />
       </Suspense>
       <TrustTransparencySection />
       <ContributionCtaSection />
-      <FaqSection />
     </>
   )
 }

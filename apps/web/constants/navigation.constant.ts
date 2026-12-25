@@ -29,7 +29,8 @@ export const NAV_DROPDOWN_GROUPS: readonly NavDropdownGroup[] = [
       { label: "পরীক্ষার মূল্য", href: "/test-prices" },
       { label: "ফার্মেসি", href: "/pharmacies" },
       { label: "অ্যাম্বুলেন্স", href: "/ambulances" },
-      { label: "ডাক্তার", href: "/doctors" },
+      { label: "কাছের সেবা", href: "/nearby" },
+      { label: "সেভ করা তালিকা", href: "/saved" },
     ],
   },
   {
@@ -39,6 +40,7 @@ export const NAV_DROPDOWN_GROUPS: readonly NavDropdownGroup[] = [
       { label: "সহায়তা কেন্দ্র", href: "/help" },
       { label: "জরুরি যোগাযোগ", href: "/emergency" },
       { label: "হাসপাতাল গাইড", href: "/hospital-guide" },
+      { label: "দালাল থেকে সাবধান", href: "/broker-warning" },
     ],
   },
 ] as const
@@ -51,13 +53,15 @@ export const MOBILE_DRAWER_CATEGORIES: readonly MobileDrawerCategory[] = [
   { label: "ফার্মেসি", href: "/pharmacies" },
   { label: "ব্লাড ব্যাংক", href: "/blood-banks" },
   { label: "অ্যাম্বুলেন্স", href: "/ambulances" },
-  { label: "জরুরি ও নাগরিক সহায়তা", href: "/emergency" },
+  { label: "কাছের সেবা", href: "/nearby" },
+  { label: "সেভ করা তালিকা", href: "/saved" },
+  { label: "জরুরি যোগাযোগ", href: "/emergency" },
 ] as const
 
 export const MOBILE_BOTTOM_NAV_ITEMS: readonly BottomNavItem[] = [
   { id: "home", label: "হোম", href: "/" },
-  { id: "search", label: "খুঁজুন", href: "/search" },
   { id: "doctors", label: "ডাক্তার", href: "/doctors" },
+  { id: "nearby", label: "কাছে", href: "/nearby" },
   { id: "emergency", label: "জরুরি", href: "/emergency", emphasis: true },
 ] as const
 
@@ -79,6 +83,8 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
     links: [
       { label: "সহায়তা কেন্দ্র", href: "/help" },
       { label: "হাসপাতাল গাইড", href: "/hospital-guide" },
+      { label: "দালাল থেকে সাবধান", href: "/broker-warning" },
+      { label: "কাছের সেবা", href: "/nearby" },
       { label: "জরুরি যোগাযোগ", href: "/emergency" },
     ],
   },
@@ -86,9 +92,8 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
     title: "আরোগদিশা",
     links: [
       { label: "আমাদের সম্পর্কে", href: "/about" },
-      { label: "কীভাবে কাজ করে", href: "/how-it-works" },
-      { label: "তথ্যের স্বচ্ছতা", href: "/transparency" },
-      { label: "সাধারণ জিজ্ঞাসা", href: "/faq" },
+      { label: "তথ্যের উৎস", href: "/about#sources" },
+      { label: "সাধারণ জিজ্ঞাসা", href: "/help#faq" },
       { label: "গোপনীয়তা", href: "/privacy" },
       { label: "ব্যবহারের শর্ত", href: "/terms" },
       { label: "চিকিৎসা সংক্রান্ত ঘোষণা", href: "/medical-disclaimer" },

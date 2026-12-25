@@ -5,9 +5,9 @@ import type {
   PaginationMeta,
   UpazilaItem,
 } from "@arogdisha/contracts"
+import { EmptyState } from "@/components/shared/empty-state"
 import { BloodBankDirectoryCard } from "@/components/blood-banks/blood-bank-directory-card"
 import { BloodBankDirectoryIntro } from "@/components/blood-banks/blood-bank-directory-intro"
-import { BloodBankPhotoFeature } from "@/components/blood-banks/blood-bank-photo-feature"
 import { BloodBankSourceSection } from "@/components/blood-banks/blood-bank-source-section"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import { FilterSidebar } from "@/components/shared/filter-sidebar"
@@ -38,8 +38,6 @@ export function BloodBankDirectoryResults({
         onSearchSubmit={() => filters.apply()}
       />
 
-      <BloodBankPhotoFeature />
-
       <section
         aria-labelledby="blood-bank-list-heading"
         className="py-6 sm:py-10"
@@ -67,23 +65,15 @@ export function BloodBankDirectoryResults({
                 ))}
               </div>
             ) : (
-              <div className="rounded-xl border border-border bg-muted/50 p-8 text-center">
-                <p className="text-lg font-medium text-foreground">
-                  কোনো ব্লাড ব্যাংক পাওয়া যায়নি।
-                </p>
-                <p className="mt-1 text-base text-muted-foreground">
-                  অনুগ্রহ করে অনুসন্ধান বা ফিল্টার পরিবর্তন করে আবার চেষ্টা করুন।
-                </p>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="lg"
-                  onClick={filters.reset}
-                  className="mt-4 text-primary"
-                >
+              <EmptyState
+                illustration="spot-search"
+                title="কোনো ব্লাড ব্যাংক পাওয়া যায়নি"
+                description="নামের বানান বা উপজেলা বদলে আবার দেখুন।"
+              >
+                <Button type="button" variant="outline" onClick={filters.reset}>
                   ফিল্টার রিসেট করুন
                 </Button>
-              </div>
+              </EmptyState>
             )}
 
             <DirectoryPagination

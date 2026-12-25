@@ -2,9 +2,10 @@
 
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { AlertTriangle, Home, RotateCcw } from "lucide-react"
+import { Home, PhoneCall, RotateCcw } from "lucide-react"
 
-import { Button } from "@arogdisha/ui/components/ui/button"
+import { Illustration } from "@/components/shared/illustration"
+import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
 
 type GlobalRouteErrorProps = {
   readonly error: Error & { digest?: string }
@@ -19,23 +20,23 @@ export default function ErrorPage({ error, reset }: GlobalRouteErrorProps) {
     <main className="flex min-h-screen items-center bg-muted py-16">
       <div className="container">
         <div className="mx-auto max-w-xl space-y-6 rounded-2xl border border-border bg-card p-8 text-center sm:p-10">
-          <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-destructive/10 text-destructive">
-            <AlertTriangle className="size-8" aria-hidden="true" />
-          </div>
+          <Illustration
+            name="spot-error"
+            priority
+            className="mx-auto h-auto w-72"
+          />
 
           <div className="space-y-2">
             <p className="text-sm font-semibold text-destructive">
               সাময়িক ত্রুটি
             </p>
             <h1 className="text-2xl font-bold leading-tight text-primary sm:text-3xl">
-              {rateLimited
-                ? "অনুরোধের সীমা অতিক্রম হয়েছে"
-                : "পৃষ্ঠাটি লোড করতে সমস্যা হয়েছে"}
+              {rateLimited ? "একটু বেশি দ্রুত হয়ে গেছে" : "পাতাটি এখন খুলছে না"}
             </h1>
             <p className="text-base text-muted-foreground sm:text-lg">
               {rateLimited
                 ? "কিছুক্ষণ অপেক্ষা করে আবার চেষ্টা করুন।"
-                : "অনুগ্রহ করে আবার চেষ্টা করুন অথবা হোম পেজে ফিরে যান। জরুরি প্রয়োজনে ৯৯৯ বা ১৬২৬৩ নম্বরে যোগাযোগ করুন।"}
+                : "ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন। জরুরি হলে অপেক্ষা না করে ৯৯৯ নম্বরে কল করুন।"}
             </p>
           </div>
 
@@ -62,6 +63,15 @@ export default function ErrorPage({ error, reset }: GlobalRouteErrorProps) {
               <Home className="size-4" aria-hidden="true" />
               <span>হোমে ফিরে যান</span>
             </Button>
+            <LinkButton
+              href="tel:999"
+              variant="outline"
+              size="lg"
+              className="gap-2 text-base font-semibold text-destructive"
+            >
+              <PhoneCall className="size-4" aria-hidden="true" />
+              <span>৯৯৯</span>
+            </LinkButton>
           </div>
         </div>
       </div>

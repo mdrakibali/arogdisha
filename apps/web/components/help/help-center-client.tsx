@@ -11,6 +11,7 @@ import {
   Users,
 } from "lucide-react"
 
+import { EmptyState } from "@/components/shared/empty-state"
 import { DirectorySearch } from "@/components/shared/directory-search"
 import { HELP_AREA_OPTIONS } from "@/constants/help.constant"
 import type { HelpTopicCardItem, HelpTopicIconKey } from "@/types/help.type"
@@ -111,20 +112,14 @@ export function HelpCenterClient({ topics }: HelpCenterClientProps) {
               })}
             </div>
           ) : (
-            <div className="rounded-xl border border-border bg-muted/50 p-8 text-center">
-              <p className="text-lg font-medium text-foreground">
-                কোনো সহায়তার বিষয় পাওয়া যায়নি।
-              </p>
-              <Button
-                type="button"
-                variant="outline"
-                size="lg"
-                onClick={handleReset}
-                className="mt-4 text-primary"
-              >
+            <EmptyState
+              illustration="spot-search"
+              title="এ নিয়ে কোনো সাহায্যের পাতা নেই"
+            >
+              <Button type="button" variant="outline" onClick={handleReset}>
                 সব বিষয় দেখুন
               </Button>
-            </div>
+            </EmptyState>
           )}
         </div>
       </section>

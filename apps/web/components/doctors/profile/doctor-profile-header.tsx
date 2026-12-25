@@ -2,6 +2,7 @@ import Link from "next/link"
 import { MapPin } from "lucide-react"
 
 import type { DoctorDetail } from "@arogdisha/contracts"
+import { EntityActions } from "@/components/shared/entity-actions"
 import { VerificationIcon } from "@/components/shared/verification-icon"
 import { DoctorAvatar } from "@/components/doctors/doctor-avatar"
 import { unavailable, verificationLabel } from "@/lib/public-display"
@@ -110,6 +111,16 @@ export function DoctorProfileHeader({ doctor }: DoctorProfileHeaderProps) {
           >
             তথ্য সংশোধন প্রস্তাব
           </Button>
+          <EntityActions
+            place={{
+              href: `/doctors/${doctor.slug}`,
+              title: doctor.fullName,
+              detail: specialtiesText,
+              phone:
+                doctor.chambers.find((chamber) => chamber.serialPhone)
+                  ?.serialPhone ?? null,
+            }}
+          />
         </div>
       </div>
     </section>

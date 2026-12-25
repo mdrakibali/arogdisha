@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { Weekday } from "@arogdisha/contracts"
 
-import { clockLabel, scheduleLines } from "@/lib/chamber-schedule"
+import { clockLabel, scheduleLines, todayInDhaka } from "@/lib/chamber-schedule"
 
 const slot = (
   weekday: Weekday,
@@ -37,5 +37,13 @@ describe("chamber schedule", () => {
       { days: "শনিবার – সোমবার", time: "বিকাল ৩:০০ – রাত ৮:০০" },
       { days: "শুক্রবার", time: "সকাল ১০:০০ – দুপুর ১:০০" },
     ])
+  })
+})
+
+describe("todayInDhaka", () => {
+  it("uses the Dhaka date, not the server's", () => {
+    // 19:30 UTC on Friday is already Saturday in Dhaka.
+    expect(todayInDhaka(new Date("2026-12-25T19:30:00Z"))).toBe("SAT")
+    expect(todayInDhaka(new Date("2026-12-25T10:00:00Z"))).toBe("FRI")
   })
 })

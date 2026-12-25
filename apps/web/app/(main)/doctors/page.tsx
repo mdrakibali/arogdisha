@@ -1,6 +1,7 @@
 import { z } from "zod"
 import { WeekdaySchema } from "@arogdisha/contracts"
 import { DoctorDirectoryClient } from "@/components/doctors/doctor-directory-client"
+import { todayInDhaka } from "@/lib/chamber-schedule"
 import { directoryQuery, queryValue, type RouteQuery } from "@/lib/route-query"
 import { getDoctors } from "@/services/doctor.service"
 import {
@@ -28,7 +29,10 @@ export default async function DirectoryPage({
   const specialty = specialties.find(
     (item) => item.slug === queryValue(query.specialty),
   )?.slug
-  const parsedDay = WeekdaySchema.safeParse(queryValue(query.day))
+  const requestedDay = queryValue(query.day)
+  const parsedDay = WeekdaySchema.safeParse(
+    requestedDay === "today" ? todayInDhaka() : requestedDay,
+  )
   const day = parsedDay.success ? parsedDay.data : undefined
   const sort = queryValue(query.sort) === "createdAt" ? "createdAt" : "name"
   const facilityId = z.uuid().safeParse(queryValue(query.facilityId)).data

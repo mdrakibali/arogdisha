@@ -5,6 +5,7 @@ import { GuidePreparationSection } from "@/components/hospital-guide/guide-prepa
 import { GuideQuickContactsSection } from "@/components/hospital-guide/guide-quick-contacts-section"
 import { GuideRoute } from "@/components/hospital-guide/guide-route"
 import { GuideStepsSection } from "@/components/hospital-guide/guide-steps-section"
+import { BrokerWarningCallout } from "@/components/shared/broker-warning-callout"
 import { PageBanner } from "@/components/shared/page-banner"
 import {
   DEFAULT_GUIDE_NEED,
@@ -85,6 +86,7 @@ export default async function HospitalGuidePage({
         needs={GUIDE_NEEDS}
         initialNeedId={initialNeedId}
       />
+      <BrokerWarningCallout />
       {hospital ? (
         <GuideStepsSection
           hospitalName={hospital.name}

@@ -7,6 +7,7 @@ import Link from "next/link"
 
 import { cn } from "cn"
 
+import { EmptyState } from "@/components/shared/empty-state"
 import { DirectorySearch } from "@/components/shared/directory-search"
 import { SEARCH_CATEGORIES } from "@/constants/search.constant"
 import { searchResultHref } from "@/lib/search-result-href"
@@ -135,26 +136,23 @@ export function GlobalSearchClient({
               ))}
             </div>
           ) : (
-            <div className="rounded-xl border border-border bg-muted/50 p-8 text-center">
-              <p className="text-lg font-medium text-foreground">
-                {initialQuery
-                  ? "কোনো ফলাফল পাওয়া যায়নি।"
-                  : "খুঁজতে একটি নাম লিখুন।"}
-              </p>
-              <p className="mt-1 text-base text-muted-foreground">
-                অন্য কোনো নাম (যেমন: হাসপাতাল, ডাক্তার, CBC, ব্লাড ব্যাংক) দিয়ে খুঁজুন
-                অথবা ফিল্টার রিসেট করুন।
-              </p>
-              <Button
-                type="button"
-                variant="outline"
-                size="lg"
-                onClick={() => navigate("", "all", "all")}
-                className="mt-4 text-primary"
-              >
-                ফিল্টার রিসেট করুন
-              </Button>
-            </div>
+            <EmptyState
+              illustration="spot-search"
+              title={
+                initialQuery ? "কোনো ফলাফল পাওয়া যায়নি" : "খুঁজতে একটি নাম লিখুন"
+              }
+              description="ডাক্তার, হাসপাতাল, ক্লিনিক বা পরীক্ষার নাম লিখুন। যেমন: হাড়ের ডাক্তার, CBC।"
+            >
+              {initialQuery ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => navigate("", "all", "all")}
+                >
+                  নতুন করে খুঁজুন
+                </Button>
+              ) : null}
+            </EmptyState>
           )}
         </div>
       </section>

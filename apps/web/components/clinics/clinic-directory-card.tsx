@@ -3,6 +3,7 @@ import Link from "next/link"
 import { Building2, ExternalLink, MapPin } from "lucide-react"
 
 import type { PublicFacilityListItem } from "@arogdisha/contracts"
+import { DistanceBadge } from "@/components/shared/distance-badge"
 import { VerificationIcon } from "@/components/shared/verification-icon"
 import { buildGoogleMapsDirectionsUrl } from "@arogdisha/utils"
 import { publicMediaUrl } from "@/lib/api-configuration"
@@ -57,12 +58,16 @@ export function ClinicDirectoryCard({ clinic }: ClinicDirectoryCardProps) {
             </Link>
           </h3>
 
-          <p className="flex items-center gap-1.5 text-xs text-muted-foreground sm:text-sm">
+          <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground sm:text-sm">
             <MapPin
               className="size-3.5 shrink-0 text-action"
               aria-hidden="true"
             />
             <span>{clinic.upazilaName}</span>
+            <DistanceBadge
+              latitude={clinic.latitude}
+              longitude={clinic.longitude}
+            />
           </p>
 
           <p className="text-xs text-foreground sm:text-sm">

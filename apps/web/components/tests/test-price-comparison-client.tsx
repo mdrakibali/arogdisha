@@ -1,6 +1,5 @@
 "use client"
 
-import { useState } from "react"
 import type {
   MedicalTestCatalogItem,
   PaginationMeta,
@@ -8,6 +7,7 @@ import type {
   UpazilaItem,
 } from "@arogdisha/contracts"
 
+import { GovernmentRatePanel } from "@/components/tests/government-rate-panel"
 import { TestPriceIntro } from "@/components/tests/test-price-intro"
 import { TestPriceTable } from "@/components/tests/test-price-table"
 import { DirectoryPagination } from "@/components/shared/directory-pagination"
@@ -29,65 +29,21 @@ export function TestPriceComparison({
   upazilas: UpazilaItem[]
 }) {
   const filters = useDirectoryFilters(pathname, query, upazilas)
-  const [preferredArea, setPreferredArea] = useState(() =>
-    filters.selectedArea === "all"
-      ? (upazilas[0]?.slug ?? "all")
-      : filters.selectedArea,
-  )
-  const areaFilterActive = filters.selectedArea !== "all"
-  const publishedOnly = filters.value("published") === "yes"
-  const area = upazilas.find((option) => option.slug === preferredArea)
   function reset() {
     filters.apply({ upazila: "", published: "", facilityId: "" })
   }
   return (
     <div className="bg-background">
-      <TestPriceIntro
-        test={test}
-        selectedAreaLabel={area?.name ?? "সব উপজেলা"}
-        areaFilterActive={areaFilterActive}
-        publishedOnly={publishedOnly}
-        onToggleAreaFilter={() =>
-          filters.apply({ upazila: areaFilterActive ? "" : preferredArea })
-        }
-        onTogglePublishedOnly={() =>
-          filters.apply({ published: publishedOnly ? "" : "yes" })
-        }
-        onResetFilters={reset}
-      />
-      <div className="container flex flex-wrap gap-3 pt-6">
+      <TestPriceIntro test={test} />
+      <GovernmentRatePanel test={test} />
+      <div className="container max-w-7xl pt-6 [&>*]:sm:max-w-xs">
         <FormSelect
           id="comparison-area"
           name="upazila"
           label="উপজেলা"
           value={filters.selectedArea}
           options={filters.areaOptions}
-          onValueChange={(upazila) => {
-            setPreferredArea(upazila)
-            filters.apply({ upazila })
-          }}
-        />
-        <FormSelect
-          id="comparison-sort"
-          name="sort"
-          label="সাজান"
-          value={filters.value("sort")}
-          options={[
-            { value: "price", label: "মূল্য" },
-            { value: "facility", label: "প্রতিষ্ঠান" },
-          ]}
-          onValueChange={(sort) => filters.apply({ sort })}
-        />
-        <FormSelect
-          id="comparison-order"
-          name="order"
-          label="ক্রম"
-          value={filters.value("order")}
-          options={[
-            { value: "asc", label: "ঊর্ধ্বক্রম" },
-            { value: "desc", label: "নিম্নক্রম" },
-          ]}
-          onValueChange={(order) => filters.apply({ order })}
+          onValueChange={(upazila) => filters.apply({ upazila })}
         />
       </div>
       <TestPriceTable rows={result.data} onResetFilters={reset} />

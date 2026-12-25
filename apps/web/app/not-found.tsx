@@ -33,11 +33,10 @@ export default function NotFoundPage() {
                 ৪০৪ · পৃষ্ঠা পাওয়া যায়নি
               </p>
               <h1 className="text-3xl font-bold leading-tight text-primary sm:text-4xl">
-                দুঃখিত, এই পৃষ্ঠাটি খুঁজে পাওয়া যায়নি
+                এই পথে কিছু নেই
               </h1>
               <p className="text-base text-muted-foreground sm:text-lg">
-                লিঙ্কটি পরিবর্তন হয়ে থাকতে পারে বা ঠিকানাটি সঠিক নয়। নিচের যেকোনো
-                অংশ থেকে প্রয়োজনীয় স্বাস্থ্যসেবার তথ্য খুঁজুন।
+                লিংকটি পুরোনো বা ভুল হতে পারে। নিচ থেকে যা দরকার বেছে নিন।
               </p>
             </div>
 

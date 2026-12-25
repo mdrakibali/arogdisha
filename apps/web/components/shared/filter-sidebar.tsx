@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { SlidersHorizontal, X } from "lucide-react"
+import { toBengaliNumber } from "@arogdisha/utils"
 
 import { ActiveFilterChips } from "@/components/shared/active-filter-chips"
 import { FilterGroupList } from "@/components/shared/filter-group-list"
@@ -57,7 +58,7 @@ export function FilterSidebar({
                   variant="secondary"
                   className="rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-primary"
                 >
-                  {selectedCount}
+                  {toBengaliNumber(selectedCount)}
                 </Badge>
               ) : null}
             </SheetTrigger>
@@ -78,7 +79,7 @@ export function FilterSidebar({
                   </SheetTitle>
                   {selectedCount > 0 ? (
                     <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-primary">
-                      {selectedCount}টি নির্বাচিত
+                      {toBengaliNumber(selectedCount)}টি নির্বাচিত
                     </span>
                   ) : null}
                 </div>
@@ -163,7 +164,7 @@ export function FilterSidebar({
               onClick={onReset}
               className="text-xs font-medium text-action hover:underline"
             >
-              সব মুছুন ({selectedCount})
+              সব মুছুন ({toBengaliNumber(selectedCount)})
             </button>
           ) : null}
         </div>

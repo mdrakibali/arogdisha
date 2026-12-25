@@ -2,6 +2,7 @@ import Link from "next/link"
 import { ExternalLink } from "lucide-react"
 
 import type { HospitalDetail } from "@arogdisha/contracts"
+import { EntityActions } from "@/components/shared/entity-actions"
 import { HospitalPhoto } from "@/components/hospitals/hospital-photo"
 import {
   freshnessLabel,
@@ -113,8 +114,16 @@ export function HospitalIdentitySection({
                 size="lg"
                 className="text-primary"
               >
-                তথ্য সম্পাদনা / সংশোধন প্রস্তাব
+                তথ্য সংশোধন প্রস্তাব
               </LinkButton>
+              <EntityActions
+                place={{
+                  href: `/hospitals/${hospital.slug}`,
+                  title: hospital.name,
+                  detail: hospital.upazilaName,
+                  phone: hospital.phonePrimary,
+                }}
+              />
             </div>
           </div>
 

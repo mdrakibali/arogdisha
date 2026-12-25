@@ -7,6 +7,7 @@ import type {
 } from "@arogdisha/contracts"
 import { cn } from "cn"
 
+import { EmptyState } from "@/components/shared/empty-state"
 import { TestCategoryCard } from "@/components/tests/test-category-card"
 import { TestDirectoryIntro } from "@/components/tests/test-directory-intro"
 import { DirectoryPagination } from "@/components/shared/directory-pagination"
@@ -143,6 +144,11 @@ export function TestDirectoryResults({
 
           {categories.length > 0 ? (
             <div className="space-y-5">
+              <p className="rounded-xl bg-accent px-4 py-3 text-base text-foreground">
+                সরকারি রেট মানে ২০১০ সালে মন্ত্রণালয়ের ঠিক করা সরকারি হাসপাতালের
+                ফি। কাউন্টারে এখনকার রেট মিলিয়ে নিন। ক্লিনিকের প্রকাশিত দাম দেখতে
+                পরীক্ষার নামে চাপুন।
+              </p>
               {categories.map((category) => (
                 <TestCategoryCard
                   key={category.id}
@@ -152,23 +158,15 @@ export function TestDirectoryResults({
               ))}
             </div>
           ) : (
-            <div className="rounded-lg border border-border bg-muted/40 p-6 text-center sm:p-8">
-              <p className="text-base font-medium text-foreground">
-                কোনো পরীক্ষার নাম পাওয়া যায়নি।
-              </p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                অন্য নাম দিয়ে খুঁজুন অথবা ফিল্টার রিসেট করুন।
-              </p>
-              <Button
-                type="button"
-                variant="outline"
-                size="default"
-                onClick={filters.reset}
-                className="mt-4 text-primary"
-              >
+            <EmptyState
+              illustration="spot-search"
+              title="এই নামে কোনো পরীক্ষা পাওয়া যায়নি"
+              description="ডাক্তারের কাগজে লেখা ইংরেজি নামটি লিখে দেখুন, যেমন CBC বা X-ray।"
+            >
+              <Button type="button" variant="outline" onClick={filters.reset}>
                 ফিল্টার রিসেট করুন
               </Button>
-            </div>
+            </EmptyState>
           )}
 
           <DirectoryPagination

@@ -86,9 +86,3 @@ export type TrustPillarItem = Readonly<{
   description: string
   icon: "shield" | "flask" | "help"
 }>
-
-export type FaqItem = Readonly<{
-  id: string
-  question: string
-  answer: string
-}>

@@ -44,3 +44,9 @@ export const getHospitalSections = async (page: number, slug?: string) => {
     doctors,
   }
 }
+
+/** Fees with a published amount only. */
+export const getPublishedHospitalFees = async (slug: string) =>
+  (await publicDirectoryClient().getHospitalFees(slug)).data.filter(
+    (fee) => fee.feeBdt !== null,
+  )

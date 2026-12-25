@@ -62,7 +62,7 @@ export function TrustTransparencySection() {
             ওয়েবসাইট নয়।
           </p>
           <LinkButton
-            href="/transparency"
+            href="/about#sources"
             variant="outline"
             size="lg"
             className="min-h-11 w-full rounded-lg sm:w-auto"

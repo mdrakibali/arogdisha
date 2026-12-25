@@ -1,22 +1,5 @@
 import type { PolicySectionItem } from "@/components/shared/policy-document-page"
 
-export const NATIONAL_HELPLINES = [
-  {
-    id: "999",
-    title: "জাতীয় জরুরি সেবা",
-    subtitle: "জরুরি পুলিশ, ফায়ার ও অ্যাম্বুলেন্স সহায়তা।",
-    displayNumber: "৯৯৯",
-    telHref: "tel:999",
-  },
-  {
-    id: "16263",
-    title: "স্বাস্থ্য বাতায়ন",
-    subtitle: "সরকারি স্বাস্থ্যসেবা হেল্পলাইন।",
-    displayNumber: "১৬২৬৩",
-    telHref: "tel:16263",
-  },
-] as const
-
 export const LOCAL_EMERGENCY_SERVICES = [
   {
     id: "hospital",
@@ -38,34 +21,6 @@ export const LOCAL_EMERGENCY_SERVICES = [
     description: "রক্ত পরিসঞ্চালন কেন্দ্র",
     buttonLabel: "তালিকা দেখুন",
     href: "/blood-banks",
-  },
-] as const
-
-export const COMPLAINT_CHANNELS = [
-  {
-    id: "hospital-authority",
-    title: "হাসপাতালের দায়িত্বপ্রাপ্ত কর্তৃপক্ষ",
-    description:
-      "স্থানীয় সেবা, কাউন্টার বা প্রশাসনিক সমস্যায় সংশ্লিষ্ট কর্তৃপক্ষের সঙ্গে যোগাযোগ করুন।",
-    buttonLabel: "হাসপাতালের যোগাযোগ",
-    href: "/hospitals",
-    external: false,
-  },
-  {
-    id: "grs-portal",
-    title: "সরকারি অভিযোগ প্রতিকার ব্যবস্থা",
-    description: "সরকারি সেবা সংক্রান্ত অভিযোগের জন্য GRS-এর নির্দেশনা অনুসরণ করুন।",
-    buttonLabel: "সরকারি অভিযোগ পোর্টাল",
-    href: "https://www.grs.gov.bd/",
-    external: true,
-  },
-  {
-    id: "arogdisha-correction",
-    title: "আরোগদিশার তথ্য নিয়ে সমস্যা",
-    description: "আমাদের ওয়েবসাইটের ভুল তথ্য সংশোধনের অনুরোধ পাঠান।",
-    buttonLabel: "তথ্য সংশোধন",
-    href: "/corrections",
-    external: false,
   },
 ] as const
 
@@ -116,19 +71,16 @@ export const TRANSPARENCY_SOURCES = [
     id: "dghs",
     title: "DGHS Facility Registry",
     description: "প্রতিষ্ঠানের পরিচয় ও প্রকাশিত রেজিস্ট্রি তথ্য।",
-    status: "তথ্যভেদে যাচাই ও হালনাগাদের অবস্থা আলাদা।",
   },
   {
     id: "facility-published",
     title: "প্রতিষ্ঠানের প্রকাশিত তথ্য",
     description: "যোগাযোগ, বিভাগ, সেবার সময় ও মূল্য তালিকা।",
-    status: "তথ্যভেদে যাচাই ও হালনাগাদের অবস্থা আলাদা।",
   },
   {
     id: "citizen-contribution",
     title: "নাগরিকদের অবদান",
     description: "উৎসসহ সংশোধনের অনুরোধ; পর্যালোচনার পরে প্রকাশ।",
-    status: "তথ্যভেদে যাচাই ও হালনাগাদের অবস্থা আলাদা।",
   },
 ] as const
 
@@ -139,7 +91,7 @@ export const VERIFICATION_STATUSES = [
     description: "উপলব্ধ উৎসের সঙ্গে মিলিয়ে দেখা হয়েছে।",
   },
   {
-    label: "যাচাইাধীন",
+    label: "যাচাই অপেক্ষমাণ",
     tone: "bg-muted text-foreground",
     description: "পর্যালোচনা বাকি; সরাসরি নিশ্চিত করুন।",
   },
@@ -179,7 +131,8 @@ export const FAQ_ITEMS = [
   {
     id: "android-app",
     question: "অ্যান্ড্রয়েড অ্যাপ কোথায় পাব?",
-    answer: "প্রস্তুত হলে এই ওয়েবসাইটের ডাউনলোড পেজে প্রকাশ করা হবে।",
+    answer:
+      "আলাদা অ্যাপ এখনো নেই। ফোনের ব্রাউজারে “Add to Home screen” চাপলে অ্যাপের মতোই খুলবে।",
   },
 ] as const
 
@@ -197,7 +150,12 @@ export const PRIVACY_SECTIONS: readonly PolicySectionItem[] = [
   {
     id: "location",
     title: "লোকেশন",
-    body: "এলাকা নির্বাচন করা যায়; সুনির্দিষ্ট লোকেশন অনুমতি ঐচ্ছিক।",
+    body: "কাছের সেবা দেখতে চাইলে তবেই লোকেশনের অনুমতি চাওয়া হয়। আপনার অবস্থান শুধু আপনার ফোনে হিসাব হয়; আমাদের সার্ভারে পাঠানো বা জমা রাখা হয় না।",
+  },
+  {
+    id: "saved-list",
+    title: "সেভ করা তালিকা",
+    body: "সেভ করা ডাক্তার ও প্রতিষ্ঠানের তালিকা শুধু আপনার ব্রাউজারে থাকে। ব্রাউজারের তথ্য মুছলে তালিকাও মুছে যায়।",
   },
   {
     id: "sensitive-data",

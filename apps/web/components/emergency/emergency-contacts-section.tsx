@@ -2,6 +2,7 @@ import Link from "next/link"
 import { Phone } from "lucide-react"
 import type { EmergencyContactItem } from "@arogdisha/contracts"
 
+import { EmptyState } from "@/components/shared/empty-state"
 import { CopyPhoneButton } from "@/components/shared/copy-phone-button"
 import { freshnessLabel, phoneHref } from "@/lib/public-display"
 import { LinkButton } from "@arogdisha/ui/components/ui/button"
@@ -22,9 +23,13 @@ export function EmergencyContactsSection({
         </h2>
         <div className="grid gap-4 sm:gap-6 md:grid-cols-2">
           {!contacts.length ? (
-            <p className="rounded-lg border border-border bg-muted/40 p-5 text-sm text-muted-foreground">
-              প্রকাশিত জরুরি যোগাযোগ পাওয়া যায়নি।
-            </p>
+            <div className="md:col-span-2">
+              <EmptyState
+                illustration="spot-error"
+                title="নম্বরের তালিকা এখন দেখানো যাচ্ছে না"
+                description="জরুরি হলে সরাসরি ৯৯৯, স্বাস্থ্য পরামর্শে ১৬২৬৩ নম্বরে কল করুন।"
+              />
+            </div>
           ) : null}
           {contacts.map((helpline) => {
             const dial = phoneHref(helpline.phone)

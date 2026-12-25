@@ -1,12 +1,15 @@
 import "./globals.css"
+import type { Metadata, Viewport } from "next"
 import Link from "next/link"
 import type { ReactNode } from "react"
 
-export const metadata = {
+export const viewport: Viewport = { themeColor: "#064e3b" }
+
+export const metadata: Metadata = {
   title: "আরোগদিশা — সঠিক তথ্য, সুস্থতার পথে।",
   description:
     "ঠাকুরগাঁও জেলার হাসপাতাল, ডাক্তার, ডায়াগনস্টিক পরীক্ষার মূল্য, ব্লাড ব্যাংক, ফার্মেসি ও অ্যাম্বুলেন্সের নাগরিক তথ্য প্ল্যাটফর্ম।",
-} as const
+}
 
 type RootLayoutProps = Readonly<{
   children: ReactNode

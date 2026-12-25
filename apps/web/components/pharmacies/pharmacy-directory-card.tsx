@@ -2,6 +2,7 @@ import Link from "next/link"
 import { ExternalLink, MapPin, Pill } from "lucide-react"
 
 import type { PublicFacilityListItem } from "@arogdisha/contracts"
+import { DistanceBadge } from "@/components/shared/distance-badge"
 import { VerificationIcon } from "@/components/shared/verification-icon"
 import { buildGoogleMapsDirectionsUrl } from "@arogdisha/utils"
 import { verificationLabel } from "@/lib/public-display"
@@ -41,12 +42,16 @@ export function PharmacyDirectoryCard({ item }: PharmacyDirectoryCardProps) {
             </Link>
           </h3>
 
-          <p className="flex items-center gap-1.5 text-xs text-muted-foreground sm:text-sm">
+          <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground sm:text-sm">
             <MapPin
               className="size-3.5 shrink-0 text-action"
               aria-hidden="true"
             />
             <span>{item.upazilaName}</span>
+            <DistanceBadge
+              latitude={item.latitude}
+              longitude={item.longitude}
+            />
           </p>
         </div>
       </div>

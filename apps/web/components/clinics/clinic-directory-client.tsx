@@ -2,6 +2,7 @@
 
 import type { PaginationMeta, UpazilaItem } from "@arogdisha/contracts"
 import type { ReactNode } from "react"
+import { EmptyState } from "@/components/shared/empty-state"
 import { ClinicDirectoryIntro } from "@/components/clinics/clinic-directory-intro"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import { FilterSidebar } from "@/components/shared/filter-sidebar"
@@ -57,14 +58,15 @@ export function ClinicDirectoryResults({
             </div>
 
             {empty ? (
-              <div className="flex flex-col items-center gap-4 rounded-xl border border-border bg-muted p-6 text-center">
-                <p className="text-lg font-semibold text-primary">
-                  নির্বাচিত ফিল্টার অনুযায়ী কোনো প্রতিষ্ঠান পাওয়া যায়নি।
-                </p>
+              <EmptyState
+                illustration="spot-search"
+                title="কোনো ক্লিনিক বা ডায়াগনস্টিক পাওয়া যায়নি"
+                description="নামের বানান বা উপজেলা বদলে আবার দেখুন।"
+              >
                 <Button type="button" variant="outline" onClick={filters.reset}>
                   ফিল্টার রিসেট করুন
                 </Button>
-              </div>
+              </EmptyState>
             ) : (
               <div className="flex flex-col gap-4">{children}</div>
             )}

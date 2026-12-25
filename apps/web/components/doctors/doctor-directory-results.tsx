@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/shared/empty-state"
 import { DoctorDirectoryCard } from "@/components/doctors/doctor-directory-card"
 import type { DoctorSummary, PaginationMeta } from "@arogdisha/contracts"
 import { DirectoryPagination } from "@/components/shared/directory-pagination"
@@ -79,14 +80,15 @@ export function DoctorDirectoryResults({
       </div>
 
       {doctors.length === 0 ? (
-        <div className="space-y-3 rounded-xl border border-border bg-muted p-6 text-center">
-          <p className="text-lg font-semibold text-primary">
-            নির্বাচিত ফিল্টার অনুযায়ী কোনো প্রকাশিত ফলাফল পাওয়া যায়নি।
-          </p>
+        <EmptyState
+          illustration="spot-search"
+          title="এমন কোনো ডাক্তার পাওয়া যায়নি"
+          description="দিন, বিভাগ বা উপজেলা বদলে আবার দেখুন।"
+        >
           <Button type="button" variant="outline" onClick={onReset}>
             ফিল্টার রিসেট করুন
           </Button>
-        </div>
+        </EmptyState>
       ) : (
         <div className="space-y-4">
           {doctors.map((doctor) => (

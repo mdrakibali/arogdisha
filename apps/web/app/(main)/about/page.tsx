@@ -8,7 +8,11 @@ export const metadata: Metadata = {
     "আরোগদিশা একটি স্বাধীন নাগরিক স্বাস্থ্যতথ্য উদ্যোগ — সঠিক তথ্য, সুস্থতার পথে।",
 }
 
-import { ABOUT_PRINCIPLES } from "@/constants/pages.constant"
+import { AboutSourcesSection } from "@/components/about/about-sources-section"
+import {
+  ABOUT_PRINCIPLES,
+  HOW_IT_WORKS_STEPS,
+} from "@/constants/pages.constant"
 
 export default function AboutPage() {
   return (
@@ -80,6 +84,33 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+
+      <section aria-labelledby="about-steps-heading" className="py-10">
+        <div className="container space-y-6">
+          <h2
+            id="about-steps-heading"
+            className="text-2xl font-bold text-primary sm:text-3xl"
+          >
+            তথ্য কীভাবে আপনার কাছে আসে
+          </h2>
+          <ol className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+            {HOW_IT_WORKS_STEPS.map((step) => (
+              <li
+                key={step.number}
+                className="space-y-1.5 border-t-2 border-action pt-4"
+              >
+                <p className="text-2xl font-bold text-action">{step.number}</p>
+                <h3 className="text-xl font-bold text-primary">{step.title}</h3>
+                <p className="text-base text-muted-foreground">
+                  {step.description}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <AboutSourcesSection />
     </>
   )
 }

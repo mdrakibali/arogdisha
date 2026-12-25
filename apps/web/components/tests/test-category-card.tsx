@@ -1,7 +1,8 @@
 import Link from "next/link"
+import { ChevronRight } from "lucide-react"
 
 import type { MedicalTestCatalogItem } from "@arogdisha/contracts"
-import { Button } from "@arogdisha/ui/components/ui/button"
+import { feeLabel } from "@/lib/public-display"
 
 type TestCategoryCardProps = {
   readonly category: {
@@ -31,30 +32,44 @@ export function TestCategoryCard({
       aria-labelledby={headingId}
       className="rounded-xl border border-border bg-card p-5"
     >
-      <h3
-        id={headingId}
-        className="pb-3 text-xl font-bold leading-snug text-primary sm:text-2xl"
-      >
-        {category.title}
-      </h3>
+      <div className="flex items-baseline justify-between gap-3 pb-3">
+        <h3
+          id={headingId}
+          className="text-xl font-bold leading-snug text-primary sm:text-2xl"
+        >
+          {category.title}
+        </h3>
+        <p className="shrink-0 text-sm text-muted-foreground sm:pr-10">
+          সরকারি রেট
+        </p>
+      </div>
 
       <ul className="divide-y divide-border border-t border-border">
         {category.tests.map((test) => (
-          <li
-            key={test.id}
-            className="flex flex-col gap-3 py-3 transition-colors hover:bg-muted/40 sm:flex-row sm:items-center sm:justify-between sm:px-2.5"
-          >
-            <span className="text-lg font-medium leading-snug text-foreground sm:text-xl">
-              {test.name}
-            </span>
-            <Button
-              variant="outline"
-              size="lg"
-              className="w-full text-sm font-semibold text-primary sm:w-[188px] sm:text-base"
-              render={<Link href={buildCompareHref(test.slug, selectedArea)} />}
+          <li key={test.id}>
+            <Link
+              href={buildCompareHref(test.slug, selectedArea)}
+              className="group flex min-h-14 items-center gap-3 py-3 transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring sm:gap-5 sm:px-2.5"
             >
-              মূল্য তুলনা
-            </Button>
+              <span className="min-w-0 flex-1 text-base font-medium leading-snug text-foreground group-hover:text-action sm:text-xl">
+                {test.name}
+              </span>
+              <span className="shrink-0 text-right">
+                {test.governmentRateBdt === null ? (
+                  <span className="text-sm text-muted-foreground">
+                    তালিকায় নেই
+                  </span>
+                ) : (
+                  <span className="text-lg font-bold text-primary sm:text-xl">
+                    {feeLabel(test.governmentRateBdt)}
+                  </span>
+                )}
+              </span>
+              <ChevronRight
+                className="size-5 shrink-0 text-action"
+                aria-hidden="true"
+              />
+            </Link>
           </li>
         ))}
       </ul>

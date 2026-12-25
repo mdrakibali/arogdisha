@@ -19,7 +19,7 @@ export type MobileDrawerCategory = Readonly<{
   href: string
 }>
 
-export type BottomNavIconId = "home" | "search" | "doctors" | "emergency"
+export type BottomNavIconId = "home" | "doctors" | "nearby" | "emergency"
 
 export type BottomNavItem = Readonly<{
   id: BottomNavIconId

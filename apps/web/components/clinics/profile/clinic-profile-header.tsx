@@ -1,11 +1,12 @@
 import Image from "next/image"
-import { ExternalLink, MapPin } from "lucide-react"
+import { ExternalLink, MapPin, Phone } from "lucide-react"
 
 import type { ClinicDetailWithServices } from "@arogdisha/contracts"
+import { EntityActions } from "@/components/shared/entity-actions"
 import { VerificationIcon } from "@/components/shared/verification-icon"
 import { buildGoogleMapsDirectionsUrl } from "@arogdisha/utils"
 import { publicMediaUrl } from "@/lib/api-configuration"
-import { unavailable, verificationLabel } from "@/lib/public-display"
+import { phoneHref, unavailable, verificationLabel } from "@/lib/public-display"
 import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { LinkButton } from "@arogdisha/ui/components/ui/button"
@@ -19,6 +20,8 @@ export function ClinicProfileHeader({ clinic }: ClinicProfileHeaderProps) {
   const directionsUrl = buildGoogleMapsDirectionsUrl(
     clinic.location?.googleMapsUrl,
   )
+
+  const dial = phoneHref(clinic.phonePrimary)
 
   return (
     <section className="bg-muted py-5 sm:py-8 md:py-10">
@@ -80,16 +83,27 @@ export function ClinicProfileHeader({ clinic }: ClinicProfileHeaderProps) {
             </p>
 
             <div className="flex w-full flex-col gap-2.5 pt-1 sm:w-auto sm:flex-row sm:flex-wrap sm:gap-3">
+              {dial ? (
+                <LinkButton
+                  href={dial}
+                  variant="action"
+                  size="lg"
+                  className="min-h-11 w-full gap-2 rounded-lg sm:w-auto"
+                >
+                  <Phone className="size-4" aria-hidden="true" />
+                  <span>কল করুন</span>
+                </LinkButton>
+              ) : null}
               {directionsUrl ? (
                 <LinkButton
                   href={directionsUrl}
-                  variant="action"
+                  variant={dial ? "outline" : "action"}
                   size="lg"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="min-h-11 w-full gap-1.5 rounded-lg sm:w-auto"
                 >
-                  <span>Google Maps-এ খুঁজুন</span>
+                  <span>যাওয়ার পথ</span>
                   <ExternalLink className="size-4" aria-hidden="true" />
                 </LinkButton>
               ) : null}
@@ -101,6 +115,14 @@ export function ClinicProfileHeader({ clinic }: ClinicProfileHeaderProps) {
               >
                 তথ্য সংশোধন প্রস্তাব
               </LinkButton>
+              <EntityActions
+                place={{
+                  href: `/clinics/${clinic.slug}`,
+                  title: clinic.name,
+                  detail: clinic.upazilaName,
+                  phone: clinic.phonePrimary,
+                }}
+              />
             </div>
           </div>
         </div>

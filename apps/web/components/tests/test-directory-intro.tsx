@@ -25,8 +25,8 @@ export function TestDirectoryIntro({
       illustration="banner-tests"
       headingId="tests-directory-heading"
       breadcrumb="পরীক্ষার মূল্য"
-      title="পরীক্ষার নাম খুঁজুন"
-      description="প্রকাশিত মূল্য তুলনার জন্য পরীক্ষার সঠিক নাম নির্বাচন করুন।"
+      title="কোন পরীক্ষার খরচ কত"
+      description="বেশির ভাগ পরীক্ষার সরকারি রেট এখানে আছে। ক্লিনিকের দাম তার সঙ্গে মিলিয়ে নিন।"
       searchLabel="পরীক্ষার নাম লিখুন — CBC, X-ray"
       searchQuery={searchQuery}
       selectedArea={selectedArea}

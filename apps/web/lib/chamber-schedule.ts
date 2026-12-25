@@ -5,6 +5,15 @@ import {
 } from "@arogdisha/contracts"
 import { toBengaliNumber } from "@arogdisha/utils"
 
+/** The weekday in Thakurgaon now, wherever the server runs. */
+export function todayInDhaka(now = new Date()): Weekday {
+  const name = new Intl.DateTimeFormat("en-US", {
+    weekday: "short",
+    timeZone: "Asia/Dhaka",
+  }).format(now)
+  return WeekdaySchema.parse(name.toUpperCase())
+}
+
 type Slot = {
   weekday: Weekday
   startTimeDhaka: string

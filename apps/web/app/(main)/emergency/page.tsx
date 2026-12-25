@@ -1,3 +1,4 @@
+import { BrokerWarningCallout } from "@/components/shared/broker-warning-callout"
 import { PageBanner } from "@/components/shared/page-banner"
 import Link from "next/link"
 import { Ambulance, Building2, Droplets } from "lucide-react"
@@ -34,6 +35,7 @@ export default async function EmergencyPage() {
       />
 
       <EmergencyContactsSection contacts={contacts} />
+      <BrokerWarningCallout />
 
       <section
         aria-labelledby="local-emergency-heading"

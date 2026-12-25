@@ -5,8 +5,8 @@ import type {
   PaginationMeta,
   UpazilaItem,
 } from "@arogdisha/contracts"
-import { SearchX } from "lucide-react"
 import { Button } from "@arogdisha/ui/components/ui/button"
+import { EmptyState } from "@/components/shared/empty-state"
 import { DirectorySearch } from "@/components/shared/directory-search"
 import { PharmacyDirectoryCard } from "@/components/pharmacies/pharmacy-directory-card"
 import { SourceAttributionSection } from "@/components/shared/source-attribution-section"
@@ -72,21 +72,15 @@ export function PharmacyDirectoryResults({
                 ))}
               </div>
             ) : (
-              <div className="flex flex-col items-center gap-3 rounded-xl border border-border bg-card p-8 text-center">
-                <SearchX
-                  className="size-9 text-muted-foreground"
-                  aria-hidden="true"
-                />
-                <p className="text-lg font-semibold text-primary">
-                  কোনো ফার্মেসি পাওয়া যায়নি
-                </p>
-                <p className="text-base text-muted-foreground">
-                  অনুসন্ধান বা ফিল্টার পরিবর্তন করে আবার চেষ্টা করুন।
-                </p>
+              <EmptyState
+                illustration="spot-search"
+                title="কোনো ফার্মেসি পাওয়া যায়নি"
+                description="নামের বানান বা উপজেলা বদলে আবার দেখুন।"
+              >
                 <Button type="button" variant="outline" onClick={filters.reset}>
-                  সব ফিল্টার মুছুন
+                  ফিল্টার রিসেট করুন
                 </Button>
-              </div>
+              </EmptyState>
             )}
             <DirectoryPagination
               pathname="/pharmacies"
