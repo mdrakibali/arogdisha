@@ -3,10 +3,12 @@
 import { refresh } from "next/cache"
 import { z } from "zod"
 import {
+  ContributionApprovalInputSchema,
   ContributionDecisionInputSchema,
   ReviewApprovalInputSchema,
   ReviewDecisionInputSchema,
 } from "@arogdisha/contracts/validators/community"
+import { AdminSourceInputSchema } from "@arogdisha/contracts"
 import { adminClients } from "@/lib/api-client"
 import {
   adminActionError,
@@ -76,9 +78,32 @@ export async function moderateContribution(
       expectedVersion: version,
     })
     const { admin } = await adminClients()
-    if (decision === "approve")
-      await admin.approveContribution(contributionId, input)
-    else if (decision === "reject")
+    if (decision === "approve") {
+      const selected = formText(form, "sourceId")
+      const note = formText(form, "sourceNote")
+      const sourceId =
+        selected && selected !== "new"
+          ? selected
+          : note
+            ? (
+                await admin.createSource(
+                  AdminSourceInputSchema.parse({
+                    sourceType: "FIELD_VERIFICATION",
+                    name: note.slice(0, 160),
+                    notes: note.slice(0, 500),
+                  }),
+                )
+              ).data.id
+            : undefined
+      await admin.approveContribution(
+        contributionId,
+        ContributionApprovalInputSchema.parse({
+          ...input,
+          sourceId,
+          markVerified: form.get("markVerified") === "on",
+        }),
+      )
+    } else if (decision === "reject")
       await admin.rejectContribution(contributionId, input)
     else await admin.requestContributionRevision(contributionId, input)
     refresh()

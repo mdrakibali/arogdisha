@@ -15,17 +15,22 @@ import { FormTextarea } from "@arogdisha/ui/components/common/form-textarea"
 
 import type { HospitalVisitorStepDraft } from "@/types/admin.type"
 
-export function HospitalGuideForm({
-  sections,
-}: {
-  sections?: z.output<typeof AdminHospitalSectionsSchema>
-}) {
-  const [steps, setSteps] = useState<HospitalVisitorStepDraft[]>(
-    sections?.visitorSteps.map((item) => ({
-      ...item,
-      stepNumber: String(item.stepNumber),
-    })) ?? [{ id: "new-step", stepNumber: "1", title: "", description: "" }],
-  )
+type Sections = z.output<typeof AdminHospitalSectionsSchema>
+
+const stepDrafts = (sections?: Sections): HospitalVisitorStepDraft[] =>
+  sections?.visitorSteps.map((item) => ({
+    ...item,
+    stepNumber: String(item.stepNumber),
+  })) ?? [{ id: "new-step", stepNumber: "1", title: "", description: "" }]
+
+export function HospitalGuideForm({ sections }: { sections?: Sections }) {
+  const [steps, setSteps] = useState(() => stepDrafts(sections))
+  // Saved rows get new ids, so reload them without losing the save message.
+  const [version, setVersion] = useState(sections?.version)
+  if (version !== sections?.version) {
+    setVersion(sections?.version)
+    setSteps(stepDrafts(sections))
+  }
   const [guideState, guideAction] = useActionState(
     saveHospitalSection.bind(null, sections?.facilityId, "visitorSteps"),
     { status: "idle" } satisfies AdminActionState,
@@ -49,7 +54,8 @@ export function HospitalGuideForm({
             রোগী ও স্বজনদের ভিজিটর গাইড এবং দালাল-সতর্কতা
           </h2>
           <p className="text-sm text-muted-foreground">
-            প্রতিটি ধাপের নির্দেশনা এবং SVG/চিত্রসহ দালাল-সতর্কতা কার্ড যুক্ত করুন।
+            হাসপাতালে ঢুকে কোথায় যেতে হবে, ধাপে ধাপে লিখুন। দালাল থেকে সতর্ক থাকার
+            কথাও এখানে লিখতে পারেন।
           </p>
         </div>
         <Button
@@ -124,8 +130,7 @@ export function HospitalGuideForm({
           <ImageUploadDropzone
             id={`step-svg-${step.id}`}
             name={`stepMedia-${index}`}
-            label="এই ধাপের নির্দেশনা বা দালাল-সতর্কতা চিত্র (SVG বা ছবি)"
-            allowSvg
+            label="এই ধাপের নির্দেশনা বা দালাল-সতর্কতা ছবি (JPG, PNG বা WebP)"
           />
         </div>
       ))}

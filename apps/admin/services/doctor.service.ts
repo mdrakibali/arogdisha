@@ -17,11 +17,16 @@ export function getDoctorEditor(identity?: string) {
               })
             ).data[0]?.id
       if (identity && !id) notFound()
-      const [specialties, record] = await Promise.all([
+      const [specialties, facilities, record] = await Promise.all([
         api.listSpecialties(),
+        api.lookupPriceFacilities({ limit: 50 }),
         id ? api.getDoctor(id) : undefined,
       ])
-      return { specialties: specialties.data, initialData: record?.data }
+      return {
+        specialties: specialties.data,
+        facilities: facilities.data,
+        initialData: record?.data,
+      }
     },
     identity ? `/doctors/${encodeURIComponent(identity)}` : "/doctors/new",
   )

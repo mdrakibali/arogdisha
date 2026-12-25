@@ -30,6 +30,7 @@ export const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = [
         label: "ফার্মেসি ও অ্যাম্বুলেন্স",
         href: "/pharmacies-ambulances",
       },
+      { id: "emergency", label: "জরুরি নম্বর", href: "/emergency" },
       { id: "test-prices", label: "পরীক্ষার মূল্য", href: "/test-prices" },
       { id: "specialties", label: "বিশেষজ্ঞতা ক্যাটালগ", href: "/specialties" },
       { id: "medical-tests", label: "টেস্ট ক্যাটালগ", href: "/medical-tests" },
@@ -95,4 +96,13 @@ export const ADMIN_TEST_CATEGORY_OPTIONS = [
   { value: "blood", label: "রক্ত ও প্যাথলজি (Blood)" },
   { value: "imaging", label: "ইমেজিং ও রেডিওলজি (Imaging)" },
   { value: "other", label: "অন্যান্য পরীক্ষা (Other)" },
+] as const
+
+export const EMERGENCY_CATEGORY_OPTIONS = [
+  { value: "national_emergency", label: "জাতীয় জরুরি সেবা" },
+  { value: "national_helpline", label: "সরকারি হেল্পলাইন" },
+  { value: "fire_service", label: "ফায়ার সার্ভিস" },
+  { value: "police", label: "পুলিশ" },
+  { value: "health_office", label: "স্বাস্থ্য দপ্তর" },
+  { value: "other", label: "অন্যান্য" },
 ] as const

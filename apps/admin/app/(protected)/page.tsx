@@ -10,7 +10,7 @@ import {
 
 import { OverviewAnalyticsCharts } from "@/components/overview/overview-analytics-charts"
 import { getDashboard } from "@/services/dashboard.service"
-import { formatAdminDate } from "@/lib/admin-display"
+import { RecentActivity } from "@/components/overview/recent-activity"
 import { RecentFacilities } from "@/components/overview/recent-facilities"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
@@ -156,6 +156,8 @@ export default async function AdminOverviewPage() {
         })}
       </section>
 
+      <RecentActivity events={summary.recentAuditEvents.slice(0, 6)} />
+
       <OverviewAnalyticsCharts
         verified={global ? counts.verifiedFacilities : undefined}
         pending={
@@ -249,19 +251,6 @@ export default async function AdminOverviewPage() {
       </div>
 
       <RecentFacilities records={recent} />
-      {summary.recentAuditEvents.length > 0 && (
-        <section className="space-y-3 rounded-xl border border-border bg-card p-6">
-          <h2 className="text-xl font-bold text-primary">সাম্প্রতিক কার্যক্রম</h2>
-          <ul className="divide-y divide-border">
-            {summary.recentAuditEvents.map((item) => (
-              <li key={item.id} className="py-2 text-sm">
-                {item.action} · {item.entityType} ·{" "}
-                {formatAdminDate(item.createdAt)}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
     </div>
   )
 }

@@ -21,21 +21,12 @@ import {
   formatAdminDate,
   statusBadge,
 } from "@/lib/admin-display"
+import {
+  auditActionLabel,
+  auditEntityLabel,
+  auditEventHref,
+} from "@/lib/audit-display"
 import { useAdminFilters } from "@/lib/use-admin-filters"
-
-function eventHref(item: AdminAuditEventItem) {
-  if (!item.entityId) return undefined
-  const base = new Map([
-    ["doctor", "doctors"],
-    ["review", "reviews"],
-    ["contribution", "submissions"],
-    ["test_price", "test-prices"],
-    ["specialty", "specialties"],
-    ["medical_test", "medical-tests"],
-    ["ambulance", "pharmacies-ambulances"],
-  ]).get(item.entityType)
-  return base ? `/${base}/${encodeURIComponent(item.entityId)}` : undefined
-}
 
 export function AuditLogTable({
   data,
@@ -47,10 +38,10 @@ export function AuditLogTable({
   const filters = useAdminFilters()
   const action = filters.params.get("status") ?? "all"
   const entity = filters.params.get("area") ?? "all"
-  const filterOptions = (values: string[]) =>
+  const filterOptions = (values: string[], label: (value: string) => string) =>
     [...new Set(values.filter((value) => value !== "all"))].map((value) => ({
       value,
-      label: value,
+      label: label(value),
     }))
   return (
     <div className="space-y-4 rounded-lg border border-border bg-card p-4 sm:space-y-5 sm:rounded-xl sm:p-6">
@@ -69,23 +60,27 @@ export function AuditLogTable({
         statusValue={action}
         statusOptions={[
           { value: "all", label: "সব সিদ্ধান্ত" },
-          ...filterOptions([action, ...data.map(({ action }) => action)]),
+          ...filterOptions(
+            [action, ...data.map(({ action }) => action)],
+            (value) =>
+              `${auditEntityLabel(data.find((event) => event.action === value)?.entityType ?? "")} ${auditActionLabel(value)}`.trim(),
+          ),
         ]}
         onStatusChange={(value) => filters.update("status", value)}
         areaValue={entity}
         areaOptions={[
           { value: "all", label: "সব রেকর্ডের ধরন" },
-          ...filterOptions([
-            entity,
-            ...data.map(({ entityType }) => entityType),
-          ]),
+          ...filterOptions(
+            [entity, ...data.map(({ entityType }) => entityType)],
+            auditEntityLabel,
+          ),
         ]}
         onAreaChange={(value) => filters.update("area", value)}
         onExport={() =>
           exportAdminCsv("audit.csv", [
             ["ইভেন্ট", "রেকর্ড", "ব্যক্তি", "সময়"],
             ...data.map((event) => [
-              event.action,
+              `${auditEntityLabel(event.entityType)} ${auditActionLabel(event.action)}`,
               event.entityId ?? "",
               event.actorName ?? "",
               event.createdAt,
@@ -107,7 +102,7 @@ export function AuditLogTable({
               "SUSPENDED",
               "ACTIVE",
             ].find((value) => row.action.endsWith(`_${value}`))
-            const href = eventHref(row)
+            const href = auditEventHref(row)
             return (
               <article
                 key={row.id}
@@ -116,7 +111,8 @@ export function AuditLogTable({
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 space-y-0.5">
                     <p className="truncate text-sm font-semibold text-primary">
-                      {row.action}
+                      {auditEntityLabel(row.entityType)}{" "}
+                      {auditActionLabel(row.action)}
                     </p>
                     <p className="text-xs text-muted-foreground">
                       {formatAdminDate(row.createdAt)}
@@ -130,7 +126,8 @@ export function AuditLogTable({
                 <div className="flex items-center justify-between gap-2 border-t border-border pt-2 text-xs text-muted-foreground">
                   <div className="min-w-0 truncate">
                     <span>
-                      {row.entityType} · {row.entityId?.slice(0, 8) ?? "—"}
+                      {auditEntityLabel(row.entityType)} ·{" "}
+                      {row.entityId?.slice(0, 8) ?? "—"}
                     </span>
                     {row.actorName ? <span> · {row.actorName}</span> : null}
                   </div>
@@ -177,18 +174,20 @@ export function AuditLogTable({
                 "SUSPENDED",
                 "ACTIVE",
               ].find((value) => row.action.endsWith(`_${value}`))
-              const href = eventHref(row)
+              const href = auditEventHref(row)
               return (
                 <TableRow key={row.id}>
                   <TableCell className="font-semibold text-primary">
-                    {row.action}
+                    {auditEntityLabel(row.entityType)}{" "}
+                    {auditActionLabel(row.action)}
                     <p className="font-normal text-xs text-muted-foreground">
                       {formatAdminDate(row.createdAt)}
                     </p>
                   </TableCell>
                   <TableCell>
                     <span title={row.entityId ?? undefined}>
-                      {row.entityType} · {row.entityId?.slice(0, 8) ?? "—"}
+                      {auditEntityLabel(row.entityType)} ·{" "}
+                      {row.entityId?.slice(0, 8) ?? "—"}
                     </span>
                   </TableCell>
                   <TableCell className="text-muted-foreground">
@@ -209,7 +208,7 @@ export function AuditLogTable({
                       <Button
                         variant="ghost"
                         size="icon-sm"
-                        aria-label={`${row.entityType} খুলুন`}
+                        aria-label={`${auditEntityLabel(row.entityType)} খুলুন`}
                         render={<Link href={href} />}
                       >
                         <ArrowUpRight className="size-4" aria-hidden="true" />

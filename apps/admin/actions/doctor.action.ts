@@ -35,7 +35,11 @@ export async function saveDoctor(
       : undefined
     if (current && current.version !== expectedVersion)
       return { status: "error", message: "রেকর্ডটি পরিবর্তিত হয়েছে। আবার খুলুন।" }
-    if (intent === "publish" && current?.verificationStatus !== "VERIFIED") {
+    if (
+      intent === "publish" &&
+      current?.publicationStatus !== "PUBLISHED" &&
+      current?.verificationStatus !== "VERIFIED"
+    ) {
       return { status: "error", message: "প্রকাশের আগে রেকর্ডটি যাচাই করুন।" }
     }
     const specialtyId = formText(form, "specialty")
@@ -71,21 +75,9 @@ export async function saveDoctor(
       { length: totalChambers },
       (_, index) => `chamber-${index}-`,
     )
-    if (
-      prefixes.some((prefix) =>
-        form
-          .getAll(`${prefix}photos`)
-          .some((file) => file instanceof File && file.size),
-      )
-    ) {
-      return {
-        status: "error",
-        message: "চেম্বারে ছবি সংযুক্ত করার ব্যবস্থা এখনও উপলব্ধ নয়।",
-      }
-    }
     const chambers = prefixes.flatMap((prefix) => {
       if (
-        !["facility", "days", "fee", "phone", "source"].some((field) =>
+        !["facility", "slots", "fee", "phone", "source"].some((field) =>
           formText(form, prefix + field),
         )
       )
@@ -181,16 +173,7 @@ export async function saveChamber(
       refresh()
       return { status: "success", message: "চেম্বার নিষ্ক্রিয় করা হয়েছে।" }
     }
-    if (
-      form.getAll("photos").some((file) => file instanceof File && file.size)
-    ) {
-      return {
-        status: "error",
-        message: "চেম্বারে ছবি সংযুক্ত করার ব্যবস্থা এখনও উপলব্ধ নয়।",
-      }
-    }
-    const days = formText(form, "days")
-    const { slots: parsedSlots, ...input } = parseChamberForm(
+    const { slots, ...input } = parseChamberForm(
       form,
       "",
       current?.isActive ?? true,
@@ -211,7 +194,7 @@ export async function saveChamber(
       await admin.updateChamber(id, {
         ...input,
         sourceId,
-        slots: days ? parsedSlots : undefined,
+        slots,
         expectedVersion: current?.version,
       })
     } else {
@@ -219,7 +202,7 @@ export async function saveChamber(
         doctorId,
         ...input,
         sourceId,
-        slots: parsedSlots,
+        slots: slots ?? [],
       })
       refresh()
       return {

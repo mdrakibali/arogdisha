@@ -2,7 +2,7 @@ import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 import type { AdminFacilityListItem } from "@arogdisha/contracts"
 import { AdminStatusBadge } from "@/components/shared/admin-status-badge"
-import { statusBadge } from "@/lib/admin-display"
+import { FACILITY_TYPE_LABELS, statusBadge } from "@/lib/admin-display"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import {
   Table,
@@ -54,7 +54,7 @@ export function RecentFacilities({
                   {row.name}
                 </p>
                 <p className="truncate text-xs text-muted-foreground">
-                  {row.facilityType}
+                  {FACILITY_TYPE_LABELS[row.facilityType]}
                   {row.dghsCode || row.licenseNo
                     ? ` · ${row.dghsCode ?? row.licenseNo}`
                     : ""}
@@ -94,7 +94,7 @@ export function RecentFacilities({
                 <TableCell className="font-semibold text-primary">
                   {row.name}
                 </TableCell>
-                <TableCell>{row.facilityType}</TableCell>
+                <TableCell>{FACILITY_TYPE_LABELS[row.facilityType]}</TableCell>
                 <TableCell className="text-muted-foreground">
                   {row.dghsCode ?? row.licenseNo ?? "—"}
                 </TableCell>

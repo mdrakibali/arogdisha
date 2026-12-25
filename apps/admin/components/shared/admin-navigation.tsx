@@ -19,7 +19,9 @@ import {
   ShieldCheck,
   Star,
   Stethoscope,
+  Siren,
   Tag,
+  UserRound,
   Users,
   X,
 } from "lucide-react"
@@ -47,6 +49,7 @@ const ADMIN_NAV_ICONS: Record<AdminNavIconId, LucideIcon> = {
   clinics: Building2,
   "blood-banks": Droplets,
   "pharmacies-ambulances": Ambulance,
+  emergency: Siren,
   specialties: BookOpen,
   "medical-tests": FlaskConical,
   "test-prices": Tag,
@@ -172,17 +175,12 @@ export function AdminNavigation({ pathname }: { readonly pathname: string }) {
           className="flex items-center gap-2.5 rounded-lg p-1.5 transition-colors hover:bg-sidebar-accent group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-1"
           title="আমার প্রোফাইল দেখুন"
         >
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-sidebar-accent text-xs font-bold text-sidebar-accent-foreground">
-            রা
-          </div>
-          <div className="min-w-0 group-data-[collapsible=icon]:hidden">
-            <p className="truncate text-sm font-semibold text-sidebar-foreground">
-              মো. রাকিব আলী
-            </p>
-            <p className="truncate text-xs text-sidebar-foreground/75">
-              প্রধান মডারেটর · প্রোফাইল দেখুন
-            </p>
-          </div>
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-sidebar-accent text-sidebar-accent-foreground">
+            <UserRound className="size-4" aria-hidden="true" />
+          </span>
+          <span className="truncate text-sm font-semibold text-sidebar-foreground group-data-[collapsible=icon]:hidden">
+            আমার প্রোফাইল
+          </span>
         </Link>
         <Link
           href={webUrl || "/"}

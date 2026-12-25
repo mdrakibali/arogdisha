@@ -1,0 +1,74 @@
+const actionLabels = new Map([
+  ["CREATED", "যোগ করা হয়েছে"],
+  ["UPDATED", "বদলানো হয়েছে"],
+  ["ARCHIVED", "সরানো হয়েছে"],
+  ["DEACTIVATED", "নিষ্ক্রিয় করা হয়েছে"],
+  ["CHANGED", "বদলানো হয়েছে"],
+  ["UPLOADED", "আপলোড হয়েছে"],
+  ["DELETED", "মুছে ফেলা হয়েছে"],
+  ["REVOKED", "বাতিল হয়েছে"],
+  ["APPROVED", "অনুমোদিত হয়েছে"],
+  ["REJECTED", "প্রত্যাখ্যাত হয়েছে"],
+  ["NEEDS_REVISION", "সংশোধন চাওয়া হয়েছে"],
+])
+
+const verificationLabels = new Map([
+  ["VERIFY_VERIFIED", "যাচাই হয়েছে"],
+  ["VERIFY_PENDING", "যাচাই অপেক্ষমাণ করা হয়েছে"],
+  ["VERIFY_REJECTED", "যাচাই প্রত্যাখ্যাত হয়েছে"],
+  ["VERIFY_NEEDS_REVERIFICATION", "পুনরায় যাচাই চাওয়া হয়েছে"],
+])
+
+const entityLabels = new Map([
+  ["doctor", "ডাক্তার"],
+  ["doctor_chamber", "ডাক্তারের চেম্বার"],
+  ["healthcare_facility", "প্রতিষ্ঠান"],
+  ["facility", "প্রতিষ্ঠান"],
+  ["ambulance", "অ্যাম্বুলেন্স"],
+  ["emergency_contact", "জরুরি নম্বর"],
+  ["test_price", "পরীক্ষার মূল্য"],
+  ["medical_test", "পরীক্ষা"],
+  ["specialty", "বিশেষজ্ঞতা"],
+  ["hospital_fee", "হাসপাতালের ফি"],
+  ["blood_bank_service", "ব্লাড ব্যাংকের সেবা"],
+  ["contribution", "জমা দেওয়া তথ্য"],
+  ["review", "রিভিউ"],
+  ["information_source", "তথ্যসূত্র"],
+  ["file", "ছবি"],
+  ["role_delegation", "দায়িত্ব"],
+  ["user", "ব্যবহারকারী"],
+])
+
+const entityPaths = new Map([
+  ["doctor", "doctors"],
+  ["review", "reviews"],
+  ["contribution", "submissions"],
+  ["test_price", "test-prices"],
+  ["specialty", "specialties"],
+  ["medical_test", "medical-tests"],
+  ["ambulance", "pharmacies-ambulances"],
+  ["emergency_contact", "emergency"],
+])
+
+export const auditEntityLabel = (entityType: string) =>
+  entityLabels.get(entityType) ?? entityType
+
+/** Falls back to the stored action name, so an unknown event stays visible. */
+export function auditActionLabel(action: string) {
+  if (action === "PRIMARY_HOSPITAL_CHANGED") return "প্রধান হাসপাতাল বদলেছে"
+  const verification = verificationLabels.get(action)
+  if (verification) return verification
+  for (const [suffix, label] of actionLabels)
+    if (action.endsWith(`_${suffix}`)) return label
+  return action
+}
+
+export function auditEventHref(event: {
+  entityType: string
+  entityId?: string | null
+}) {
+  const path = entityPaths.get(event.entityType)
+  return path && event.entityId
+    ? `/${path}/${encodeURIComponent(event.entityId)}`
+    : undefined
+}

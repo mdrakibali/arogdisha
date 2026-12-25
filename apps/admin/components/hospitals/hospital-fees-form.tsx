@@ -23,6 +23,12 @@ export function HospitalFeesForm({
   sources: z.output<typeof AdminSourceItemSchema>[]
 }) {
   const [rows, setRows] = useState(sections.fees)
+  // Reload saved rows without losing the save message.
+  const [version, setVersion] = useState(sections.version)
+  if (version !== sections.version) {
+    setVersion(sections.version)
+    setRows(sections.fees)
+  }
   const [state, action] = useActionState(
     saveHospitalFees.bind(null, sections.facilityId, sections.version),
     { status: "idle" } satisfies AdminActionState,

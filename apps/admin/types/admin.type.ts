@@ -14,6 +14,7 @@ export type AdminNavIconId =
   | "clinics"
   | "blood-banks"
   | "pharmacies-ambulances"
+  | "emergency"
   | "specialties"
   | "medical-tests"
   | "test-prices"
@@ -84,6 +85,12 @@ export type CatalogItemFormProps = {
   readonly description: string
 }
 
+export type ChamberFacilityOption = {
+  readonly id: string
+  readonly name: string
+  readonly upazila: string
+}
+
 export type HospitalDepartmentDraft = {
   id: string
   name: string
@@ -99,10 +106,7 @@ export type HospitalVisitorStepDraft = {
 }
 
 export type AdminBottomTabIconId =
-  | "overview"
-  | "submissions"
-  | "verification"
-  | "reviews"
+  "overview" | "submissions" | "verification" | "reviews"
 
 export type AdminBottomTab = Readonly<{
   id: AdminBottomTabIconId

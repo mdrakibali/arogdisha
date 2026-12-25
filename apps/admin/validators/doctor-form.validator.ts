@@ -1,41 +1,42 @@
 import {
   AdminChamberInputSchema,
-  WEEKDAY_LABEL_BN,
-  WeekdaySchema,
+  AdminChamberSlotInputSchema,
 } from "@arogdisha/contracts"
+import { toLatinDigits } from "@arogdisha/utils"
+import { z } from "zod"
 
 import { formText } from "@/lib/admin-action"
 
+const slotsSchema = z.array(
+  z
+    .object({
+      weekday: z.string().min(1, "সময় দিলে অন্তত একটি দিন বাছুন।"),
+      startTimeDhaka: z.string().min(1, "প্রতিটি দিনের শুরু ও শেষের সময় দিন।"),
+      endTimeDhaka: z.string().min(1, "প্রতিটি দিনের শুরু ও শেষের সময় দিন।"),
+    })
+    .pipe(AdminChamberSlotInputSchema),
+)
+
+/** `slots` is undefined when the admin did not touch the schedule. */
+function parseSlots(value: string) {
+  return value ? slotsSchema.parse(JSON.parse(value)) : undefined
+}
+
 export function parseChamberForm(form: FormData, prefix = "", isActive = true) {
   const get = (field: string) => formText(form, `${prefix}${field}`)
-  const startTimeDhaka = get("start")
-  const endTimeDhaka = get("end")
-  const days = get("days")
-  const weekdays = days
-    ? days.split(/[,،]+/).map((day) => {
-        const value = day.trim()
-        return WeekdaySchema.parse(
-          Object.entries(WEEKDAY_LABEL_BN).find(
-            ([, label]) => label === value,
-          )?.[0] ?? value.toUpperCase(),
-        )
-      })
-    : []
-  const fee = get("fee").replace(/[০-৯]/g, (n) =>
-    String("০১২৩৪৫৬৭৮৯".indexOf(n)),
-  )
-  return AdminChamberInputSchema.omit({ doctorId: true }).parse({
+  const facilityId = get("facilityId")
+  const slots = parseSlots(get("slots"))
+  const chamber = AdminChamberInputSchema.omit({
+    doctorId: true,
+    slots: true,
+  }).parse({
+    facilityId: facilityId && facilityId !== "none" ? facilityId : null,
     chamberName: get("facility"),
     upazilaSlug: get("area"),
-    serialPhone: get("phone") || null,
-    visitFeeBdt: fee || null,
+    serialPhone: toLatinDigits(get("phone")) || null,
+    visitFeeBdt: toLatinDigits(get("fee")) || null,
     isPrimary: form.get(`${prefix}primary`) === "on",
     isActive,
-    slots: weekdays.map((weekday) => ({
-      weekday,
-      startTimeDhaka,
-      endTimeDhaka,
-      isActive: true,
-    })),
   })
+  return { ...chamber, slots }
 }

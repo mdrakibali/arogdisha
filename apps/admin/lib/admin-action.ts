@@ -1,7 +1,11 @@
 import "server-only"
 
 import { ApiClientError } from "@arogdisha/api-client"
-import { ZodError } from "zod"
+import { ZodError, config } from "zod"
+import { bn } from "zod/locales"
+
+// Default validation messages reach the form, so they must be in Bangla.
+config(bn())
 
 export type AdminActionState = {
   status: "idle" | "success" | "error"

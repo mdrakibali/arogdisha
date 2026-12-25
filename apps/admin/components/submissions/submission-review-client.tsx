@@ -10,6 +10,11 @@ import { formatAdminDate, statusBadge } from "@/lib/admin-display"
 import { contributionTitle } from "@/lib/moderation-display"
 import type { AdminContributionDetailSchema } from "@arogdisha/contracts/validators/community"
 import type { z } from "zod"
+import {
+  CONTRIBUTION_CATEGORY_LABELS,
+  type AdminSourceItemSchema,
+} from "@arogdisha/contracts"
+import { SubmissionSourceFields } from "@/components/submissions/submission-source-fields"
 import { AdminStatusBadge } from "@/components/shared/admin-status-badge"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { SubmissionEvidence } from "@/components/submissions/submission-evidence"
@@ -22,6 +27,10 @@ import { Label } from "@arogdisha/ui/components/ui/label"
 
 type SubmissionReviewClientProps = {
   submission: z.output<typeof AdminContributionDetailSchema>
+  /** Absent when this moderator may not manage sources. */
+  sources?: z.output<typeof AdminSourceItemSchema>[]
+  /** Names for the record ids inside a submission. */
+  recordNames: Readonly<Record<string, string>>
 }
 
 const editorPaths = new Map([
@@ -43,6 +52,8 @@ const REVIEW_CHECKS = [
 
 export function SubmissionReviewClient({
   submission,
+  sources,
+  recordNames,
 }: SubmissionReviewClientProps) {
   const initialState: AdminActionState = { status: "idle" }
   const [state, formAction] = useActionState(
@@ -106,13 +117,16 @@ export function SubmissionReviewClient({
                 {contributionTitle(submission)}
               </h2>
               <p className="text-sm text-muted-foreground">
-                {submission.category}
+                {CONTRIBUTION_CATEGORY_LABELS[submission.category]}
               </p>
             </div>
             <AdminStatusBadge {...statusBadge(submission.status)} />
           </div>
 
-          <SubmissionEvidence submission={submission} />
+          <SubmissionEvidence
+            submission={submission}
+            recordNames={recordNames}
+          />
         </div>
 
         <aside className="space-y-4 rounded-xl border border-border bg-card p-6 lg:col-span-5">
@@ -142,6 +156,13 @@ export function SubmissionReviewClient({
               </div>
             ))}
           </div>
+
+          {submission.status === "PENDING" && sources ? (
+            <SubmissionSourceFields
+              sources={sources}
+              sourceNote={submission.sourceNote}
+            />
+          ) : null}
 
           <FormTextarea
             id="sub-reason"

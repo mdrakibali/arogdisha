@@ -2,17 +2,18 @@
 
 import { useActionState, useState } from "react"
 import { Trash2 } from "lucide-react"
-import { WEEKDAY_LABEL_BN, type AdminChamberItem } from "@arogdisha/contracts"
+import type { AdminChamberItem } from "@arogdisha/contracts"
+import { toBengaliNumber } from "@arogdisha/utils"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
 import { FormSelect } from "@arogdisha/ui/components/common/form-select"
-import { FormTimePicker } from "@arogdisha/ui/components/common/form-time-picker"
-import { ImageUploadDropzone } from "@arogdisha/ui/components/common/image-upload-dropzone"
 import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import { Checkbox } from "@arogdisha/ui/components/ui/checkbox"
 
+import { ChamberScheduleFields } from "@/components/doctors/chamber-schedule-fields"
+import type { ChamberFacilityOption } from "@/types/admin.type"
 import { saveChamber } from "@/actions/doctor.action"
 import { ADMIN_AREA_FILTER_OPTIONS } from "@/constants/navigation.constant"
 import type { AdminActionState } from "@/lib/admin-action"
@@ -22,7 +23,9 @@ export function DoctorChamberEditorCard({
   doctorId,
   index,
   onRemove,
+  facilities,
 }: {
+  facilities: readonly ChamberFacilityOption[]
   chamber?: AdminChamberItem
   doctorId: string
   index: number
@@ -44,7 +47,9 @@ export function DoctorChamberEditorCard({
       <input type="hidden" name="version" value={chamber?.version ?? ""} />
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <h3 className="text-lg font-bold text-primary">চেম্বার {index + 1}</h3>
+          <h3 className="text-lg font-bold text-primary">
+            চেম্বার {toBengaliNumber(index + 1)}
+          </h3>
           <Badge
             variant="secondary"
             className={
@@ -78,7 +83,13 @@ export function DoctorChamberEditorCard({
           message={state.message}
         />
       )}
-      <DoctorChamberFields chamber={chamber} index={index} fieldPrefix="" />
+      <DoctorChamberFields
+        key={chamber?.version}
+        chamber={chamber}
+        index={index}
+        fieldPrefix=""
+        facilities={facilities}
+      />
       <div className="flex flex-wrap gap-2">
         <SubmitButton label="চেম্বার সংরক্ষণ করুন" pendingLabel="সংরক্ষণ হচ্ছে..." />
         {chamber?.isActive && (
@@ -99,21 +110,47 @@ export function DoctorChamberFields({
   chamber,
   index,
   fieldPrefix,
+  facilities,
 }: {
   chamber?: AdminChamberItem
   index: number
   fieldPrefix: string
+  facilities: readonly ChamberFacilityOption[]
 }) {
-  const [area, setArea] = useState(chamber?.upazilaSlug ?? "")
+  const [area, setArea] = useState<string>(chamber?.upazilaSlug ?? "")
+  const [facilityId, setFacilityId] = useState(chamber?.facilityId ?? "none")
+  const [chamberName, setChamberName] = useState(chamber?.chamberName ?? "")
   const prefix = chamber?.id ?? `chamber-new-${index}`
+
+  function selectFacility(id: string) {
+    setFacilityId(id)
+    const facility = facilities.find((item) => item.id === id)
+    if (!facility) return
+    setChamberName(facility.name)
+    setArea(facility.upazila)
+  }
+
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2">
+        <FormSelect
+          id={`${prefix}-facility-id`}
+          name={`${fieldPrefix}facilityId`}
+          label="কোন প্রতিষ্ঠানে বসেন"
+          value={facilityId}
+          onValueChange={selectFacility}
+          options={[
+            { value: "none", label: "তালিকায় নেই / ব্যক্তিগত চেম্বার" },
+            ...facilities.map(({ id, name }) => ({ value: id, label: name })),
+          ]}
+          hint="বেছে নিলে ডাক্তার ওই ক্লিনিক বা হাসপাতালের পাতাতেও দেখাবে।"
+        />
         <FormInput
           id={`${prefix}-facility`}
           name={`${fieldPrefix}facility`}
-          label="প্রতিষ্ঠান / চেম্বার"
-          defaultValue={chamber?.chamberName}
+          label="চেম্বারের নাম"
+          value={chamberName}
+          onChange={(event) => setChamberName(event.target.value)}
         />
         <FormSelect
           id={`${prefix}-area`}
@@ -126,43 +163,32 @@ export function DoctorChamberFields({
           )}
         />
         <FormInput
-          id={`${prefix}-days`}
-          name={`${fieldPrefix}days`}
-          label="বারসমূহ"
-          placeholder="শনিবার, সোমবার"
-          hint="সময়সূচি বদলাতে কমা দিয়ে পূর্ণ দিনের নাম লিখুন।"
-        />
-        <FormTimePicker
-          id={`${prefix}-start`}
-          name={`${fieldPrefix}start`}
-          label="শুরুর সময়"
-          defaultValue={chamber?.slots[0]?.startTimeDhaka.slice(0, 5)}
-        />
-        <FormTimePicker
-          id={`${prefix}-end`}
-          name={`${fieldPrefix}end`}
-          label="শেষের সময়"
-          defaultValue={chamber?.slots[0]?.endTimeDhaka.slice(0, 5)}
-        />
-        <FormInput
-          id={`${prefix}-fee`}
-          name={`${fieldPrefix}fee`}
-          label="ভিজিট ফি"
-          defaultValue={chamber?.visitFeeBdt ?? ""}
-        />
-        <FormInput
           id={`${prefix}-phone`}
           name={`${fieldPrefix}phone`}
+          type="tel"
           label="সিরিয়াল ফোন"
           defaultValue={chamber?.serialPhone ?? ""}
         />
         <FormInput
+          id={`${prefix}-fee`}
+          name={`${fieldPrefix}fee`}
+          label="ভিজিট ফি, টাকা"
+          inputMode="decimal"
+          defaultValue={chamber?.visitFeeBdt ?? ""}
+          hint="নিশ্চিত না হলে খালি রাখুন।"
+        />
+        <FormInput
           id={`${prefix}-source`}
           name={`${fieldPrefix}source`}
-          label="কার্যকর তারিখ ও উৎস"
-          placeholder="সময়সূচির উৎস ও তারিখ"
+          label="তথ্যের উৎস ও তারিখ"
+          placeholder="যেমন: ক্লিনিকে ফোন করে জানা, ২৫ ডিসেম্বর ২০২৬"
         />
       </div>
+      <ChamberScheduleFields
+        slots={chamber?.slots}
+        name={`${fieldPrefix}slots`}
+        idPrefix={`${prefix}-slot`}
+      />
       <label className="flex items-center gap-2 text-sm">
         <Checkbox
           name={`${fieldPrefix}primary`}
@@ -170,24 +196,6 @@ export function DoctorChamberFields({
         />{" "}
         প্রাথমিক চেম্বার
       </label>
-      {chamber?.slots.length ? (
-        <ul className="text-sm text-muted-foreground">
-          {chamber.slots.map((slot) => (
-            <li key={slot.id}>
-              {WEEKDAY_LABEL_BN[slot.weekday]} ·{" "}
-              {slot.startTimeDhaka.slice(0, 5)}–{slot.endTimeDhaka.slice(0, 5)}
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      <ImageUploadDropzone
-        id={`${prefix}-photos`}
-        name={`${fieldPrefix}photos`}
-        label="এই চেম্বারের ছবি (ঐচ্ছিক, একাধিক)"
-        hint="চেম্বার বা সাইনবোর্ডের একাধিক ছবি (সর্বোচ্চ ৪টি)"
-        multiple
-        maxFiles={4}
-      />
     </>
   )
 }

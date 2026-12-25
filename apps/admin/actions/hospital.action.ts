@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache"
 import { AdminHospitalSectionsUpdateSchema } from "@arogdisha/contracts"
+import { toLatinDigits } from "@arogdisha/utils"
 import { z } from "zod"
 
 import {
@@ -35,13 +36,6 @@ export async function saveHospitalSection(
     const indices = Array.from({ length: count }, (_, index) => index)
     const { admin, media } = await adminClients()
     if (section === "departments") {
-      const chart = form.get("scheduleMedia")
-      if (chart instanceof File && chart.size) {
-        return {
-          status: "error",
-          message: "বিভাগের সময়সূচি চার্ট সংযুক্ত করার ব্যবস্থা এখনও উপলব্ধ নয়।",
-        }
-      }
       await admin.updateHospitalSections(
         facilityId,
         AdminHospitalSectionsUpdateSchema.parse({
@@ -69,9 +63,7 @@ export async function saveHospitalSection(
           )
           return {
             stepNumber: Number(
-              formText(form, `stepNum-${index}`).replace(/[০-৯]/g, (n) =>
-                String("০১২৩৪৫৬৭৮৯".indexOf(n)),
-              ),
+              toLatinDigits(formText(form, `stepNum-${index}`)),
             ),
             title: formText(form, `stepTitle-${index}`),
             description: formText(form, `stepDesc-${index}`),
@@ -133,11 +125,10 @@ export async function saveHospitalFees(
         ({ id }) => id === formText(form, `feeId-${index}`),
       )
       return {
+        // The id keeps the fee's verification when its amount is unchanged.
+        ...(fee ? { id: fee.id } : {}),
         serviceName: formText(form, `feeName-${index}`),
-        feeBdt:
-          formText(form, `feeAmount-${index}`).replace(/[০-৯]/g, (n) =>
-            String("০১২৩৪৫৬৭৮৯".indexOf(n)),
-          ) || null,
+        feeBdt: toLatinDigits(formText(form, `feeAmount-${index}`)) || null,
         counterLocation: formText(form, `feeCounter-${index}`) || null,
         sourceId: formText(form, `feeSource-${index}`) || fee?.sourceId || null,
       }
@@ -148,6 +139,19 @@ export async function saveHospitalFees(
     )
     refresh()
     return { status: "success", message: "টিকিট ও সেবার ফি হালনাগাদ হয়েছে।" }
+  } catch (error) {
+    return adminActionError(error)
+  }
+}
+
+export async function makePrimaryHospital(
+  id: string,
+): Promise<AdminActionState> {
+  try {
+    const { admin } = await adminClients()
+    await admin.setPrimaryHospital(z.uuid().parse(id))
+    refresh()
+    return { status: "success", message: "এটি এখন ওয়েবসাইটের প্রধান হাসপাতাল।" }
   } catch (error) {
     return adminActionError(error)
   }

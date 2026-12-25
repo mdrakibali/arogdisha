@@ -4,9 +4,15 @@ import { useState } from "react"
 import { Plus, Trash2 } from "lucide-react"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
+import type { ChamberFacilityOption } from "@/types/admin.type"
+import { toBengaliNumber } from "@arogdisha/utils"
 import { DoctorChamberFields } from "@/components/doctors/doctor-chamber-editor-card"
 
-export function DoctorNewChambers() {
+export function DoctorNewChambers({
+  facilities,
+}: {
+  facilities: readonly ChamberFacilityOption[]
+}) {
   const [newChambers, setNewChambers] = useState(["initial"])
   return (
     <section aria-labelledby="new-chambers-heading" className="space-y-4">
@@ -44,7 +50,7 @@ export function DoctorNewChambers() {
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <h3 className="text-lg font-bold text-primary">
-                চেম্বার {index + 1}
+                চেম্বার {toBengaliNumber(index + 1)}
               </h3>
               <Badge variant="secondary" className="bg-accent text-primary">
                 {index === 0 ? "প্রাথমিক" : "অতিরিক্ত"}
@@ -67,6 +73,7 @@ export function DoctorNewChambers() {
           <DoctorChamberFields
             index={index}
             fieldPrefix={`chamber-${index}-`}
+            facilities={facilities}
           />
         </div>
       ))}

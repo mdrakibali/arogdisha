@@ -6,7 +6,9 @@ import { ArrowLeft, Plus } from "lucide-react"
 
 import { saveDoctor } from "@/actions/doctor.action"
 import { DoctorChamberEditorCard } from "@/components/doctors/doctor-chamber-editor-card"
+import { DoctorEditorActions } from "@/components/doctors/doctor-editor-actions"
 import { DoctorNewChambers } from "@/components/doctors/doctor-new-chambers"
+import type { ChamberFacilityOption } from "@/types/admin.type"
 import type { AdminActionState } from "@/lib/admin-action"
 import type {
   AdminDoctorDetail,
@@ -17,14 +19,15 @@ import { FormInput } from "@arogdisha/ui/components/common/form-input"
 import { FormSelect } from "@arogdisha/ui/components/common/form-select"
 import { ImageUploadDropzone } from "@arogdisha/ui/components/common/image-upload-dropzone"
 import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
-import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
 export function DoctorEditorClient({
   initialData,
   specialties,
+  facilities,
 }: {
   initialData?: AdminDoctorDetail
+  facilities: readonly ChamberFacilityOption[]
   specialties: AdminSpecialtyItem[]
 }) {
   const [state, formAction] = useActionState(
@@ -73,27 +76,7 @@ export function DoctorEditorClient({
               <ArrowLeft className="size-4" aria-hidden="true" />
               <span>সব ডাক্তার</span>
             </Button>
-            <SubmitButton
-              name="intent"
-              value="draft"
-              variant="outline"
-              label="খসড়া সংরক্ষণ"
-              pendingLabel="সংরক্ষণ হচ্ছে..."
-            />
-            <SubmitButton
-              name="intent"
-              value="submit"
-              label="যাচাইয়ের জন্য জমা দিন"
-              pendingLabel="জমা হচ্ছে..."
-            />
-            {initialData && (
-              <SubmitButton
-                name="intent"
-                value="publish"
-                label="প্রকাশ করুন"
-                pendingLabel="প্রকাশ হচ্ছে..."
-              />
-            )}
+            <DoctorEditorActions doctor={initialData} />
           </div>
         </div>
 
@@ -176,12 +159,12 @@ export function DoctorEditorClient({
           <ImageUploadDropzone
             id="doc-portrait-upload"
             name="portrait"
-            label="ডাক্তারের ছবি বা প্রোফাইল লোগো (সম্মতি সাপেক্ষে ঐচ্ছিক)"
+            label="ডাক্তারের ছবি (ঐচ্ছিক, ডাক্তারের সম্মতি থাকলে)"
             hint="PNG, JPG বা WebP (সর্বোচ্চ ৫ MB)"
           />
         </section>
 
-        {!initialData && <DoctorNewChambers />}
+        {!initialData && <DoctorNewChambers facilities={facilities} />}
       </form>
       {initialData && (
         <section aria-labelledby="chambers-heading" className="space-y-4">
@@ -212,16 +195,18 @@ export function DoctorEditorClient({
 
           {initialData?.chambers.map((chamber, index) => (
             <DoctorChamberEditorCard
-              key={`${chamber.id}-${chamber.version}`}
+              key={chamber.id}
               chamber={chamber}
               index={index}
               doctorId={initialData.id}
+              facilities={facilities}
             />
           ))}
           {initialData && adding && (
             <DoctorChamberEditorCard
               index={initialData.chambers.length}
               doctorId={initialData.id}
+              facilities={facilities}
               onRemove={() => setAdding(false)}
             />
           )}

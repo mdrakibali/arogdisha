@@ -4,6 +4,7 @@ import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 
 import { HospitalDepartmentsForm } from "@/components/hospitals/hospital-departments-form"
+import { PrimaryHospitalCard } from "@/components/hospitals/primary-hospital-card"
 import { HospitalGuideForm } from "@/components/hospitals/hospital-guide-form"
 import { HospitalFeesForm } from "@/components/hospitals/hospital-fees-form"
 import { AdminFacilityForm } from "@/components/shared/admin-facility-form"
@@ -39,6 +40,7 @@ export function HospitalEditorClient({
 }) {
   return (
     <div className="space-y-6">
+      {record ? <PrimaryHospitalCard record={record} /> : null}
       <Tabs defaultValue="profile" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <TabsList className="flex flex-wrap">
@@ -73,21 +75,14 @@ export function HospitalEditorClient({
         </TabsContent>
 
         <TabsContent value="departments" className="space-y-4">
-          <HospitalDepartmentsForm
-            key={sections?.version}
-            sections={sections}
-          />
+          <HospitalDepartmentsForm sections={sections} />
           {sections && (
-            <HospitalFeesForm
-              key={sections.version}
-              sections={sections}
-              sources={sources}
-            />
+            <HospitalFeesForm sections={sections} sources={sources} />
           )}
         </TabsContent>
 
         <TabsContent value="guide" className="space-y-4">
-          <HospitalGuideForm key={sections?.version} sections={sections} />
+          <HospitalGuideForm sections={sections} />
         </TabsContent>
       </Tabs>
     </div>

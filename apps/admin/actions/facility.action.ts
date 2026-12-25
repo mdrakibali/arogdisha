@@ -8,6 +8,7 @@ import {
   AdminSourceInputSchema,
   PublicationStatusSchema,
 } from "@arogdisha/contracts"
+import { toLatinDigits } from "@arogdisha/utils"
 import { z } from "zod"
 
 import {
@@ -53,22 +54,17 @@ export async function saveFacility(
       upazilaSlug: formText(form, "area"),
       address: formText(form, "address") || null,
       phonePrimary: formText(form, "phone") || null,
+      phoneSecondary: formText(form, "phoneSecondary") || null,
       publicationStatus,
     }
     const { admin, media } = await adminClients()
     const photo = form
       .getAll("facilityImage")
       .filter((file): file is File => file instanceof File && file.size > 0)
-    const logo = form.get("facilityLogo")
-    if (
-      (logo instanceof File && logo.size) ||
-      photo.length > 1 ||
-      (type === "ambulance" && photo.length)
-    ) {
+    if (photo.length > 1 || (type === "ambulance" && photo.length)) {
       return {
         status: "error",
-        message:
-          "হাসপাতাল, ক্লিনিক, ব্লাড ব্যাংক বা ফার্মেসিতে একটি মূল ছবি সংযুক্ত করা যায়। পৃথক লোগো ও গ্যালারি উপলব্ধ নয়।",
+        message: "একটি প্রতিষ্ঠানে একটি মূল ছবি রাখা যায়।",
       }
     }
     const version = formText(form, "version")
@@ -107,11 +103,17 @@ export async function saveFacility(
         ? AdminAmbulanceInputSchema.parse({
             ...common,
             vehicleType: registryCode,
+            coverageArea: formText(form, "coverageArea") || null,
+            publishedFareBdt:
+              toLatinDigits(formText(form, "publishedFare")) || null,
           })
         : AdminFacilityInputSchema.parse({
             ...common,
             facilityType: type,
             googleMapsUrl,
+            email: formText(form, "email") || null,
+            overview: formText(form, "overview") || null,
+            openingHours: formText(form, "openingHours") || null,
             ...(type === "pharmacy"
               ? { licenseNo: registryCode }
               : { dghsCode: registryCode }),

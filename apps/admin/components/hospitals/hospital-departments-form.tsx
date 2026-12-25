@@ -9,25 +9,29 @@ import type { z } from "zod"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
-import { ImageUploadDropzone } from "@arogdisha/ui/components/common/image-upload-dropzone"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
 import type { HospitalDepartmentDraft } from "@/types/admin.type"
 
-export function HospitalDepartmentsForm({
-  sections,
-}: {
-  sections?: z.output<typeof AdminHospitalSectionsSchema>
-}) {
-  const [departments, setDepartments] = useState<HospitalDepartmentDraft[]>(
-    sections?.departments.map((item) => ({
-      ...item,
-      floorOrBuilding: item.floorOrBuilding ?? "",
-      opdHours: item.opdHours ?? "",
-    })) ?? [
-      { id: "new-department", name: "", floorOrBuilding: "", opdHours: "" },
-    ],
+type Sections = z.output<typeof AdminHospitalSectionsSchema>
+
+const departmentDrafts = (sections?: Sections): HospitalDepartmentDraft[] =>
+  sections?.departments.map((item) => ({
+    ...item,
+    floorOrBuilding: item.floorOrBuilding ?? "",
+    opdHours: item.opdHours ?? "",
+  })) ?? [{ id: "new-department", name: "", floorOrBuilding: "", opdHours: "" }]
+
+export function HospitalDepartmentsForm({ sections }: { sections?: Sections }) {
+  const [departments, setDepartments] = useState(() =>
+    departmentDrafts(sections),
   )
+  // Saved rows get new ids, so reload them without losing the save message.
+  const [version, setVersion] = useState(sections?.version)
+  if (version !== sections?.version) {
+    setVersion(sections?.version)
+    setDepartments(departmentDrafts(sections))
+  }
   const [departmentState, departmentAction] = useActionState(
     saveHospitalSection.bind(null, sections?.facilityId, "departments"),
     { status: "idle" } satisfies AdminActionState,
@@ -51,7 +55,8 @@ export function HospitalDepartmentsForm({
             বিভাগ ও বহির্বিভাগ সময়সূচি
           </h2>
           <p className="text-sm text-muted-foreground">
-            প্রতিটি বিভাগের ভবন/তলা, ওপিডি সময়সূচি ও চার্ট SVG/ছবি যুক্ত করুন।
+            প্রতিটি বিভাগের ভবন বা তলা এবং বহির্বিভাগের সময় লিখুন। জানা না থাকলে ঘর
+            খালি রাখুন।
           </p>
         </div>
         <Button
@@ -122,12 +127,6 @@ export function HospitalDepartmentsForm({
         </div>
       ))}
 
-      <ImageUploadDropzone
-        id="hosp-schedule-svg"
-        name="scheduleMedia"
-        label="হাসপাতালের সময়সূচি চার্ট (SVG বা ছবি)"
-        allowSvg
-      />
       <SubmitButton
         disabled={!sections}
         label="সংরক্ষণ করুন"

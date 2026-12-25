@@ -1,10 +1,13 @@
 "use client"
 
 import { useActionState, useState } from "react"
+import Link from "next/link"
 
 import { submitVerification } from "@/actions/verification.action"
 import type { AdminActionState } from "@/lib/admin-action"
 import { formatAdminDate } from "@/lib/admin-display"
+import { auditEntityLabel, auditEventHref } from "@/lib/audit-display"
+import { verificationChecks } from "@/lib/verification-display"
 import type {
   AdminVerificationQueueItemSchema,
   AdminSourceItemSchema,
@@ -16,13 +19,6 @@ import { FormTextarea } from "@arogdisha/ui/components/common/form-textarea"
 import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
 import { Checkbox } from "@arogdisha/ui/components/ui/checkbox"
 import { Label } from "@arogdisha/ui/components/ui/label"
-
-const VERIFICATION_CHECKS = [
-  { id: "identity", label: "প্রতিষ্ঠানের পরিচয় মিলিয়ে দেখা হয়েছে" },
-  { id: "contact", label: "প্রকাশিত যোগাযোগ নম্বর যাচাই হয়েছে" },
-  { id: "location", label: "অবস্থান / Google Maps লিঙ্ক নিশ্চিত" },
-  { id: "license", label: "প্রযোজ্য ক্ষেত্রে লাইসেন্স নিশ্চিত" },
-] as const
 
 export function RecordVerificationClient({
   record,
@@ -44,6 +40,8 @@ export function RecordVerificationClient({
     initialState,
   )
   const [checkedIds, setCheckedIds] = useState<string[]>([])
+  const checks = verificationChecks(record.entityType)
+  const recordHref = auditEventHref(record)
 
   function toggleCheck(id: string) {
     setCheckedIds((prev) =>
@@ -58,9 +56,21 @@ export function RecordVerificationClient({
       noValidate
     >
       <div className="space-y-5 rounded-xl border border-border bg-card p-6 lg:col-span-7">
-        <div className="space-y-1">
-          <h2 className="text-xl font-bold text-primary">প্রতিষ্ঠানের রেকর্ড</h2>
-          <p className="text-sm text-muted-foreground">{record.name}</p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="space-y-1">
+            <h2 className="text-xl font-bold text-primary">
+              {auditEntityLabel(record.entityType)}
+            </h2>
+            <p className="text-sm text-muted-foreground">{record.name}</p>
+          </div>
+          {recordHref ? (
+            <Link
+              href={recordHref}
+              className="text-sm font-medium text-action underline-offset-4 hover:underline"
+            >
+              পুরো রেকর্ড দেখুন
+            </Link>
+          ) : null}
         </div>
 
         <dl className="divide-y divide-border border-t border-border">
@@ -111,7 +121,7 @@ export function RecordVerificationClient({
         <div className="space-y-1">
           <h2 className="text-xl font-bold text-primary">যাচাই চেকলিস্ট</h2>
           <p className="text-sm text-muted-foreground">
-            শুধুমাত্র যাচাইকৃত ক্ষেত্রগুলো অনুমোদন করুন।
+            সব কটি নিজে মিলিয়ে দেখার পর অনুমোদন করুন।
           </p>
         </div>
 
@@ -123,7 +133,7 @@ export function RecordVerificationClient({
         ) : null}
 
         <div className="space-y-3 border-y border-border py-4">
-          {VERIFICATION_CHECKS.map((item) => {
+          {checks.map((item) => {
             const checked = checkedIds.includes(item.id)
             return (
               <div key={item.id} className="flex items-start gap-2.5">
@@ -165,11 +175,9 @@ export function RecordVerificationClient({
           <SubmitButton
             name="intent"
             value="approve"
-            disabled={
-              !source || checkedIds.length !== VERIFICATION_CHECKS.length
-            }
+            disabled={!source || checkedIds.length !== checks.length}
             className="w-full"
-            label="চেক করা ক্ষেত্র অনুমোদন করুন"
+            label="যাচাইকৃত হিসেবে অনুমোদন করুন"
             pendingLabel="অনুমোদন হচ্ছে..."
           />
         </div>

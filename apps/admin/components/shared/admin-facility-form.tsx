@@ -14,6 +14,7 @@ import type { z } from "zod"
 import { saveFacility } from "@/actions/facility.action"
 import type { AdminActionState } from "@/lib/admin-action"
 import { ADMIN_AREA_FILTER_OPTIONS } from "@/constants/navigation.constant"
+import { AdminFacilityDetailFields } from "@/components/shared/admin-facility-detail-fields"
 import { AdminFacilityHistoryTab } from "@/components/shared/admin-facility-history-tab"
 import { AdminFacilityServicesTab } from "@/components/shared/admin-facility-services-tab"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
@@ -198,7 +199,11 @@ export function AdminFacilityForm({
                       : record.vehicleType)) ??
                   ""
                 }
-                placeholder="যেমন: 10026956"
+                placeholder={
+                  facilityKind === "ambulance"
+                    ? "যেমন: সাধারণ বা আইসিইউ"
+                    : "যেমন: 10026956"
+                }
                 error={state.errors?.registryCode}
               />
 
@@ -212,18 +217,22 @@ export function AdminFacilityForm({
               />
             </div>
 
-            <FormInput
-              id="facility-maps-url"
-              name="mapsUrl"
-              label="Google Maps লিঙ্ক (ঐচ্ছিক)"
-              defaultValue={
-                (record && "location" in record
-                  ? record.location?.googleMapsUrl
-                  : null) ?? ""
-              }
-              placeholder="https://www.google.com/maps/..."
-              error={state.errors?.mapsUrl}
-            />
+            <AdminFacilityDetailFields kind={facilityKind} record={record} />
+
+            {facilityKind === "ambulance" ? null : (
+              <FormInput
+                id="facility-maps-url"
+                name="mapsUrl"
+                label="Google Maps লিঙ্ক (ঐচ্ছিক)"
+                defaultValue={
+                  (record && "location" in record
+                    ? record.location?.googleMapsUrl
+                    : null) ?? ""
+                }
+                placeholder="https://www.google.com/maps/..."
+                error={state.errors?.mapsUrl}
+              />
+            )}
 
             <FormTextarea
               id="facility-source-note"
@@ -236,23 +245,14 @@ export function AdminFacilityForm({
               error={state.errors?.sourceNote}
             />
 
-            <div className="grid gap-5 sm:grid-cols-2">
-              <ImageUploadDropzone
-                id="facility-logo-upload"
-                name="facilityLogo"
-                label="প্রতিষ্ঠানের লোগো (ঐচ্ছিক)"
-                hint="প্রতিষ্ঠানের লোগো বা মনোগ্রাম (PNG, JPG বা WebP, সর্বোচ্চ ৫ MB)"
-              />
-
+            {facilityKind === "ambulance" ? null : (
               <ImageUploadDropzone
                 id="facility-image-upload"
                 name="facilityImage"
-                label="প্রতিষ্ঠানের ছবি ও সাইনবোর্ড (ঐচ্ছিক, একাধিক)"
-                hint="ভবন, সাইনবোর্ড বা ল্যাবের একাধিক ছবি দিন (সর্বোচ্চ ৬টি)"
-                multiple
-                maxFiles={6}
+                label="প্রতিষ্ঠানের আসল ছবি (ঐচ্ছিক)"
+                hint="ভবন বা সাইনবোর্ডের একটি ছবি (JPG, PNG বা WebP, সর্বোচ্চ ৫ MB)। নতুন ছবি দিলে আগেরটি বদলে যাবে।"
               />
-            </div>
+            )}
 
             <FormSelect
               id="facility-publication"

@@ -39,6 +39,20 @@ export function formatAdminDate(value: string | null | undefined) {
     : "—"
 }
 
+export const formatAdminDateTime = (value: string) =>
+  new Intl.DateTimeFormat("bn-BD", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Asia/Dhaka",
+  }).format(new Date(value))
+
+export const FACILITY_TYPE_LABELS = {
+  hospital: "হাসপাতাল",
+  clinic_diagnostic: "ক্লিনিক ও ডায়াগনস্টিক",
+  blood_bank: "ব্লাড ব্যাংক",
+  pharmacy: "ফার্মেসি",
+} as const
+
 export function exportAdminCsv(filename: string, rows: string[][]) {
   const cell = (value: string) =>
     `"${(/^[=+@-]/.test(
