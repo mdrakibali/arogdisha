@@ -102,14 +102,13 @@ export function DoctorProfileHeader({ doctor }: DoctorProfileHeaderProps) {
             </div>
           </div>
 
-          <aside className="space-y-2 rounded-lg border border-border bg-background p-4 lg:col-span-3">
-            <h2 className="text-base font-semibold text-primary">চেম্বার</h2>
-            <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-              যোগাযোগ ও সময়সূচি সরাসরি নিশ্চিত করুন।
-            </p>
-            <p className="text-sm font-semibold text-primary">
+          <aside className="space-y-1.5 rounded-lg border border-border bg-background p-4 lg:col-span-3">
+            <h2 className="text-sm font-semibold text-muted-foreground">
+              চেম্বার
+            </h2>
+            <p className="text-base font-semibold text-primary">
               {doctor.chambers.length
-                ? `${doctor.chambers.length}টি প্রকাশিত চেম্বার`
+                ? `${new Intl.NumberFormat("bn-BD").format(doctor.chambers.length)}টি প্রকাশিত চেম্বার`
                 : unavailable}
             </p>
           </aside>

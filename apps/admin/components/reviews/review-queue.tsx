@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { ExternalLink } from "lucide-react"
+import { cn } from "cn"
 
 import type { PaginationMeta } from "@arogdisha/contracts"
 import type { AdminReviewQueueItemSchema } from "@arogdisha/contracts/validators/community"
@@ -21,7 +22,6 @@ import {
   TableHeader,
   TableRow,
 } from "@arogdisha/ui/components/ui/table"
-import { Tabs, TabsList, TabsTrigger } from "@arogdisha/ui/components/ui/tabs"
 
 const CATEGORY_TABS = [
   { id: "all", label: "সব ধরন" },
@@ -62,28 +62,31 @@ export function ReviewQueue({
             </p>
           </div>
 
-          <Tabs
-            value={category}
-            onValueChange={(value) => {
-              const matched = CATEGORY_TABS.find((t) => t.id === value)
-              if (matched) filters.update("category", matched.id)
-            }}
+          <div
+            role="group"
+            aria-label="রিভিউ ক্যাটাগরি ফিল্টার"
+            className="flex flex-wrap items-center gap-2 py-0.5"
           >
-            <TabsList
-              aria-label="রিভিউ ক্যাটাগরি ফিল্টার"
-              className="flex h-auto max-w-full flex-nowrap gap-1.5 overflow-x-auto bg-transparent p-0 pb-1 sm:flex-wrap sm:pb-0"
-            >
-              {CATEGORY_TABS.map((tab) => (
-                <TabsTrigger
+            {CATEGORY_TABS.map((tab) => {
+              const active = category === tab.id
+              return (
+                <button
                   key={tab.id}
-                  value={tab.id}
-                  className="min-h-9 shrink-0 rounded-full border border-border px-3.5 text-sm whitespace-nowrap data-[state=active]:border-action data-[state=active]:bg-accent data-[state=active]:text-primary sm:rounded-lg"
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => filters.update("category", tab.id)}
+                  className={cn(
+                    "inline-flex min-h-9 shrink-0 items-center rounded-full border px-4 py-1.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                    active
+                      ? "border-action bg-accent font-semibold text-primary"
+                      : "border-border bg-background text-muted-foreground hover:border-action/40 hover:text-primary",
+                  )}
                 >
                   {tab.label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
+                </button>
+              )
+            })}
+          </div>
         </div>
 
         <AdminToolbar

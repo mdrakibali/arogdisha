@@ -43,7 +43,7 @@ export function HeroSearchSection() {
                 name="q"
                 aria-label="হাসপাতাল, ক্লিনিক বা পরীক্ষা খুঁজুন"
                 placeholder="হাসপাতাল, ক্লিনিক বা পরীক্ষা খুঁজুন"
-                className="h-11 border-0 bg-transparent px-0 text-base shadow-none focus-visible:ring-0"
+                className="h-11 min-w-0 flex-1 border-0 bg-transparent! px-1 text-base shadow-none! focus-visible:ring-0"
               />
             </div>
             <Button
@@ -84,15 +84,12 @@ export function HeroSearchSection() {
         <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-border bg-background shadow-sm lg:aspect-[600/440]">
           <Image
             src="/images/home/hero-healthcare.png"
-            alt="চিকিৎসাসেবার প্রতীকী ছবি"
+            alt="চিকিৎসাসেবা"
             fill
             priority
             sizes="(max-width: 1024px) 100vw, 600px"
             className="object-cover"
           />
-          <span className="absolute right-3 bottom-3 rounded-md bg-background/90 px-2.5 py-1 text-xs font-medium text-muted-foreground backdrop-blur-xs">
-            প্রতীকী ছবি
-          </span>
         </div>
       </div>
     </section>

@@ -38,12 +38,19 @@ export function DoctorDirectoryResults({
   return (
     <div className="space-y-4 lg:col-span-9">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <h2
-          id="doctors-list-heading"
-          className="text-2xl font-bold text-primary sm:text-[1.75rem]"
-        >
-          ডাক্তারদের তালিকা
-        </h2>
+        <div className="flex flex-wrap items-baseline gap-2.5">
+          <h2
+            id="doctors-list-heading"
+            className="text-xl font-bold text-primary sm:text-[1.75rem]"
+          >
+            ডাক্তারদের তালিকা
+          </h2>
+          {typeof meta.total === "number" ? (
+            <span className="text-sm font-medium text-muted-foreground">
+              ({new Intl.NumberFormat("bn-BD").format(meta.total)} জন)
+            </span>
+          ) : null}
+        </div>
         <Select
           value={sortBy}
           onValueChange={(value) => {
@@ -87,15 +94,6 @@ export function DoctorDirectoryResults({
           ))}
         </div>
       )}
-
-      <div className="space-y-1.5 rounded-xl border border-border bg-background p-5">
-        <h3 className="text-xl font-semibold text-primary sm:text-2xl">
-          তথ্য যাচাই
-        </h3>
-        <p className="text-sm text-muted-foreground sm:text-base">
-          যোগাযোগ ও সেবার প্রাপ্যতা সরাসরি নিশ্চিত করুন।
-        </p>
-      </div>
 
       <DirectoryPagination
         showSinglePage

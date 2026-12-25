@@ -1,11 +1,16 @@
 import Link from "next/link"
-import { ExternalLink } from "lucide-react"
+import { ExternalLink, Phone } from "lucide-react"
 
 import {
   WEEKDAY_LABEL_BN,
   type DoctorChamberSummary,
 } from "@arogdisha/contracts"
-import { feeLabel, freshnessLabel, unavailable } from "@/lib/public-display"
+import {
+  feeLabel,
+  freshnessLabel,
+  phoneHref,
+  unavailable,
+} from "@/lib/public-display"
 import { buildGoogleMapsDirectionsUrl } from "@arogdisha/utils"
 import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
 
@@ -108,7 +113,20 @@ export function DoctorChambersSection({
                     সিরিয়াল / ফোন
                   </dt>
                   <dd className="text-lg font-semibold text-primary">
-                    {chamber.serialPhone ?? unavailable}
+                    {(() => {
+                      const dial = phoneHref(chamber.serialPhone)
+                      return dial ? (
+                        <a
+                          href={dial}
+                          className="inline-flex min-h-9 items-center gap-1.5 text-action hover:underline"
+                        >
+                          <Phone className="size-4 shrink-0" aria-hidden="true" />
+                          <span>{chamber.serialPhone}</span>
+                        </a>
+                      ) : (
+                        (chamber.serialPhone ?? unavailable)
+                      )
+                    })()}
                   </dd>
                 </div>
                 <div className="space-y-1">

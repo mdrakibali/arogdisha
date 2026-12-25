@@ -120,21 +120,18 @@ export function HospitalIdentitySection({
             </div>
           </div>
 
-          <div className="space-y-2 lg:col-span-5">
+          <div className="lg:col-span-5">
             <div className="relative aspect-[460/270] w-full overflow-hidden rounded-xl border border-border bg-background">
               <Image
                 src={photo ?? "/images/hospitals/care-scene.png"}
                 unoptimized={Boolean(photo)}
-                alt={photo ? hospital.name : "স্বাস্থ্যসেবার প্রতীকী ছবি"}
+                alt={hospital.name}
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 460px"
                 className="object-cover"
               />
             </div>
-            <p className="text-sm text-muted-foreground">
-              {photo ? "" : "প্রতীকী ছবি"}
-            </p>
           </div>
         </div>
 

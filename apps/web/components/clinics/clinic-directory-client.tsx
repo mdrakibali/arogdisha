@@ -47,12 +47,6 @@ export function ClinicDirectoryResults({
           />
 
           <div className="flex flex-col gap-4 lg:col-span-9">
-            <p
-              role="note"
-              className="rounded-lg border border-border bg-muted px-4 py-3 text-sm text-muted-foreground sm:text-base"
-            >
-              প্রকাশিত তথ্য ও সর্বশেষ যাচাইয়ের অবস্থা প্রতিষ্ঠানের প্রোফাইলে দেখুন।
-            </p>
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
               <h2
                 id="clinics-list-heading"
@@ -74,13 +68,6 @@ export function ClinicDirectoryResults({
             ) : (
               <div className="flex flex-col gap-4">{children}</div>
             )}
-
-            <div className="space-y-1.5 rounded-xl border border-border bg-background p-5">
-              <h3 className="text-xl font-semibold text-primary">তথ্য যাচাই</h3>
-              <p className="text-sm text-muted-foreground sm:text-base">
-                সেবা ও মূল্য সরাসরি প্রতিষ্ঠান থেকে নিশ্চিত করুন।
-              </p>
-            </div>
 
             <DirectoryPagination
               showSinglePage

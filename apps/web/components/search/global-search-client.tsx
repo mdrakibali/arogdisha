@@ -5,11 +5,12 @@ import { useRouter } from "next/navigation"
 import type { SearchResultItem, UpazilaItem } from "@arogdisha/contracts"
 import Link from "next/link"
 
+import { cn } from "cn"
+
 import { DirectorySearch } from "@/components/shared/directory-search"
 import { SEARCH_CATEGORIES } from "@/constants/search.constant"
 import { searchResultHref } from "@/lib/search-result-href"
 import { Button } from "@arogdisha/ui/components/ui/button"
-import { Tabs, TabsList, TabsTrigger } from "@arogdisha/ui/components/ui/tabs"
 
 type GlobalSearchClientProps = {
   items: SearchResultItem[]
@@ -68,27 +69,31 @@ export function GlobalSearchClient({
         className="py-6 sm:py-10"
       >
         <div className="container space-y-5 sm:space-y-6">
-          <Tabs
-            value={activeCategory}
-            onValueChange={(value) =>
-              navigate(searchQuery, selectedArea, value)
-            }
+          <div
+            role="group"
+            aria-label="সেবার ধরন অনুযায়ী ফিল্টার"
+            className="flex flex-wrap items-center gap-2 py-0.5"
           >
-            <TabsList
-              aria-label="সেবার ধরন অনুযায়ী ফিল্টার"
-              className="-mx-4 flex h-auto flex-nowrap gap-2 overflow-x-auto bg-transparent px-4 pb-1 sm:mx-0 sm:flex-wrap sm:gap-1.5 sm:px-0 sm:pb-0"
-            >
-              {SEARCH_CATEGORIES.map((tab) => (
-                <TabsTrigger
+            {SEARCH_CATEGORIES.map((tab) => {
+              const active = activeCategory === tab.id
+              return (
+                <button
                   key={tab.id}
-                  value={tab.id}
-                  className="min-h-10 shrink-0 rounded-full border border-border px-4 text-sm whitespace-nowrap data-[state=active]:border-action data-[state=active]:bg-accent data-[state=active]:text-primary sm:min-h-11 sm:min-w-[130px] sm:rounded-lg sm:px-3"
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => navigate(searchQuery, selectedArea, tab.id)}
+                  className={cn(
+                    "inline-flex min-h-9 shrink-0 items-center rounded-full border px-4 py-1.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                    active
+                      ? "border-action bg-accent font-semibold text-primary"
+                      : "border-border bg-background text-muted-foreground hover:border-action/40 hover:text-primary",
+                  )}
                 >
                   {tab.label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
+                </button>
+              )
+            })}
+          </div>
 
           <div className="space-y-1">
             <h2

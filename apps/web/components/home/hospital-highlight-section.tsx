@@ -22,14 +22,11 @@ export function HospitalHighlightSection({
         <div className="relative aspect-[560/340] w-full overflow-hidden rounded-2xl border border-border bg-muted">
           <Image
             src="/images/home/hospital-highlight.png"
-            alt="হাসপাতাল ভবনের প্রতীকী ছবি"
+            alt={hospital.name}
             fill
             sizes="(max-width: 1024px) 100vw, 560px"
             className="object-cover"
           />
-          <span className="absolute right-3 bottom-3 rounded-md bg-background/90 px-2.5 py-1 text-xs font-medium text-muted-foreground backdrop-blur-xs">
-            প্রতীকী ছবি
-          </span>
         </div>
 
         <div className="min-w-0 space-y-4">

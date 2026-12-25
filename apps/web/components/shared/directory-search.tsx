@@ -78,7 +78,7 @@ export function DirectorySearch({
               onChange={(event) => onSearchQueryChange(event.target.value)}
               aria-label={searchLabel}
               placeholder={searchLabel}
-              className="h-11 border-0 bg-transparent px-0 text-base shadow-none focus-visible:ring-0"
+              className="h-11 min-w-0 flex-1 border-0 bg-transparent! px-1 text-base shadow-none! focus-visible:ring-0"
             />
           </div>
 

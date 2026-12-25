@@ -55,16 +55,13 @@ export function DoctorDiscoverySection({
                 className="group h-full border-border bg-background py-0 transition-colors hover:border-action/50"
               >
                 <CardContent className="flex h-full flex-col gap-2.5 p-4">
-                  <div className="space-y-1">
+                  <div>
                     {imageSrc ? (
                       <div className="relative aspect-[357/192] w-full overflow-hidden rounded-[10px] border border-border bg-muted">
                         <Image
                           src={imageSrc}
                           unoptimized={imageSrc.startsWith("http")}
-                          alt={
-                            doctor.imageAlt ??
-                            `${doctor.fullName} এর চিকিৎসাসেবার প্রতীকী ছবি`
-                          }
+                          alt={doctor.imageAlt ?? doctor.fullName}
                           fill
                           sizes="(max-width: 768px) 100vw, 357px"
                           className="object-cover object-top"
@@ -73,7 +70,7 @@ export function DoctorDiscoverySection({
                     ) : (
                       <div className="flex aspect-[357/192] w-full items-center justify-center rounded-[10px] border border-border bg-muted">
                         <Avatar
-                          aria-label={`${doctor.fullName} এর প্রতীকী পরিচিতি`}
+                          aria-label={doctor.fullName}
                           className="size-20"
                         >
                           <AvatarFallback className="text-lg font-semibold">
@@ -82,9 +79,6 @@ export function DoctorDiscoverySection({
                         </Avatar>
                       </div>
                     )}
-                    <p className="text-xs text-muted-foreground">
-                      {imageSrc ? "চিকিৎসাসেবার প্রতীকী ছবি" : "ছবি প্রকাশিত নয়"}
-                    </p>
                   </div>
 
                   <div className="space-y-1">

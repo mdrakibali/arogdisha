@@ -40,8 +40,11 @@ export function BloodBankDirectoryResults({
 
       <BloodBankPhotoFeature />
 
-      <section aria-labelledby="blood-bank-list-heading" className="py-10">
-        <div className="container grid items-start gap-6 lg:grid-cols-12">
+      <section
+        aria-labelledby="blood-bank-list-heading"
+        className="py-6 sm:py-10"
+      >
+        <div className="container grid items-start gap-5 lg:grid-cols-12 lg:gap-6">
           <FilterSidebar
             ariaLabel="তালিকার ফিল্টার"
             groups={[filters.areaGroup]}
@@ -49,18 +52,13 @@ export function BloodBankDirectoryResults({
             onReset={filters.reset}
           />
 
-          <div className="space-y-4 lg:col-span-9">
-            <div className="space-y-1.5">
-              <h2
-                id="blood-bank-list-heading"
-                className="text-2xl font-bold leading-tight text-primary sm:text-3xl"
-              >
-                প্রতিষ্ঠানের তালিকা
-              </h2>
-              <p className="text-base text-muted-foreground sm:text-lg">
-                প্রকাশিত তথ্য যাচাই করে ব্যবহার করুন।
-              </p>
-            </div>
+          <div className="min-w-0 space-y-4 lg:col-span-9">
+            <h2
+              id="blood-bank-list-heading"
+              className="text-xl font-bold leading-tight text-primary sm:text-3xl"
+            >
+              প্রতিষ্ঠানের তালিকা
+            </h2>
 
             {items.length > 0 ? (
               <div className="space-y-4">
@@ -88,20 +86,6 @@ export function BloodBankDirectoryResults({
               </div>
             )}
 
-            <aside
-              aria-labelledby="blood-bank-confirm-heading"
-              className="space-y-2.5 rounded-xl border border-border bg-card p-5"
-            >
-              <h3
-                id="blood-bank-confirm-heading"
-                className="text-xl font-semibold text-primary sm:text-2xl"
-              >
-                সরাসরি নিশ্চিত করুন
-              </h3>
-              <p className="text-base text-muted-foreground sm:text-lg">
-                সময়, যোগাযোগ ও সেবার তথ্য পরিবর্তন হতে পারে।
-              </p>
-            </aside>
             <DirectoryPagination
               pathname="/blood-banks"
               meta={meta}

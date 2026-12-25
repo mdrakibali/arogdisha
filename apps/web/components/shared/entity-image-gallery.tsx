@@ -21,7 +21,7 @@ type EntityImageGalleryProps = {
 export function EntityImageGallery({
   headingId,
   title = "প্রতিষ্ঠানের ছবি ও পরিবেশ",
-  subtitle = "প্রতীকী ও সংগৃহীত ছবি — বাস্তব অবস্থা সরাসরি নিশ্চিত করুন।",
+  subtitle,
   images,
   muted = false,
 }: EntityImageGalleryProps) {

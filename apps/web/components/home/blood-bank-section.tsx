@@ -51,14 +51,11 @@ export function BloodBankSection({
             <div className="relative aspect-[358/150] w-full overflow-hidden rounded-xl border border-border bg-background">
               <Image
                 src="/images/home/blood-bank-lab.png"
-                alt="রক্ত পরীক্ষাগারের প্রতীকী ছবি"
+                alt="রক্ত পরীক্ষাগার"
                 fill
                 sizes="(max-width: 1024px) 100vw, 358px"
                 className="object-cover"
               />
-              <span className="absolute right-2 bottom-2 rounded-md bg-background/90 px-2 py-0.5 text-xs font-medium text-muted-foreground backdrop-blur-xs">
-                প্রতীকী ছবি
-              </span>
             </div>
             <p className="rounded-lg bg-background px-3 py-2 text-xs font-medium text-destructive sm:text-sm">
               রিয়েল-টাইম মজুত দেখানো হয় না।

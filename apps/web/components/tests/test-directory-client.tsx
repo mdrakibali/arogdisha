@@ -118,7 +118,7 @@ export function TestDirectoryResults({
           <div
             role="group"
             aria-label="পরীক্ষার ধরন"
-            className="-mx-4 flex flex-nowrap gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 sm:pb-0"
+            className="flex flex-wrap items-center gap-2 py-0.5"
           >
             {categoryOptions.map((option) => {
               const active = activeCategory === option.value

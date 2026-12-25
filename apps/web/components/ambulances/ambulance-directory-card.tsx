@@ -2,8 +2,8 @@ import Link from "next/link"
 import { Ambulance, MapPin, Phone } from "lucide-react"
 
 import type { AmbulanceSummary } from "@arogdisha/contracts"
-import { unavailable } from "@/lib/public-display"
-import { Button } from "@arogdisha/ui/components/ui/button"
+import { phoneHref, unavailable } from "@/lib/public-display"
+import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
 
 type AmbulanceDirectoryCardProps = {
   item: AmbulanceSummary
@@ -11,6 +11,7 @@ type AmbulanceDirectoryCardProps = {
 
 export function AmbulanceDirectoryCard({ item }: AmbulanceDirectoryCardProps) {
   const detailHref = `/ambulances/${item.slug}`
+  const dialHref = phoneHref(item.phonePrimary)
 
   return (
     <article className="flex flex-col gap-3.5 rounded-lg border border-border bg-background p-4 transition-colors hover:border-action/40 sm:flex-row sm:items-center sm:gap-5 sm:p-5">
@@ -42,16 +43,33 @@ export function AmbulanceDirectoryCard({ item }: AmbulanceDirectoryCardProps) {
               className="size-3.5 shrink-0 text-action"
               aria-hidden="true"
             />
-            <span>{item.phonePrimary ?? unavailable}</span>
+            {dialHref ? (
+              <a href={dialHref} className="hover:text-action hover:underline">
+                {item.phonePrimary}
+              </a>
+            ) : (
+              <span>{item.phonePrimary ?? unavailable}</span>
+            )}
           </p>
         </div>
       </div>
 
-      <div className="shrink-0 border-t border-border pt-3 sm:w-40 sm:border-t-0 sm:pt-0">
+      <div className="flex shrink-0 gap-2 border-t border-border pt-3 sm:w-44 sm:flex-col sm:border-t-0 sm:pt-0">
+        {dialHref ? (
+          <LinkButton
+            href={dialHref}
+            variant="action"
+            size="default"
+            className="min-h-10 flex-1 gap-1.5 rounded-lg text-sm font-semibold sm:w-full sm:flex-none"
+          >
+            <Phone className="size-4" aria-hidden="true" />
+            <span>কল করুন</span>
+          </LinkButton>
+        ) : null}
         <Button
           variant="outline"
           size="default"
-          className="min-h-10 w-full rounded-lg text-sm font-semibold text-primary"
+          className="min-h-10 flex-1 rounded-lg text-sm font-semibold text-primary sm:w-full sm:flex-none"
           render={<Link href={detailHref} />}
         >
           তথ্য দেখুন
