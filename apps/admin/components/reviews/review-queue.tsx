@@ -7,6 +7,7 @@ import { cn } from "cn"
 import type { PaginationMeta } from "@arogdisha/contracts"
 import type { AdminReviewQueueItemSchema } from "@arogdisha/contracts/validators/community"
 import type { z } from "zod"
+import { AdminEmptyState } from "@/components/shared/admin-empty-state"
 import { AdminPagination } from "@/components/shared/admin-pagination"
 import { exportAdminCsv, statusBadge } from "@/lib/admin-display"
 import { reviewTarget } from "@/lib/moderation-display"
@@ -117,51 +118,58 @@ export function ReviewQueue({
           }
         />
 
-        <div className="space-y-2.5 md:hidden">
-          {data.length === 0 ? (
-            <div className="rounded-lg border border-border bg-background p-6 text-center text-sm text-muted-foreground">
-              কোনো রিভিউ পাওয়া যায়নি।
-            </div>
-          ) : (
-            data.map((item) => {
-              const target = reviewTarget(item)
-              return (
-                <article
-                  key={item.id}
-                  className="space-y-2.5 rounded-lg border border-border bg-background p-3.5"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0 space-y-0.5">
-                      <p className="truncate text-sm font-semibold text-primary">
-                        {item.authorName}
-                      </p>
-                      <p className="truncate text-xs text-muted-foreground">
-                        {target.name} · {target.title}
-                      </p>
-                    </div>
-                    <AdminStatusBadge {...statusBadge(item.status)} />
-                  </div>
+        {data.length ? null : (
+          <AdminEmptyState
+            illustration="done"
+            title="কোনো রিভিউ অপেক্ষায় নেই"
+            description="নতুন রিভিউ এলে এখানে দেখা যাবে।"
+          />
+        )}
 
-                  <div className="flex items-center justify-between gap-2 border-t border-border pt-2.5">
-                    <span className="text-xs font-semibold text-primary">
-                      রেটিং: {item.rating} / ৫
-                    </span>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="min-h-9 rounded-lg text-xs text-primary"
-                      render={<Link href={`/reviews/${item.id}`} />}
-                    >
-                      পর্যালোচনা করুন
-                    </Button>
+        <div className="space-y-2.5 md:hidden">
+          {data.map((item) => {
+            const target = reviewTarget(item)
+            return (
+              <article
+                key={item.id}
+                className="space-y-2.5 rounded-lg border border-border bg-background p-3.5"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0 space-y-0.5">
+                    <p className="truncate text-sm font-semibold text-primary">
+                      {item.authorName}
+                    </p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {target.name} · {target.title}
+                    </p>
                   </div>
-                </article>
-              )
-            })
-          )}
+                  <AdminStatusBadge {...statusBadge(item.status)} />
+                </div>
+
+                <div className="flex items-center justify-between gap-2 border-t border-border pt-2.5">
+                  <span className="text-xs font-semibold text-primary">
+                    রেটিং: {item.rating} / ৫
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="min-h-9 rounded-lg text-xs text-primary"
+                    render={<Link href={`/reviews/${item.id}`} />}
+                  >
+                    পর্যালোচনা করুন
+                  </Button>
+                </div>
+              </article>
+            )
+          })}
         </div>
 
-        <div className="hidden overflow-x-auto rounded-lg border border-border md:block">
+        <div
+          className={cn(
+            "hidden overflow-x-auto rounded-lg border border-border",
+            data.length > 0 && "md:block",
+          )}
+        >
           <Table>
             <TableHeader className="bg-muted/70">
               <TableRow>
@@ -174,11 +182,6 @@ export function ReviewQueue({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {data.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={6}>কোনো রিভিউ পাওয়া যায়নি।</TableCell>
-                </TableRow>
-              )}
               {data.map((item) => {
                 const target = reviewTarget(item)
                 return (

@@ -10,9 +10,5 @@ export async function getDashboard() {
   const recent = profile.permissions.includes("directory:manage")
     ? (await getAdminData((api) => api.listFacilities({ limit: 5 }))).data
     : []
-  return {
-    summary,
-    recent,
-    canReadAudit: profile.permissions.includes("audit:read"),
-  }
+  return { summary, recent }
 }

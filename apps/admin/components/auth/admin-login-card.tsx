@@ -1,8 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import Link from "next/link"
-import { ArrowLeft } from "lucide-react"
+import Image from "next/image"
 
 import {
   adminSessionOrigins,
@@ -62,9 +61,16 @@ export function AdminLoginCard({
   }
 
   return (
-    <div className="mx-auto max-w-md space-y-5 rounded-xl border border-border bg-card p-5 sm:space-y-6 sm:p-8">
+    <div className="space-y-5 p-6 sm:space-y-6 sm:p-10">
+      <Image
+        src="/images/brand/arogdisha-logo.png"
+        alt="আরোগদিশা"
+        width={180}
+        height={60}
+        unoptimized
+      />
       <div className="space-y-1.5">
-        <h1 className="text-xl font-bold text-primary sm:text-2xl">
+        <h1 className="text-2xl font-bold text-primary sm:text-3xl">
           অ্যাডমিন পোর্টালে প্রবেশ
         </h1>
         <p className="text-sm leading-relaxed text-muted-foreground">
@@ -93,14 +99,6 @@ export function AdminLoginCard({
       >
         {isLoading ? "প্রবেশ করা হচ্ছে..." : "Google দিয়ে অ্যাডমিন লগইন"}
       </Button>
-
-      <Link
-        href="/"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-action hover:underline"
-      >
-        <ArrowLeft className="size-4" aria-hidden="true" />
-        <span>অ্যাডমিন ড্যাশবোর্ডে ফিরুন</span>
-      </Link>
     </div>
   )
 }

@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { Pencil, Phone, Plus } from "lucide-react"
 
+import { AdminEmptyState } from "@/components/shared/admin-empty-state"
 import { AdminStatusBadge } from "@/components/shared/admin-status-badge"
 import { EMERGENCY_CATEGORY_OPTIONS } from "@/constants/navigation.constant"
 import { statusBadge } from "@/lib/admin-display"
@@ -40,9 +41,11 @@ export default async function AdminEmergencyPage() {
       </div>
 
       {groups.length === 0 ? (
-        <p className="rounded-xl border border-border bg-card p-6 text-muted-foreground">
-          এখনো কোনো জরুরি নম্বর নেই।
-        </p>
+        <AdminEmptyState
+          illustration="empty"
+          title="এখনো কোনো জরুরি নম্বর নেই"
+          description="“নতুন নম্বর” চাপলে নম্বর যোগ করার ফর্ম খুলবে।"
+        />
       ) : null}
       {groups.map((group) => (
         <section

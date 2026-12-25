@@ -3,6 +3,7 @@
 import { useState } from "react"
 import Link from "next/link"
 import { Eye, Pencil, Trash2 } from "lucide-react"
+import { cn } from "cn"
 import type { PaginationMeta } from "@arogdisha/contracts"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
@@ -15,6 +16,7 @@ import {
   TableRow,
 } from "@arogdisha/ui/components/ui/table"
 
+import { AdminEmptyState } from "@/components/shared/admin-empty-state"
 import { archiveRecord } from "@/actions/archive.action"
 import { AdminArchiveDialog } from "@/components/shared/admin-archive-dialog"
 import { AdminPagination } from "@/components/shared/admin-pagination"
@@ -140,6 +142,18 @@ export function AdminDirectoryTableClient({
         />
       ) : null}
 
+      {records.length ? null : (
+        <AdminEmptyState
+          illustration="empty"
+          title="এখানে এখনো কিছু নেই"
+          description="ফিল্টার বদলে দেখুন, অথবা উপরের বোতাম থেকে নতুন তথ্য যোগ করুন।"
+        >
+          <Button type="button" variant="outline" onClick={filters.reset}>
+            ফিল্টার রিসেট করুন
+          </Button>
+        </AdminEmptyState>
+      )}
+
       <div className="space-y-2.5 md:hidden">
         {records.map((entity) => {
           const row = directoryDisplay(entity)
@@ -155,7 +169,9 @@ export function AdminDirectoryTableClient({
                   </h3>
                   <p className="truncate text-xs text-muted-foreground">
                     {row.area}
-                    {row.reference ? ` · ${row.reference}` : ""}
+                    {row.reference
+                      ? ` · ${codeColumnLabel}: ${row.reference}`
+                      : ""}
                   </p>
                 </div>
                 <AdminStatusBadge {...statusBadge(row.status)} />
@@ -196,25 +212,14 @@ export function AdminDirectoryTableClient({
             </article>
           )
         })}
-        {!records.length && (
-          <div className="rounded-xl border border-border bg-background p-6 text-center">
-            <p className="text-sm text-muted-foreground">
-              নির্বাচিত ফিল্টারে কোনো রেকর্ড পাওয়া যায়নি।
-            </p>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={filters.reset}
-              className="mt-3 text-primary"
-            >
-              ফিল্টার রিসেট করুন
-            </Button>
-          </div>
-        )}
       </div>
 
-      <div className="hidden overflow-x-auto rounded-lg border border-border md:block">
+      <div
+        className={cn(
+          "hidden overflow-x-auto rounded-lg border border-border",
+          records.length > 0 && "md:block",
+        )}
+      >
         <Table>
           <TableHeader className="bg-muted/70">
             <TableRow>
@@ -278,24 +283,6 @@ export function AdminDirectoryTableClient({
                 </TableRow>
               )
             })}
-            {!records.length && (
-              <TableRow>
-                <TableCell colSpan={5} className="py-8 text-center">
-                  <p className="text-sm text-muted-foreground">
-                    নির্বাচিত ফিল্টারে কোনো রেকর্ড পাওয়া যায়নি।
-                  </p>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={filters.reset}
-                    className="mt-3 text-primary"
-                  >
-                    ফিল্টার রিসেট করুন
-                  </Button>
-                </TableCell>
-              </TableRow>
-            )}
           </TableBody>
         </Table>
       </div>

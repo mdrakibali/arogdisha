@@ -6,6 +6,7 @@ import type { AdminContributionQueueItemSchema } from "@arogdisha/contracts/vali
 import type { z } from "zod"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
+import { AdminEmptyState } from "@/components/shared/admin-empty-state"
 import { AdminPagination } from "@/components/shared/admin-pagination"
 import { AdminStatusBadge } from "@/components/shared/admin-status-badge"
 import { AdminToolbar } from "@/components/shared/admin-toolbar"
@@ -45,9 +46,11 @@ export function SubmissionsQueue({
         onAreaChange={(value) => filters.update("area", value)}
       />
       {data.length === 0 && (
-        <p className="rounded-lg border border-border bg-card p-5 text-sm text-muted-foreground">
-          কোনো অনুরোধ পাওয়া যায়নি।
-        </p>
+        <AdminEmptyState
+          illustration="done"
+          title="সব অনুরোধ দেখা শেষ"
+          description="কেউ নতুন তথ্য বা সংশোধন পাঠালে এখানে আসবে।"
+        />
       )}
       {data.map((item) => (
         <article

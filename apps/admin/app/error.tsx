@@ -1,8 +1,9 @@
 "use client"
 
 import Link from "next/link"
-import { AlertTriangle, Home, RotateCcw } from "lucide-react"
+import { Home, RotateCcw } from "lucide-react"
 
+import { AdminIllustration } from "@/components/shared/admin-illustration"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
 type AdminErrorPageProps = {
@@ -12,15 +13,11 @@ type AdminErrorPageProps = {
 export default function AdminErrorPage({ reset }: AdminErrorPageProps) {
   return (
     <div className="mx-auto max-w-lg space-y-5 rounded-2xl border border-border bg-card p-8 text-center">
-      <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-destructive/10 text-destructive">
-        <AlertTriangle className="size-7" aria-hidden="true" />
-      </div>
+      <AdminIllustration name="error" className="mx-auto h-auto w-64" />
       <div className="space-y-1.5">
-        <h1 className="text-2xl font-bold text-primary">
-          অ্যাডমিন পৃষ্ঠা লোড করতে সমস্যা হয়েছে
-        </h1>
+        <h1 className="text-2xl font-bold text-primary">পাতাটি এখন খুলছে না</h1>
         <p className="text-sm text-muted-foreground sm:text-base">
-          অনুগ্রহ করে আবার চেষ্টা করুন অথবা ওভারভিউতে ফিরে যান।
+          API চালু আছে কি না দেখে আবার চেষ্টা করুন। আপনার সংরক্ষিত তথ্য হারায়নি।
         </p>
       </div>
       <div className="flex flex-wrap justify-center gap-3">

@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
+import { cn } from "cn"
 import type { AdminAuditEventItem, PaginationMeta } from "@arogdisha/contracts"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import {
@@ -13,6 +14,7 @@ import {
   TableRow,
 } from "@arogdisha/ui/components/ui/table"
 
+import { AdminEmptyState } from "@/components/shared/admin-empty-state"
 import { AdminStatusBadge } from "@/components/shared/admin-status-badge"
 import { AdminPagination } from "@/components/shared/admin-pagination"
 import { AdminToolbar } from "@/components/shared/admin-toolbar"
@@ -88,68 +90,75 @@ export function AuditLogTable({
           ])
         }
       />
-      <div className="space-y-2.5 md:hidden">
-        {data.length === 0 ? (
-          <div className="rounded-lg border border-border bg-background p-6 text-center text-sm text-muted-foreground">
-            কোনো অডিট ইভেন্ট পাওয়া যায়নি।
-          </div>
-        ) : (
-          data.map((row) => {
-            const decision = [
-              "APPROVED",
-              "REJECTED",
-              "VERIFIED",
-              "SUSPENDED",
-              "ACTIVE",
-            ].find((value) => row.action.endsWith(`_${value}`))
-            const href = auditEventHref(row)
-            return (
-              <article
-                key={row.id}
-                className="space-y-2 rounded-lg border border-border bg-background p-3.5"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0 space-y-0.5">
-                    <p className="truncate text-sm font-semibold text-primary">
-                      {auditEntityLabel(row.entityType)}{" "}
-                      {auditActionLabel(row.action)}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {formatAdminDate(row.createdAt)}
-                    </p>
-                  </div>
-                  {decision ? (
-                    <AdminStatusBadge {...statusBadge(decision)} />
-                  ) : null}
-                </div>
+      {data.length ? null : (
+        <AdminEmptyState
+          illustration="empty"
+          title="এই ফিল্টারে কোনো পরিবর্তন নেই"
+          description="অন্য ধরন বা তারিখ বেছে দেখুন।"
+        />
+      )}
 
-                <div className="flex items-center justify-between gap-2 border-t border-border pt-2 text-xs text-muted-foreground">
-                  <div className="min-w-0 truncate">
-                    <span>
-                      {auditEntityLabel(row.entityType)} ·{" "}
-                      {row.entityId?.slice(0, 8) ?? "—"}
-                    </span>
-                    {row.actorName ? <span> · {row.actorName}</span> : null}
-                  </div>
-                  {href ? (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="min-h-9 shrink-0 gap-1 rounded-lg text-xs text-primary"
-                      render={<Link href={href} />}
-                    >
-                      খুলুন
-                      <ArrowUpRight className="size-3.5" aria-hidden="true" />
-                    </Button>
-                  ) : null}
+      <div className="space-y-2.5 md:hidden">
+        {data.map((row) => {
+          const decision = [
+            "APPROVED",
+            "REJECTED",
+            "VERIFIED",
+            "SUSPENDED",
+            "ACTIVE",
+          ].find((value) => row.action.endsWith(`_${value}`))
+          const href = auditEventHref(row)
+          return (
+            <article
+              key={row.id}
+              className="space-y-2 rounded-lg border border-border bg-background p-3.5"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0 space-y-0.5">
+                  <p className="truncate text-sm font-semibold text-primary">
+                    {auditEntityLabel(row.entityType)}{" "}
+                    {auditActionLabel(row.action)}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {formatAdminDate(row.createdAt)}
+                  </p>
                 </div>
-              </article>
-            )
-          })
-        )}
+                {decision ? (
+                  <AdminStatusBadge {...statusBadge(decision)} />
+                ) : null}
+              </div>
+
+              <div className="flex items-center justify-between gap-2 border-t border-border pt-2 text-xs text-muted-foreground">
+                <div className="min-w-0 truncate">
+                  <span>
+                    {auditEntityLabel(row.entityType)} ·{" "}
+                    {row.entityId?.slice(0, 8) ?? "—"}
+                  </span>
+                  {row.actorName ? <span> · {row.actorName}</span> : null}
+                </div>
+                {href ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="min-h-9 shrink-0 gap-1 rounded-lg text-xs text-primary"
+                    render={<Link href={href} />}
+                  >
+                    খুলুন
+                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                  </Button>
+                ) : null}
+              </div>
+            </article>
+          )
+        })}
       </div>
 
-      <div className="hidden overflow-x-auto rounded-lg border border-border md:block">
+      <div
+        className={cn(
+          "hidden overflow-x-auto rounded-lg border border-border",
+          data.length > 0 && "md:block",
+        )}
+      >
         <Table>
           <TableHeader className="bg-muted/70">
             <TableRow>
@@ -161,11 +170,6 @@ export function AuditLogTable({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {data.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={5}>কোনো অডিট ইভেন্ট পাওয়া যায়নি।</TableCell>
-              </TableRow>
-            )}
             {data.map((row) => {
               const decision = [
                 "APPROVED",

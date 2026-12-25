@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { Search } from "lucide-react"
 
+import { AdminEmptyState } from "@/components/shared/admin-empty-state"
 import { ContributorUserCard } from "@/components/contributors/contributor-user-card"
 import { UserDetailDrawer } from "@/components/contributors/user-detail-drawer"
 import {
@@ -153,20 +154,15 @@ export function ContributorsManagementClient({
       ) : null}
 
       {users.length === 0 ? (
-        <div className="rounded-xl border border-border bg-card p-8 text-center">
-          <p className="text-sm text-muted-foreground">
-            নির্বাচিত ফিল্টারে কোনো ব্যবহারকারী পাওয়া যায়নি।
-          </p>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={filters.reset}
-            className="mt-3 text-primary"
-          >
+        <AdminEmptyState
+          illustration="empty"
+          title="কোনো ব্যবহারকারী পাওয়া যায়নি"
+          description="নাম বা ইমেইলের বানান মিলিয়ে দেখুন।"
+        >
+          <Button type="button" variant="outline" onClick={filters.reset}>
             ফিল্টার রিসেট করুন
           </Button>
-        </div>
+        </AdminEmptyState>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {users.map((user) => (

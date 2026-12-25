@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { Button } from "@arogdisha/ui/components/ui/button"
+import { AdminEmptyState } from "@/components/shared/admin-empty-state"
 import { AdminPagination } from "@/components/shared/admin-pagination"
 import { AdminStatusBadge } from "@/components/shared/admin-status-badge"
 import { AdminToolbar } from "@/components/shared/admin-toolbar"
@@ -61,9 +62,11 @@ export function VerificationQueue({
           sources={sources}
         />
       ) : (
-        <p className="rounded-xl border border-border bg-card p-5 text-sm text-muted-foreground">
-          যাচাইয়ের জন্য কোনো রেকর্ড পাওয়া যায়নি।
-        </p>
+        <AdminEmptyState
+          illustration="done"
+          title="যাচাইয়ের কোনো কাজ বাকি নেই"
+          description="ফিল্টার বদলে অন্য রেকর্ড দেখতে পারেন।"
+        />
       )}
     </div>
   )
