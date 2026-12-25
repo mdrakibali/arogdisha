@@ -93,7 +93,11 @@ export async function listClinicChambers(db: Database, clinicId: string) {
 
 export async function listClinicTestPrices(db: Database, clinicId: string) {
   await assertPublishedClinicExists(db, clinicId)
+  return listFacilityTestPrices(db, clinicId)
+}
 
+/** Test prices of a published clinic or hospital. The caller checks it. */
+export async function listFacilityTestPrices(db: Database, facilityId: string) {
   const rows = await db
     .select({
       id: testPrices.id,
@@ -121,7 +125,7 @@ export async function listClinicTestPrices(db: Database, clinicId: string) {
       informationSources,
       eq(testPrices.sourceId, informationSources.id),
     )
-    .where(eq(testPrices.facilityId, clinicId))
+    .where(eq(testPrices.facilityId, facilityId))
     .orderBy(asc(medicalTests.name))
 
   return rows.map((row) => ({

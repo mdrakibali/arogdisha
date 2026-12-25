@@ -49,6 +49,22 @@ export function buildPublishedDoctorWhere(
         ilike(doctors.fullName, pattern),
         ilike(doctors.degrees, pattern),
         ilike(doctors.workplace, pattern),
+        exists(
+          db
+            .select({ one: sql`1` })
+            .from(doctorSpecialties)
+            .innerJoin(
+              specialties,
+              eq(doctorSpecialties.specialtyId, specialties.id),
+            )
+            .where(
+              and(
+                eq(doctorSpecialties.doctorId, doctors.id),
+                ilike(specialties.name, pattern),
+                isNull(specialties.archivedAt),
+              ),
+            ),
+        ),
       )!,
     )
   }

@@ -55,11 +55,11 @@ export const AdminDoctorUpdateSchema = AdminDoctorInputSchema.partial()
 
 const chamberTimeSchema = z
   .string()
-  .regex(/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/)
+  .regex(/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/, "শুরু ও শেষের সময় দুটিই দিন।")
 
 export const AdminChamberSlotInputSchema = z
   .object({
-    weekday: WeekdaySchema,
+    weekday: z.enum(WeekdaySchema.options, "সময় দিলে অন্তত একটি দিন বাছুন।"),
     startTimeDhaka: chamberTimeSchema,
     endTimeDhaka: chamberTimeSchema,
     isActive: z.boolean().default(true),

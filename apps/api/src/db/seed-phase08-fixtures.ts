@@ -1,6 +1,4 @@
 import { and, eq, isNull } from "drizzle-orm"
-import type { NodePgQueryResultHKT } from "drizzle-orm/node-postgres"
-import type { PgTransaction } from "drizzle-orm/pg-core"
 
 import {
   contributions,
@@ -9,13 +7,7 @@ import {
   stagedRevisions,
   users,
 } from "./schema"
-
-type SeedTx = PgTransaction<
-  NodePgQueryResultHKT,
-  Record<string, never>,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  any
->
+import type { SeedTx } from "./seed-helpers"
 
 export async function seedPhase08SampleFixtures(tx: SeedTx): Promise<void> {
   const contributorId = "contributor-thakurgaon-01"

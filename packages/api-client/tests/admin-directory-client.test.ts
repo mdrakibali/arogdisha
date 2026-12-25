@@ -217,6 +217,7 @@ describe("admin directory completion client", () => {
       imageAlt: null,
       dghsCode: null,
       licenseNo: null,
+      isPrimary: false,
       publicationStatus: "DRAFT",
       verificationStatus: "PENDING",
       sourceId: null,

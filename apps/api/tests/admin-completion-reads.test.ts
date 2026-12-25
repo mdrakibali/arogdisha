@@ -93,6 +93,7 @@ const facilityRow = [
   null,
   null,
   "L-1",
+  false,
   "DRAFT",
   "PENDING",
   null,

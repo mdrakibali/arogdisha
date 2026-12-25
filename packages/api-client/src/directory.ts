@@ -82,31 +82,49 @@ export function createDirectoryClient(config: ApiClientConfig) {
     getSpecialties: () =>
       request("/api/v1/specialties", envelopeOf(z.array(SpecialtyItemSchema))),
 
-    getHospital: () =>
-      request("/api/v1/hospital", envelopeOf(HospitalDetailSchema)),
-
-    getHospitalDepartments: () =>
+    getHospital: (slug?: string) =>
       request(
-        "/api/v1/hospital/departments",
+        `/api/v1/hospital${buildQuery({ slug })}`,
+        envelopeOf(HospitalDetailSchema),
+      ),
+
+    getHospitalDepartments: (slug?: string) =>
+      request(
+        `/api/v1/hospital/departments${buildQuery({ slug })}`,
         envelopeOf(z.array(HospitalDepartmentItemSchema)),
       ),
 
-    getHospitalServices: () =>
+    getHospitalServices: (slug?: string) =>
       request(
-        "/api/v1/hospital/services",
+        `/api/v1/hospital/services${buildQuery({ slug })}`,
         envelopeOf(z.array(FacilityServiceItemSchema)),
       ),
 
-    getHospitalFees: () =>
+    getHospitalFees: (slug?: string) =>
       request(
-        "/api/v1/hospital/fees",
+        `/api/v1/hospital/fees${buildQuery({ slug })}`,
         envelopeOf(z.array(HospitalFeeItemSchema)),
       ),
 
-    getHospitalContacts: () =>
-      request("/api/v1/hospital/contacts", envelopeOf(HospitalContactsSchema)),
+    getHospitalTests: (slug?: string) =>
+      request(
+        `/api/v1/hospital/tests${buildQuery({ slug })}`,
+        envelopeOf(z.array(ClinicTestPriceItemSchema)),
+      ),
 
-    getHospitalDoctors: (params?: PaginationParams) =>
+    getHospitalContacts: (slug?: string) =>
+      request(
+        `/api/v1/hospital/contacts${buildQuery({ slug })}`,
+        envelopeOf(HospitalContactsSchema),
+      ),
+
+    getHospitals: (params?: DirectoryListParams) =>
+      request(
+        `/api/v1/hospital/directory${buildQuery({ ...params })}`,
+        paginatedEnvelopeOf(PublicFacilityListItemSchema),
+      ),
+
+    getHospitalDoctors: (params?: PaginationParams & { slug?: string }) =>
       request(
         `/api/v1/hospital/doctors${buildQuery(params)}`,
         paginatedEnvelopeOf(DoctorSummarySchema),

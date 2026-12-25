@@ -55,9 +55,8 @@ function parse24Hour(val: string): {
   const h12 = h % 12 === 0 ? 12 : h % 12
   return {
     hour12: String(h12).padStart(2, "0"),
-    minute: MINUTES.includes((mStr ?? "00") as (typeof MINUTES)[number])
-      ? (mStr ?? "00")
-      : "00",
+    // Kept as stored, even between the offered steps, so 10:20 never shows 10:00.
+    minute: /^[0-5]\d$/.test(mStr ?? "") ? mStr : "00",
     period,
   }
 }

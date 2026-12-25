@@ -68,7 +68,15 @@ export const AdminHospitalSectionsUpdateSchema = z
         "Duplicate step number",
       )
       .optional(),
-    fees: z.array(fee).max(100).optional(),
+    /** Send the id of an existing fee to edit it in place; omit it for a new one. */
+    fees: z
+      .array(fee.extend({ id: z.uuid().optional() }))
+      .max(100)
+      .refine(
+        (rows) => uniqueList(rows.flatMap((row) => (row.id ? [row.id] : []))),
+        "Duplicate fee id",
+      )
+      .optional(),
   })
   .refine(
     ({ departments, services, visitorSteps, fees }) =>

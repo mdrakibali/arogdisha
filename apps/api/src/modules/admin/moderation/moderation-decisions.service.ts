@@ -12,6 +12,7 @@ import type { AuthUser } from "../../../types/env"
 import { ApiError } from "../../../utils/apiError"
 import { applyContributionRevision } from "../../contributions/contribution-approval.service"
 import { toContributionSummary } from "../../contributions/contributions.dto"
+import { executeVerificationDecision } from "../verification/admin-verification.service"
 import { assertReviewTargetPublished } from "../../reviews/reviews.service"
 import {
   assertModerator,
@@ -99,6 +100,7 @@ export async function moderateContribution(
     id: string
     expectedVersion: number
     sourceId?: string
+    markVerified?: boolean
     decision: "APPROVED" | "REJECTED" | "NEEDS_REVISION"
     reason: string
   },
@@ -140,13 +142,21 @@ export async function moderateContribution(
         throw ApiError.conflict(
           "প্রয়োগ করার জন্য অমীমাংসিত সংশোধন খুঁজে পাওয়া যায়নি।",
         )
-      await applyContributionRevision(
+      const applied = await applyContributionRevision(
         tx,
         existing,
         revision,
         actor.id,
         options.sourceId,
       )
+      if (options.markVerified)
+        for (const record of applied)
+          await executeVerificationDecision(tx, actor, {
+            ...record,
+            verificationStatus: "VERIFIED",
+            sourceId: options.sourceId,
+            reason: options.reason,
+          })
       await tx
         .update(stagedRevisions)
         .set({ appliedAt: updatedAt })

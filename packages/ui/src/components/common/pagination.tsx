@@ -37,7 +37,9 @@ export function Pagination({
         <span className="font-semibold text-foreground">
           {formatBnNumber(page)}
         </span>
-        {computedTotalPages > 1 ? ` / ${formatBnNumber(computedTotalPages)}` : null}
+        {computedTotalPages > 1
+          ? ` / ${formatBnNumber(computedTotalPages)}`
+          : null}
         {typeof totalItems === "number" ? (
           <>
             {" "}

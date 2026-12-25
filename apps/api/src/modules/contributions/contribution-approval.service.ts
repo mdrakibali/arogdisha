@@ -17,7 +17,10 @@ import {
   type stagedRevisions,
 } from "../../db/schema"
 import { ApiError } from "../../utils/apiError"
-import { publishNewContribution } from "./new-contribution.service"
+import {
+  publishNewContribution,
+  type AppliedRecord,
+} from "./new-contribution.service"
 import { updateTestPriceWithHistory } from "../tests/price-history.service"
 
 export async function applyContributionRevision(
@@ -26,23 +29,27 @@ export async function applyContributionRevision(
   revision: typeof stagedRevisions.$inferSelect,
   actorUserId: string,
   sourceId?: string,
-): Promise<void> {
-  if (!row.targetEntityType && !row.targetEntityId) {
-    await publishNewContribution(
+): Promise<AppliedRecord[]> {
+  if (!row.targetEntityType && !row.targetEntityId)
+    return publishNewContribution(
       tx,
       row.category,
       revision.proposedPayload,
       actorUserId,
       sourceId,
     )
-    return
-  }
   const target = ContributionTargetEntityTypeSchema.safeParse(
     row.targetEntityType,
   )
   if (!target.success || !row.targetEntityId) throw unsupportedRevision()
   const targetId = row.targetEntityId
   const baseVersion = revision.baseVersion
+  const applied: AppliedRecord[] = [
+    {
+      entityType: isFacilityTarget(target.data) ? "facility" : target.data,
+      entityId: targetId,
+    },
+  ]
 
   if (
     target.data === "doctor_chamber" ||
@@ -57,7 +64,7 @@ export async function applyContributionRevision(
       revision.proposedPayload,
     )
     if (!changed.length) throw targetConflict()
-    return
+    return applied
   }
   if (target.data === "doctor") {
     const patch = CorrectionPayloadSchemas.doctor.safeParse(
@@ -84,7 +91,7 @@ export async function applyContributionRevision(
       )
       .returning({ id: doctors.id })
     if (!updated) throw targetConflict()
-    return
+    return applied
   }
 
   if (
@@ -146,7 +153,7 @@ export async function applyContributionRevision(
       )
       .returning({ id: healthcareFacilities.id })
     if (!updated) throw targetConflict()
-    return
+    return applied
   }
 
   if (target.data === "ambulance") {
@@ -201,7 +208,7 @@ export async function applyContributionRevision(
       )
       .returning({ id: ambulanceServices.id })
     if (!updated) throw targetConflict()
-    return
+    return applied
   }
 
   if (target.data === "emergency_contact") {
@@ -227,7 +234,7 @@ export async function applyContributionRevision(
       )
       .returning({ id: emergencyContacts.id })
     if (!updated) throw targetConflict()
-    return
+    return applied
   }
 
   if (target.data === "test_price") {
@@ -260,10 +267,23 @@ export async function applyContributionRevision(
       sourceId,
       testPriceId: current.id,
     })
-    return
+    return applied
   }
 
   throw unsupportedRevision()
+}
+
+const FACILITY_TARGETS = [
+  "clinic_diagnostic",
+  "hospital",
+  "blood_bank",
+  "pharmacy",
+] as const
+
+function isFacilityTarget(
+  type: string,
+): type is (typeof FACILITY_TARGETS)[number] {
+  return FACILITY_TARGETS.some((target) => target === type)
 }
 
 function unsupportedRevision() {

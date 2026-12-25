@@ -256,29 +256,100 @@ describe.skipIf(!pgBin)("isolated PostgreSQL migrations and integrity", () => {
     expect(removed.rows).toEqual([])
   }, 15_000)
 
-  it("runs fixture seeds on a private local database and refuses a remote host", async () => {
+  it("seeds the sourced directory once, and sample fixtures only on request", async () => {
+    await db.execute(sql`create database seed_directory`)
     await db.execute(sql`create database seed_fixtures`)
-    const seedDb = await connect(directory!, "seed_fixtures")
+    const runSeed = (
+      database: string,
+      host = directory!,
+      samples = "false",
+    ) => {
+      const url = new URL(`postgresql://phase02@localhost/${database}`)
+      url.searchParams.set("host", host)
+      return execFileSync(
+        process.execPath,
+        ["--import", "tsx", "src/db/seed.ts"],
+        {
+          cwd: fileURLToPath(new URL("..", import.meta.url)),
+          encoding: "utf8",
+          stdio: "pipe",
+          env: {
+            ...process.env,
+            APP_ENV: "test",
+            DATABASE_URL: url.href,
+            SEED_SAMPLE_FIXTURES: samples,
+          },
+        },
+      )
+    }
+
+    const seedDb = await connect(directory!, "seed_directory")
     await migrate(seedDb, { migrationsFolder })
-    const url = new URL("postgresql://phase02@localhost/seed_fixtures")
-    url.searchParams.set("host", directory!)
-    const runSeed = (databaseUrl: string) =>
-      execFileSync(process.execPath, ["--import", "tsx", "src/db/seed.ts"], {
-        cwd: fileURLToPath(new URL("..", import.meta.url)),
-        encoding: "utf8",
-        env: { ...process.env, APP_ENV: "test", DATABASE_URL: databaseUrl },
-      })
-    expect(runSeed(url.href)).toContain("Development reference seed completed")
-    await expect(listPublishedDoctors(seedDb, {})).resolves.toMatchObject({
+    const countRows = async () => {
+      const result = await seedDb.execute(sql`
+        select
+          (select count(*)::int from healthcare_facilities) as facilities,
+          (select count(*)::int from doctors) as doctors,
+          (select count(*)::int from doctor_chamber_slots) as slots,
+          (select count(*)::int from hospital_fees) as fees,
+          (select count(*)::int from hospital_departments) as departments,
+          (select count(*)::int from emergency_contacts) as contacts,
+          (select count(*)::int from ambulance_services) as ambulances,
+          (select count(*)::int from test_prices) as prices,
+          (select count(*)::int from information_sources) as sources
+      `)
+      return result.rows[0]
+    }
+    expect(runSeed("seed_directory")).toContain(
+      "Development reference seed completed",
+    )
+    const first = await countRows()
+    expect(first).toMatchObject({ doctors: 15, contacts: 16, ambulances: 5 })
+
+    // An admin's edit and deletion survive a second run.
+    await seedDb.execute(
+      sql`update doctors set full_name = 'Edited' where slug = 'dr-iris-rahman'`,
+    )
+    await seedDb.execute(
+      sql`delete from hospital_fees where service_name = 'টেলিমেডিসিন'`,
+    )
+    runSeed("seed_directory")
+    expect(await countRows()).toEqual({
+      ...first,
+      fees: Number(first!.fees) - 1,
+    })
+    const edited = await seedDb.execute(
+      sql`select full_name from doctors where slug = 'dr-iris-rahman'`,
+    )
+    expect(edited.rows).toEqual([{ full_name: "Edited" }])
+
+    const unsourced = await seedDb.execute(sql`
+      select slug from healthcare_facilities where source_id is null
+      union all select slug from doctors where source_id is null
+      union all select slug from ambulance_services where source_id is null
+    `)
+    expect(unsourced.rows).toEqual([])
+    const published = await seedDb.execute(sql`
+      select 1 from test_prices where verification_status <> 'PENDING'
+    `)
+    expect(published.rows).toEqual([])
+
+    const fixtureDb = await connect(directory!, "seed_fixtures")
+    await migrate(fixtureDb, { migrationsFolder })
+    runSeed("seed_fixtures", directory!, "true")
+    await expect(listPublishedDoctors(fixtureDb, {})).resolves.toMatchObject({
       items: expect.arrayContaining([
         expect.objectContaining({ slug: "dr-mahbubur-rahman" }),
       ]),
     })
-    url.searchParams.set("host", "database.example.invalid")
-    expect(() => runSeed(url.href)).toThrow(
+
+    expect(() => runSeed("seed_directory", "database.example.invalid")).toThrow(
       "Refusing to run development seed against host",
     )
-  }, 15_000)
+    expect(() =>
+      runSeed("seed_fixtures", "ep-test.ap-southeast-1.aws.neon.tech", "true"),
+    ).toThrow("Refusing to insert sample fixtures")
+  }, 40_000)
 
   it("binds a mobile authorization code to PKCE, consumes it once and revokes its JWT", async () => {
     const env = {

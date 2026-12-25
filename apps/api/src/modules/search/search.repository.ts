@@ -1,14 +1,18 @@
 import type { SearchResultItem } from "@arogdisha/contracts"
-import { and, asc, eq, exists, ilike, isNull, or, sql } from "drizzle-orm"
+import { and, asc, desc, eq, exists, ilike, isNull, or, sql } from "drizzle-orm"
 
 import type { Database } from "../../db/client"
 import {
   ambulanceServices,
   doctors,
+  doctorSpecialties,
   emergencyContacts,
+  facilityServices,
   healthcareFacilities,
+  hospitalDepartments,
   locations,
   medicalTests,
+  specialties,
   testPrices,
   upazilas,
 } from "../../db/schema"
@@ -33,6 +37,28 @@ export async function queryFacilitySearch(
       ilike(healthcareFacilities.name, options.pattern),
       ilike(sql`coalesce(${locations.address}, '')`, options.pattern),
       ilike(healthcareFacilities.slug, options.pattern),
+      exists(
+        db
+          .select({ one: sql`1` })
+          .from(hospitalDepartments)
+          .where(
+            and(
+              eq(hospitalDepartments.facilityId, healthcareFacilities.id),
+              ilike(hospitalDepartments.name, options.pattern),
+            ),
+          ),
+      ),
+      exists(
+        db
+          .select({ one: sql`1` })
+          .from(facilityServices)
+          .where(
+            and(
+              eq(facilityServices.facilityId, healthcareFacilities.id),
+              ilike(facilityServices.label, options.pattern),
+            ),
+          ),
+      ),
     ),
     options.facilityTypes.length === 1
       ? eq(healthcareFacilities.facilityType, options.facilityTypes[0]!)
@@ -57,7 +83,10 @@ export async function queryFacilitySearch(
     .innerJoin(upazilas, eq(healthcareFacilities.upazilaId, upazilas.id))
     .leftJoin(locations, eq(healthcareFacilities.locationId, locations.id))
     .where(and(...conditions))
-    .orderBy(asc(healthcareFacilities.name))
+    .orderBy(
+      desc(healthcareFacilities.isPrimary),
+      asc(healthcareFacilities.name),
+    )
     .limit(options.limit)
 
   return rows.map((row) => ({
@@ -80,6 +109,25 @@ export async function queryDoctorSearch(
       ilike(doctors.fullName, options.pattern),
       ilike(doctors.degrees, options.pattern),
       ilike(doctors.slug, options.pattern),
+      exists(
+        db
+          .select({ one: sql`1` })
+          .from(doctorSpecialties)
+          .innerJoin(
+            specialties,
+            eq(doctorSpecialties.specialtyId, specialties.id),
+          )
+          .where(
+            and(
+              eq(doctorSpecialties.doctorId, doctors.id),
+              isNull(specialties.archivedAt),
+              or(
+                ilike(specialties.name, options.pattern),
+                ilike(specialties.slug, options.pattern),
+              ),
+            ),
+          ),
+      ),
     ),
   )
 
@@ -147,6 +195,10 @@ export async function queryTestSearch(
           ilike(medicalTests.name, options.pattern),
           ilike(sql`coalesce(${medicalTests.shortName}, '')`, options.pattern),
           ilike(medicalTests.slug, options.pattern),
+          ilike(
+            sql`array_to_string(${medicalTests.keywords}, ' ')`,
+            options.pattern,
+          ),
         ),
       ),
     )

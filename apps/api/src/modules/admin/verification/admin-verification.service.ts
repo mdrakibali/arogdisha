@@ -104,7 +104,7 @@ function assertVerificationVersion(
 }
 
 export async function executeVerificationDecision(
-  db: Database,
+  db: Pick<Database, "transaction">,
   actor: DirectoryActor,
   input: AdminVerificationInput,
 ) {

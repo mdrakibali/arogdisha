@@ -1,6 +1,4 @@
 import { and, eq, isNull } from "drizzle-orm"
-import type { NodePgQueryResultHKT } from "drizzle-orm/node-postgres"
-import type { PgTransaction } from "drizzle-orm/pg-core"
 
 import {
   ambulanceServices,
@@ -11,13 +9,7 @@ import {
   locations,
   upazilas,
 } from "./schema"
-
-type SeedTx = PgTransaction<
-  NodePgQueryResultHKT,
-  Record<string, never>,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  any
->
+import type { SeedTx } from "./seed-helpers"
 
 export async function seedPhase07SampleFixtures(tx: SeedTx): Promise<void> {
   const upazilaRows = await tx
@@ -57,7 +49,7 @@ export async function seedPhase07SampleFixtures(tx: SeedTx): Promise<void> {
         name: "ঠাকুরগাঁও রেড ক্রিসেন্ট ব্লাড ব্যাংক",
         upazilaId: sadarId,
         locationId: loc?.id ?? null,
-        phonePrimary: "01711-224466",
+        phonePrimary: "01000-000011",
         openingHours: "সকাল ৮:০০ – রাত ১০:০০",
         publicationStatus: "PUBLISHED",
         verificationStatus: "PENDING",
@@ -97,7 +89,7 @@ export async function seedPhase07SampleFixtures(tx: SeedTx): Promise<void> {
       name: "সদর মডেল ফার্মেসি",
       upazilaId: sadarId,
       address: "হাসপাতাল মোড়, ঠাকুরগাঁও সদর",
-      phonePrimary: "01713-334455",
+      phonePrimary: "01000-000012",
       openingHours: "সকাল ৭:০০ – রাত ১১:৩০",
     },
     {
@@ -105,7 +97,7 @@ export async function seedPhase07SampleFixtures(tx: SeedTx): Promise<void> {
       name: "পীরগঞ্জ জনতা ফার্মেসি",
       upazilaId: pirganjId,
       address: "পীরগঞ্জ বাজার রোড, পীরগঞ্জ",
-      phonePrimary: "01714-556677",
+      phonePrimary: "01000-000013",
       openingHours: "সকাল ৮:০০ – রাত ১০:৩০",
     },
   ]
@@ -161,7 +153,7 @@ export async function seedPhase07SampleFixtures(tx: SeedTx): Promise<void> {
       slug: "thakurgaon-sadar-ambulance-service",
       name: "ঠাকুরগাঁও সদর অ্যাম্বুলেন্স সার্ভিস",
       upazilaId: sadarId,
-      phonePrimary: "01716-778899",
+      phonePrimary: "01000-000014",
       vehicleType: "নন-এসি অ্যাম্বুলেন্স",
       coverageArea: "ঠাকুরগাঁও জেলা, দিনাজপুর ও রংপুর",
       publishedFareBdt: "1500.00",
@@ -170,7 +162,7 @@ export async function seedPhase07SampleFixtures(tx: SeedTx): Promise<void> {
       slug: "pirganj-emergency-ambulance",
       name: "পীরগঞ্জ জরুরি অ্যাম্বুলেন্স সেবা",
       upazilaId: pirganjId,
-      phonePrimary: "01719-889900",
+      phonePrimary: "01000-000015",
       vehicleType: "এসি অ্যাম্বুলেন্স",
       coverageArea: "পীরগঞ্জ, ঠাকুরগাঁও সদর ও দিনাজপুর",
       publishedFareBdt: "2000.00",
@@ -181,7 +173,7 @@ export async function seedPhase07SampleFixtures(tx: SeedTx): Promise<void> {
             slug: "ranisankail-ambulance-service",
             name: "রাণীশংকৈল অ্যাম্বুলেন্স সেবা",
             upazilaId: ranisankailId,
-            phonePrimary: "01720-112233",
+            phonePrimary: "01000-000016",
             vehicleType: "নন-এসি অ্যাম্বুলেন্স",
             coverageArea: "রাণীশংকৈল ও ঠাকুরগাঁও সদর",
             publishedFareBdt: "1600.00",
@@ -217,21 +209,21 @@ export async function seedPhase07SampleFixtures(tx: SeedTx): Promise<void> {
       {
         upazilaId: sadarId,
         title: "ঠাকুরগাঁও ফায়ার সার্ভিস ও সিভিল ডিফেন্স",
-        phone: "01730-002460",
+        phone: "01000-000017",
         category: "fire_service",
         is247: true,
       },
       {
         upazilaId: sadarId,
         title: "ঠাকুরগাঁও সদর থানা",
-        phone: "01320-136545",
+        phone: "01000-000018",
         category: "police",
         is247: true,
       },
       {
         upazilaId: pirganjId,
         title: "পীরগঞ্জ ফায়ার সার্ভিস স্টেশন",
-        phone: "01730-002461",
+        phone: "01000-000019",
         category: "fire_service",
         is247: true,
       },

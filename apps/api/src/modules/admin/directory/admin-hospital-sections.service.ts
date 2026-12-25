@@ -17,6 +17,7 @@ import {
   informationSources,
 } from "../../../db/schema"
 import { ApiError } from "../../../utils/apiError"
+import { saveHospitalFeeRows } from "./hospital-fees.service"
 
 const hospital = (id: string) =>
   and(
@@ -186,13 +187,7 @@ export async function updateHospitalSections(
       updatedSections.push("visitorSteps")
     }
     if (input.fees) {
-      await tx
-        .delete(hospitalFees)
-        .where(eq(hospitalFees.facilityId, facilityId))
-      if (input.fees.length)
-        await tx
-          .insert(hospitalFees)
-          .values(input.fees.map((row) => ({ ...row, facilityId })))
+      await saveHospitalFeeRows(tx, facilityId, input.fees)
       updatedSections.push("fees")
     }
 

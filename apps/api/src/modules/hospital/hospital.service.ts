@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull } from "drizzle-orm"
+import { and, asc, desc, eq, isNull } from "drizzle-orm"
 
 import type { Database } from "../../db"
 import {
@@ -18,7 +18,8 @@ import {
   listFacilityServices,
 } from "../facilities/facilities.service"
 
-export async function getPrimaryHospitalRecord(db: Database) {
+/** Resolves one published hospital: the given slug, or the primary hospital. */
+export async function getHospitalRecord(db: Database, slug?: string) {
   const [hospitalRow] = await db
     .select({
       id: healthcareFacilities.id,
@@ -32,9 +33,14 @@ export async function getPrimaryHospitalRecord(db: Database) {
         eq(healthcareFacilities.facilityType, "hospital"),
         eq(healthcareFacilities.publicationStatus, "PUBLISHED"),
         isNull(healthcareFacilities.deletedAt),
+        slug ? eq(healthcareFacilities.slug, slug) : undefined,
       ),
     )
-    .orderBy(asc(healthcareFacilities.createdAt))
+    .orderBy(
+      desc(healthcareFacilities.isPrimary),
+      asc(healthcareFacilities.createdAt),
+      asc(healthcareFacilities.id),
+    )
     .limit(1)
 
   if (!hospitalRow) {
@@ -43,8 +49,8 @@ export async function getPrimaryHospitalRecord(db: Database) {
   return hospitalRow
 }
 
-export async function getPrimaryHospital(db: Database) {
-  const hospitalRow = await getPrimaryHospitalRecord(db)
+export async function getHospitalProfile(db: Database, slug?: string) {
+  const hospitalRow = await getHospitalRecord(db, slug)
   const profile = await getPublishedFacilityBySlugOrId(
     db,
     { id: hospitalRow.id },
@@ -77,8 +83,8 @@ export async function getPrimaryHospital(db: Database) {
   }
 }
 
-export async function listHospitalDepartments(db: Database) {
-  const hospital = await getPrimaryHospitalRecord(db)
+export async function listHospitalDepartments(db: Database, slug?: string) {
+  const hospital = await getHospitalRecord(db, slug)
   return db
     .select({
       id: hospitalDepartments.id,
@@ -92,13 +98,13 @@ export async function listHospitalDepartments(db: Database) {
     .orderBy(asc(hospitalDepartments.sortOrder), asc(hospitalDepartments.name))
 }
 
-export async function listHospitalServices(db: Database) {
-  const hospital = await getPrimaryHospitalRecord(db)
+export async function listHospitalServices(db: Database, slug?: string) {
+  const hospital = await getHospitalRecord(db, slug)
   return listFacilityServices(db, hospital.id)
 }
 
-export async function listHospitalFees(db: Database) {
-  const hospital = await getPrimaryHospitalRecord(db)
+export async function listHospitalFees(db: Database, slug?: string) {
+  const hospital = await getHospitalRecord(db, slug)
   const rows = await db
     .select({
       id: hospitalFees.id,
@@ -132,8 +138,8 @@ export async function listHospitalFees(db: Database) {
   }))
 }
 
-export async function listHospitalContacts(db: Database) {
-  const hospital = await getPrimaryHospitalRecord(db)
+export async function listHospitalContacts(db: Database, slug?: string) {
+  const hospital = await getHospitalRecord(db, slug)
   const contacts = await db
     .select({
       id: emergencyContacts.id,

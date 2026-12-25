@@ -1,4 +1,14 @@
-import { and, asc, eq, ilike, isNull, or, sql, type SQL } from "drizzle-orm"
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  ilike,
+  isNull,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm"
 
 import type { Database } from "../../db"
 import {
@@ -91,7 +101,11 @@ export async function listPublishedFacilities(
       eq(healthcareFacilities.sourceId, informationSources.id),
     )
     .where(whereClause)
-    .orderBy(asc(healthcareFacilities.name), asc(healthcareFacilities.id))
+    .orderBy(
+      desc(healthcareFacilities.isPrimary),
+      asc(healthcareFacilities.name),
+      asc(healthcareFacilities.id),
+    )
     .limit(limit)
     .offset(offset)
 

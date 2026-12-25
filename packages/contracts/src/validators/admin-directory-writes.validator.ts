@@ -113,6 +113,7 @@ export const AdminFacilityMutationSchema = z.strictObject({
   imageAlt: z.string().nullable(),
   dghsCode: z.string().nullable(),
   licenseNo: z.string().nullable(),
+  isPrimary: z.boolean(),
   publicationStatus: PublicationStatusSchema,
 })
 

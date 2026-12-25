@@ -1,5 +1,7 @@
 import { sql } from "drizzle-orm"
 import {
+  boolean,
+  check,
   index,
   integer,
   pgTable,
@@ -43,6 +45,8 @@ export const healthcareFacilities = pgTable(
     imageAlt: text("image_alt"),
     dghsCode: text("dghs_code"),
     licenseNo: text("license_no"),
+    /** The one hospital that leads the public hospital pages. */
+    isPrimary: boolean("is_primary").notNull().default(false),
     publicationStatus: publicationStatusEnum("publication_status")
       .notNull()
       .default("DRAFT"),
@@ -76,6 +80,13 @@ export const healthcareFacilities = pgTable(
       table.deletedAt,
     ),
     index("healthcare_facilities_upazila_idx").on(table.upazilaId),
+    uniqueIndex("healthcare_facilities_primary_uidx")
+      .on(table.isPrimary)
+      .where(sql`${table.isPrimary} AND ${table.deletedAt} IS NULL`),
+    check(
+      "healthcare_facilities_primary_hospital_chk",
+      sql`NOT ${table.isPrimary} OR ${table.facilityType} = 'hospital'`,
+    ),
   ],
 )
 

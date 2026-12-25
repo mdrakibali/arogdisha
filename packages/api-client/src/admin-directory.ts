@@ -93,6 +93,13 @@ export function createAdminDirectoryEndpoints(request: Request) {
     getFacility: (id: string) =>
       request(path("facilities", id), envelopeOf(AdminFacilityDetailSchema)),
 
+    setPrimaryHospital: (id: string) =>
+      request(
+        `${path("facilities", id)}/primary`,
+        envelopeOf(AdminFacilityDetailSchema),
+        { method: "POST" },
+      ),
+
     listAmbulances: (options: AdminAmbulanceListOptions = {}) =>
       request(
         listPath("ambulances", options),

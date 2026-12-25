@@ -23,6 +23,7 @@ import {
   getHospitalSections,
   updateHospitalSections,
 } from "./admin-hospital-sections.service"
+import { setPrimaryHospital } from "./primary-hospital.service"
 
 const adminDirectoryDetailRouter = new OpenAPIHono<AppContext>({ defaultHook })
 
@@ -155,6 +156,41 @@ adminDirectoryDetailRouter.openapi(
     return sendResponse(c, {
       statusCode: 200,
       message: "হাসপাতালের বিভাগ ও সেবা হালনাগাদ হয়েছে।",
+      data,
+    })
+  }),
+)
+
+const primaryHospitalRoute = createRoute({
+  method: "post",
+  path: "/facilities/{id}/primary",
+  operationId: "setAdminPrimaryHospital",
+  security: sessionSecurity,
+  tags: ["Admin Facilities"],
+  summary: "Make this published hospital the primary hospital",
+  middleware: [requirePermission("directory:manage")] as const,
+  request: { params: uuidParamSchema },
+  responses: {
+    200: createApiResponseSchema(
+      AdminFacilityDetailSchema,
+      "প্রধান হাসপাতাল নির্বাচিত হয়েছে।",
+    ),
+    404: createErrorResponseSchema("হাসপাতাল খুঁজে পাওয়া যায়নি।"),
+    409: createErrorResponseSchema("হাসপাতালটি প্রকাশিত নয়।"),
+  },
+})
+
+adminDirectoryDetailRouter.openapi(
+  primaryHospitalRoute,
+  catchAsyncWithDb<typeof primaryHospitalRoute>(async (c) => {
+    const data = await setPrimaryHospital(
+      c.get("db")!,
+      c.req.valid("param").id,
+      c.get("user")!.id,
+    )
+    return sendResponse(c, {
+      statusCode: 200,
+      message: "প্রধান হাসপাতাল নির্বাচিত হয়েছে।",
       data,
     })
   }),

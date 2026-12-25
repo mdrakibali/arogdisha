@@ -279,6 +279,11 @@ export const ContributionDecisionInputSchema = z
 export const ContributionApprovalInputSchema =
   ContributionDecisionInputSchema.extend({
     sourceId: z.uuid().optional(),
+    /** The moderator confirmed the source, so the record is verified on approval. */
+    markVerified: z.boolean().optional(),
+  }).refine((input) => !input.markVerified || input.sourceId !== undefined, {
+    path: ["sourceId"],
+    message: "যাচাইকৃত হিসেবে প্রকাশ করতে তথ্যসূত্র নির্বাচন করুন।",
   })
 
 export const ReviewDecisionResultSchema = MyReviewItemSchema.pick({

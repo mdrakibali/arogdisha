@@ -1,6 +1,7 @@
 import {
   NewContributionPayloadSchemas,
   ThakurgaonUpazilaSlugSchema,
+  type AdminVerificationInput,
   type ContributionSubmission,
 } from "@arogdisha/contracts"
 import { and, eq, inArray, isNull } from "drizzle-orm"
@@ -25,6 +26,12 @@ import { createAdminAmbulance } from "../admin/directory/admin-emergency.service
 import { createAdminFacility } from "../admin/directory/admin-facilities.service"
 
 type NewCategory = ContributionSubmission["category"]
+
+/** A live record that an approval created or changed. */
+export type AppliedRecord = Pick<
+  AdminVerificationInput,
+  "entityType" | "entityId"
+>
 
 async function publishedChamberFacilities(
   db: Pick<Database, "select">,
@@ -112,7 +119,7 @@ export async function publishNewContribution(
   payload: unknown,
   actorUserId: string,
   sourceId?: string,
-) {
+): Promise<AppliedRecord[]> {
   const publicationStatus = "PUBLISHED" as const
   if (category === "doctor") {
     const input = NewContributionPayloadSchemas.doctor.safeParse(payload)
@@ -128,10 +135,13 @@ export async function publishNewContribution(
         sourceId,
         publicationStatus,
       })
+      const applied: AppliedRecord[] = [
+        { entityType: "doctor", entityId: doctor.id },
+      ]
       for (const [index, chamber] of chambers.entries()) {
         const facility = facilities.find((row) => row.id === chamber.facilityId)
         if (!facility) throw ApiError.badRequest("চেম্বার প্রতিষ্ঠান পাওয়া যায়নি।")
-        await createAdminChamber(tx, actorUserId, {
+        const created = await createAdminChamber(tx, actorUserId, {
           doctorId: doctor.id,
           facilityId: facility.id,
           chamberName: facility.name,
@@ -143,18 +153,19 @@ export async function publishNewContribution(
           isActive: true,
           isPrimary: index === 0,
         })
+        applied.push({ entityType: "doctor_chamber", entityId: created.id })
       }
-      return
+      return applied
     }
   } else if (category === "ambulance") {
     const input = NewContributionPayloadSchemas.ambulance.safeParse(payload)
     if (input.success) {
-      await createAdminAmbulance(tx, actorUserId, {
+      const ambulance = await createAdminAmbulance(tx, actorUserId, {
         ...input.data,
         publicationStatus,
         sourceId,
       })
-      return
+      return [{ entityType: "ambulance", entityId: ambulance.id }]
     }
   } else if (category !== "correction") {
     const input = NewContributionPayloadSchemas[category].safeParse(payload)
@@ -173,6 +184,9 @@ export async function publishNewContribution(
         publicationStatus,
         sourceId,
       })
+      const applied: AppliedRecord[] = [
+        { entityType: "facility", entityId: facility.id },
+      ]
       if (category === "clinic") {
         const rows =
           NewContributionPayloadSchemas.clinic.parse(payload).services ?? []
@@ -202,15 +216,35 @@ export async function publishNewContribution(
               label: row.serviceName,
             })),
           )
-        if (prices.length) await tx.insert(testPrices).values(prices)
+        if (prices.length) {
+          const created = await tx
+            .insert(testPrices)
+            .values(prices)
+            .returning({ id: testPrices.id })
+          applied.push(
+            ...created.map(({ id }) => ({
+              entityType: "test_price" as const,
+              entityId: id,
+            })),
+          )
+        }
       }
       if (category === "blood_bank" && services.length) {
-        await tx.insert(bloodBankServices).values(
-          services.map((row) => ({
-            facilityId: facility.id,
-            serviceName: row.serviceName,
-            serviceFeeBdt: row.serviceFeeBdt,
-            sourceId,
+        const created = await tx
+          .insert(bloodBankServices)
+          .values(
+            services.map((row) => ({
+              facilityId: facility.id,
+              serviceName: row.serviceName,
+              serviceFeeBdt: row.serviceFeeBdt,
+              sourceId,
+            })),
+          )
+          .returning({ id: bloodBankServices.id })
+        applied.push(
+          ...created.map(({ id }) => ({
+            entityType: "blood_bank_service" as const,
+            entityId: id,
           })),
         )
       }
@@ -221,7 +255,7 @@ export async function publishNewContribution(
           entityType: "healthcare_facility",
           entityId: facility.id,
         })
-      return
+      return applied
     }
   }
   throw ApiError.conflict("প্রস্তাবিত নতুন রেকর্ডের তথ্য সংশোধন করা প্রয়োজন।")

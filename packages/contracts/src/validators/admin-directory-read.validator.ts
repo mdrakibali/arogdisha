@@ -192,6 +192,7 @@ export const AdminFacilityListItemSchema = z
     imageAlt: z.string().nullable(),
     dghsCode: z.string().nullable(),
     licenseNo: z.string().nullable(),
+    isPrimary: z.boolean(),
     publicationStatus: PublicationStatusSchema,
     verificationStatus: VerificationStatusSchema,
     sourceId: z.uuid().nullable(),

@@ -1,5 +1,5 @@
 import type { EmergencyContactItem } from "@arogdisha/contracts"
-import { and, asc, desc, eq, isNull, type SQL } from "drizzle-orm"
+import { and, asc, desc, eq, isNull, type SQL, sql } from "drizzle-orm"
 
 import type { Database } from "../../db"
 import {
@@ -47,6 +47,9 @@ export async function listEmergencyContacts(
     .where(conditions.length > 0 ? and(...conditions) : undefined)
     .orderBy(
       desc(emergencyContacts.is247),
+      // National numbers first, so a short list never holds one service only.
+      sql`case ${emergencyContacts.category} when 'national_emergency' then 0 when 'national_helpline' then 1 else 2 end`,
+      sql`${emergencyContacts.upazilaId} is not null`,
       asc(emergencyContacts.category),
       asc(emergencyContacts.title),
     )

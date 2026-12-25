@@ -216,6 +216,7 @@ describe("shared API contracts", () => {
         facilityId: "fac_1",
         facilitySlug: "sample-clinic",
         facilityName: "নমুনা ডায়াগনস্টিক",
+        facilityType: "clinic_diagnostic",
         upazila: "Thakurgaon Sadar",
         priceBdt: "400.00",
         currency: "BDT",

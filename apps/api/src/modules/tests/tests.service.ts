@@ -177,6 +177,7 @@ export async function listTestPricesByTestId(
       facilityId: healthcareFacilities.id,
       facilitySlug: healthcareFacilities.slug,
       facilityName: healthcareFacilities.name,
+      facilityType: testPrices.facilityType,
       upazila: upazilas.name,
       method: testPrices.method,
       unit: testPrices.unit,
@@ -209,6 +210,10 @@ export async function listTestPricesByTestId(
       facilityId: row.facilityId,
       facilitySlug: row.facilitySlug,
       facilityName: row.facilityName,
+      facilityType:
+        row.facilityType === "hospital"
+          ? ("hospital" as const)
+          : ("clinic_diagnostic" as const),
       upazila: row.upazila,
       method: row.method ?? null,
       unit: row.unit ?? null,

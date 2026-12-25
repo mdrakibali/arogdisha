@@ -43,7 +43,7 @@ const ambulance = AdminAmbulanceInputSchema.omit({
 const fee = z
   .union([z.string(), z.number()])
   .transform(String)
-  .pipe(z.string().regex(/^\d{1,10}(\.\d{1,2})?$/))
+  .pipe(z.string().regex(/^\d{1,10}(\.\d{1,2})?$/, "সঠিক টাকার পরিমাণ দিন।"))
   .nullable()
 
 const evidence = z.string().trim().max(250).optional()
@@ -54,18 +54,14 @@ export const ContributionChamberSchema = AdminChamberInputSchema.pick({
   slots: true,
 })
   .extend({
-    facilityId: z.uuid(),
+    facilityId: z.uuid("চেম্বারটি কোন প্রতিষ্ঠানে, তা বাছুন।"),
     visitFeeBdt: fee,
     evidence,
   })
   .strict()
   .refine(
-    (chamber) => chamber.slots.length > 0,
-    "Add at least one chamber schedule.",
-  )
-  .refine(
     (chamber) => !findOverlappingChamberSlotDay(chamber.slots),
-    "Chamber schedules overlap.",
+    "একই দিনের দুটি সময় একে অন্যের সঙ্গে মিলে গেছে।",
   )
 
 export const ContributionServiceSchema = z.strictObject({
@@ -78,7 +74,7 @@ export const ContributionServiceSchema = z.strictObject({
 export const ContributionClinicServiceSchema = ContributionServiceSchema.extend(
   { testId: z.uuid().optional() },
 ).refine((row) => row.serviceFeeBdt === null || Boolean(row.testId), {
-  message: "Select a catalog test to submit a fee.",
+  message: "ফি দিতে হলে তালিকা থেকে পরীক্ষাটি বাছুন।",
   path: ["testId"],
 })
 
@@ -89,7 +85,7 @@ const clinicRows = z
   .refine((rows) => {
     const ids = rows.flatMap((row) => (row.testId ? [row.testId] : []))
     return new Set(ids).size === ids.length
-  }, "A catalog test can only be listed once.")
+  }, "একই পরীক্ষা একবারের বেশি দেওয়া যাবে না।")
 
 export const NewContributionPayloadSchemas = {
   doctor: doctor.extend({
@@ -135,7 +131,7 @@ export const CorrectionPayloadSchemas = {
         .unwrap()
         .refine(
           (slots) => !findOverlappingChamberSlotDay(slots),
-          "Overlapping chamber schedule",
+          "একই দিনের দুটি সময় একে অন্যের সঙ্গে মিলে গেছে।",
         )
         .optional(),
     })
@@ -146,7 +142,9 @@ export const CorrectionPayloadSchemas = {
     priceBdt: z
       .union([z.string(), z.number()])
       .transform(String)
-      .pipe(z.string().regex(/^\d{1,10}(\.\d{1,2})?$/))
+      .pipe(
+        z.string().regex(/^\d{1,10}(\.\d{1,2})?$/, "সঠিক টাকার পরিমাণ দিন।"),
+      )
       .nullable(),
   }),
 }

@@ -1,6 +1,4 @@
 import { and, eq, inArray, isNull } from "drizzle-orm"
-import type { NodePgQueryResultHKT } from "drizzle-orm/node-postgres"
-import type { PgTransaction } from "drizzle-orm/pg-core"
 
 import {
   doctorChamberSlots,
@@ -19,13 +17,7 @@ import {
   testPrices,
   upazilas,
 } from "./schema"
-
-type SeedTx = PgTransaction<
-  NodePgQueryResultHKT,
-  Record<string, never>,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  any
->
+import type { SeedTx } from "./seed-helpers"
 
 interface FacilitySeedInput {
   slug: string
@@ -66,7 +58,7 @@ const FACILITIES: FacilitySeedInput[] = [
     name: "ঠাকুরগাঁও ২৫০ শয্যাবিশিষ্ট জেনারেল হাসপাতাল",
     upazilaSlug: "sadar",
     address: "হাসপাতাল মোড়, ঠাকুরগাঁও সদর",
-    phonePrimary: "01730-324777",
+    phonePrimary: "01000-000001",
     overview:
       "ঠাকুরগাঁও জেলার প্রধান সরকারি জেনারেল হাসপাতাল; ২৪ ঘণ্টা জরুরি সেবা ও বহির্বিভাগ চালু থাকে।",
     openingHours: "২৪ ঘণ্টা জরুরি বিভাগ খোলা",
@@ -77,7 +69,7 @@ const FACILITIES: FacilitySeedInput[] = [
     name: "পীরগঞ্জ উপজেলা স্বাস্থ্য কমপ্লেক্স",
     upazilaSlug: "pirganj",
     address: "হাসপাতাল রোড, পীরগঞ্জ, ঠাকুরগাঁও",
-    phonePrimary: "01730-324778",
+    phonePrimary: "01000-000002",
     overview:
       "পীরগঞ্জ উপজেলার সরকারি স্বাস্থ্য কমপ্লেক্স; বহির্বিভাগ, জরুরি সেবা ও মাতৃস্বাস্থ্য সেবা প্রদান করে।",
     openingHours: "২৪ ঘণ্টা জরুরি বিভাগ খোলা",
@@ -88,7 +80,7 @@ const FACILITIES: FacilitySeedInput[] = [
     name: "পপুলার ডায়াগনস্টিক সেন্টার, ঠাকুরগাঁও",
     upazilaSlug: "sadar",
     address: "বঙ্গবন্ধু সড়ক, চৌরাস্তা, ঠাকুরগাঁও সদর",
-    phonePrimary: "01712-450110",
+    phonePrimary: "01000-000003",
     overview: "ঠাকুরগাঁও সদরে অবস্থিত ডায়াগনস্টিক ও বিশেষজ্ঞ চিকিৎসক চেম্বার কেন্দ্র।",
     openingHours: "সকাল ৮:০০ – রাত ১০:০০",
   },
@@ -98,7 +90,7 @@ const FACILITIES: FacilitySeedInput[] = [
     name: "সদর মডার্ন ডায়াগনস্টিক সেন্টার",
     upazilaSlug: "sadar",
     address: "কালীবাড়ি রোড, ঠাকুরগাঁও সদর",
-    phonePrimary: "01715-610220",
+    phonePrimary: "01000-000004",
     overview:
       "রক্ত, এক্স-রে, ইসিজি ও আল্ট্রাসনোগ্রাম পরীক্ষা এবং সন্ধ্যাকালীন চিকিৎসক চেম্বার।",
     openingHours: "সকাল ৮:০০ – রাত ৯:৩০",
@@ -109,7 +101,7 @@ const FACILITIES: FacilitySeedInput[] = [
     name: "পীরগঞ্জ স্কয়ার ডায়াগনস্টিক সেন্টার",
     upazilaSlug: "pirganj",
     address: "পীরগঞ্জ বাজার রোড, পীরগঞ্জ, ঠাকুরগাঁও",
-    phonePrimary: "01718-720330",
+    phonePrimary: "01000-000005",
     overview:
       "পীরগঞ্জ উপজেলায় প্যাথলজি ও ইমেজিং পরীক্ষা এবং বিশেষজ্ঞ ডাক্তারের চেম্বার।",
     openingHours: "সকাল ৮:৩০ – রাত ৯:০০",
@@ -128,7 +120,7 @@ const DOCTORS: DoctorSeedInput[] = [
         facilitySlug: "popular-diagnostic-thakurgaon",
         chamberName: "পপুলার ডায়াগনস্টিক চেম্বার, সদর",
         upazilaSlug: "sadar",
-        serialPhone: "01712-450111",
+        serialPhone: "01000-000006",
         visitFeeBdt: "500.00",
         isPrimary: true,
         slots: [
@@ -153,7 +145,7 @@ const DOCTORS: DoctorSeedInput[] = [
         facilitySlug: "pirganj-square-diagnostic",
         chamberName: "পীরগঞ্জ স্কয়ার চেম্বার",
         upazilaSlug: "pirganj",
-        serialPhone: "01718-720331",
+        serialPhone: "01000-000007",
         visitFeeBdt: "500.00",
         isPrimary: false,
         slots: [
@@ -177,7 +169,7 @@ const DOCTORS: DoctorSeedInput[] = [
         facilitySlug: "sadar-modern-diagnostic-center",
         chamberName: "সদর মডার্ন ডায়াগনস্টিক চেম্বার",
         upazilaSlug: "sadar",
-        serialPhone: "01715-610221",
+        serialPhone: "01000-000008",
         visitFeeBdt: "500.00",
         isPrimary: true,
         slots: [
@@ -211,7 +203,7 @@ const DOCTORS: DoctorSeedInput[] = [
         facilitySlug: "popular-diagnostic-thakurgaon",
         chamberName: "পপুলার শিশু স্বাস্থ্য চেম্বার",
         upazilaSlug: "sadar",
-        serialPhone: "01712-450112",
+        serialPhone: "01000-000009",
         visitFeeBdt: "400.00",
         isPrimary: true,
         slots: [
@@ -240,7 +232,7 @@ const DOCTORS: DoctorSeedInput[] = [
         facilitySlug: "pirganj-square-diagnostic",
         chamberName: "পীরগঞ্জ হৃদরোগ ও মেডিসিন চেম্বার",
         upazilaSlug: "pirganj",
-        serialPhone: "01718-720332",
+        serialPhone: "01000-000010",
         visitFeeBdt: "450.00",
         isPrimary: true,
         slots: [
