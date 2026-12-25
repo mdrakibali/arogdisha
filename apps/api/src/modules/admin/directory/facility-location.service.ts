@@ -1,9 +1,21 @@
 import type { AdminFacilityUpdate } from "@arogdisha/contracts"
+import { geoPointFromMapsUrl } from "@arogdisha/utils"
 import { eq } from "drizzle-orm"
 
 import type { Database } from "../../../db"
 import { locations } from "../../../db/schema"
 import { ApiError } from "../../../utils/apiError"
+
+/** The coordinates inside a pasted map link, in the form the columns store. */
+export function coordinatesOfMapsUrl(url: string | null | undefined) {
+  const point = url ? geoPointFromMapsUrl(url) : null
+  return point
+    ? {
+        latitude: point.latitude.toFixed(6),
+        longitude: point.longitude.toFixed(6),
+      }
+    : null
+}
 
 export async function resolveFacilityLocation(
   tx: Pick<Database, "select" | "insert">,
@@ -36,13 +48,18 @@ export async function resolveFacilityLocation(
         (input.address === undefined ||
           input.address === currentLocation?.address) &&
         upazilaId === existing.upazilaId
+      const linked = coordinatesOfMapsUrl(input.googleMapsUrl)
       const [replacement] = await tx
         .insert(locations)
         .values({
           upazilaId,
           address,
-          latitude: keepCoordinates ? currentLocation?.latitude : null,
-          longitude: keepCoordinates ? currentLocation?.longitude : null,
+          latitude:
+            linked?.latitude ??
+            (keepCoordinates ? currentLocation?.latitude : null),
+          longitude:
+            linked?.longitude ??
+            (keepCoordinates ? currentLocation?.longitude : null),
           googleMapsUrl:
             input.googleMapsUrl !== undefined
               ? input.googleMapsUrl

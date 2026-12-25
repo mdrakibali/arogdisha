@@ -1,8 +1,7 @@
-import type { medicalTests, specialties, upazilas } from "../schema"
+import type { specialties, upazilas } from "../schema"
 
 type SeedUpazila = typeof upazilas.$inferInsert
 type SeedSpecialty = typeof specialties.$inferInsert
-type SeedMedicalTest = typeof medicalTests.$inferInsert
 
 export const SEED_UPAZILAS: SeedUpazila[] = [
   { slug: "sadar", name: "ঠাকুরগাঁও সদর" },
@@ -23,77 +22,16 @@ export const SEED_SPECIALTIES: SeedSpecialty[] = [
   { slug: "dermatology", name: "চর্ম ও যৌন", iconName: "sparkles" },
   { slug: "ophthalmology", name: "চক্ষু রোগ", iconName: "eye" },
   { slug: "neurology", name: "নিউরোলজি", iconName: "brain" },
-]
-
-export const SEED_MEDICAL_TESTS: SeedMedicalTest[] = [
+  { slug: "psychiatry", name: "মানসিক রোগ", iconName: "brain" },
+  { slug: "urology", name: "ইউরোলজি", iconName: "activity" },
+  { slug: "nephrology", name: "কিডনি রোগ", iconName: "activity" },
+  { slug: "chest-diseases", name: "বক্ষব্যাধি", iconName: "stethoscope" },
+  { slug: "diabetology", name: "ডায়াবেটিস", iconName: "pill" },
+  { slug: "oncology", name: "ক্যান্সার ও রক্তরোগ", iconName: "activity" },
+  { slug: "pediatric-surgery", name: "শিশু সার্জারি", iconName: "baby" },
   {
-    slug: "cbc",
-    category: "blood",
-    name: "সম্পূর্ণ রক্ত পরীক্ষা (CBC)",
-    shortName: "CBC",
-    keywords: ["cbc", "blood", "রক্ত", "হিমোগ্লোবিন"],
-  },
-  {
-    slug: "ecg",
-    category: "imaging",
-    name: "ইসিজি (ECG)",
-    shortName: "ECG",
-    keywords: ["ecg", "heart", "ইসিজি", "হৃদরোগ"],
-  },
-  {
-    slug: "rbs",
-    category: "blood",
-    name: "রক্তের শর্করা (RBS / FBS)",
-    shortName: "RBS",
-    keywords: ["sugar", "diabetes", "rbs", "fbs", "ডায়াবেটিস"],
-  },
-  {
-    slug: "lipid-profile",
-    category: "blood",
-    name: "লিপিড প্রোফাইল (Lipid Profile)",
-    shortName: "Lipid Profile",
-    keywords: ["cholesterol", "lipid", "কোলেস্টেরল"],
-  },
-  {
-    slug: "serum-creatinine",
-    category: "blood",
-    name: "সিরাম ক্রিয়েটিনিন (Serum Creatinine)",
-    shortName: "Creatinine",
-    keywords: ["kidney", "creatinine", "কিডনি"],
-  },
-  {
-    slug: "chest-xray",
-    category: "imaging",
-    name: "বুকের এক্স-রে (Chest X-Ray P/A)",
-    shortName: "Chest X-Ray",
-    keywords: ["xray", "chest", "এক্স-রে"],
-  },
-  {
-    slug: "usg-whole-abdomen",
-    category: "imaging",
-    name: "আল্ট্রাসনোগ্রাম (Whole Abdomen)",
-    shortName: "USG",
-    keywords: ["usg", "ultrasound", "আল্ট্রাসনোগ্রাম"],
-  },
-  {
-    slug: "urine-re",
-    category: "other",
-    name: "প্রস্রাব পরীক্ষা (Urine R/E)",
-    shortName: "Urine R/E",
-    keywords: ["urine", "প্রস্রাব"],
-  },
-  {
-    slug: "hbsag",
-    category: "blood",
-    name: "হেপাটাইটিস বি স্ক্রিনিং (HBsAg)",
-    shortName: "HBsAg",
-    keywords: ["hepatitis", "hbsag", "জন্ডিস"],
-  },
-  {
-    slug: "dengue-ns1",
-    category: "blood",
-    name: "ডেঙ্গু এনএস১ অ্যান্টিজেন (Dengue NS1)",
-    shortName: "Dengue NS1",
-    keywords: ["dengue", "ns1", "ডেঙ্গু"],
+    slug: "physical-medicine",
+    name: "ব্যথা ও ফিজিক্যাল মেডিসিন",
+    iconName: "bone",
   },
 ]

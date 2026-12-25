@@ -1,0 +1,4 @@
+ALTER TABLE "medical_tests" ADD COLUMN "government_rate_bdt" numeric(12, 2);--> statement-breakpoint
+ALTER TABLE "medical_tests" ADD COLUMN "government_rate_source_id" uuid;--> statement-breakpoint
+ALTER TABLE "medical_tests" ADD CONSTRAINT "medical_tests_government_rate_source_id_information_sources_id_fk" FOREIGN KEY ("government_rate_source_id") REFERENCES "public"."information_sources"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "medical_tests" ADD CONSTRAINT "medical_tests_government_rate_chk" CHECK ("medical_tests"."government_rate_bdt" IS NULL OR ("medical_tests"."government_rate_bdt" >= 0 AND "medical_tests"."government_rate_source_id" IS NOT NULL));

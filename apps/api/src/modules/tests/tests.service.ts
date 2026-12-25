@@ -32,6 +32,17 @@ const TEST_SORT_COLUMNS = {
   category: medicalTests.category,
 } as const
 
+const publicTestFields = {
+  id: medicalTests.id,
+  slug: medicalTests.slug,
+  category: medicalTests.category,
+  name: medicalTests.name,
+  shortName: medicalTests.shortName,
+  governmentRateBdt: medicalTests.governmentRateBdt,
+  governmentRateSourceName: informationSources.name,
+  governmentRateSourceUrl: informationSources.sourceUrl,
+}
+
 export async function listMedicalTests(
   db: Database,
   query: Partial<TestListQuery>,
@@ -49,6 +60,10 @@ export async function listMedicalTests(
       or(
         ilike(medicalTests.name, pattern),
         ilike(medicalTests.shortName, pattern),
+        ilike(
+          sql`array_to_string(coalesce(${medicalTests.keywords}, '{}'), ' ')`,
+          pattern,
+        ),
       )!,
     )
   }
@@ -87,14 +102,12 @@ export async function listMedicalTests(
 
   const total = countRow?.count ?? 0
   const items = await db
-    .select({
-      id: medicalTests.id,
-      slug: medicalTests.slug,
-      category: medicalTests.category,
-      name: medicalTests.name,
-      shortName: medicalTests.shortName,
-    })
+    .select(publicTestFields)
     .from(medicalTests)
+    .leftJoin(
+      informationSources,
+      eq(medicalTests.governmentRateSourceId, informationSources.id),
+    )
     .where(whereClause)
     .orderBy(orderExpr, asc(medicalTests.id))
     .limit(limit)
@@ -105,14 +118,12 @@ export async function listMedicalTests(
 
 export async function getMedicalTestBySlug(db: Database, slug: string) {
   const [test] = await db
-    .select({
-      id: medicalTests.id,
-      slug: medicalTests.slug,
-      category: medicalTests.category,
-      name: medicalTests.name,
-      shortName: medicalTests.shortName,
-    })
+    .select(publicTestFields)
     .from(medicalTests)
+    .leftJoin(
+      informationSources,
+      eq(medicalTests.governmentRateSourceId, informationSources.id),
+    )
     .where(and(eq(medicalTests.slug, slug), isNull(medicalTests.archivedAt)))
     .limit(1)
 

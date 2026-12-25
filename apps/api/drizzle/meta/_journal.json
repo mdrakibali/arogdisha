@@ -85,6 +85,13 @@
       "when": 1798192267668,
       "tag": "0011_primary_hospital",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798196217643,
+      "tag": "0012_government_test_rates",
+      "breakpoints": true
     }
   ]
 }

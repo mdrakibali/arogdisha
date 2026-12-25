@@ -23,11 +23,10 @@ import {
   SEED_PHARMACIES,
   type SeedFacility,
 } from "./seed-data/facilities.data"
-import {
-  SEED_MEDICAL_TESTS,
-  SEED_SPECIALTIES,
-  SEED_UPAZILAS,
-} from "./seed-data/reference.data"
+import { SEED_LOCAL_CLINICS } from "./seed-data/local-clinics.data"
+import { seedMapPoint } from "./seed-data/map-points.data"
+import { SEED_MEDICAL_TESTS } from "./seed-data/medical-tests.data"
+import { SEED_SPECIALTIES, SEED_UPAZILAS } from "./seed-data/reference.data"
 import { SEED_SOURCES } from "./seed-data/sources.data"
 import { seedDoctors } from "./seed-doctors"
 import { MAIN_HOSPITAL_SLUG } from "./seed-data/main-hospital.data"
@@ -43,7 +42,27 @@ import {
 export async function seedReferenceData(tx: SeedTx): Promise<void> {
   await tx.insert(upazilas).values(SEED_UPAZILAS).onConflictDoNothing()
   await tx.insert(specialties).values(SEED_SPECIALTIES).onConflictDoNothing()
-  await tx.insert(medicalTests).values(SEED_MEDICAL_TESTS).onConflictDoNothing()
+  await tx
+    .insert(informationSources)
+    .values(
+      SEED_SOURCES.map(({ key, ...source }) => ({
+        ...source,
+        id: sourceIdOf(key),
+      })),
+    )
+    .onConflictDoNothing()
+  await tx
+    .insert(medicalTests)
+    .values(
+      SEED_MEDICAL_TESTS.map((item) => ({
+        ...item,
+        governmentRateSourceId:
+          item.governmentRateBdt === null
+            ? null
+            : sourceIdOf("national-user-fees"),
+      })),
+    )
+    .onConflictDoNothing()
 }
 
 /** Adds one facility. Returns null when the slug is already taken. */
@@ -68,7 +87,12 @@ async function insertFacility(
 
   await tx
     .insert(locations)
-    .values({ id: locationId, upazilaId, address: item.address })
+    .values({
+      id: locationId,
+      upazilaId,
+      address: item.address,
+      ...seedMapPoint(item.slug),
+    })
     .onConflictDoNothing()
   const [created] = await tx
     .insert(healthcareFacilities)
@@ -115,6 +139,7 @@ async function seedFacilities(
   for (const item of [
     ...SEED_HOSPITALS,
     ...SEED_CLINICS,
+    ...SEED_LOCAL_CLINICS,
     ...SEED_BLOOD_BANKS,
     ...SEED_PHARMACIES,
   ]) {
@@ -192,16 +217,6 @@ async function seedContacts(tx: SeedTx, upazilaIds: Map<string, string>) {
  * existing row, so an admin's edits and deletions survive a rerun.
  */
 export async function seedDirectory(tx: SeedTx): Promise<void> {
-  await tx
-    .insert(informationSources)
-    .values(
-      SEED_SOURCES.map(({ key, ...source }) => ({
-        ...source,
-        id: sourceIdOf(key),
-      })),
-    )
-    .onConflictDoNothing()
-
   const rows = await tx
     .select({ id: upazilas.id, slug: upazilas.slug })
     .from(upazilas)

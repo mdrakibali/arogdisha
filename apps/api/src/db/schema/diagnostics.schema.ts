@@ -21,15 +21,33 @@ import {
 import { healthcareFacilities } from "./facilities.schema"
 import { informationSources } from "./geography.schema"
 
-export const medicalTests = pgTable("medical_tests", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  slug: text("slug").notNull().unique(),
-  category: testCategoryEnum("category").notNull(),
-  archivedAt: timestamp("archived_at", { withTimezone: true }),
-  name: text("name").notNull(),
-  shortName: text("short_name"),
-  keywords: text("keywords").array(),
-})
+export const medicalTests = pgTable(
+  "medical_tests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    slug: text("slug").notNull().unique(),
+    category: testCategoryEnum("category").notNull(),
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
+    name: text("name").notNull(),
+    shortName: text("short_name"),
+    keywords: text("keywords").array(),
+    /** National rate for government hospitals. Never a facility's own price. */
+    governmentRateBdt: numeric("government_rate_bdt", {
+      precision: 12,
+      scale: 2,
+    }),
+    governmentRateSourceId: uuid("government_rate_source_id").references(
+      () => informationSources.id,
+      { onDelete: "restrict" },
+    ),
+  },
+  (table) => [
+    check(
+      "medical_tests_government_rate_chk",
+      sql`${table.governmentRateBdt} IS NULL OR (${table.governmentRateBdt} >= 0 AND ${table.governmentRateSourceId} IS NOT NULL)`,
+    ),
+  ],
+)
 
 export const testPrices = pgTable(
   "test_prices",

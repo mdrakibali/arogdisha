@@ -69,6 +69,8 @@ export const PublicFacilityListItemSchema = z
     name: z.string().min(1),
     upazilaName: z.string().min(1),
     upazilaSlug: z.string().min(1),
+    latitude: z.string().nullable(),
+    longitude: z.string().nullable(),
     googleMapsUrl: z.string().nullable(),
     dghsCode: z.string().nullable(),
     phonePrimary: z.string().nullable(),

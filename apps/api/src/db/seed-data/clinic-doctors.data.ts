@@ -1,0 +1,616 @@
+import type { SeedDoctor } from "./doctors.data"
+
+/**
+ * Doctors on the published December 2025 lists of five Thakurgaon clinics.
+ * Two people are left out until a phone call settles them: one is listed at
+ * two clinics for the same hours, one may be a doctor who is already listed.
+ */
+export const SEED_CLINIC_DOCTORS: readonly SeedDoctor[] = [
+  {
+    slug: "dr-md-mofazzal-hossain-murad",
+    fullName: "ডাঃ মোঃ মোফাজ্জল হোসেন (মুরাদ)",
+    degrees: "এমবিবিএস, বিসিএস (স্বাস্থ্য), এমডি (রিউমাটোলজি)",
+    workplace: "রংপুর মেডিকেল কলেজ হাসপাতাল",
+    atMainHospital: false,
+    specialtySlug: "medicine",
+    sourceKey: "in-healthy-life-25",
+    chambers: [
+      {
+        facilitySlug: "new-popular-hospital-and-diagnostic-center-thakurgaon",
+        chamberName: "নিউ পপুলার হাসপাতাল এন্ড ডায়াগনস্টিক সেন্টার",
+        serialPhone: "01718909661",
+        hours: [{ days: ["FRI"], start: "10:00", end: "18:00" }],
+      },
+    ],
+  },
+  {
+    slug: "dr-md-jahangir-alam",
+    fullName: "ডাঃ মোঃ জাহাঙ্গীর আলম",
+    degrees: "এমবিবিএস, পিজিটি (সার্জারী)",
+    bmdcRegistration: "A-47259",
+    workplace: null,
+    atMainHospital: false,
+    specialtySlug: "surgery",
+    sourceKey: "in-healthy-life-25",
+    chambers: [
+      {
+        facilitySlug: "new-popular-hospital-and-diagnostic-center-thakurgaon",
+        chamberName: "নিউ পপুলার হাসপাতাল এন্ড ডায়াগনস্টিক সেন্টার",
+        serialPhone: "01718909661",
+        hours: [
+          {
+            days: ["SAT", "SUN", "MON", "TUE", "WED", "THU", "FRI"],
+            start: "09:00",
+            end: "21:00",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "dr-md-mahmud-hasan-sohag",
+    fullName: "ডাঃ মোঃ মাহমুদ হাসান সোহাগ",
+    degrees: "এমবিবিএস, এমএস (ইউরোলজী)",
+    workplace: "সহকারী অধ্যাপক, রংপুর মেডিকেল কলেজ হাসপাতাল",
+    atMainHospital: false,
+    specialtySlug: "urology",
+    sourceKey: "in-healthy-life-23",
+    chambers: [
+      {
+        facilitySlug: "central-diagnostic-centre-thakurgaon",
+        chamberName: "সেন্ট্রাল ডায়াগনস্টিক সেন্টার",
+        serialPhone: "01774336336",
+        hours: [{ days: ["FRI"], start: "10:00", end: "17:00" }],
+      },
+    ],
+  },
+  {
+    slug: "dr-md-hanif-ulubbi",
+    fullName: "ডাঃ মোঃ হানিফ উলুব্বী",
+    degrees: "এমবিবিএস, এমডি (রেডিয়েশন অনকোলজি)",
+    workplace: "সহকারী অধ্যাপক, জাতীয় ক্যান্সার গবেষণা ইনস্টিটিউট ও হাসপাতাল, ঢাকা",
+    atMainHospital: false,
+    specialtySlug: "oncology",
+    sourceKey: "in-healthy-life-23",
+    chambers: [
+      {
+        facilitySlug: "central-diagnostic-centre-thakurgaon",
+        chamberName: "সেন্ট্রাল ডায়াগনস্টিক সেন্টার",
+        serialPhone: "01774336336",
+        hours: [],
+      },
+    ],
+  },
+  {
+    slug: "dr-md-farukul-hasan-tushar",
+    fullName: "ডাঃ মোঃ ফারুকুল হাসান (তুষার)",
+    degrees: "এমবিবিএস, এমসিপিএস (মেডিসিন), এমডি (নেফ্রোলজি)",
+    workplace: "রংপুর মেডিকেল কলেজ হাসপাতাল",
+    atMainHospital: false,
+    specialtySlug: "nephrology",
+    sourceKey: "in-healthy-life-23",
+    chambers: [
+      {
+        facilitySlug: "central-diagnostic-centre-thakurgaon",
+        chamberName: "সেন্ট্রাল ডায়াগনস্টিক সেন্টার",
+        serialPhone: "01774336336",
+        hours: [{ days: ["FRI"], start: "10:00", end: "17:00" }],
+      },
+    ],
+  },
+  {
+    slug: "dr-kamala-kanta-barman",
+    fullName: "ডাঃ কমলা কান্ত বর্ম্মন",
+    degrees: "এমবিবিএস, ইওসিটি (ঢাকা), এমসিপিএস (গাইনী ও অবস)",
+    workplace: "প্রাক্তন কনসালটেন্ট, আধুনিক সদর হাসপাতাল, ঠাকুরগাঁও",
+    atMainHospital: false,
+    specialtySlug: "gynecology",
+    sourceKey: "in-healthy-life-23",
+    chambers: [
+      {
+        facilitySlug: "central-diagnostic-centre-thakurgaon",
+        chamberName: "সেন্ট্রাল ডায়াগনস্টিক সেন্টার",
+        serialPhone: "01774336336",
+        hours: [],
+      },
+    ],
+  },
+  {
+    slug: "dr-md-kamruzzaman-sarkar",
+    fullName: "ডাঃ মোঃ কামরুজ্জামান সরকার",
+    degrees: "এমবিবিএস, এফসিপিএস (মেডিসিন), এমআরসিপি (ইউকে)",
+    workplace: "সহযোগী অধ্যাপক, রংপুর মেডিকেল কলেজ হাসপাতাল",
+    atMainHospital: false,
+    specialtySlug: "diabetology",
+    sourceKey: "in-healthy-life-23",
+    chambers: [
+      {
+        facilitySlug: "central-diagnostic-centre-thakurgaon",
+        chamberName: "সেন্ট্রাল ডায়াগনস্টিক সেন্টার",
+        serialPhone: "01774336336",
+        hours: [],
+      },
+    ],
+  },
+  {
+    slug: "dr-md-mozammel-haque",
+    fullName: "ডাঃ মোঃ মোজাম্মেল হক",
+    degrees: "এমবিবিএস, এমএস (শিশু সার্জারী)",
+    workplace:
+      "সহকারী অধ্যাপক, শহীদ এম মনসুর আলী মেডিকেল কলেজ হাসপাতাল, সিরাজগঞ্জ",
+    atMainHospital: false,
+    specialtySlug: "pediatric-surgery",
+    sourceKey: "in-healthy-life-23",
+    chambers: [
+      {
+        facilitySlug: "central-diagnostic-centre-thakurgaon",
+        chamberName: "সেন্ট্রাল ডায়াগনস্টিক সেন্টার",
+        serialPhone: "01774336336",
+        hours: [{ days: ["FRI", "SAT", "SUN"], start: "16:00", end: "20:00" }],
+      },
+    ],
+  },
+  {
+    slug: "dr-krishna-roy",
+    fullName: "ডাঃ কৃষ্ণ রায়",
+    degrees: "এমবিবিএস, বিসিএস (স্বাস্থ্য), এমডি (সাইকিয়াট্রি)",
+    bmdcRegistration: "A-56073",
+    workplace: "রংপুর মেডিকেল কলেজ হাসপাতাল",
+    atMainHospital: false,
+    specialtySlug: "psychiatry",
+    sourceKey: "clinic-page-comfort",
+    chambers: [
+      {
+        facilitySlug: "comfort-diagnostic-centre-thakurgaon",
+        chamberName: "কমফোর্ট ডায়াগনস্টিক সেন্টার",
+        serialPhone: "01766241916",
+        hours: [{ days: ["FRI"], start: "09:00", end: "17:00" }],
+      },
+    ],
+  },
+  {
+    slug: "dr-nahid-mustarin",
+    fullName: "ডাঃ নাহিদ মুস্তারিন",
+    degrees: "এমবিবিএস, পিজিটি (গাইনী এন্ড অবস), ডিএমইউ (আল্ট্রা)",
+    workplace: null,
+    atMainHospital: false,
+    specialtySlug: "gynecology",
+    sourceKey: "clinic-page-comfort",
+    chambers: [
+      {
+        facilitySlug: "comfort-diagnostic-centre-thakurgaon",
+        chamberName: "কমফোর্ট ডায়াগনস্টিক সেন্টার",
+        serialPhone: "01766241916",
+        hours: [
+          {
+            days: ["SAT", "SUN", "MON", "TUE", "WED", "THU", "FRI"],
+            start: "10:00",
+            end: "20:00",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "dr-asm-fida-hasan",
+    fullName: "ডাঃ এ. এস. এম. ফিদা হাসান",
+    degrees: "এমবিবিএস, বিসিএস (স্বাস্থ্য), এফসিপিএস (ফিজিক্যাল মেডিসিন)",
+    workplace: null,
+    atMainHospital: false,
+    specialtySlug: "physical-medicine",
+    sourceKey: "clinic-page-comfort",
+    chambers: [
+      {
+        facilitySlug: "comfort-diagnostic-centre-thakurgaon",
+        chamberName: "কমফোর্ট ডায়াগনস্টিক সেন্টার",
+        serialPhone: "01766241916",
+        hours: [{ days: ["MON", "TUE"], start: "15:00", end: "20:00" }],
+      },
+    ],
+  },
+  {
+    slug: "dr-md-ifte-khairul-islam-sajib",
+    fullName: "ডাঃ মোঃ ইফতে খায়রুল ইসলাম (সজীব)",
+    degrees: "এমবিবিএস, বিসিএস (স্বাস্থ্য), পিজিটি (মেডিসিন), সিসিডি (ডায়াবেটিস)",
+    workplace: "মেডিকেল অফিসার, সিভিল সার্জন অফিস, ঠাকুরগাঁও",
+    atMainHospital: false,
+    specialtySlug: "medicine",
+    sourceKey: "clinic-page-comfort",
+    chambers: [
+      {
+        facilitySlug: "comfort-diagnostic-centre-thakurgaon",
+        chamberName: "কমফোর্ট ডায়াগনস্টিক সেন্টার",
+        serialPhone: "01766241916",
+        hours: [],
+      },
+      {
+        facilitySlug: null,
+        chamberName: "ডক্টর’স পয়েন্ট ডায়াগনস্টিক এন্ড কনসালটেশন সেন্টার",
+        upazilaSlug: "haripur",
+        serialPhone: "01715577588",
+        hours: [{ days: ["THU"], start: "14:00", end: "20:00" }],
+      },
+    ],
+  },
+  {
+    slug: "dr-mirza-saidul-islam-faisal",
+    fullName: "ডাঃ মির্জা সাইদুল ইসলাম (ফয়সাল)",
+    degrees: "এমবিবিএস, বিসিএস (স্বাস্থ্য), ডিডিভি (চর্ম ও যৌন)",
+    workplace: null,
+    atMainHospital: false,
+    specialtySlug: "dermatology",
+    sourceKey: "clinic-page-comfort",
+    chambers: [
+      {
+        facilitySlug: "comfort-diagnostic-centre-thakurgaon",
+        chamberName: "কমফোর্ট ডায়াগনস্টিক সেন্টার",
+        serialPhone: "01766241916",
+        hours: [{ days: ["SAT", "MON"], start: "16:00", end: "20:00" }],
+      },
+    ],
+  },
+  {
+    slug: "dr-mohammad-murad-hossain",
+    fullName: "ডাঃ মোহাম্মদ মুরাদ হোসেন",
+    degrees: "এমবিবিএস, বিসিএস (স্বাস্থ্য), এমডি (হেমাটোলজি)",
+    workplace: "সহকারী অধ্যাপক, জাতীয় ক্যান্সার গবেষণা ইনস্টিটিউট ও হাসপাতাল, ঢাকা",
+    atMainHospital: false,
+    specialtySlug: "oncology",
+    sourceKey: "clinic-page-neuron",
+    chambers: [
+      {
+        facilitySlug: "neuron-hospital-and-diagnostic-center-thakurgaon",
+        chamberName: "নিউরন হাসপাতাল ও ডায়াগনস্টিক সেন্টার",
+        serialPhone: "01770779211",
+        hours: [],
+      },
+    ],
+  },
+  {
+    slug: "dr-md-abdul-matin",
+    fullName: "ডাঃ মোঃ আব্দুল মতিন",
+    degrees: "এমবিবিএস, বিসিএস (স্বাস্থ্য), এফসিপিএস (মেডিসিন), এমডি (মেডিসিন)",
+    workplace: "কনসালটেন্ট, ২৫০ শয্যা বিশিষ্ট জেনারেল হাসপাতাল, নীলফামারী",
+    atMainHospital: false,
+    specialtySlug: "medicine",
+    sourceKey: "clinic-page-neuron",
+    chambers: [
+      {
+        facilitySlug: "neuron-hospital-and-diagnostic-center-thakurgaon",
+        chamberName: "নিউরন হাসপাতাল ও ডায়াগনস্টিক সেন্টার",
+        serialPhone: "01770779211",
+        hours: [{ days: ["THU"], start: "16:00", end: "21:00" }],
+      },
+    ],
+  },
+  {
+    slug: "dr-md-touhidul-islam-sarkar-dollar",
+    fullName: "ডাঃ মোঃ তৌহিদুল ইসলাম সরকার (ডলার)",
+    degrees: "এমবিবিএস, বিসিএস (স্বাস্থ্য), এমডি (ক্রিটিক্যাল কেয়ার মেডিসিন)",
+    workplace: "রংপুর মেডিকেল কলেজ হাসপাতাল",
+    atMainHospital: false,
+    specialtySlug: "medicine",
+    sourceKey: "clinic-page-neuron",
+    chambers: [
+      {
+        facilitySlug: "neuron-hospital-and-diagnostic-center-thakurgaon",
+        chamberName: "নিউরন হাসপাতাল ও ডায়াগনস্টিক সেন্টার",
+        serialPhone: "01770779211",
+        hours: [{ days: ["FRI"], start: "10:00", end: "20:00" }],
+      },
+    ],
+  },
+  {
+    slug: "dr-md-rezwan-radid",
+    fullName: "ডাঃ মোঃ রেজওয়ান রাদিদ",
+    degrees: "এমবিবিএস, এফসিপিএস, এমসিপিএস, ডিএ, এফআইপিএম (ইন্ডিয়া)",
+    bmdcRegistration: "A-60412",
+    workplace: null,
+    atMainHospital: false,
+    specialtySlug: "physical-medicine",
+    sourceKey: "clinic-page-neuron",
+    chambers: [
+      {
+        facilitySlug: "neuron-hospital-and-diagnostic-center-thakurgaon",
+        chamberName: "নিউরন হাসপাতাল ও ডায়াগনস্টিক সেন্টার",
+        serialPhone: "01770779211",
+        hours: [],
+      },
+    ],
+  },
+  {
+    slug: "dr-md-nazmul-hossain-shah",
+    fullName: "ডাঃ মোঃ নাজমুল হোসেন শাহ্",
+    degrees: "এমবিবিএস, বিসিএস (স্বাস্থ্য), এমডি (সাইকিয়াট্রি)",
+    bmdcRegistration: "A-62432",
+    workplace: "দিনাজপুর মেডিকেল কলেজ হাসপাতাল",
+    atMainHospital: false,
+    specialtySlug: "psychiatry",
+    sourceKey: "clinic-page-neuron",
+    chambers: [
+      {
+        facilitySlug: "neuron-hospital-and-diagnostic-center-thakurgaon",
+        chamberName: "নিউরন হাসপাতাল ও ডায়াগনস্টিক সেন্টার",
+        serialPhone: "01770779211",
+        hours: [{ days: ["FRI"], start: "10:00", end: "18:00" }],
+      },
+    ],
+  },
+  {
+    slug: "dr-md-arafat-hossain",
+    fullName: "ডাঃ মোঃ আরাফাত হোসাইন",
+    degrees: "এমবিবিএস, বিসিএস (স্বাস্থ্য), এমএস (এফপি, ইএনটি)",
+    bmdcRegistration: "A-65274",
+    workplace: null,
+    atMainHospital: false,
+    specialtySlug: "ent",
+    sourceKey: "clinic-page-neuron",
+    chambers: [
+      {
+        facilitySlug: "neuron-hospital-and-diagnostic-center-thakurgaon",
+        chamberName: "নিউরন হাসপাতাল ও ডায়াগনস্টিক সেন্টার",
+        serialPhone: "01770779211",
+        hours: [],
+      },
+    ],
+  },
+  {
+    slug: "dr-mst-shirin-akter-popy",
+    fullName: "ডাঃ মোছাঃ শিরিন আক্তার পপি",
+    degrees: "এমবিবিএস, বিসিএস (স্বাস্থ্য), পিজিটি (গাইনী এন্ড অবস)",
+    workplace: "সিভিল সার্জন অফিস, ঠাকুরগাঁও",
+    atMainHospital: false,
+    specialtySlug: "gynecology",
+    sourceKey: "clinic-page-neuron",
+    chambers: [
+      {
+        facilitySlug: "neuron-hospital-and-diagnostic-center-thakurgaon",
+        chamberName: "নিউরন হাসপাতাল ও ডায়াগনস্টিক সেন্টার",
+        serialPhone: "01770779211",
+        hours: [
+          {
+            days: ["SAT", "SUN", "TUE", "WED", "THU"],
+            start: "16:00",
+            end: "20:00",
+          },
+          { days: ["FRI"], start: "10:00", end: "20:00" },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "dr-dayal-chandra-mohanta",
+    fullName: "ডাঃ দয়াল চন্দ্র মোহন্ত",
+    degrees: "এমবিবিএস, বিসিএস (স্বাস্থ্য), এমএস (শিশু সার্জারী)",
+    workplace: "আবাসিক সার্জন, ২৫০ শয্যা বিশিষ্ট জেনারেল হাসপাতাল, ঠাকুরগাঁও",
+    atMainHospital: false,
+    specialtySlug: "pediatric-surgery",
+    sourceKey: "clinic-page-neuron",
+    chambers: [
+      {
+        facilitySlug: "neuron-hospital-and-diagnostic-center-thakurgaon",
+        chamberName: "নিউরন হাসপাতাল ও ডায়াগনস্টিক সেন্টার",
+        serialPhone: "01770779211",
+        hours: [{ days: ["FRI"], start: "10:00", end: "20:00" }],
+      },
+    ],
+  },
+  {
+    slug: "dr-biplob-kumar-raha",
+    fullName: "লেঃ কর্ণেল ডাঃ বিপ্লব কুমার রাহা",
+    degrees: "এমবিবিএস, সিসিডি (বারডেম), এফসিপিএস (শিশু)",
+    workplace: "পরিচালক, বর্ডার গার্ড হাসপাতাল, ঠাকুরগাঁও",
+    atMainHospital: false,
+    specialtySlug: "pediatrics",
+    sourceKey: "clinic-page-neuron",
+    chambers: [
+      {
+        facilitySlug: "neuron-hospital-and-diagnostic-center-thakurgaon",
+        chamberName: "নিউরন হাসপাতাল ও ডায়াগনস্টিক সেন্টার",
+        serialPhone: "01770779211",
+        hours: [
+          {
+            days: ["SAT", "SUN", "MON", "TUE", "WED", "THU", "FRI"],
+            start: "16:00",
+            end: "20:00",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "dr-md-shahinur-milton",
+    fullName: "ডাঃ মোঃ শাহিনুর (মিলটন)",
+    degrees: "এমবিবিএস, বিসিএস (স্বাস্থ্য), সিসিডি, এমএস (ইউরোলজি)",
+    workplace: "রংপুর মেডিকেল কলেজ হাসপাতাল",
+    atMainHospital: false,
+    specialtySlug: "urology",
+    sourceKey: "clinic-page-neuron",
+    chambers: [
+      {
+        facilitySlug: "neuron-hospital-and-diagnostic-center-thakurgaon",
+        chamberName: "নিউরন হাসপাতাল ও ডায়াগনস্টিক সেন্টার",
+        serialPhone: "01770779211",
+        hours: [{ days: ["FRI"], start: "10:00", end: "18:00" }],
+      },
+    ],
+  },
+  {
+    slug: "dr-md-tohidur-rahman-touhid",
+    fullName: "ডাঃ মোঃ তহিদুর রহমান (তৌহিদ)",
+    degrees:
+      "এমবিবিএস, বিসিএস (স্বাস্থ্য), এফসিপিএস (সার্জারী), এমসিপিএস (সার্জারী)",
+    workplace: "সহযোগী অধ্যাপক, দিনাজপুর মেডিকেল কলেজ হাসপাতাল",
+    atMainHospital: false,
+    specialtySlug: "surgery",
+    sourceKey: "clinic-page-healthcare",
+    chambers: [
+      {
+        facilitySlug: "health-care-diagnostic-center-thakurgaon",
+        chamberName: "হেলথ কেয়ার ডায়াগনস্টিক সেন্টার",
+        serialPhone: "01332565298",
+        hours: [{ days: ["FRI"], start: "10:00", end: "19:00" }],
+      },
+    ],
+  },
+  {
+    slug: "dr-md-mahbubur-rahman-sumon",
+    fullName: "ডাঃ মোঃ মাহবুবুর রহমান সুমন",
+    degrees: "এমবিবিএস, বিসিএস (স্বাস্থ্য), এমএস (ইএনটি)",
+    bmdcRegistration: "A-56321",
+    workplace: "রংপুর মেডিকেল কলেজ হাসপাতাল",
+    atMainHospital: false,
+    specialtySlug: "ent",
+    sourceKey: "clinic-page-healthcare",
+    chambers: [
+      {
+        facilitySlug: "health-care-diagnostic-center-thakurgaon",
+        chamberName: "হেলথ কেয়ার ডায়াগনস্টিক সেন্টার",
+        serialPhone: "01332565298",
+        hours: [{ days: ["FRI"], start: "10:00", end: "19:00" }],
+      },
+    ],
+  },
+  {
+    slug: "dr-md-raihan-ali",
+    fullName: "ডাঃ মোঃ রায়হান আলী",
+    degrees: "এমবিবিএস, বিসিএস (স্বাস্থ্য), সিসিডি, ডি-অর্থো",
+    bmdcRegistration: "A-49389",
+    workplace: "আবাসিক সার্জন, রংপুর মেডিকেল কলেজ হাসপাতাল",
+    atMainHospital: false,
+    specialtySlug: "orthopedics",
+    sourceKey: "clinic-page-healthcare",
+    chambers: [
+      {
+        facilitySlug: "health-care-diagnostic-center-thakurgaon",
+        chamberName: "হেলথ কেয়ার ডায়াগনস্টিক সেন্টার",
+        serialPhone: "01332565298",
+        hours: [{ days: ["FRI"], start: "09:00", end: "18:00" }],
+      },
+    ],
+  },
+  {
+    slug: "dr-md-rabbu-hossain-muktar",
+    fullName: "ডাঃ মোঃ রাব্বু হোসেন মুক্তার",
+    degrees: "এমবিবিএস, বিসিএস (স্বাস্থ্য), এমএস (অর্থোপেডিক সার্জারী)",
+    bmdcRegistration: "A-79039",
+    workplace: "২৫০ শয্যা বিশিষ্ট জেনারেল হাসপাতাল, ঠাকুরগাঁও",
+    atMainHospital: false,
+    specialtySlug: "orthopedics",
+    sourceKey: "clinic-page-healthcare",
+    chambers: [
+      {
+        facilitySlug: "health-care-diagnostic-center-thakurgaon",
+        chamberName: "হেলথ কেয়ার ডায়াগনস্টিক সেন্টার",
+        serialPhone: "01332565298",
+        hours: [
+          {
+            days: ["SAT", "SUN", "MON", "TUE", "WED", "THU"],
+            start: "15:30",
+            end: "21:00",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "dr-homaira-anisa-bonna",
+    fullName: "ডাঃ হোমায়রা আনিছা বন্যা",
+    degrees: "এমবিবিএস, এফসিপিএস (এফপি), পিজিটি (গাইনী এন্ড অবস)",
+    bmdcRegistration: "A-101276",
+    workplace: "দিনাজপুর মেডিকেল কলেজ হাসপাতাল",
+    atMainHospital: false,
+    specialtySlug: "gynecology",
+    sourceKey: "clinic-page-healthcare",
+    chambers: [
+      {
+        facilitySlug: "health-care-diagnostic-center-thakurgaon",
+        chamberName: "হেলথ কেয়ার ডায়াগনস্টিক সেন্টার",
+        serialPhone: "01332565298",
+        hours: [
+          {
+            days: ["SAT", "SUN", "MON", "TUE", "WED", "THU", "FRI"],
+            start: "10:00",
+            end: "21:00",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "dr-md-faruk-amin-talukder",
+    fullName: "ডাঃ মোঃ ফারুক আমিন তালুকদার",
+    degrees: "এমবিবিএস, বিসিএস (স্বাস্থ্য), এমডি (নেফ্রোলজী)",
+    workplace: "সহকারী অধ্যাপক, কুর্মিটোলা জেনারেল হাসপাতাল, ঢাকা",
+    atMainHospital: false,
+    specialtySlug: "nephrology",
+    sourceKey: "clinic-page-healthcare",
+    chambers: [
+      {
+        facilitySlug: "health-care-diagnostic-center-thakurgaon",
+        chamberName: "হেলথ কেয়ার ডায়াগনস্টিক সেন্টার",
+        serialPhone: "01332565298",
+        hours: [],
+      },
+    ],
+  },
+  {
+    slug: "dr-md-tarek-jamal",
+    fullName: "ডাঃ মোঃ তারেক জামাল",
+    degrees: "এমবিবিএস, পিজিটি (মেডিসিন), সিসিডি (ডায়াবেটোলজি), ডিএমইউ",
+    bmdcRegistration: "A-93834",
+    workplace: null,
+    atMainHospital: false,
+    specialtySlug: "diabetology",
+    sourceKey: "clinic-page-healthcare",
+    chambers: [
+      {
+        facilitySlug: "health-care-diagnostic-center-thakurgaon",
+        chamberName: "হেলথ কেয়ার ডায়াগনস্টিক সেন্টার",
+        serialPhone: "01332565298",
+        hours: [
+          {
+            days: ["SAT", "SUN", "MON", "TUE", "WED", "THU", "FRI"],
+            start: "10:00",
+            end: "21:00",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "dr-chaiti-chameli-paul",
+    fullName: "ডাঃ চৈতী চামেলী পাল",
+    degrees: "এমবিবিএস, বিসিএস (স্বাস্থ্য), ডিডিভি",
+    bmdcRegistration: "A-95427",
+    workplace: "২৫০ শয্যা বিশিষ্ট জেনারেল হাসপাতাল, দিনাজপুর",
+    atMainHospital: false,
+    specialtySlug: "dermatology",
+    sourceKey: "clinic-page-healthcare",
+    chambers: [
+      {
+        facilitySlug: "health-care-diagnostic-center-thakurgaon",
+        chamberName: "হেলথ কেয়ার ডায়াগনস্টিক সেন্টার",
+        serialPhone: "01332565298",
+        hours: [{ days: ["FRI"], start: "10:00", end: "17:00" }],
+      },
+    ],
+  },
+  {
+    slug: "dr-md-masud-hasan",
+    fullName: "ডাঃ মোঃ মাসুদ হাসান",
+    degrees: "এমবিবিএস, বিসিএস (স্বাস্থ্য), ডিটিসিডি (চেস্ট মেডিসিন)",
+    workplace: "আরএমও (ভারপ্রাপ্ত), আধুনিক সদর হাসপাতাল, পঞ্চগড়",
+    atMainHospital: false,
+    specialtySlug: "chest-diseases",
+    sourceKey: "clinic-page-healthcare",
+    chambers: [
+      {
+        facilitySlug: "health-care-diagnostic-center-thakurgaon",
+        chamberName: "হেলথ কেয়ার ডায়াগনস্টিক সেন্টার",
+        serialPhone: "01332565298",
+        hours: [{ days: ["SAT"], start: "15:30", end: "20:00" }],
+      },
+    ],
+  },
+]

@@ -47,6 +47,8 @@ import {
   listPublishedDoctors,
 } from "../src/modules/doctors/doctors.service"
 import { listEmergencyContacts } from "../src/modules/emergency/emergency.service"
+import { listPublishedFacilities } from "../src/modules/facilities/facilities.service"
+import { listMedicalTests } from "../src/modules/tests/tests.service"
 import { listHospitalFees } from "../src/modules/hospital/hospital.service"
 import {
   getHospitalSections,
@@ -304,7 +306,12 @@ describe.skipIf(!pgBin)("isolated PostgreSQL migrations and integrity", () => {
       "Development reference seed completed",
     )
     const first = await countRows()
-    expect(first).toMatchObject({ doctors: 15, contacts: 16, ambulances: 5 })
+    expect(first).toMatchObject({
+      facilities: 42,
+      doctors: 47,
+      contacts: 16,
+      ambulances: 5,
+    })
 
     // An admin's edit and deletion survive a second run.
     await seedDb.execute(
@@ -329,6 +336,26 @@ describe.skipIf(!pgBin)("isolated PostgreSQL migrations and integrity", () => {
       union all select slug from ambulance_services where source_id is null
     `)
     expect(unsourced.rows).toEqual([])
+    const rates = await seedDb.execute(sql`
+      select count(*)::int as tests,
+        count(government_rate_bdt)::int as rated,
+        count(government_rate_source_id)::int as sourced
+      from medical_tests
+    `)
+    expect(rates.rows).toEqual([{ tests: 64, rated: 60, sourced: 60 }])
+    const { items: xrays } = await listMedicalTests(seedDb, { q: "এক্স-রে" })
+    expect(xrays).toHaveLength(13)
+    expect(xrays[0]).toMatchObject({
+      governmentRateSourceUrl: expect.stringContaining("hospitaldghs.gov.bd"),
+    })
+    const { items: hospitals } = await listPublishedFacilities(seedDb, {
+      facilityType: "hospital",
+    })
+    expect(hospitals[0]).toMatchObject({
+      latitude: "26.030593",
+      longitude: "88.475842",
+    })
+
     const published = await seedDb.execute(sql`
       select 1 from test_prices where verification_status <> 'PENDING'
     `)

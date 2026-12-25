@@ -280,4 +280,76 @@ export const SEED_SOURCES: readonly SeedSource[] = [
     notes:
       "সারা দেশের সরকারি হার। ঠাকুরগাঁওয়ের হাসপাতালে এখন এই হার চালু আছে কি না, কাউন্টারে দেখে নিশ্চিত করতে হবে।",
   },
+  {
+    key: "clinic-page-comfort",
+    name: "In Healthy Life ডিরেক্টরি (ডিসেম্বর ২০২৫)",
+    sourceType: "OFFICIAL_WEBSITE",
+    sourceUrl:
+      "https://inhealthylife.com/comfort-diagnostic-centre-thakurgaon-doctor-list/",
+    notes: "প্রকাশিত তালিকা থেকে নেওয়া। সরাসরি যাচাই বাকি।",
+  },
+  {
+    key: "clinic-page-healthcare",
+    name: "In Healthy Life ডিরেক্টরি (ডিসেম্বর ২০২৫)",
+    sourceType: "OFFICIAL_WEBSITE",
+    sourceUrl:
+      "https://inhealthylife.com/healthcare-diagnostic-center-thakurgaon-doctor-list/",
+    notes: "প্রকাশিত তালিকা থেকে নেওয়া। সরাসরি যাচাই বাকি।",
+  },
+  {
+    key: "clinic-page-golden",
+    name: "In Healthy Life ডিরেক্টরি (ডিসেম্বর ২০২৫)",
+    sourceType: "OFFICIAL_WEBSITE",
+    sourceUrl:
+      "https://inhealthylife.com/golden-diagnostic-center-thakurgaon-doctor-list/",
+    notes: "প্রকাশিত তালিকা থেকে নেওয়া। সরাসরি যাচাই বাকি।",
+  },
+  {
+    key: "clinic-page-green",
+    name: "In Healthy Life ডিরেক্টরি (ডিসেম্বর ২০২৫)",
+    sourceType: "OFFICIAL_WEBSITE",
+    sourceUrl:
+      "https://inhealthylife.com/green-diagnostic-center-thakurgaon-doctor-list/",
+    notes: "প্রকাশিত তালিকা থেকে নেওয়া। সরাসরি যাচাই বাকি।",
+  },
+  {
+    key: "clinic-page-new-rahman",
+    name: "In Healthy Life ডিরেক্টরি (ডিসেম্বর ২০২৫)",
+    sourceType: "OFFICIAL_WEBSITE",
+    sourceUrl:
+      "https://inhealthylife.com/new-rahman-hospital-and-diagnostic-lab-thakurgaon/",
+    notes: "প্রকাশিত তালিকা থেকে নেওয়া। সরাসরি যাচাই বাকি।",
+  },
+  {
+    key: "clinic-page-update",
+    name: "In Healthy Life ডিরেক্টরি (ডিসেম্বর ২০২৫)",
+    sourceType: "OFFICIAL_WEBSITE",
+    sourceUrl:
+      "https://inhealthylife.com/update-diagnostic-center-thakurgaon-doctor-list/",
+    notes: "প্রকাশিত তালিকা থেকে নেওয়া। সরাসরি যাচাই বাকি।",
+  },
+  {
+    key: "clinic-page-physiotherapy",
+    name: "In Healthy Life ডিরেক্টরি (ডিসেম্বর ২০২৫)",
+    sourceType: "OFFICIAL_WEBSITE",
+    sourceUrl:
+      "https://inhealthylife.com/thakurgaon-physiotherapy-and-rehabilitation-center-doctor-list/",
+    notes: "প্রকাশিত তালিকা থেকে নেওয়া। সরাসরি যাচাই বাকি।",
+  },
+  {
+    key: "clinic-page-zamzam",
+    name: "In Healthy Life ডিরেক্টরি (ডিসেম্বর ২০২৫)",
+    sourceType: "OFFICIAL_WEBSITE",
+    sourceUrl:
+      "https://inhealthylife.com/zamzam-physiotherapy-thakurgaon-doctor-list/",
+    notes: "প্রকাশিত তালিকা থেকে নেওয়া। সরাসরি যাচাই বাকি।",
+  },
+  {
+    key: "clinic-page-neuron",
+    name: "In Healthy Life ডিরেক্টরি (ডিসেম্বর ২০২৫)",
+    sourceType: "OFFICIAL_WEBSITE",
+    sourceUrl:
+      "https://inhealthylife.com/neuron-hospital-thakurgaon-doctor-list/",
+    notes: "প্রকাশিত তালিকা থেকে নেওয়া। সরাসরি যাচাই বাকি।",
+  },
 ]

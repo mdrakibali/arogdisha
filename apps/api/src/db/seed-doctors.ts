@@ -8,6 +8,7 @@ import {
   healthcareFacilities,
   specialties,
 } from "./schema"
+import { SEED_CLINIC_DOCTORS } from "./seed-data/clinic-doctors.data"
 import { SEED_DOCTORS } from "./seed-data/doctors.data"
 import { MAIN_HOSPITAL_SLUG } from "./seed-data/main-hospital.data"
 import {
@@ -41,7 +42,7 @@ export async function seedDoctors(
   const facilities = new Map(facilityRows.map((row) => [row.slug, row]))
   const sadarId = requireId(upazilaIds, "sadar")
 
-  for (const item of SEED_DOCTORS) {
+  for (const item of [...SEED_DOCTORS, ...SEED_CLINIC_DOCTORS]) {
     const [existing] = await tx
       .select({ id: doctors.id })
       .from(doctors)
@@ -57,6 +58,7 @@ export async function seedDoctors(
         slug: item.slug,
         fullName: item.fullName,
         degrees: item.degrees,
+        bmdcRegistration: item.bmdcRegistration ?? null,
         workplace: item.workplace,
         sourceId,
         ...PUBLISHED_UNVERIFIED,
@@ -73,29 +75,32 @@ export async function seedDoctors(
     for (const [index, chamber] of item.chambers.entries()) {
       const chamberId = seedId(
         "chamber",
-        `${item.slug}:${chamber.facilitySlug}`,
+        `${item.slug}:${chamber.facilitySlug ?? chamber.chamberName}`,
       )
       await tx.insert(doctorChambers).values({
         id: chamberId,
         doctorId: doctor.id,
-        facilityId: facilities.get(chamber.facilitySlug)?.id ?? null,
+        facilityId: chamber.facilitySlug
+          ? (facilities.get(chamber.facilitySlug)?.id ?? null)
+          : null,
         chamberName: chamber.chamberName,
-        upazilaId: sadarId,
+        upazilaId: chamber.upazilaSlug
+          ? requireId(upazilaIds, chamber.upazilaSlug)
+          : sadarId,
         serialPhone: chamber.serialPhone,
         isPrimary: index === 0,
         sourceId,
       })
-      await tx.insert(doctorChamberSlots).values(
-        chamber.hours.flatMap(({ days, start, end }) =>
-          days.map((weekday) => ({
-            id: seedId("slot", `${chamberId}:${weekday}:${start}`),
-            chamberId,
-            weekday,
-            startTimeDhaka: start,
-            endTimeDhaka: end,
-          })),
-        ),
+      const slots = chamber.hours.flatMap(({ days, start, end }) =>
+        days.map((weekday) => ({
+          id: seedId("slot", `${chamberId}:${weekday}:${start}`),
+          chamberId,
+          weekday,
+          startTimeDhaka: start,
+          endTimeDhaka: end,
+        })),
       )
+      if (slots.length > 0) await tx.insert(doctorChamberSlots).values(slots)
     }
 
     // Working at the 250-bed hospital is a posting without a published

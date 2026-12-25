@@ -16,7 +16,10 @@ import {
   assertDirectoryImage,
   assertSourceExists,
 } from "./admin-directory-guards"
-import { resolveFacilityLocation } from "./facility-location.service"
+import {
+  coordinatesOfMapsUrl,
+  resolveFacilityLocation,
+} from "./facility-location.service"
 import { ApiError } from "../../../utils/apiError"
 import { toAdminRecord } from "./admin-response"
 
@@ -46,6 +49,7 @@ export async function createAdminFacility(
           upazilaId: upz.id,
           address: input.address,
           googleMapsUrl: input.googleMapsUrl ?? null,
+          ...coordinatesOfMapsUrl(input.googleMapsUrl),
         })
         .returning({ id: locations.id })
       locationId = loc?.id ?? null

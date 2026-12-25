@@ -49,6 +49,13 @@ export const MedicalTestCatalogItemSchema = z
     category: z.enum(["blood", "imaging", "other"]),
     name: z.string().min(1),
     shortName: z.string().nullable().optional(),
+    /**
+     * National rate for government hospitals, with the document that states
+     * it. It is a reference, never the price of a listed facility.
+     */
+    governmentRateBdt: z.string().nullable(),
+    governmentRateSourceName: z.string().nullable(),
+    governmentRateSourceUrl: z.string().nullable(),
   })
   .strict()
 

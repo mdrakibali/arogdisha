@@ -4,15 +4,19 @@ export interface SeedDoctor {
   slug: string
   fullName: string
   degrees: string
+  bmdcRegistration?: string
   workplace: string | null
   /** Listed on the 250-bed hospital's own officers page. */
   atMainHospital: boolean
   specialtySlug: string
   sourceKey: string
   chambers: {
-    facilitySlug: string
+    facilitySlug: string | null
     chamberName: string
+    /** Sadar unless the source places the chamber in another upazila. */
+    upazilaSlug?: string
     serialPhone: string
+    /** Empty when the source gives no weekly hours, such as "2nd Friday". */
     hours: { days: SeedWeekday[]; start: string; end: string }[]
   }[]
 }
@@ -315,6 +319,12 @@ export const SEED_DOCTORS: readonly SeedDoctor[] = [
             end: "20:00",
           },
         ],
+      },
+      {
+        facilitySlug: "neuron-hospital-and-diagnostic-center-thakurgaon",
+        chamberName: "নিউরন হাসপাতাল ও ডায়াগনস্টিক সেন্টার",
+        serialPhone: "01770779211",
+        hours: [{ days: ["MON"], start: "10:00", end: "17:00" }],
       },
     ],
   },

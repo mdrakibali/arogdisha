@@ -72,7 +72,13 @@ export async function findActiveChambersByDoctorId(
         isNull(healthcareFacilities.deletedAt),
       ),
     )
-    .leftJoin(locations, eq(doctorChambers.locationId, locations.id))
+    .leftJoin(
+      locations,
+      eq(
+        locations.id,
+        sql`coalesce(${doctorChambers.locationId}, ${healthcareFacilities.locationId})`,
+      ),
+    )
     .leftJoin(
       informationSources,
       eq(doctorChambers.sourceId, informationSources.id),
