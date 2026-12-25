@@ -70,7 +70,7 @@ Verified via Figma `get_variable_defs` on `4:103` (`01 — Homepage / Desktop`) 
 
 - **Logo (`62:239`):** Location-care pin+arrow symbol paired with custom lowercase English wordmark `arogdisha` (`#064E3B` on light, `#FFFFFF` on dark).
 - **Primitives (`packages/ui/src/components/ui/` — `base-nova` / `@base-ui/react` + Lucide):**
-  - `Button` (`default`, `action`, `secondary`, `outline`, `ghost`, `destructive`, `link`; sizes `sm`, `default`, `lg`, `icon`; `loading` spinner + `render` link composition) and `LinkButton`.
+  - `Button` (`default`, `action`, `secondary`, `outline`, `ghost`, `destructive`, `link`; sizes `sm`, `default`, `lg`, `icon`; `loading` spinner + `render` link composition). Web link buttons use `apps/web/components/shared/link-button.tsx`, which opens site pages without a reload.
   - 28 reusable primitives: `Accordion`, `AlertDialog`, `Avatar`, `Badge`, `Breadcrumb`, `Button`, `Card`, `Checkbox`, `Command`, `Dialog`, `DropdownMenu`, `Field`, `Input`, `InputGroup`, `Label`, `NavigationMenu`, `Popover`, `RadioGroup`, `Select`, `Separator`, `Sheet`, `Sidebar`, `Skeleton`, `Switch`, `Table`, `Tabs`, `Textarea`, `Tooltip`.
 - **Common Form Components (`packages/ui/src/components/common/`):**
   - `FormInput`, `FormTextarea`, `FormSelect`, `FormCheckbox`, `FormAlert`, and `SubmitButton` sharing types in `packages/ui/src/types/form.type.ts` and error/ARIA helpers (`resolveFieldError`, `buildFieldDescribedBy`, `extractFormStrings`) in `packages/ui/src/lib/form-data.ts`.

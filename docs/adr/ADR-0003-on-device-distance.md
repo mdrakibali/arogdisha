@@ -4,6 +4,7 @@
 - **Title:** Show Straight-Line Distance on the Device
 - **Status:** PROPOSED
 - **Date:** 2026-12-25
+- **Partly replaced by:** [ADR-0004](./ADR-0004-in-app-map-and-routing.md)
 
 ---
 

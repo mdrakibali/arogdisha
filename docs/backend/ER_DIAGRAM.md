@@ -49,6 +49,8 @@ erDiagram
 
     users ||--o{ contributions : submits
     contributions ||--o| staged_revisions : proposes
+    contributions ||--o{ contribution_votes : confirmed_by
+    users ||--o{ contribution_votes : casts
     users ||--o{ reviews : writes
     users ||--o{ moderation_decisions : decides
     users ||--o{ audit_events : triggers

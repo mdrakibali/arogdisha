@@ -22,7 +22,9 @@ Records significant architectural and technical decisions made throughout the li
 | [ADR-0000](./ADR-0000-template.md) | ADR Template | `PROPOSED` (Template) | 2026-12-16 |
 | [ADR-0001](./ADR-0001-vinext-web-admin-foundation.md) | Use ViNext for the Web/Admin Foundation | `ACCEPTED` | 2026-12-17 |
 | [ADR-0002](./ADR-0002-backend-stack.md) | Backend Stack for the Arogdisha API | `ACCEPTED` *(implemented locally; deployment unverified)* | 2026-12-18 |
-| [ADR-0003](./ADR-0003-on-device-distance.md) | Show Straight-Line Distance on the Device | `PROPOSED` *(implemented locally; awaiting owner review)* | 2026-12-25 |
+| [ADR-0003](./ADR-0003-on-device-distance.md) | Show Straight-Line Distance on the Device | `PROPOSED` *(partly replaced by ADR-0004)* | 2026-12-25 |
+| [ADR-0004](./ADR-0004-in-app-map-and-routing.md) | Show the Map and the Way Inside Arogdisha | `ACCEPTED` *(implemented locally)* | 2026-12-25 |
+| [ADR-0005](./ADR-0005-community-confirmed-times.md) | Publish Chamber Times That Local People Confirm | `ACCEPTED` *(implemented locally)* | 2026-12-25 |
 
 ## Responsible Development Phase
 

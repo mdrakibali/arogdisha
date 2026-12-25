@@ -3,7 +3,7 @@
 - **Status:** `LOCKED — Phase 03 Implementation`
 - **Database Engine:** Neon Serverless PostgreSQL
 - **ORM & Migration Tooling:** `drizzle-orm@^0.45.4`, `drizzle-kit@^0.31.11`, `pg@^8.23.1` (`drizzle-orm/node-postgres`)
-- **MVP Table Count:** **32 Drizzle tables in code** (31 MVP tables plus the Better Auth `jwks` key table; `medicines` and `medicine_prices` deferred to `R1.5`; `complaints` removed since complaint submission is out of web scope).
+- **MVP Table Count:** **34 Drizzle tables in code** (32 MVP tables, the Better Auth `jwks` key table and `community_write_limits`; `medicines` and `medicine_prices` deferred to `R1.5`; `complaints` removed since complaint submission is out of web scope).
 
 ---
 
@@ -43,14 +43,14 @@
 
 ---
 
-## 3. Final MVP Table Inventory (31 MVP Tables + `jwks`)
+## 3. Final MVP Table Inventory (32 MVP Tables + `jwks`)
 
 1. **Identity & Delegation (5):** `users`, `sessions`, `accounts`, `verifications`, `role_delegations`
 2. **Geography & Provenance (3):** `upazilas`, `locations`, `information_sources`
 3. **Facilities & Subtypes (7):** `healthcare_facilities`, `hospital_departments`, `hospital_fees`, `hospital_visitor_steps`, `facility_services`, `blood_bank_services`, `ambulance_services`
 4. **Doctors & Normalized Schedules (6):** `specialties`, `doctors`, `doctor_specialties`, `doctor_chambers`, `doctor_chamber_slots`, `doctor_chamber_exceptions`
 5. **Diagnostics (3):** `medical_tests`, `test_prices`, `test_price_history`
-6. **Community, Moderation, Audit & Assistance (7):** `contributions`, `staged_revisions`, `reviews`, `moderation_decisions`, `audit_events`, `emergency_contacts`, `files`
+6. **Community, Moderation, Audit & Assistance (8):** `contributions`, `staged_revisions`, `contribution_votes`, `reviews`, `moderation_decisions`, `audit_events`, `emergency_contacts`, `files`
 
 **Deferred to R1.5:** `medicines`, `medicine_prices`.
 
@@ -71,6 +71,7 @@
 - Migration 0010 uses the existing archive and soft-delete fields to keep flagged legacy fixtures out of public reads, then drops the four `is_sample` columns. It preserves the rows, identifiers, foreign keys and history. Unflagged records and existing deletion timestamps are left intact.
 - Migration 0011 adds `healthcare_facilities.is_primary` with a partial unique index (one live primary) and a check that only a hospital can be primary. It marks `thakurgaon-250-bed-general-hospital` when that row exists. The change is additive.
 - Migration 0012 adds `government_rate_bdt`, `government_rate_source_name` and `government_rate_source_url` to `medical_tests`. The rate is the national fee list for government hospitals issued on 2 March 2010. It is a reference, never a facility price, and it is not stored in `test_prices`. No rate means `null`, never `0`.
+- Migration 0013 adds `contribution_votes`, one row per person and proposal, with the proposal version that was voted on. It also indexes `contributions` by target and status. Rules are in [ADR-0005](../adr/ADR-0005-community-confirmed-times.md).
 
 Before applying migration 0004 to an existing database, check for duplicate groups over `author_user_id, target_type, target_id` where `deleted_at IS NULL`. Resolve any duplicates through an owner-approved data decision. PostgreSQL refuses the index if duplicates remain. Apply migrations before deploying application code that reads the new version columns. Drizzle connections and `drizzle-kit migrate` now append `search_path=public` to the connection options, so a role with an empty default search path can still apply unqualified migration SQL.
 
