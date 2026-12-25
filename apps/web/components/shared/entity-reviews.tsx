@@ -1,13 +1,13 @@
 import Link from "next/link"
-import { ReviewFormToggle } from "@/components/shared/review-form-toggle"
-import { getCurrentProfile } from "@/services/account.service"
 import type { ReviewTargetType } from "@arogdisha/contracts"
 
+import { DirectoryFilterSelect } from "@/components/shared/directory-filter-form"
 import { DirectoryPagination } from "@/components/shared/directory-pagination"
 import { PublicReviewsSection } from "@/components/shared/public-reviews-section"
+import { ReviewFormToggle } from "@/components/shared/review-form-toggle"
 import { parsePage, queryValue, type RouteQuery } from "@/lib/route-query"
+import { getCurrentProfile } from "@/services/account.service"
 import { getPublicReviews } from "@/services/review.service"
-import { DirectoryFilterSelect } from "@/components/shared/directory-filter-form"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
 export async function EntityReviews({
@@ -31,46 +31,58 @@ export async function EntityReviews({
     getPublicReviews(type, id, parsePage(query.reviewPage), rating, sort),
     getCurrentProfile().catch(() => null),
   ])
+  const showFilters = summary.totalReviews > 0 || rating !== undefined
+
   return (
     <PublicReviewsSection
       approvedReviews={reviews.data}
       summary={summary}
       headingId="public-reviews-heading"
       filters={
-        <form
-          action={pathname + "#reviews"}
-          method="get"
-          className="flex flex-wrap items-end gap-3"
-        >
-          {typeof query.doctorPage === "string" ? (
-            <input name="doctorPage" type="hidden" value={query.doctorPage} />
-          ) : null}
-          <DirectoryFilterSelect
-            name="rating"
-            label="রেটিং"
-            value={rating?.toString()}
-            options={[
-              { value: "", label: "সব রেটিং" },
-              ...[1, 2, 3, 4, 5].map((value) => ({
-                value: String(value),
-                label: new Intl.NumberFormat("bn-BD").format(value),
-              })),
-            ]}
-          />
-          <DirectoryFilterSelect
-            name="reviewSort"
-            label="সাজান"
-            value={sort}
-            options={[
-              { value: "newest", label: "সর্বশেষ" },
-              { value: "highest", label: "উচ্চ রেটিং" },
-              { value: "lowest", label: "কম রেটিং" },
-            ]}
-          />
-          <Button type="submit" variant="outline">
-            ফিল্টার করুন
-          </Button>
-        </form>
+        showFilters ? (
+          <form
+            action={pathname + "#reviews"}
+            method="get"
+            className="grid grid-cols-2 items-end gap-2 sm:flex sm:flex-wrap sm:gap-2.5"
+          >
+            {typeof query.doctorPage === "string" ? (
+              <input name="doctorPage" type="hidden" value={query.doctorPage} />
+            ) : null}
+            <div className="min-w-0 sm:w-36">
+              <DirectoryFilterSelect
+                name="rating"
+                label="রেটিং"
+                value={rating?.toString()}
+                options={[
+                  { value: "", label: "সব রেটিং" },
+                  ...[1, 2, 3, 4, 5].map((value) => ({
+                    value: String(value),
+                    label: `${new Intl.NumberFormat("bn-BD").format(value)} ★`,
+                  })),
+                ]}
+              />
+            </div>
+            <div className="min-w-0 sm:w-36">
+              <DirectoryFilterSelect
+                name="reviewSort"
+                label="সাজান"
+                value={sort}
+                options={[
+                  { value: "newest", label: "সর্বশেষ" },
+                  { value: "highest", label: "উচ্চ রেটিং" },
+                  { value: "lowest", label: "কম রেটিং" },
+                ]}
+              />
+            </div>
+            <Button
+              type="submit"
+              variant="outline"
+              className="col-span-2 min-h-11 rounded-lg sm:col-span-1 sm:w-auto"
+            >
+              ফিল্টার করুন
+            </Button>
+          </form>
+        ) : undefined
       }
     >
       {session?.status === "active" ? (
@@ -78,14 +90,16 @@ export async function EntityReviews({
       ) : null}
       {session?.status === "signed-out" ? (
         <Link
-          className="text-action underline"
+          className="inline-flex min-h-10 w-fit items-center rounded-lg border border-action/40 bg-background px-4 text-sm font-semibold text-action transition-colors hover:bg-accent"
           href={`/login?next=${encodeURIComponent(pathname + "#reviews")}`}
         >
           রিভিউ লিখতে লগইন করুন
         </Link>
       ) : null}
       {session?.status === "forbidden" ? (
-        <p role="status">এই অ্যাকাউন্ট থেকে রিভিউ জমা দেওয়ার অনুমতি নেই।</p>
+        <p role="status" className="text-sm text-muted-foreground">
+          এই অ্যাকাউন্ট থেকে রিভিউ জমা দেওয়ার অনুমতি নেই।
+        </p>
       ) : null}
       <DirectoryPagination
         pathname={pathname}

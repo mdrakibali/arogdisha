@@ -30,21 +30,104 @@ export function TestPriceTable({
   onResetFilters,
 }: TestPriceTableProps) {
   return (
-    <section aria-labelledby="facility-prices-heading" className="py-10">
-      <div className="container space-y-6">
-        <div className="space-y-1.5">
+    <section
+      aria-labelledby="facility-prices-heading"
+      className="py-6 sm:py-10"
+    >
+      <div className="container space-y-5 sm:space-y-6">
+        <div className="space-y-1">
           <h2
             id="facility-prices-heading"
-            className="text-2xl font-bold leading-tight text-primary sm:text-3xl"
+            className="text-xl font-bold leading-tight text-primary sm:text-3xl"
           >
             প্রতিষ্ঠানভিত্তিক মূল্য
           </h2>
-          <p className="text-base text-muted-foreground sm:text-lg">
+          <p className="text-sm text-muted-foreground sm:text-lg">
             মূল্য না পাওয়া গেলে সেটি বিনামূল্যের সেবা বোঝায় না।
           </p>
         </div>
 
-        <div className="overflow-hidden rounded-xl border border-border bg-card">
+        <div className="space-y-3 md:hidden">
+          {rows.length > 0 ? (
+            rows.map((row) => (
+              <article
+                key={row.id}
+                className="space-y-2.5 rounded-2xl border border-border bg-card p-4 shadow-xs"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 space-y-0.5">
+                    <h3 className="text-base font-semibold leading-snug text-primary">
+                      {row.facilitySlug ? (
+                        <Link
+                          href={`/clinics/${row.facilitySlug}`}
+                          className="hover:underline"
+                        >
+                          {row.facilityName}
+                        </Link>
+                      ) : (
+                        row.facilityName
+                      )}
+                    </h3>
+                    <p className="text-xs text-muted-foreground">
+                      {row.testName}
+                      {row.method ? ` · ${row.method}` : ""}
+                    </p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className="text-base font-bold text-primary">
+                      {feeLabel(row.priceBdt)}
+                    </p>
+                    {row.unit ? (
+                      <p className="text-[11px] text-muted-foreground">
+                        / {row.unit}
+                      </p>
+                    ) : null}
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 border-t border-border pt-2.5 text-xs">
+                  <div className="min-w-0 text-muted-foreground">
+                    <p className="font-medium text-foreground">
+                      {verificationLabel(row.verificationStatus)}
+                    </p>
+                    <p className="truncate">
+                      {[
+                        row.sourceName,
+                        freshnessLabel(
+                          row.lastVerifiedAt,
+                          row.isStale ?? false,
+                        ),
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                  </div>
+                  <Link
+                    className="inline-flex min-h-9 shrink-0 items-center rounded-lg border border-border px-2.5 font-medium text-action hover:bg-muted"
+                    href={`/corrections?type=test_price&slug=${encodeURIComponent(row.facilitySlug)}&item=${encodeURIComponent(row.id)}`}
+                  >
+                    সংশোধন
+                  </Link>
+                </div>
+              </article>
+            ))
+          ) : (
+            <div className="rounded-2xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">
+              <p>নির্বাচিত ফিল্টারে কোনো প্রকাশিত মূল্য পাওয়া যায়নি।</p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={onResetFilters}
+                className="mt-3 text-primary"
+              >
+                সকল প্রতিষ্ঠান দেখুন
+              </Button>
+            </div>
+          )}
+        </div>
+
+        <div className="hidden overflow-hidden rounded-xl border border-border bg-card md:block">
           <Table>
             <TableHeader className="bg-muted">
               <TableRow className="border-border hover:bg-muted">

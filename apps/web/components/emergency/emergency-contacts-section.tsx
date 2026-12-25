@@ -2,6 +2,7 @@ import Link from "next/link"
 import { Phone } from "lucide-react"
 import type { EmergencyContactItem } from "@arogdisha/contracts"
 
+import { CopyPhoneButton } from "@/components/shared/copy-phone-button"
 import { freshnessLabel, phoneHref } from "@/lib/public-display"
 import { LinkButton } from "@arogdisha/ui/components/ui/button"
 
@@ -11,34 +12,41 @@ export function EmergencyContactsSection({
   contacts: EmergencyContactItem[]
 }) {
   return (
-    <section aria-labelledby="national-helplines-heading" className="py-10">
+    <section
+      aria-labelledby="national-helplines-heading"
+      className="py-6 sm:py-10"
+    >
       <div className="container">
         <h2 id="national-helplines-heading" className="sr-only">
           প্রকাশিত জরুরি যোগাযোগ
         </h2>
-        <div className="grid gap-6 md:grid-cols-2">
-          {!contacts.length ? <p>প্রকাশিত জরুরি যোগাযোগ পাওয়া যায়নি।</p> : null}
+        <div className="grid gap-4 sm:gap-6 md:grid-cols-2">
+          {!contacts.length ? (
+            <p className="rounded-lg border border-border bg-muted/40 p-5 text-sm text-muted-foreground">
+              প্রকাশিত জরুরি যোগাযোগ পাওয়া যায়নি।
+            </p>
+          ) : null}
           {contacts.map((helpline) => {
             const dial = phoneHref(helpline.phone)
             return (
               <article
                 key={helpline.id}
-                className="flex flex-col items-start gap-4 rounded-xl border border-border bg-card p-6"
+                className="flex flex-col items-start gap-3 rounded-lg border border-border bg-card p-4 sm:gap-4 sm:rounded-xl sm:p-6"
               >
-                <div className="space-y-1">
-                  <h3 className="text-2xl font-bold text-primary">
+                <div className="space-y-0.5">
+                  <h3 className="text-lg font-bold text-primary sm:text-2xl">
                     {helpline.title}
                   </h3>
-                  <p className="text-base text-muted-foreground sm:text-lg">
+                  <p className="text-sm text-muted-foreground sm:text-base">
                     {helpline.upazilaName ?? "জাতীয় সেবা"}
                   </p>
                 </div>
 
-                <p className="text-4xl font-extrabold tracking-tight text-destructive sm:text-5xl">
+                <p className="text-3xl font-extrabold tracking-tight text-destructive sm:text-5xl">
                   {helpline.phone}
                 </p>
 
-                <p className="text-sm text-muted-foreground">
+                <p className="text-xs text-muted-foreground sm:text-sm">
                   {[
                     helpline.sourceName,
                     freshnessLabel(helpline.lastVerifiedAt, helpline.isStale),
@@ -46,23 +54,30 @@ export function EmergencyContactsSection({
                     .filter(Boolean)
                     .join(" · ")}
                 </p>
-                {dial ? (
-                  <LinkButton
-                    href={dial}
-                    variant="action"
-                    size="lg"
-                    className="w-full gap-2 text-sm sm:w-44 sm:text-base"
+
+                <div className="flex w-full flex-wrap items-center gap-2.5 pt-1 sm:w-auto">
+                  {dial ? (
+                    <LinkButton
+                      href={dial}
+                      variant="action"
+                      size="lg"
+                      className="min-h-11 flex-1 gap-2 rounded-lg text-sm sm:w-44 sm:flex-none sm:text-base"
+                    >
+                      <Phone className="size-4" aria-hidden="true" />
+                      <span>কল করুন</span>
+                    </LinkButton>
+                  ) : null}
+                  <CopyPhoneButton
+                    phone={helpline.phone}
+                    className="min-h-11 rounded-lg px-3.5 text-sm"
+                  />
+                  <Link
+                    href={`/corrections?type=emergency_contact&item=${encodeURIComponent(helpline.id)}`}
+                    className="inline-flex min-h-11 shrink-0 items-center rounded-lg px-3 text-sm font-medium text-action hover:bg-muted"
                   >
-                    <Phone className="size-4" aria-hidden="true" />
-                    <span>ফোন করুন</span>
-                  </LinkButton>
-                ) : null}
-                <Link
-                  href={`/corrections?type=emergency_contact&item=${encodeURIComponent(helpline.id)}`}
-                  className="text-sm text-action underline"
-                >
-                  তথ্য সংশোধন
-                </Link>
+                    সংশোধন
+                  </Link>
+                </div>
               </article>
             )
           })}

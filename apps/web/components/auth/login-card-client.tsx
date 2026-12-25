@@ -51,23 +51,23 @@ export function LoginCardClient({
   }
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8 lg:col-span-5">
+    <div className="rounded-xl border border-border bg-card p-5 sm:p-8 lg:col-span-5">
       <Link
         href="/"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-action hover:underline"
+        className="inline-flex min-h-9 items-center gap-1.5 text-sm font-medium text-action hover:underline"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
         <span>হোমে ফিরুন</span>
       </Link>
 
-      <div className="mt-4 space-y-2">
+      <div className="mt-3 space-y-1.5 sm:mt-4 sm:space-y-2">
         <h1
           id="login-heading"
-          className="text-2xl font-bold text-primary sm:text-3xl"
+          className="text-xl font-bold text-primary sm:text-3xl"
         >
           আরোগদিশায় প্রবেশ করুন
         </h1>
-        <p className="text-base text-muted-foreground">
+        <p className="text-sm text-muted-foreground sm:text-base">
           মতামত ও তথ্য সংশোধন জমা দিতে Google অ্যাকাউন্ট ব্যবহার করুন।
         </p>
       </div>

@@ -1,12 +1,18 @@
 import Link from "next/link"
-import { ExternalLink } from "lucide-react"
+import { ExternalLink, Phone } from "lucide-react"
 
 import {
   WEEKDAY_LABEL_BN,
   type DoctorChamberSummary,
 } from "@arogdisha/contracts"
-import { feeLabel, freshnessLabel, unavailable } from "@/lib/public-display"
+import {
+  feeLabel,
+  freshnessLabel,
+  phoneHref,
+  unavailable,
+} from "@/lib/public-display"
 import { buildGoogleMapsDirectionsUrl } from "@arogdisha/utils"
+import { CopyPhoneButton } from "@/components/shared/copy-phone-button"
 import { Button, LinkButton } from "@arogdisha/ui/components/ui/button"
 
 interface DoctorChambersSectionProps {
@@ -24,35 +30,39 @@ export function DoctorChambersSection({
     <section
       id="chambers"
       aria-labelledby="doctor-chambers-heading"
-      className="scroll-mt-24 bg-background py-10"
+      className="scroll-mt-24 bg-background py-7 sm:py-10"
     >
-      <div className="container space-y-5">
-        <div className="space-y-1.5">
+      <div className="container space-y-4 sm:space-y-5">
+        <div className="space-y-1">
           <h2
             id="doctor-chambers-heading"
-            className="text-2xl font-bold text-primary sm:text-3xl"
+            className="text-xl font-bold text-primary sm:text-3xl"
           >
             চেম্বার ও সাপ্তাহিক সময়সূচি
           </h2>
-          <p className="text-base text-muted-foreground">
+          <p className="text-sm text-muted-foreground sm:text-base">
             প্রতিটি চেম্বারের দিন, সময়, ফি ও যোগাযোগ আলাদা থাকবে। যাওয়ার আগে
             নিশ্চিত করুন।
           </p>
         </div>
 
-        <div className="space-y-4">
-          {!chambers.length ? <p>প্রকাশিত চেম্বার নেই।</p> : null}
+        <div className="space-y-3.5 sm:space-y-4">
+          {!chambers.length ? (
+            <p className="rounded-lg border border-border bg-muted/40 p-4 text-sm text-muted-foreground">
+              প্রকাশিত চেম্বার নেই।
+            </p>
+          ) : null}
           {chambers.map((chamber) => (
             <article
               key={chamber.id}
-              className="space-y-4 rounded-xl border border-border bg-background p-6"
+              className="space-y-3.5 rounded-lg border border-border bg-background p-4 sm:space-y-4 sm:rounded-xl sm:p-6"
             >
-              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-                <div className="space-y-1">
-                  <h3 className="text-xl font-bold text-primary sm:text-2xl">
+              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start sm:gap-4">
+                <div className="space-y-0.5">
+                  <h3 className="text-lg font-bold text-primary sm:text-2xl">
                     {chamber.chamberName}
                   </h3>
-                  <p className="text-base text-muted-foreground">
+                  <p className="text-sm text-muted-foreground sm:text-base">
                     {chamber.address ?? chamber.upazilaName}
                   </p>
                 </div>
@@ -67,8 +77,8 @@ export function DoctorChambersSection({
                       target="_blank"
                       rel="noopener noreferrer"
                       variant="outline"
-                      size="lg"
-                      className="text-primary sm:w-52"
+                      size="default"
+                      className="min-h-10 w-full rounded-lg text-primary sm:w-44"
                     >
                       <span>যাওয়ার পথ</span>
                       <ExternalLink className="size-4" aria-hidden="true" />
@@ -104,7 +114,26 @@ export function DoctorChambersSection({
                     সিরিয়াল / ফোন
                   </dt>
                   <dd className="text-lg font-semibold text-primary">
-                    {chamber.serialPhone ?? unavailable}
+                    {(() => {
+                      const dial = phoneHref(chamber.serialPhone)
+                      return dial && chamber.serialPhone ? (
+                        <div className="flex flex-wrap items-center gap-2">
+                          <a
+                            href={dial}
+                            className="inline-flex min-h-9 items-center gap-1.5 text-action hover:underline"
+                          >
+                            <Phone
+                              className="size-4 shrink-0"
+                              aria-hidden="true"
+                            />
+                            <span>{chamber.serialPhone}</span>
+                          </a>
+                          <CopyPhoneButton phone={chamber.serialPhone} />
+                        </div>
+                      ) : (
+                        (chamber.serialPhone ?? unavailable)
+                      )
+                    })()}
                   </dd>
                 </div>
                 <div className="space-y-1">
@@ -134,11 +163,11 @@ export function DoctorChambersSection({
           ))}
         </div>
 
-        <div className="flex flex-wrap gap-3 pt-1">
+        <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:flex-wrap sm:gap-3">
           <Button
             variant="outline"
             size="lg"
-            className="text-primary"
+            className="min-h-11 w-full rounded-lg text-primary sm:w-auto"
             render={<Link href="/contribute/doctor" />}
           >
             আরও চেম্বারের তথ্য যোগ করুন
@@ -146,14 +175,14 @@ export function DoctorChambersSection({
           <Button
             variant="outline"
             size="lg"
-            className="text-primary"
+            className="min-h-11 w-full rounded-lg text-primary sm:w-auto"
             render={
               <Link
                 href={`/corrections?type=doctor&slug=${encodeURIComponent(doctorSlug)}&name=${encodeURIComponent(doctorName)}`}
               />
             }
           >
-            তথ্য সম্পাদনা / সময়সূচি সংশোধনের প্রস্তাব
+            তথ্য সংশোধনের প্রস্তাব
           </Button>
         </div>
       </div>

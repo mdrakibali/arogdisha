@@ -5,11 +5,12 @@ import { useRouter } from "next/navigation"
 import type { SearchResultItem, UpazilaItem } from "@arogdisha/contracts"
 import Link from "next/link"
 
+import { cn } from "cn"
+
 import { DirectorySearch } from "@/components/shared/directory-search"
 import { SEARCH_CATEGORIES } from "@/constants/search.constant"
 import { searchResultHref } from "@/lib/search-result-href"
 import { Button } from "@arogdisha/ui/components/ui/button"
-import { Tabs, TabsList, TabsTrigger } from "@arogdisha/ui/components/ui/tabs"
 
 type GlobalSearchClientProps = {
   items: SearchResultItem[]
@@ -65,55 +66,59 @@ export function GlobalSearchClient({
       <section
         aria-labelledby="search-results-heading"
         aria-busy={pending}
-        className="py-10"
+        className="py-6 sm:py-10"
       >
-        <div className="container space-y-6">
-          <Tabs
-            value={activeCategory}
-            onValueChange={(value) =>
-              navigate(searchQuery, selectedArea, value)
-            }
+        <div className="container space-y-5 sm:space-y-6">
+          <div
+            role="group"
+            aria-label="সেবার ধরন অনুযায়ী ফিল্টার"
+            className="flex flex-wrap items-center gap-2 py-0.5"
           >
-            <TabsList
-              aria-label="সেবার ধরন অনুযায়ী ফিল্টার"
-              className="flex h-auto flex-wrap gap-1.5 bg-transparent p-0"
-            >
-              {SEARCH_CATEGORIES.map((tab) => (
-                <TabsTrigger
+            {SEARCH_CATEGORIES.map((tab) => {
+              const active = activeCategory === tab.id
+              return (
+                <button
                   key={tab.id}
-                  value={tab.id}
-                  className="min-h-11 min-w-[110px] px-3 sm:min-w-[136px]"
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => navigate(searchQuery, selectedArea, tab.id)}
+                  className={cn(
+                    "inline-flex min-h-9 shrink-0 items-center rounded-full border px-4 py-1.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                    active
+                      ? "border-action bg-accent font-semibold text-primary"
+                      : "border-border bg-background text-muted-foreground hover:border-action/40 hover:text-primary",
+                  )}
                 >
                   {tab.label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
+                </button>
+              )
+            })}
+          </div>
 
-          <div className="space-y-1.5">
+          <div className="space-y-1">
             <h2
               id="search-results-heading"
-              className="text-2xl font-bold leading-tight text-primary sm:text-3xl"
+              className="text-xl font-bold leading-tight text-primary sm:text-3xl"
             >
               অনুসন্ধানের ফলাফল
             </h2>
-            <p className="text-base text-muted-foreground sm:text-lg">
+            <p className="text-sm text-muted-foreground sm:text-lg">
               ফলাফল সেবার ধরন অনুযায়ী দেখুন।
             </p>
           </div>
 
           {items.length > 0 ? (
-            <div className="space-y-4">
+            <div className="space-y-3 sm:space-y-4">
               {items.map((item) => (
                 <article
                   key={`${item.entityType}:${item.id}`}
-                  className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:rounded-xl sm:p-5"
                 >
-                  <div className="min-w-0 space-y-1.5">
-                    <h3 className="text-xl font-semibold text-primary sm:text-2xl">
+                  <div className="min-w-0 space-y-1">
+                    <h3 className="text-lg font-semibold text-primary sm:text-2xl">
                       {item.title}
                     </h3>
-                    <p className="text-base text-muted-foreground sm:text-lg">
+                    <p className="text-sm text-muted-foreground sm:text-lg">
                       {item.subtitle}
                     </p>
                   </div>
@@ -121,7 +126,7 @@ export function GlobalSearchClient({
                   <Button
                     variant="outline"
                     size="lg"
-                    className="w-full shrink-0 text-sm font-semibold text-primary sm:w-[180px] sm:text-base"
+                    className="min-h-11 w-full shrink-0 rounded-xl text-sm font-semibold text-primary sm:w-[180px] sm:rounded-md sm:text-base"
                     render={<Link href={searchResultHref(item)} />}
                   >
                     বিস্তারিত দেখুন

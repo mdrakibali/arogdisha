@@ -5,7 +5,6 @@ import type {
   PaginationMeta,
   UpazilaItem,
 } from "@arogdisha/contracts"
-import Link from "next/link"
 import { SearchX } from "lucide-react"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import { DirectorySearch } from "@/components/shared/directory-search"
@@ -45,8 +44,11 @@ export function PharmacyDirectoryResults({
         contributeHref="/contribute/pharmacy"
       />
 
-      <section aria-labelledby="pharmacy-list-heading" className="py-10">
-        <div className="container grid items-start gap-6 lg:grid-cols-12">
+      <section
+        aria-labelledby="pharmacy-list-heading"
+        className="py-6 sm:py-10"
+      >
+        <div className="container grid items-start gap-5 lg:grid-cols-12 lg:gap-6">
           <FilterSidebar
             ariaLabel="তালিকার ফিল্টার"
             groups={[filters.areaGroup]}
@@ -54,18 +56,13 @@ export function PharmacyDirectoryResults({
             onReset={filters.reset}
           />
 
-          <div className="space-y-4 lg:col-span-9">
-            <div className="space-y-1.5">
-              <h2
-                id="pharmacy-list-heading"
-                className="text-2xl font-bold leading-tight text-primary sm:text-3xl"
-              >
-                প্রতিষ্ঠানের তালিকা
-              </h2>
-              <p className="text-base text-muted-foreground sm:text-lg">
-                প্রকাশিত তথ্য যাচাই করে ব্যবহার করুন।
-              </p>
-            </div>
+          <div className="min-w-0 space-y-4 lg:col-span-9">
+            <h2
+              id="pharmacy-list-heading"
+              className="text-xl font-bold leading-tight text-primary sm:text-3xl"
+            >
+              প্রতিষ্ঠানের তালিকা
+            </h2>
 
             {items.length > 0 ? (
               <div className="space-y-4">
@@ -96,33 +93,6 @@ export function PharmacyDirectoryResults({
               query={query}
             />
           </div>
-        </div>
-      </section>
-
-      <section
-        aria-labelledby="pharmacy-notice-heading"
-        className="bg-muted py-9"
-      >
-        <div className="container flex flex-col gap-3 rounded-xl border border-border bg-card p-6 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-1">
-            <h2
-              id="pharmacy-notice-heading"
-              className="text-xl font-bold text-primary sm:text-2xl"
-            >
-              সরাসরি নিশ্চিত করুন
-            </h2>
-            <p className="text-base text-muted-foreground">
-              সময়, যোগাযোগ ও সেবার তথ্য পরিবর্তন হতে পারে।
-            </p>
-          </div>
-          <Button
-            variant="outline"
-            size="lg"
-            className="shrink-0 text-base font-semibold text-primary"
-            render={<Link href="/contribute/pharmacy" />}
-          >
-            তথ্য সংশোধন করুন
-          </Button>
         </div>
       </section>
 

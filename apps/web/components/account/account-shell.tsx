@@ -34,15 +34,19 @@ export function AccountShell({
   return (
     <div className="bg-background">
       {logoutError ? (
-        <p role="alert" className="container py-2 text-destructive">
+        <p role="alert" className="container py-2 text-sm text-destructive">
           লগ আউট করা যায়নি। আবার চেষ্টা করুন।
         </p>
       ) : null}
-      <section aria-labelledby="account-page-heading" className="bg-muted py-9">
-        <div className="container space-y-3.5">
+
+      <section
+        aria-labelledby="account-page-heading"
+        className="bg-muted py-5 sm:py-9"
+      >
+        <div className="container space-y-2 sm:space-y-3">
           <nav
             aria-label="ব্রেডক্রাম্ব"
-            className="flex flex-wrap items-center gap-2 text-sm font-medium text-muted-foreground sm:text-base"
+            className="flex flex-wrap items-center gap-2 text-xs font-medium text-muted-foreground sm:text-base"
           >
             <Link href="/" className="rounded-sm hover:text-primary">
               হোম
@@ -57,28 +61,58 @@ export function AccountShell({
 
           <h1
             id="account-page-heading"
-            className="text-3xl font-bold leading-tight text-primary sm:text-4xl"
+            className="text-2xl font-bold leading-tight text-primary sm:text-4xl"
           >
             {title}
           </h1>
-          <p className="text-base text-muted-foreground sm:text-lg">
+          <p className="text-sm text-muted-foreground sm:text-lg">
             {description}
           </p>
         </div>
       </section>
 
-      <section className="py-10">
-        <div className="container grid items-start gap-6 lg:grid-cols-12">
-          <aside
+      <section className="py-5 sm:py-10">
+        <div className="container grid items-start gap-5 lg:grid-cols-12 lg:gap-6">
+          <nav
             aria-label="অ্যাকাউন্ট মেনু"
-            className="space-y-3 rounded-xl border border-border bg-card p-5 lg:col-span-3"
+            className="-mx-4 flex flex-nowrap gap-2 overflow-x-auto px-4 pb-1 lg:hidden"
           >
-            <h2 className="text-xl font-bold text-primary">আমার অ্যাকাউন্ট</h2>
+            {ACCOUNT_NAV_ITEMS.map((item) => {
+              const isActive = item.id === activeId
+              return (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  aria-current={isActive ? "page" : undefined}
+                  className={cn(
+                    "inline-flex min-h-10 shrink-0 items-center rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors",
+                    isActive
+                      ? "border-action bg-accent font-semibold text-primary"
+                      : "border-border bg-background text-muted-foreground hover:text-primary",
+                  )}
+                >
+                  {item.label}
+                </Link>
+              )
+            })}
+            <Link
+              href="/contribute"
+              className="inline-flex min-h-10 shrink-0 items-center rounded-full border border-dashed border-action/60 bg-background px-4 text-sm font-semibold whitespace-nowrap text-action"
+            >
+              + তথ্য যোগ
+            </Link>
+          </nav>
 
-            <nav className="flex flex-col gap-1.5">
+          <aside
+            aria-label="অ্যাকাউন্ট সাইডবার"
+            className="hidden space-y-3 rounded-lg border border-border bg-card p-5 lg:sticky lg:top-24 lg:col-span-3 lg:block"
+          >
+            <h2 className="text-lg font-bold text-primary">আমার অ্যাকাউন্ট</h2>
+
+            <nav className="flex flex-col gap-1">
               <Link
                 href="/contribute"
-                className="rounded-lg bg-muted/60 px-3 py-2 text-base font-medium text-primary hover:bg-muted"
+                className="rounded-lg bg-muted/70 px-3 py-2 text-sm font-semibold text-action hover:bg-accent"
               >
                 + নতুন তথ্য যোগ করুন
               </Link>
@@ -91,7 +125,7 @@ export function AccountShell({
                     href={item.href}
                     aria-current={isActive ? "page" : undefined}
                     className={cn(
-                      "rounded-lg px-3 py-2 text-base font-medium transition-colors",
+                      "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                       isActive
                         ? "bg-accent font-semibold text-primary"
                         : "text-foreground hover:bg-muted",
@@ -103,14 +137,14 @@ export function AccountShell({
               })}
             </nav>
 
-            <div className="pt-2">
+            <div className="border-t border-border pt-3">
               <ConfirmActionDialog
                 trigger={
                   <Button
                     type="button"
                     variant="outline"
                     size="default"
-                    className="w-full text-primary"
+                    className="w-full rounded-lg text-primary"
                   >
                     লগ আউট
                   </Button>
@@ -124,7 +158,7 @@ export function AccountShell({
             </div>
           </aside>
 
-          <div className="space-y-5 lg:col-span-9">{children}</div>
+          <div className="space-y-4 lg:col-span-9 lg:space-y-5">{children}</div>
         </div>
       </section>
     </div>

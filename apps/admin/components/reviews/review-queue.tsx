@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { ExternalLink } from "lucide-react"
+import { cn } from "cn"
 
 import type { PaginationMeta } from "@arogdisha/contracts"
 import type { AdminReviewQueueItemSchema } from "@arogdisha/contracts/validators/community"
@@ -21,7 +22,6 @@ import {
   TableHeader,
   TableRow,
 } from "@arogdisha/ui/components/ui/table"
-import { Tabs, TabsList, TabsTrigger } from "@arogdisha/ui/components/ui/tabs"
 
 const CATEGORY_TABS = [
   { id: "all", label: "সব ধরন" },
@@ -51,36 +51,42 @@ export function ReviewQueue({
         </p>
       </div>
 
-      <div className="space-y-5 rounded-xl border border-border bg-card p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="space-y-1">
-            <h2 className="text-xl font-bold text-primary">
-              প্রতিষ্ঠান ও ডাক্তারভিত্তিক রিভিউ কিউ
+      <div className="space-y-4 rounded-lg border border-border bg-card p-4 sm:space-y-5 sm:rounded-xl sm:p-6">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="space-y-0.5">
+            <h2 className="text-lg font-bold text-primary sm:text-xl">
+              রিভিউ কিউ
             </h2>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-xs text-muted-foreground sm:text-sm">
               অনুমোদিত রিভিউ সংশ্লিষ্ট সেবার পাবলিক প্রোফাইলে প্রকাশিত হয়।
             </p>
           </div>
 
-          <Tabs
-            value={category}
-            onValueChange={(value) => {
-              const matched = CATEGORY_TABS.find((t) => t.id === value)
-              if (matched) filters.update("category", matched.id)
-            }}
+          <div
+            role="group"
+            aria-label="রিভিউ ক্যাটাগরি ফিল্টার"
+            className="flex flex-wrap items-center gap-2 py-0.5"
           >
-            <TabsList aria-label="রিভিউ ক্যাটাগরি ফিল্টার" className="min-h-11">
-              {CATEGORY_TABS.map((tab) => (
-                <TabsTrigger
+            {CATEGORY_TABS.map((tab) => {
+              const active = category === tab.id
+              return (
+                <button
                   key={tab.id}
-                  value={tab.id}
-                  className="min-h-9 px-3"
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => filters.update("category", tab.id)}
+                  className={cn(
+                    "inline-flex min-h-9 shrink-0 items-center rounded-full border px-4 py-1.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                    active
+                      ? "border-action bg-accent font-semibold text-primary"
+                      : "border-border bg-background text-muted-foreground hover:border-action/40 hover:text-primary",
+                  )}
                 >
                   {tab.label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
+                </button>
+              )
+            })}
+          </div>
         </div>
 
         <AdminToolbar
@@ -111,7 +117,51 @@ export function ReviewQueue({
           }
         />
 
-        <div className="overflow-x-auto rounded-lg border border-border">
+        <div className="space-y-2.5 md:hidden">
+          {data.length === 0 ? (
+            <div className="rounded-lg border border-border bg-background p-6 text-center text-sm text-muted-foreground">
+              কোনো রিভিউ পাওয়া যায়নি।
+            </div>
+          ) : (
+            data.map((item) => {
+              const target = reviewTarget(item)
+              return (
+                <article
+                  key={item.id}
+                  className="space-y-2.5 rounded-lg border border-border bg-background p-3.5"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 space-y-0.5">
+                      <p className="truncate text-sm font-semibold text-primary">
+                        {item.authorName}
+                      </p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {target.name} · {target.title}
+                      </p>
+                    </div>
+                    <AdminStatusBadge {...statusBadge(item.status)} />
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 border-t border-border pt-2.5">
+                    <span className="text-xs font-semibold text-primary">
+                      রেটিং: {item.rating} / ৫
+                    </span>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="min-h-9 rounded-lg text-xs text-primary"
+                      render={<Link href={`/reviews/${item.id}`} />}
+                    >
+                      পর্যালোচনা করুন
+                    </Button>
+                  </div>
+                </article>
+              )
+            })
+          )}
+        </div>
+
+        <div className="hidden overflow-x-auto rounded-lg border border-border md:block">
           <Table>
             <TableHeader className="bg-muted/70">
               <TableRow>

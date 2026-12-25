@@ -53,10 +53,12 @@ export function AuditLogTable({
       label: value,
     }))
   return (
-    <div className="space-y-5 rounded-xl border border-border bg-card p-6">
+    <div className="space-y-4 rounded-lg border border-border bg-card p-4 sm:space-y-5 sm:rounded-xl sm:p-6">
       <div className="space-y-1">
-        <h2 className="text-xl font-bold text-primary">কার্যক্রমের ইতিহাস</h2>
-        <p className="text-sm text-muted-foreground">
+        <h2 className="text-lg font-bold text-primary sm:text-xl">
+          কার্যক্রমের ইতিহাস
+        </h2>
+        <p className="text-xs text-muted-foreground sm:text-sm">
           সংরক্ষিত অডিট ইভেন্ট ও পরিবর্তনের সময়।
         </p>
       </div>
@@ -91,7 +93,66 @@ export function AuditLogTable({
           ])
         }
       />
-      <div className="overflow-x-auto rounded-lg border border-border">
+      <div className="space-y-2.5 md:hidden">
+        {data.length === 0 ? (
+          <div className="rounded-lg border border-border bg-background p-6 text-center text-sm text-muted-foreground">
+            কোনো অডিট ইভেন্ট পাওয়া যায়নি।
+          </div>
+        ) : (
+          data.map((row) => {
+            const decision = [
+              "APPROVED",
+              "REJECTED",
+              "VERIFIED",
+              "SUSPENDED",
+              "ACTIVE",
+            ].find((value) => row.action.endsWith(`_${value}`))
+            const href = eventHref(row)
+            return (
+              <article
+                key={row.id}
+                className="space-y-2 rounded-lg border border-border bg-background p-3.5"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0 space-y-0.5">
+                    <p className="truncate text-sm font-semibold text-primary">
+                      {row.action}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {formatAdminDate(row.createdAt)}
+                    </p>
+                  </div>
+                  {decision ? (
+                    <AdminStatusBadge {...statusBadge(decision)} />
+                  ) : null}
+                </div>
+
+                <div className="flex items-center justify-between gap-2 border-t border-border pt-2 text-xs text-muted-foreground">
+                  <div className="min-w-0 truncate">
+                    <span>
+                      {row.entityType} · {row.entityId?.slice(0, 8) ?? "—"}
+                    </span>
+                    {row.actorName ? <span> · {row.actorName}</span> : null}
+                  </div>
+                  {href ? (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="min-h-9 shrink-0 gap-1 rounded-lg text-xs text-primary"
+                      render={<Link href={href} />}
+                    >
+                      খুলুন
+                      <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                    </Button>
+                  ) : null}
+                </div>
+              </article>
+            )
+          })
+        )}
+      </div>
+
+      <div className="hidden overflow-x-auto rounded-lg border border-border md:block">
         <Table>
           <TableHeader className="bg-muted/70">
             <TableRow>

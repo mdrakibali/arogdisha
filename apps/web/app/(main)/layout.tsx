@@ -43,9 +43,9 @@ export default async function MainLayout({ children }: MainLayoutProps) {
       ? { name: session.profile.name, email: session.profile.email }
       : null
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen w-full min-w-0 flex-col overflow-x-clip pb-16 lg:pb-0">
       <PublicNavbar user={user} />
-      <main id="main-content" className="flex-1">
+      <main id="main-content" className="min-w-0 flex-1">
         {children}
       </main>
       <PublicFooter />

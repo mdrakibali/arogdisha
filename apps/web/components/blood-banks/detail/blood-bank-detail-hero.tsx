@@ -31,11 +31,6 @@ export function BloodBankDetailHero({
           <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
             রক্তের গ্রুপ, কাগজপত্র, সেবার সময় ও মজুত সংশ্লিষ্ট কেন্দ্রে নিশ্চিত করুন।
           </p>
-          {photo ? null : (
-            <p className="text-sm text-muted-foreground">
-              রক্ত পরিসঞ্চালন সেবার প্রতীকী ছবি।
-            </p>
-          )}
         </div>
       </div>
     </section>

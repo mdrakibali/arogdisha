@@ -55,12 +55,12 @@ export function AdminRecordDrawer({
           ))}
         </dl>
 
-        <DialogFooter className="border-t border-border pt-3 sm:justify-between">
+        <DialogFooter className="flex-col-reverse gap-2 border-t border-border pt-3 sm:flex-row sm:justify-between">
           <Button
             type="button"
             variant="outline"
             size="sm"
-            className="gap-1.5 text-destructive hover:bg-destructive/10 hover:text-destructive"
+            className="min-h-10 w-full gap-1.5 rounded-lg text-destructive hover:bg-destructive/10 hover:text-destructive sm:w-auto"
             onClick={() => {
               onOpenChange(false)
               onRequestArchive(record)
@@ -72,7 +72,7 @@ export function AdminRecordDrawer({
           <Button
             variant="action"
             size="sm"
-            className="gap-1.5"
+            className="min-h-10 w-full gap-1.5 rounded-lg sm:w-auto"
             render={<Link href={record.editHref} />}
           >
             <Pencil className="size-4" aria-hidden="true" />

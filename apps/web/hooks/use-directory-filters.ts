@@ -9,17 +9,34 @@ import { queryValue, type RouteQuery } from "@/lib/route-query"
 
 type Option = { value: string; label: string }
 
+function serializeQuery(query: RouteQuery) {
+  return Object.entries(query)
+    .map(([key, value]) => `${key}=${queryValue(value) ?? ""}`)
+    .sort()
+    .join("&")
+}
+
 export function useDirectoryFilters(
   pathname: string,
   query: RouteQuery,
   upazilas: readonly UpazilaItem[],
 ) {
   const router = useRouter()
+  const queryKey = serializeQuery(query)
+  const [lastQueryKey, setLastQueryKey] = useState(queryKey)
   const [searchQuery, setSearchQuery] = useState(queryValue(query.q) ?? "")
   const [selectedArea, setSelectedArea] = useState(
     queryValue(query.upazila) ?? "all",
   )
   const [draft, setDraft] = useState<RouteQuery>(query)
+
+  if (queryKey !== lastQueryKey) {
+    setLastQueryKey(queryKey)
+    setSearchQuery(queryValue(query.q) ?? "")
+    setSelectedArea(queryValue(query.upazila) ?? "all")
+    setDraft(query)
+  }
+
   const areaOptions = [
     { value: "all", label: "উপজেলা: সব" },
     ...upazilas.map((area) => ({ value: area.slug, label: area.name })),
@@ -62,6 +79,7 @@ export function useDirectoryFilters(
     options: readonly Option[],
   ): FilterGroupConfig {
     const value = name === "upazila" ? selectedArea : queryValue(draft[name])
+    const selectedIds = value && value !== "all" ? [value] : []
     return {
       id: name,
       title,
@@ -69,7 +87,7 @@ export function useDirectoryFilters(
         id: option.value,
         label: option.label,
       })),
-      selectedIds: value ? [value] : [],
+      selectedIds,
       onToggle: (id) => {
         const next = id === value ? "" : id
         if (name === "upazila") setSelectedArea(next || "all")

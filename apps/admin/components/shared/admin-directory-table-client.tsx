@@ -90,9 +90,9 @@ export function AdminDirectoryTableClient({
 
   const selected = active && directoryDisplay(active)
   return (
-    <div className="space-y-5 rounded-xl border border-border bg-card p-6">
+    <div className="space-y-4 rounded-2xl border border-border bg-card p-4 sm:space-y-5 sm:rounded-xl sm:p-6">
       <div className="space-y-1">
-        <h2 className="text-xl font-bold text-primary">{title}</h2>
+        <h2 className="text-lg font-bold text-primary sm:text-xl">{title}</h2>
         <p className="text-sm text-muted-foreground sm:text-base">
           {description}
         </p>
@@ -140,7 +140,81 @@ export function AdminDirectoryTableClient({
         />
       ) : null}
 
-      <div className="overflow-x-auto rounded-lg border border-border">
+      <div className="space-y-2.5 md:hidden">
+        {records.map((entity) => {
+          const row = directoryDisplay(entity)
+          return (
+            <article
+              key={entity.id}
+              className="space-y-3 rounded-xl border border-border bg-background p-3.5 shadow-xs"
+            >
+              <div className="flex items-start justify-between gap-2.5">
+                <div className="min-w-0 space-y-0.5">
+                  <h3 className="truncate text-[15px] font-semibold text-primary">
+                    {row.name}
+                  </h3>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {row.area}
+                    {row.reference ? ` · ${row.reference}` : ""}
+                  </p>
+                </div>
+                <AdminStatusBadge {...statusBadge(row.status)} />
+              </div>
+
+              <div className="flex items-center gap-2 border-t border-border pt-2.5">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="min-h-10 flex-1 gap-1.5 rounded-lg text-primary"
+                  onClick={() => setActive(entity)}
+                >
+                  <Eye className="size-4" aria-hidden="true" /> দেখুন
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="min-h-10 flex-1 gap-1.5 rounded-lg text-primary"
+                  render={<Link href={href(entity)} />}
+                >
+                  <Pencil className="size-4" aria-hidden="true" /> সম্পাদনা
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`${row.name} আর্কাইভ করুন`}
+                  className="size-10 shrink-0 rounded-lg text-destructive hover:bg-destructive/10 hover:text-destructive"
+                  onClick={() => {
+                    setFeedback(null)
+                    setTarget(entity)
+                  }}
+                >
+                  <Trash2 className="size-4" aria-hidden="true" />
+                </Button>
+              </div>
+            </article>
+          )
+        })}
+        {!records.length && (
+          <div className="rounded-xl border border-border bg-background p-6 text-center">
+            <p className="text-sm text-muted-foreground">
+              নির্বাচিত ফিল্টারে কোনো রেকর্ড পাওয়া যায়নি।
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={filters.reset}
+              className="mt-3 text-primary"
+            >
+              ফিল্টার রিসেট করুন
+            </Button>
+          </div>
+        )}
+      </div>
+
+      <div className="hidden overflow-x-auto rounded-lg border border-border md:block">
         <Table>
           <TableHeader className="bg-muted/70">
             <TableRow>

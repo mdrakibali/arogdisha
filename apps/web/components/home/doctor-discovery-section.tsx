@@ -18,29 +18,34 @@ export function DoctorDiscoverySection({
   return (
     <section
       aria-labelledby="doctor-discovery-heading"
-      className="bg-background py-10"
+      className="bg-background py-7 sm:py-10"
     >
-      <div className="container space-y-6">
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div className="max-w-2xl space-y-1.5">
+      <div className="container space-y-5 sm:space-y-6">
+        <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between md:gap-4">
+          <div className="max-w-2xl space-y-1">
             <h2
               id="doctor-discovery-heading"
-              className="text-2xl font-bold text-primary sm:text-3xl"
+              className="text-xl font-bold text-primary sm:text-3xl"
             >
               ঠাকুরগাঁওয়ের ডাক্তার খুঁজুন
             </h2>
-            <p className="text-base text-muted-foreground sm:text-lg">
+            <p className="text-sm text-muted-foreground sm:text-lg">
               বিশেষজ্ঞ বিভাগ অনুযায়ী ডাক্তার খুঁজুন। চেম্বারের ঠিকানা, প্রকাশিত সময়সূচি ও
               ভিজিট ফি দেখুন।
             </p>
           </div>
 
-          <LinkButton href="/doctors" variant="outline" size="lg">
+          <LinkButton
+            href="/doctors"
+            variant="outline"
+            size="lg"
+            className="w-full sm:w-auto"
+          >
             সব ডাক্তার দেখুন
           </LinkButton>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-3 md:gap-6">
           {doctors.map((doctor) => {
             const imageSrc = publicMediaUrl(doctor.imageUrl)
             const href = `/doctors/${encodeURIComponent(doctor.slug)}`
@@ -50,16 +55,13 @@ export function DoctorDiscoverySection({
                 className="group h-full border-border bg-background py-0 transition-colors hover:border-action/50"
               >
                 <CardContent className="flex h-full flex-col gap-2.5 p-4">
-                  <div className="space-y-1">
+                  <div>
                     {imageSrc ? (
                       <div className="relative aspect-[357/192] w-full overflow-hidden rounded-[10px] border border-border bg-muted">
                         <Image
                           src={imageSrc}
                           unoptimized={imageSrc.startsWith("http")}
-                          alt={
-                            doctor.imageAlt ??
-                            `${doctor.fullName} এর চিকিৎসাসেবার প্রতীকী ছবি`
-                          }
+                          alt={doctor.imageAlt ?? doctor.fullName}
                           fill
                           sizes="(max-width: 768px) 100vw, 357px"
                           className="object-cover object-top"
@@ -68,7 +70,7 @@ export function DoctorDiscoverySection({
                     ) : (
                       <div className="flex aspect-[357/192] w-full items-center justify-center rounded-[10px] border border-border bg-muted">
                         <Avatar
-                          aria-label={`${doctor.fullName} এর প্রতীকী পরিচিতি`}
+                          aria-label={doctor.fullName}
                           className="size-20"
                         >
                           <AvatarFallback className="text-lg font-semibold">
@@ -77,9 +79,6 @@ export function DoctorDiscoverySection({
                         </Avatar>
                       </div>
                     )}
-                    <p className="text-xs text-muted-foreground">
-                      {imageSrc ? "চিকিৎসাসেবার প্রতীকী ছবি" : "ছবি প্রকাশিত নয়"}
-                    </p>
                   </div>
 
                   <div className="space-y-1">

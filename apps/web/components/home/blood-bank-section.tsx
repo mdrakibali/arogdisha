@@ -36,7 +36,7 @@ export function BloodBankSection({
         </div>
 
         <div className="grid gap-6 lg:grid-cols-12">
-          <div className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-destructive/5 p-6 lg:col-span-4">
+          <div className="flex min-w-0 flex-col justify-between gap-4 rounded-xl border border-border bg-destructive/5 p-4 sm:rounded-2xl sm:p-6 lg:col-span-4">
             <div className="space-y-3">
               <span className="flex size-12 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
                 <Droplets className="size-6" aria-hidden="true" />
@@ -51,21 +51,18 @@ export function BloodBankSection({
             <div className="relative aspect-[358/150] w-full overflow-hidden rounded-xl border border-border bg-background">
               <Image
                 src="/images/home/blood-bank-lab.png"
-                alt="রক্ত পরীক্ষাগারের প্রতীকী ছবি"
+                alt="রক্ত পরীক্ষাগার"
                 fill
                 sizes="(max-width: 1024px) 100vw, 358px"
                 className="object-cover"
               />
-              <span className="absolute right-2 bottom-2 rounded-md bg-background/90 px-2 py-0.5 text-xs font-medium text-muted-foreground backdrop-blur-xs">
-                প্রতীকী ছবি
-              </span>
             </div>
             <p className="rounded-lg bg-background px-3 py-2 text-xs font-medium text-destructive sm:text-sm">
               রিয়েল-টাইম মজুত দেখানো হয় না।
             </p>
           </div>
 
-          <div className="flex flex-col justify-between rounded-2xl border border-border bg-background p-4 sm:p-6 lg:col-span-8">
+          <div className="flex min-w-0 flex-col justify-between rounded-xl border border-border bg-background p-4 sm:rounded-2xl sm:p-6 lg:col-span-8">
             <div className="divide-y divide-border">
               {banks.map((bank) => (
                 <div

@@ -36,7 +36,7 @@ Execute every engineering and documentation task in this order (see [.agents/ORC
 6. **Security & healthcare data review:** Run `security-reviewer` and `healthcare-data-verifier` (read-only) for auth, RBAC, PII, or healthcare-domain changes.
 7. **Verification:** Run `verifier` (or exact checks) after final edits; **never approve untested work** or claim unexecuted checks passed.
 8. **Documentation update:** Update affected `docs/` and `DEVELOPMENT_PROGRESS.md`.
-9. **Git workflow:** Follow Section 8 (`chore/`, `feature/`, `fix/`, `docs/` branch from `develop`, Conventional Commit, push, PR to `develop`).
+9. **Git workflow:** Follow Section 8 (work directly on synced `develop`; Conventional Commit; push `develop` only when authorized; never touch `main`).
 
 ### Fast Implementation Mode Override
 
@@ -94,7 +94,7 @@ When the user **explicitly requests `Fast Implementation Mode`** for a task, the
 
 ## 4. Permission Boundaries & Escalation Criteria
 
-- **Autonomous within task scope:** Reading files, creating/editing files within the authorized phase, running read-only subagents in parallel, running local checks, creating a task branch from `develop`, committing task files, pushing the branch, and opening a PR targeting `develop`.
+- **Autonomous within task scope:** Reading files, creating/editing files within the authorized phase directly on `develop`, running read-only subagents in parallel, running local checks, and committing task files on `develop` (do **not** create a new branch before starting work unless explicitly requested).
 - **Must escalate and stop:** Unmerged prerequisite gates, ambiguous product/legal requirements, requests touching `main` or production deployment, unapproved dependencies or unapproved scaffolding, destructive Git commands, missing credentials/authentication, or failing checks that cannot be resolved within task scope.
 
 ---
@@ -155,15 +155,9 @@ All AI coding agents must follow this workflow for every task (kept aligned with
 2. Inspect the current Git branch, working tree, and remote configuration.
 3. Preserve all existing user changes.
 4. Fetch the latest remote changes (`git fetch origin`).
-5. Switch to `develop` and synchronize with `origin/develop` using fast-forward-only updates (`git merge --ff-only origin/develop`) when the working tree allows it.
-6. Create a dedicated branch for the requested task using a meaningful name (or the exact branch name if specified in the task prompt):
-   - `feature/<feature-name>`
-   - `fix/<issue-name>`
-   - `docs/<documentation-name>`
-   - `chore/<task-name>`
-   - `refactor/<module-name>`
-   - `test/<test-name>`
-7. Never implement tasks directly on `main` or `develop`.
+5. Ensure you are on `develop` and synchronize with `origin/develop` using fast-forward-only updates (`git merge --ff-only origin/develop`) when the working tree allows it.
+6. **Do not create a new task branch before starting work.** Work directly on `develop` unless the project owner explicitly requests a separate branch for a task.
+7. Never implement tasks directly on `main`.
 
 ### 8.2 Task Execution
 
@@ -194,15 +188,12 @@ After successful verification:
 
 ### 8.5 Push and Pull Request
 
-- Push the task branch to GitHub with upstream tracking (`git push -u origin <branch>`).
-- Automatically create a pull request targeting `develop` with a clear summary, changes, verification results, known limitations, and relevant screenshots when available.
+- When pushing is authorized, push the current `develop` commits directly to `origin/develop` (`git push origin develop`), unless a separate branch and PR targeting `develop` were explicitly requested.
 
 ### 8.6 Merge Policy
 
-- Check pull request status and required CI checks.
-- Merge into `develop` only when all required checks and approvals have passed and the task permits merging; if the task contains an explicit owner review gate, stop after creating the pull request.
 - Never bypass branch protection or required approvals, never merge directly into `main`, and never deploy without explicit authorization.
-- After an authorized successful merge: delete the merged task branch when safe, switch back to `develop`, pull the latest merged changes, and confirm that the working tree is clean or report preserved user changes.
+- If a separate task branch was explicitly requested and merged into `develop`, delete the merged branch safely, switch back to `develop`, pull the latest merged changes, and confirm the working tree state.
 - If authentication, merge conflicts, permissions, or failed checks prevent progress, report the blocker honestly.
 
 ---

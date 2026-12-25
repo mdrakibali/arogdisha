@@ -1,7 +1,7 @@
 "use client"
 
 import { useRouter } from "next/navigation"
-import { Tabs, TabsList, TabsTrigger } from "@arogdisha/ui/components/ui/tabs"
+import { cn } from "cn"
 
 export function AccountStatusTabs({
   pathname,
@@ -17,29 +17,44 @@ export function AccountStatusTabs({
   options: readonly { value: string; label: string }[]
 }) {
   const router = useRouter()
+  const current = status ?? "all"
+
+  function select(value: string) {
+    const params = new URLSearchParams()
+    if (value !== "all") params.set("status", value)
+    if (category) params.set("category", category)
+    router.push(params.size ? `${pathname}?${params}` : pathname, {
+      scroll: false,
+    })
+  }
+
+  const allOptions = [{ value: "all", label: "সব" }, ...options]
+
   return (
-    <Tabs
-      value={status ?? "all"}
-      onValueChange={(value) => {
-        if (typeof value !== "string") return
-        const params = new URLSearchParams()
-        if (value !== "all") params.set("status", value)
-        if (category) params.set("category", category)
-        router.push(params.size ? `${pathname}?${params}` : pathname, {
-          scroll: false,
-        })
-      }}
+    <div
+      role="group"
+      aria-label={label}
+      className="flex flex-wrap items-center gap-2"
     >
-      <TabsList aria-label={label} className="h-auto min-h-11 flex-wrap">
-        <TabsTrigger value="all" className="min-h-9 px-3">
-          সব
-        </TabsTrigger>
-        {options.map(({ value, label }) => (
-          <TabsTrigger key={value} value={value} className="min-h-9 px-3">
-            {label}
-          </TabsTrigger>
-        ))}
-      </TabsList>
-    </Tabs>
+      {allOptions.map((option) => {
+        const active = current === option.value
+        return (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={active}
+            onClick={() => select(option.value)}
+            className={cn(
+              "inline-flex min-h-9 items-center rounded-full border px-4 py-1.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+              active
+                ? "border-action bg-accent font-semibold text-primary"
+                : "border-border bg-background text-muted-foreground hover:border-action/40 hover:text-primary",
+            )}
+          >
+            {option.label}
+          </button>
+        )
+      })}
+    </div>
   )
 }

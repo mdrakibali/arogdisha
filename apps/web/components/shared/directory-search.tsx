@@ -37,26 +37,26 @@ export function DirectorySearch({
   }
 
   return (
-    <section aria-labelledby={headingId} className="bg-muted py-9">
-      <div className="container space-y-3.5">
+    <section aria-labelledby={headingId} className="bg-muted py-5 sm:py-9">
+      <div className="container space-y-2.5 sm:space-y-3.5">
         <nav
           aria-label="ব্রেডক্রাম্ব"
-          className="flex items-center gap-2 text-sm font-medium text-muted-foreground sm:text-base"
+          className="flex items-center gap-2 text-xs font-medium text-muted-foreground sm:text-base"
         >
           <Link href="/" className="rounded-sm hover:text-primary">
             হোম
           </Link>
           <span aria-hidden="true">/</span>
-          <span className="text-foreground">{breadcrumb}</span>
+          <span className="truncate text-foreground">{breadcrumb}</span>
         </nav>
 
         <h1
           id={headingId}
-          className="text-3xl font-bold leading-tight text-primary sm:text-4xl"
+          className="text-2xl font-bold leading-tight text-primary sm:text-4xl"
         >
           {title}
         </h1>
-        <p className="text-base text-muted-foreground sm:text-lg">
+        <p className="text-sm text-muted-foreground sm:text-lg">
           {description}
         </p>
 
@@ -64,7 +64,7 @@ export function DirectorySearch({
           role="search"
           aria-label={title}
           onSubmit={handleSubmit}
-          className="flex flex-col gap-3 rounded-xl border border-border bg-background p-2.5 lg:flex-row lg:items-center"
+          className="flex flex-col gap-2.5 rounded-2xl border border-border bg-background p-2 shadow-sm sm:gap-3 sm:rounded-xl sm:p-2.5 lg:flex-row lg:items-center"
         >
           <div className="flex flex-1 items-center gap-2 px-2">
             <Search
@@ -78,7 +78,7 @@ export function DirectorySearch({
               onChange={(event) => onSearchQueryChange(event.target.value)}
               aria-label={searchLabel}
               placeholder={searchLabel}
-              className="h-11 border-0 bg-transparent px-0 text-base shadow-none focus-visible:ring-0"
+              className="h-11 min-w-0 flex-1 border-0 bg-transparent! px-1 text-base shadow-none! focus-visible:ring-0"
             />
           </div>
 
@@ -90,7 +90,7 @@ export function DirectorySearch({
           >
             <SelectTrigger
               aria-label="উপজেলা নির্বাচন করুন"
-              className="h-12 w-full rounded-lg border-border bg-muted px-3 text-base font-medium text-primary lg:w-80"
+              className="h-11 w-full rounded-xl border-border bg-muted px-3 text-sm font-medium text-primary sm:h-12 sm:rounded-lg sm:text-base lg:w-80"
             >
               <SelectValue>
                 {areaOptions.find((option) => option.value === selectedArea)
@@ -110,7 +110,7 @@ export function DirectorySearch({
             type="submit"
             variant="action"
             size="lg"
-            className="w-full lg:w-48"
+            className="min-h-11 w-full rounded-xl sm:rounded-md lg:w-48"
           >
             অনুসন্ধান
           </Button>
@@ -124,7 +124,7 @@ export function DirectorySearch({
               size="lg"
               target={extraAction.external ? "_blank" : undefined}
               rel={extraAction.external ? "noreferrer" : undefined}
-              className="text-primary"
+              className="min-h-11 w-full text-primary sm:w-auto"
             >
               {extraAction.label}
             </LinkButton>
@@ -136,7 +136,7 @@ export function DirectorySearch({
             <Button
               variant="outline"
               size="lg"
-              className="text-primary"
+              className="min-h-11 w-full text-primary sm:w-auto"
               render={<Link href={contributeHref} />}
             >
               নতুন তথ্য যোগ করুন

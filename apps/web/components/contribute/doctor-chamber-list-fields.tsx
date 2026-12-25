@@ -11,6 +11,7 @@ import { toggleFilterValue } from "@/lib/filter-utils"
 import type { DoctorChamberDraft, SelectOption } from "@/types/contribute.type"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
 import { FormSelect } from "@arogdisha/ui/components/common/form-select"
+import { FormTimePicker } from "@arogdisha/ui/components/common/form-time-picker"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import { Checkbox } from "@arogdisha/ui/components/ui/checkbox"
 import { FieldLegend, FieldSet } from "@arogdisha/ui/components/ui/field"
@@ -148,11 +149,11 @@ export function DoctorChamberListFields({
 
           <FieldSet className="space-y-2">
             <FieldLegend>সাপ্তাহিক দিন</FieldLegend>
-            <div className="grid grid-cols-3 gap-2 sm:grid-cols-7">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-7">
               {WeekdaySchema.options.map((day) => (
                 <label
                   key={day}
-                  className="flex cursor-pointer items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 text-sm font-medium text-foreground"
+                  className="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-border bg-background px-2.5 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
                 >
                   <Checkbox
                     checked={chamber.weekdays.includes(day)}
@@ -169,26 +170,24 @@ export function DoctorChamberListFields({
           </FieldSet>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <FormInput
+            <FormTimePicker
               id={`${chamber.id}-start`}
               name={`chambers[${index}].startTime`}
               label="শুরুর সময়"
               value={chamber.startTime}
-              onChange={(event) =>
-                onUpdate(chamber.id, { startTime: event.target.value })
+              onValueChange={(value) =>
+                onUpdate(chamber.id, { startTime: value })
               }
-              type="time"
             />
 
-            <FormInput
+            <FormTimePicker
               id={`${chamber.id}-end`}
               name={`chambers[${index}].endTime`}
               label="শেষ সময়"
               value={chamber.endTime}
-              onChange={(event) =>
-                onUpdate(chamber.id, { endTime: event.target.value })
+              onValueChange={(value) =>
+                onUpdate(chamber.id, { endTime: value })
               }
-              type="time"
             />
           </div>
 
