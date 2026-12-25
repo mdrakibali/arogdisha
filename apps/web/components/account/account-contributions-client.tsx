@@ -1,5 +1,11 @@
 import Link from "next/link"
-import { ChevronRight, Clock, FileCheck2, FilePlus2, FileX2 } from "lucide-react"
+import {
+  ChevronRight,
+  Clock,
+  FileCheck2,
+  FilePlus2,
+  FileX2,
+} from "lucide-react"
 import type { ContributionSummary } from "@arogdisha/contracts"
 
 import { cn } from "cn"

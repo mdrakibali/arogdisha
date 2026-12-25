@@ -30,7 +30,10 @@ export function TestPriceTable({
   onResetFilters,
 }: TestPriceTableProps) {
   return (
-    <section aria-labelledby="facility-prices-heading" className="py-6 sm:py-10">
+    <section
+      aria-labelledby="facility-prices-heading"
+      className="py-6 sm:py-10"
+    >
       <div className="container space-y-5 sm:space-y-6">
         <div className="space-y-1">
           <h2

@@ -2,13 +2,7 @@
 
 import { startTransition, useActionState, useState } from "react"
 import Link from "next/link"
-import {
-  ChevronRight,
-  Laptop,
-  LogOut,
-  Shield,
-  Trash2,
-} from "lucide-react"
+import { ChevronRight, Laptop, LogOut, Shield, Trash2 } from "lucide-react"
 
 import { revokeOtherSessionsAction } from "@/actions/account.action"
 import { signOutWeb } from "@/lib/auth-client"
@@ -70,7 +64,8 @@ export function AccountSettingsClient({
             </span>
             <div>
               <p className="text-sm font-semibold text-primary">
-                সক্রিয় সেশন ({new Intl.NumberFormat("bn-BD").format(sessions.length)})
+                সক্রিয় সেশন (
+                {new Intl.NumberFormat("bn-BD").format(sessions.length)})
               </p>
               <p className="text-xs text-muted-foreground">
                 অন্য ডিভাইসে চালু থাকা সেশন বন্ধ করুন

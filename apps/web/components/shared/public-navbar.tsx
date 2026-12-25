@@ -83,125 +83,125 @@ export function PublicNavbar({ user }: { user: NavbarUser | null }) {
         <div className="container flex h-14 items-center justify-between gap-3 sm:h-16 sm:gap-4">
           <BrandLogo tone="light" />
 
-        <nav
-          aria-label="মূল নেভিগেশন"
-          className="hidden items-center gap-1 lg:flex"
-        >
-          {PRIMARY_NAV_LINKS.map((item) => {
-            const active = isRouteActive(pathname, item.href)
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "rounded-md px-2.5 py-2 text-sm font-medium transition-colors",
-                  active
-                    ? "bg-accent font-semibold text-primary"
-                    : "text-foreground hover:bg-muted hover:text-primary",
-                )}
-              >
-                {item.label}
-              </Link>
-            )
-          })}
-
-          {NAV_DROPDOWN_GROUPS.map((group) => {
-            const groupActive = group.items.some((subItem) =>
-              isRouteActive(pathname, subItem.href),
-            )
-            return (
-              <DropdownMenu key={group.id}>
-                <DropdownMenuTrigger
-                  render={
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className={cn(
-                        "gap-1 px-2.5 text-sm font-medium",
-                        groupActive
-                          ? "bg-accent font-semibold text-primary"
-                          : "text-foreground hover:bg-muted hover:text-primary",
-                      )}
-                    />
-                  }
-                >
-                  <span>{group.label}</span>
-                  <ChevronDown className="size-4" aria-hidden="true" />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="w-60">
-                  {group.items.map((subItem) => {
-                    const subActive = isRouteActive(pathname, subItem.href)
-                    return (
-                      <DropdownMenuItem
-                        key={subItem.href + subItem.label}
-                        className={
-                          subActive
-                            ? "bg-accent font-semibold text-primary"
-                            : undefined
-                        }
-                        render={
-                          <Link
-                            href={subItem.href}
-                            aria-current={subActive ? "page" : undefined}
-                          />
-                        }
-                      >
-                        {subItem.label}
-                      </DropdownMenuItem>
-                    )
-                  })}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )
-          })}
-        </nav>
-
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-11 rounded-full text-primary lg:hidden"
-            aria-label="অনুসন্ধান করুন"
-            render={<Link href="/search" />}
+          <nav
+            aria-label="মূল নেভিগেশন"
+            className="hidden items-center gap-1 lg:flex"
           >
-            <Search className="size-5" aria-hidden="true" />
-          </Button>
-          <NavbarUserMenu user={user} onLogout={requestLogout} />
-          <NavbarMobileDrawer
-            open={mobileOpen}
-            onOpenChange={setMobileOpen}
-            user={user}
-            onLogout={requestLogout}
-          />
+            {PRIMARY_NAV_LINKS.map((item) => {
+              const active = isRouteActive(pathname, item.href)
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "rounded-md px-2.5 py-2 text-sm font-medium transition-colors",
+                    active
+                      ? "bg-accent font-semibold text-primary"
+                      : "text-foreground hover:bg-muted hover:text-primary",
+                  )}
+                >
+                  {item.label}
+                </Link>
+              )
+            })}
+
+            {NAV_DROPDOWN_GROUPS.map((group) => {
+              const groupActive = group.items.some((subItem) =>
+                isRouteActive(pathname, subItem.href),
+              )
+              return (
+                <DropdownMenu key={group.id}>
+                  <DropdownMenuTrigger
+                    render={
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className={cn(
+                          "gap-1 px-2.5 text-sm font-medium",
+                          groupActive
+                            ? "bg-accent font-semibold text-primary"
+                            : "text-foreground hover:bg-muted hover:text-primary",
+                        )}
+                      />
+                    }
+                  >
+                    <span>{group.label}</span>
+                    <ChevronDown className="size-4" aria-hidden="true" />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" className="w-60">
+                    {group.items.map((subItem) => {
+                      const subActive = isRouteActive(pathname, subItem.href)
+                      return (
+                        <DropdownMenuItem
+                          key={subItem.href + subItem.label}
+                          className={
+                            subActive
+                              ? "bg-accent font-semibold text-primary"
+                              : undefined
+                          }
+                          render={
+                            <Link
+                              href={subItem.href}
+                              aria-current={subActive ? "page" : undefined}
+                            />
+                          }
+                        >
+                          {subItem.label}
+                        </DropdownMenuItem>
+                      )
+                    })}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )
+            })}
+          </nav>
+
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-11 rounded-full text-primary lg:hidden"
+              aria-label="অনুসন্ধান করুন"
+              render={<Link href="/search" />}
+            >
+              <Search className="size-5" aria-hidden="true" />
+            </Button>
+            <NavbarUserMenu user={user} onLogout={requestLogout} />
+            <NavbarMobileDrawer
+              open={mobileOpen}
+              onOpenChange={setMobileOpen}
+              user={user}
+              onLogout={requestLogout}
+            />
+          </div>
         </div>
-      </div>
 
-      <AlertDialog open={logoutDialogOpen} onOpenChange={setLogoutDialogOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle className="text-lg font-bold text-primary">
-              লগ আউট করতে চান?
-            </AlertDialogTitle>
-            <AlertDialogDescription className="text-sm text-muted-foreground sm:text-base">
-              এই ডিভাইস থেকে আপনার বর্তমান সেশন শেষ হয়ে যাবে। পুনরায় মন্তব্য বা তথ্য
-              জমা দিতে আবার প্রবেশ করতে হবে।
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>বাতিল করুন</AlertDialogCancel>
-            <AlertDialogAction variant="action" onClick={confirmLogout}>
-              হ্যাঁ, লগ আউট করুন
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-    </header>
+        <AlertDialog open={logoutDialogOpen} onOpenChange={setLogoutDialogOpen}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle className="text-lg font-bold text-primary">
+                লগ আউট করতে চান?
+              </AlertDialogTitle>
+              <AlertDialogDescription className="text-sm text-muted-foreground sm:text-base">
+                এই ডিভাইস থেকে আপনার বর্তমান সেশন শেষ হয়ে যাবে। পুনরায় মন্তব্য বা
+                তথ্য জমা দিতে আবার প্রবেশ করতে হবে।
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>বাতিল করুন</AlertDialogCancel>
+              <AlertDialogAction variant="action" onClick={confirmLogout}>
+                হ্যাঁ, লগ আউট করুন
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </header>
 
-    <MobileBottomNav
-      menuOpen={mobileOpen}
-      onOpenMenu={() => setMobileOpen(true)}
-    />
-  </>
+      <MobileBottomNav
+        menuOpen={mobileOpen}
+        onOpenMenu={() => setMobileOpen(true)}
+      />
+    </>
   )
 }
