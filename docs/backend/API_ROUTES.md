@@ -24,6 +24,8 @@ Protected application routes accept one cookie session, signed bearer session cr
 | `GET /api/v1/hospital/fees` | `listHospitalFees` | getHospitalFees → listHospitalFees | — | 200 [id, serviceName, feeBdt, counterLocation, sourceName, lastVerifiedAt] | Public | hospital profile and child tables | phase06 | I |
 | `GET /api/v1/hospital/doctors` | `listHospitalDoctors` | getHospitalDoctors → listPublishedDoctors | page, limit | 200 paginated doctor summaries (400 for invalid pagination) | Public | hospital profile and child tables | directory-regression, admin-completion-openapi | I |
 | `GET /api/v1/hospital/contacts` | `listHospitalContacts` | getHospitalContacts → listHospitalContacts | — | 200 hospitalPhonePrimary, hospitalPhoneSecondary, hospitalEmail, helplines | Public | hospital profile and child tables | phase06 | I |
+| `GET /api/v1/hospital/tests` | `listHospitalTestPrices` | getHospitalTests → listFacilityTestPrices | slug | 200 test price rows. `priceBdt` is null until the row is verified | Public | test_prices, medical_tests | contracts | I |
+| `GET /api/v1/hospital/directory` | `listHospitals` | getHospitals | — | 200 published hospitals, primary first | Public | healthcare_facilities | postgres-hospital-moderation | I |
 | `GET /api/v1/doctors` | `listDoctors` | getDoctors → listPublishedDoctors | upazila, specialty, facilityId, day, q, sort, order, page, limit | 200 [id, slug, fullName, degrees, bmdcRegistration, workplace, specialties …] | Public | doctors, doctor_specialties, specialties, doctor_chambers, doctor_chamber_slots, healthcare_facilities, upazilas | phase06, directory | I |
 | `GET /api/v1/doctors/{slug}` | `getDoctorBySlug` | getDoctorDetail → getPublishedDoctorBySlug | slug | 200 id, slug, fullName, degrees, bmdcRegistration, workplace, specialties … (404) | Public | doctors, specialties, doctor_chambers, doctor_chamber_slots, healthcare_facilities, geography, reviews | phase06, directory | I |
 | `GET /api/v1/doctors/{id}/chambers` | `listDoctorChambers` | getDoctorChambers → listPublishedDoctorChambers | id | 200 [id, chamberName, facilityId, facility, upazilaName, upazilaSlug, address …] | Public | doctors, specialties, doctor_chambers, doctor_chamber_slots, healthcare_facilities, geography, reviews | phase06, directory | I |
@@ -168,3 +170,13 @@ The optional native handoff uses `GET/POST /api/v1/mobile-auth/authorize`, the b
 - `GET /api/v1/admin/doctors` can match an exact `slug` and an active chamber's `upazila`. `POST /api/v1/admin/doctors` optionally creates initial chambers with the profile in one transaction.
 - Directory archive requests can carry a bounded optional JSON `reason`, saved with the audit event. Doctor, chamber and facility updates accept optional `expectedVersion` for optimistic concurrency.
 - Verification reads accept `q` and include public contact and registry data where available. Contribution details include moderation history and current target version. Audit reads include the current actor role where available.
+
+## Hospital, seed and moderation additions (2026-12-25)
+
+- Every `/hospital/*` read accepts an optional `slug`. Without it, the API returns the hospital marked `is_primary`.
+- `POST /api/v1/admin/facilities/{id}/primary` marks one hospital as the primary one and clears the previous mark in the same transaction.
+- `POST /api/v1/admin/contributions/{id}/approve` accepts `sourceId` and `markVerified`. `sourceId` is required when `markVerified` is true and for every test price.
+- Hospital fees are updated by row `id`. Unchanged rows keep their verification, and a changed row returns to `NEEDS_REVERIFICATION`.
+- Test price rows carry `facilityType`, so clients can link to the hospital or the clinic page.
+- A doctor contribution may name a chamber without a schedule. Overlapping times are still rejected.
+- `featuredEmergencyContacts` lists national numbers first.

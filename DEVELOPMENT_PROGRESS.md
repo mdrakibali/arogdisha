@@ -36,6 +36,15 @@ The final backend refinement pass is on `fix/final-backend-refinement` at `d8ccc
 - The protected Admin routes now use the shared API client, live directory records and moderation queues, and Better Auth session checks. The implementation preserves the existing route URLs and reuses the original Admin shell and components.
 - An isolated PostgreSQL suite and the running API, Admin and Web apps verified core directory, price, moderation, audit and authorization workflows. Live Google consent, staging session transport and the outstanding UI/data cases are tracked in the [Phase 04 integration report](./docs/audits/PHASE_04_ADMIN_API_INTEGRATION.md).
 
+## Product review and completion pass (2026-12-25)
+
+- **Status** `IN_REVIEW` on `develop`. It follows the owner's request to review and improve Web, Admin and API. Findings are in [PROJECT_AUDIT_BN.md](./docs/audits/PROJECT_AUDIT_BN.md).
+- **Web** has original illustrations, a step-by-step hospital guide, a page for each hospital, hospital test prices, readable Bengali chamber times and Bengali validation messages.
+- **Admin** has an emergency number screen, a weekly schedule picker, chamber links to clinics and hospitals, before and after values in submission review, a checklist for each record type, and a list of recent changes.
+- **Data** The seed holds a sourced Thakurgaon directory: 5 hospitals, 20 clinics, 4 blood banks, 5 pharmacies, 15 doctors, 16 emergency contacts and 5 ambulances. Most rows still need a phone call or a visit before they can be marked verified.
+- **Evidence** Lint, typecheck, format check and all test suites passed. The API suite ran 210 tests, including the real PostgreSQL ones. Web, Admin and API built. Add, edit, verify, publish, submit and approve flows were run in a browser against an isolated local database.
+- **Open** Migration 0011 and the new seed are not applied to the shared development database. Direct publishing by contributors stays off because BR-002, BR-005, BR-006 and BR-033 require review.
+
 ## Historical Snapshot (2026-12-18, pre-integration audit)
 
 > The phase table and narrative below were last maintained at Phase 04B and are **historical**. The verified state of the repository is:

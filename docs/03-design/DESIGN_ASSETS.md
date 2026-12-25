@@ -22,6 +22,13 @@ Per Figma frame `18:138` (*Data & photography notes*):
 - **Doctor Avatars:** Doctor initials replace AI portraits of named individuals to avoid misrepresentation.
 - **Unverified Assets Gate:** All placeholder images must be replaced with consented, authentic, or clearly labeled generic civic healthcare illustrations before public pilot publication (Phase 11).
 
+### Current assets (2026-12-25)
+
+- **Illustrations:** 26 original SVG drawings in `apps/web/public/illustrations/`, listed in `apps/web/constants/illustration.constant.ts`. The recurring characters are Disha (the guide), a grandmother and her grandson. They decorate banners, guide steps and empty states. They never stand in for a named doctor or facility photo in a list.
+- **Hospital photo:** `images/places/thakurgaon-sadar-hospital-gate.webp`. Photo by Anup Sadi, 2015, Wikimedia Commons, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Cropped. The credit must stay visible next to the photo. An uploaded hospital photo replaces it.
+- **Doctors without a photo:** initials from `DoctorAvatar`.
+- **Unused AI photos:** the older files in `images/home`, `images/auth`, `images/blood-banks`, `images/clinics` and `images/hospitals` are no longer referenced. Removing them needs the owner's approval.
+
 ---
 
 ## 3. Data Provenance Note (`18:138`)
