@@ -1,4 +1,3 @@
-import { VISITOR_COUNTER_TOKEN } from "@/lib/visitor-counter"
 import type { PolicyDocument } from "@/types/policy.type"
 
 /** Every line describes what the code does today. Change both together. */
@@ -90,11 +89,7 @@ export const PRIVACY_POLICY: PolicyDocument = {
         "Google: লগইন।",
         "Cloudflare: সাইট চালানো, AI সার্চ ও কার্ডের ছবি কাটা।",
         "Neon: ডেটাবেস।",
-        ...(VISITOR_COUNTER_TOKEN
-          ? [
-              "Cloudflare Web Analytics: কতজন এলেন আর কোন পেজ দেখলেন, তার হিসাব। এতে কুকি লাগে না, আপনার নামও থাকে না।",
-            ]
-          : []),
+        "Cloudflare Web Analytics: কতজন এলেন আর কোন পেজ দেখলেন, তার হিসাব। এতে কুকি লাগে না, আপনার নামও থাকে না।",
         "OpenFreeMap, Photon ও routing.openstreetmap.de: ম্যাপ, জায়গা খোঁজা ও পথ।",
       ],
     },
