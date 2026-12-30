@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { matchesSearch, soundPatterns } from "../src"
+import { filterBySearch, matchesSearch, soundPatterns } from "../src"
 
 describe("Bangla and Banglish search", () => {
   it.each([
@@ -42,6 +42,56 @@ describe("Bangla and Banglish search", () => {
     ["ডাঃ এনামুল হক", "fararaf"],
   ])("does not find %s with %s", (name, query) => {
     expect(matchesSearch(name, query)).toBe(false)
+  })
+
+  const DEPARTMENTS = {
+    emergency: "জরুরি বিভাগ",
+    outdoor: "বহির্বিভাগ (আউটডোর)",
+    gaini: "গাইনি ও প্রসূতি বিভাগ",
+    indoor: "অন্তঃবিভাগ (ভর্তি রোগী)",
+    pathology: "প্যাথলজি শাখা",
+    epi: "ইপিআই (টিকা) কেন্দ্র",
+    dots: "ডটস কর্নার (যক্ষ্মা ও কুষ্ঠ)",
+    child: "শিশু রোগ সেবা (আইএমসিআই)",
+    ort: "ওআরটি কর্নার (ডায়রিয়া)",
+    nutrition: "পুষ্টি কর্নার",
+    ncd: "এনসিডি কর্নার (ডায়াবেটিস ও রক্তচাপ)",
+    teen: "কিশোর-কিশোরী কর্নার",
+    occ: "ওসিসি (নারী ও শিশু নির্যাতন)",
+    tele: "টেলিমেডিসিন",
+    welfare: "সমাজসেবা কার্যালয়",
+  } as const
+  const found = (query: string) =>
+    filterBySearch(Object.values(DEPARTMENTS), (name) => name, query)
+
+  it.each([
+    ["emergency", ["emergency", "emer", "joruri", "jor"]],
+    ["outdoor", ["outdoor", "bohirbibhag", "bohir"]],
+    ["gaini", ["gai", "gaini", "delivery", "prosuti"]],
+    ["indoor", ["indoor", "vorti", "bhor"]],
+    ["pathology", ["pat", "pathology", "lab"]],
+    ["epi", ["tika", "vaccine", "epi"]],
+    ["dots", ["tb", "jokkha", "dots"]],
+    ["child", ["shi", "shishu", "sisu", "bacchar"]],
+    ["ort", ["diarrhea", "dairia"]],
+    ["nutrition", ["pus", "pushti", "nutrition"]],
+    ["ncd", ["ncd", "pressure", "diabetes", "rokto chap"]],
+    ["teen", ["kis", "kishor"]],
+    ["occ", ["occ", "nirjaton"]],
+    ["tele", ["tele", "telemedicine"]],
+    ["welfare", ["somaj seba", "somajseba", "karjaloy"]],
+  ] as const)("finds the %s department while it is typed", (key, queries) => {
+    for (const query of queries)
+      expect(found(query), query).toContain(DEPARTMENTS[key])
+  })
+
+  it("narrows the list as the word grows", () => {
+    expect(found("e")).toEqual(Object.values(DEPARTMENTS))
+    expect(found("epi")).toEqual([DEPARTMENTS.epi])
+    expect(found("kishori")).toEqual([DEPARTMENTS.teen])
+    expect(found("vaccine")).toEqual([DEPARTMENTS.epi])
+    expect(found("xray")).toEqual([])
+    expect(found("zzzqqq")).toEqual([])
   })
 
   it("leaves short forms and very short Bangla to the exact search", () => {

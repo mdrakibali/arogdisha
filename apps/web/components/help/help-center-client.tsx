@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react"
 import Link from "next/link"
+import { filterBySearch } from "@arogdisha/utils"
 import {
   Building2,
   HelpCircle,
@@ -35,14 +36,15 @@ export function HelpCenterClient({ topics }: HelpCenterClientProps) {
   const [submittedQuery, setSubmittedQuery] = useState("")
   const [selectedArea, setSelectedArea] = useState("all")
 
-  const activeQuery = (searchQuery || submittedQuery).trim().toLowerCase()
+  const activeQuery = (searchQuery || submittedQuery).trim()
 
   const filteredTopics = useMemo(() => {
     if (!activeQuery) return topics
-    return topics.filter((topic) =>
-      `${topic.title} ${topic.description} ${topic.keywords.join(" ")}`
-        .toLowerCase()
-        .includes(activeQuery),
+    return filterBySearch(
+      topics,
+      (topic) =>
+        `${topic.title} ${topic.description} ${topic.keywords.join(" ")}`,
+      activeQuery,
     )
   }, [activeQuery, topics])
 

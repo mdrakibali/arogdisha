@@ -16,6 +16,7 @@ const NAMES = [
   "আন্নি মুন্নি চক্ষু কেন্দ্র",
   // The same letters as one sign and as two.
   "হাড় ও দাঁতের ডা\u09af\u09bcা",
+  "নির্যাতন ও সমাজসেবা কার্যালয়, র\u200d্যাব",
   "হা\u09dc \u09dc\u09dd\u09df",
 ]
 

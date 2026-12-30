@@ -5,7 +5,7 @@ const EVERYDAY_WORDS: readonly [RegExp, string][] = [
   [/^(heart|hart|হার্ট|হার্টের)$/, "হৃদ"],
   [/^(eye|chokh|chok|cokh|চোখ|চোখের)$/, "চক্ষু"],
   [/^(skin|chamra|স্কিন|চামড়া|চামড়ার|ত্বক|ত্বকের)$/, "চর্ম"],
-  [/^(child|baby|kids?|bac+ha|বাচ্চা|বাচ্চার|বাচ্চাদের)$/, "শিশু"],
+  [/^(child|baby|kids?|bac+h?a|বাচ্চা|বাচ্চার|বাচ্চাদের)$/, "শিশু"],
   [/^(bone|har|haddi|হাড়|হাড়ের|হাড়|হাড়ের)$/, "অর্থোপেডিকস"],
   [/^(ent|nose|throat|ear)$/, "নাক"],
   [/^(chest|lungs?|ফুসফুস|ফুসফুসের)$/, "বক্ষব্যাধি"],
@@ -14,6 +14,17 @@ const EVERYDAY_WORDS: readonly [RegExp, string][] = [
   [/^(diabetic|sugar|সুগার|সুগারের)$/, "ডায়াবেটিস"],
   [/^(gyn(a|ae)?ecolog\w*|pregnan\w*|মহিলা)$/, "গাইনি"],
   [/^(x-?ray|এক্সরে)$/, "এক্স"],
+  [/^[ei]m[ae]r\w*$/, "জরুরি"],
+  [/^(deli\w*|maternity|ডেলিভারি)$/, "প্রসূতি"],
+  [/^(indo\w*|admi(t|ssion)|ইনডোর)$/, "ভর্তি"],
+  [/^(vac\w*|ভ্যাকসিন)$/, "টিকা"],
+  [/^(tb|jok+h?a|যক্ষা|টিবি)$/, "যক্ষ্মা"],
+  [/^(nutri\w*)$/, "পুষ্টি"],
+  [/^(pres\w*|bp|প্রেসার|প্রেশার)$/, "রক্তচাপ"],
+  [/^diar\w*$/, "ডায়রিয়া"],
+  [/^(lab|laborator\w*|ল্যাব)$/, "প্যাথলজি"],
+  [/^ncd$/, "এনসিডি"],
+  [/^occ$/, "ওসিসি"],
 ]
 
 /** Words that name nobody and no place. */
@@ -30,14 +41,16 @@ const prefixOrWord = (key: string) => (key.length > 2 ? key : `${key} `)
 /**
  * One pattern for each word that was typed, to test against a `soundKey`.
  * Short sounds must be a whole word, longer ones may begin it. Empty when the
- * sounds say too little, so only the exact text should be searched.
+ * sounds say too little, so only the exact text should be searched. While
+ * someone is `typing`, the last word may begin any word, however short.
  */
-export function soundPatterns(query: string): string[] {
+export function soundPatterns(query: string, typing = false): string[] {
   const patterns: string[] = []
   // The patterns are regular expressions, so only letters, marks and digits stay.
   const words = query
     .toLowerCase()
     .split(/[^\p{L}\p{M}\p{N}\p{Join_Control}-]+/u)
+  const lastWord = typing ? words.filter(Boolean).at(-1) : undefined
   for (const word of words) {
     if (!word || FILLERS.test(word)) continue
     const bangla = BANGLA.test(word)
@@ -54,7 +67,9 @@ export function soundPatterns(query: string): string[] {
     const forms: string[] = []
     if (listed) forms.push(prefixOrWord(soundKey(listed).trim()))
     else if (bangla ? key.length < 3 : SHORT_FORMS.test(word) || !key) return []
-    if (key.length > (bangla ? 2 : 0)) forms.push(prefixOrWord(key))
+    // "xray" would sound like কিশোর.
+    if (key.length > (bangla ? 2 : 0) && !/^x-?ray$/.test(word))
+      forms.push(word === lastWord ? key : prefixOrWord(key))
     if (owner !== word && shortKey.length > 1) forms.push(`${shortKey} `)
     patterns.push(` (${[...new Set(forms)].join("|")})`)
   }
@@ -62,13 +77,35 @@ export function soundPatterns(query: string): string[] {
 }
 
 /** Finds typed text in a name, in Bangla or in Latin letters. */
-export function matchesSearch(name: string, query: string) {
+export function matchesSearch(name: string, query: string, typing = false) {
   const text = query.trim().toLowerCase()
   if (!text || name.toLowerCase().includes(text)) return true
-  const patterns = soundPatterns(text)
   const key = soundKey(name)
-  return (
-    patterns.length > 0 &&
-    patterns.every((pattern) => new RegExp(pattern).test(key))
-  )
+  // "somaj seba" is one word in "সমাজসেবা".
+  return [text, text.replace(/\s+/g, "")].some((typed) => {
+    const patterns = soundPatterns(typed, typing)
+    return (
+      patterns.length > 0 &&
+      patterns.every((pattern) => new RegExp(pattern).test(key))
+    )
+  })
+}
+
+/**
+ * A short list that narrows with each letter: "shi" and "shishu" both keep
+ * "শিশু". One sound, as in "occ", begins too many words, so whole words win.
+ */
+export function filterBySearch<T>(
+  items: readonly T[],
+  textOf: (item: T) => string,
+  query: string,
+): readonly T[] {
+  const text = query.trim().toLowerCase()
+  const matching = (typing: boolean) =>
+    items.filter((item) => matchesSearch(textOf(item), text, typing))
+  const sounds = /^[a-z]+$/.test(text) ? latinSoundKey(text).length : 2
+  // A first vowel says nothing yet.
+  if (sounds === 0 && text.length < 3) return items
+  const whole = sounds === 1 ? matching(false) : []
+  return whole.length > 0 ? whole : matching(true)
 }

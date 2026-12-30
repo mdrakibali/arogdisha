@@ -5,7 +5,7 @@ import { Clock, MapPin } from "lucide-react"
 
 import type { HospitalDepartmentItem } from "@arogdisha/contracts"
 import { SearchInput } from "@arogdisha/ui/components/common/search-input"
-import { matchesSearch } from "@arogdisha/utils"
+import { filterBySearch } from "@arogdisha/utils"
 
 /** Departments with where they sit and when they are open, filtered by name. */
 export function DepartmentFinder({
@@ -15,8 +15,10 @@ export function DepartmentFinder({
 }) {
   const id = useId()
   const [query, setQuery] = useState("")
-  const matches = departments.filter((item) =>
-    matchesSearch(`${item.name} ${item.floorOrBuilding ?? ""}`, query),
+  const matches = filterBySearch(
+    departments,
+    (item) => `${item.name} ${item.floorOrBuilding ?? ""}`,
+    query,
   )
 
   return (

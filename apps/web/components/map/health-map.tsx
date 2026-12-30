@@ -2,11 +2,10 @@
 
 import { lazy, Suspense, useMemo, useState } from "react"
 import type { PublicFacilityListItem } from "@arogdisha/contracts"
-import { geoPointOf, straightLineKm } from "@arogdisha/utils"
+import { geoPointOf } from "@arogdisha/utils"
 
 import { mapPins } from "@/components/map/map-pins"
 import { PlaceFinder } from "@/components/map/place-finder"
-import { PlaceList } from "@/components/map/place-list"
 import { TripBanner } from "@/components/map/trip-banner"
 import { TripPanel } from "@/components/map/trip-panel"
 import { EmptyState } from "@/components/shared/empty-state"
@@ -106,13 +105,13 @@ export function HealthMap({
   }
 
   return (
-    <div className="flex h-[calc(100dvh-7.5rem)] min-h-[34rem] flex-col-reverse overflow-hidden bg-background sm:h-[calc(100dvh-8.5rem)] sm:rounded-xl sm:border sm:border-border lg:flex-row">
+    <div className="flex h-[calc(100dvh-7.5rem)] min-h-[34rem] flex-col-reverse overflow-hidden bg-background sm:h-[calc(100dvh-8.5rem)] sm:rounded-xl sm:border sm:border-border">
       <aside
         aria-label="যাওয়ার জায়গা"
-        className="max-h-[48%] shrink-0 overflow-y-auto border-t border-border lg:max-h-none lg:w-96 lg:border-t-0 lg:border-r"
+        className="max-h-[48%] shrink-0 overflow-y-auto border-t border-border lg:max-h-[42%]"
       >
         {selected ? (
-          <div className="p-4">
+          <div className="p-4 lg:px-6">
             <TripPanel
               place={selected.facility}
               trip={trip}
@@ -120,22 +119,6 @@ export function HealthMap({
                 clear()
                 setSelectedSlug(null)
               }}
-            />
-          </div>
-        ) : null}
-        {selected && !route ? (
-          <div className="hidden border-t border-border lg:block">
-            <h2 className="px-4 pt-4 pb-2 text-base font-bold text-primary">
-              অন্য জায়গা
-            </h2>
-            <PlaceList
-              rows={shownPlaces
-                .filter(({ facility }) => facility.slug !== selectedSlug)
-                .map((place) => ({
-                  ...place,
-                  km: point ? straightLineKm(point, place.point) : null,
-                }))}
-              onChoose={choose}
             />
           </div>
         ) : null}

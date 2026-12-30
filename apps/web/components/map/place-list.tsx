@@ -6,22 +6,22 @@ type PlaceListProps = {
   readonly onChoose: (slug: string) => void
 }
 
-/** A row to swipe on a phone, so the map stays in view. A list on a computer. */
+/** A row to swipe on a phone, so the map stays in view. A grid on a computer. */
 export function PlaceList({ rows, onChoose }: PlaceListProps) {
   if (!rows.length)
     return (
-      <p className="px-4 pb-4 text-base text-muted-foreground">
+      <p className="px-4 pb-4 text-base lg:px-6 text-muted-foreground">
         এই নামে ম্যাপে কোনো জায়গা নেই।
       </p>
     )
   return (
-    <ul className="flex snap-x gap-2 overflow-x-auto px-3 pb-3 [scrollbar-width:none] lg:block lg:divide-y lg:divide-border lg:overflow-visible lg:border-t lg:border-border lg:p-0">
+    <ul className="flex snap-x gap-2 overflow-x-auto px-3 pb-3 [scrollbar-width:none] lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-6 lg:pb-5">
       {rows.map(({ facility, km }) => (
         <li key={facility.id} className="w-60 shrink-0 snap-start lg:w-auto">
           <button
             type="button"
             onClick={() => onChoose(facility.slug)}
-            className="flex h-full w-full items-start gap-3 rounded-lg border border-border px-3 py-2.5 text-left transition-colors hover:bg-muted focus-visible:bg-accent focus-visible:outline-none lg:rounded-none lg:border-0 lg:px-4"
+            className="flex h-full w-full items-start gap-3 rounded-lg border border-border px-3 py-2.5 text-left transition-colors hover:border-action/40 hover:bg-muted focus-visible:bg-accent focus-visible:outline-none"
           >
             <FacilityIcon
               type={facility.facilityType}

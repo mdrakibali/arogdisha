@@ -21,6 +21,7 @@ One field, `MapPointField` in `packages/ui`, gives three ways to set the point:
 
 - The person never sees numbers. The chosen point is sent in the existing `googleMapsUrl` field as `https://www.google.com/maps?q=lat,lng`, so the API, the database and older submissions stay as they are.
 - Web contributions, corrections and the Admin facility form share the field. The Admin review shows the chosen point on a small map.
+- The point is optional, because many small places cannot be found by name. A place without one stays in every list and is only missing from the map.
 - The map library loads only when the map opens.
 
 ## Alternatives Considered
