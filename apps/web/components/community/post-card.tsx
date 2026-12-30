@@ -19,8 +19,8 @@ import { Button } from "@arogdisha/ui/components/ui/button"
 
 const HELD_BACK: Partial<Record<CommunityPost["status"], string>> = {
   PENDING:
-    "কয়েকজন এই পোস্ট নিয়ে জানিয়েছেন। মডারেটর দেখা পর্যন্ত এটি শুধু আপনি দেখছেন।",
-  HIDDEN: "মডারেটর এই পোস্ট সরিয়ে রেখেছেন। এটি শুধু আপনি দেখছেন।",
+    "কয়েকজন এই পোস্ট নিয়ে জানিয়েছেন। অ্যাডমিন দেখা পর্যন্ত এটি শুধু আপনি দেখছেন।",
+  HIDDEN: "অ্যাডমিন এই পোস্ট সরিয়ে রেখেছেন। এটি শুধু আপনি দেখছেন।",
 }
 
 type PostCardProps = {

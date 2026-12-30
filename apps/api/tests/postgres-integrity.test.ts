@@ -156,7 +156,7 @@ describe.skipIf(!pgBin)("isolated PostgreSQL migrations and integrity", () => {
         id: moderator.id,
         name: "Test moderator",
         email: "moderator@example.test",
-        role: "MODERATOR",
+        role: "ADMIN",
       },
     ])
   }, 30_000)
@@ -539,55 +539,6 @@ describe.skipIf(!pgBin)("isolated PostgreSQL migrations and integrity", () => {
     }
   })
 
-  it("filters verification records by delegation before counting and pagination", async () => {
-    const [allowed, outside] = await db
-      .insert(schema.upazilas)
-      .values([
-        { slug: "sadar", name: "Synthetic Area A" },
-        { slug: "pirganj", name: "Synthetic Area B" },
-      ])
-      .returning()
-    const [visible] = await db
-      .insert(schema.healthcareFacilities)
-      .values([
-        {
-          upazilaId: allowed!.id,
-          facilityType: "clinic_diagnostic",
-          name: "Synthetic Clinic A",
-          slug: "verification-clinic-a",
-        },
-        {
-          upazilaId: outside!.id,
-          facilityType: "clinic_diagnostic",
-          name: "Synthetic Clinic B",
-          slug: "verification-clinic-b",
-        },
-      ])
-      .returning()
-    const verifier = { id: "postgres-test-verifier", role: "VERIFIER" } as const
-    await db.insert(schema.users).values({
-      ...verifier,
-      name: "Synthetic Verifier",
-      email: "verifier@example.test",
-    })
-    await db.insert(schema.roleDelegations).values({
-      userId: verifier.id,
-      delegatedRole: verifier.role,
-      grantedByUserId: moderator.id,
-      upazilaId: allowed!.id,
-      categoryScope: "clinic",
-    })
-    const queue = await listVerificationQueue(db, verifier, {
-      page: 1,
-      limit: 10,
-      entityType: "facility",
-    })
-    expect(queue.meta.total).toBe(1)
-    expect(queue.items).toEqual([
-      expect.objectContaining({ entityId: visible!.id }),
-    ])
-  })
-
   it("updates hospital sections atomically at the expected facility version", async () => {
     const [area] = await db
       .insert(schema.upazilas)
@@ -748,19 +699,6 @@ describe.skipIf(!pgBin)("isolated PostgreSQL migrations and integrity", () => {
       [{ ...unavailable, feeBdt: null }],
       [{ ...unavailable, serviceFeeBdt: null }],
     ])
-    const verifier = { id: "child-scoped-verifier", role: "VERIFIER" } as const
-    await db.insert(schema.users).values({
-      ...verifier,
-      name: "Scoped Verifier",
-      email: "child-verifier@example.test",
-    })
-    await db.insert(schema.roleDelegations).values({
-      userId: verifier.id,
-      delegatedRole: "VERIFIER",
-      grantedByUserId: moderator.id,
-      upazilaId: area!.id,
-      categoryScope: "doctor",
-    })
     const targets = [
       { entityType: "doctor_chamber", entityId: chamber!.id },
       { entityType: "hospital_fee", entityId: fee!.id },
@@ -774,12 +712,10 @@ describe.skipIf(!pgBin)("isolated PostgreSQL migrations and integrity", () => {
         sourceId: source!.id,
         reason: "Checked synthetic source",
       } as const
-      if (target.entityType !== "doctor_chamber")
-        await expect(
-          executeVerificationDecision(db, verifier, decision),
-        ).rejects.toMatchObject({ statusCode: 403 })
-      const actor =
-        target.entityType === "doctor_chamber" ? verifier : moderator
+      const actor = moderator
+      await expect(
+        executeVerificationDecision(db, { ...actor, role: "USER" }, decision),
+      ).rejects.toMatchObject({ statusCode: 403 })
       await expect(
         executeVerificationDecision(db, actor, decision),
       ).resolves.toMatchObject({ verificationStatus: "VERIFIED" })
@@ -833,7 +769,7 @@ describe.skipIf(!pgBin)("isolated PostgreSQL migrations and integrity", () => {
     }
 
     await expect(
-      listVerificationHistory(db, verifier, "doctor_chamber", chamber!.id),
+      listVerificationHistory(db, moderator, "doctor_chamber", chamber!.id),
     ).resolves.toContainEqual(
       expect.objectContaining({
         verificationStatus: "VERIFIED",
@@ -841,8 +777,13 @@ describe.skipIf(!pgBin)("isolated PostgreSQL migrations and integrity", () => {
       }),
     )
     await expect(
-      listVerificationHistory(db, verifier, "hospital_fee", fee!.id),
-    ).rejects.toMatchObject({ statusCode: 404 })
+      listVerificationHistory(
+        db,
+        { ...moderator, role: "USER" },
+        "hospital_fee",
+        fee!.id,
+      ),
+    ).rejects.toMatchObject({ statusCode: 403 })
 
     const proposal = await createContribution(db, authorId, {
       category: "correction",
@@ -927,23 +868,7 @@ describe.skipIf(!pgBin)("isolated PostgreSQL migrations and integrity", () => {
       ...input,
       proposedPayload: { slots: [slots[0]] },
     })
-    const actor = {
-      ...moderator,
-      id: "scoped-directory-moderator",
-      role: "USER",
-    } as const
-    await db.insert(schema.users).values({
-      id: actor.id,
-      name: "Scoped Moderator",
-      email: "scoped-moderator@example.test",
-    })
-    await db.insert(schema.roleDelegations).values({
-      userId: actor.id,
-      delegatedRole: "MODERATOR",
-      grantedByUserId: moderator.id,
-      upazilaId: chamber!.upazilaId,
-      categoryScope: "correction",
-    })
+    const actor = moderator
     const queue = await listContributions(db, actor, {
       page: 1,
       limit: 10,
@@ -957,9 +882,12 @@ describe.skipIf(!pgBin)("isolated PostgreSQL migrations and integrity", () => {
       }),
     )
     await expect(getAdminDashboardSummary(db, actor)).resolves.toMatchObject({
-      scope: "MODERATION",
-      counts: { pendingContributions: 1 },
-      recentAuditEvents: [],
+      counts: {
+        pendingContributions: await db.$count(
+          schema.contributions,
+          eq(schema.contributions.status, "PENDING"),
+        ),
+      },
     })
     await moderateContribution(db, actor, {
       id: proposed.id,

@@ -3,10 +3,7 @@ import { z } from "zod"
 import { ACCOUNT_STATUSES, USER_ROLES } from "../constants/auth.constant"
 import { DEFAULT_PAGE_SIZE } from "../constants/pagination.constant"
 import { optionalText, requiredText } from "./admin-text.validator"
-import {
-  ContributeCategorySchema,
-  VerificationStatusSchema,
-} from "./common.validator"
+import { VerificationStatusSchema } from "./common.validator"
 import { ThakurgaonUpazilaSlugSchema } from "./facility.validator"
 
 export const AdminAuditEventItemSchema = z
@@ -41,8 +38,6 @@ export const AdminAuditEventsQuerySchema = z
 
 export const AdminDashboardSummarySchema = z
   .object({
-    scope: z.enum(["GLOBAL", "MODERATION", "VERIFICATION"]).optional(),
-    pendingVerification: z.number().int().nonnegative().optional(),
     counts: z.object({
       doctors: z.number().int().nonnegative(),
       publishedDoctors: z.number().int().nonnegative(),
@@ -182,47 +177,6 @@ export const AdminUserRoleUpdateSchema = z
     reason: requiredText(300, "পরিবর্তনের কারণ লিখুন।", 3),
   })
   .strict()
-
-export const AdminRoleDelegationInputSchema = z
-  .object({
-    userId: z.string().min(1),
-    delegatedRole: z
-      .enum(["TRUSTED_CONTRIBUTOR", "VERIFIER", "MODERATOR"])
-      .default("VERIFIER"),
-    upazilaSlug: ThakurgaonUpazilaSlugSchema.nullable().optional(),
-    category: ContributeCategorySchema.nullable().optional(),
-    expiresAt: z.iso.datetime().nullable().optional(),
-  })
-  .strict()
-  .refine(
-    (input) =>
-      input.delegatedRole !== "MODERATOR" ||
-      input.upazilaSlug ||
-      input.category,
-    {
-      message: "মডারেটর ডেলিগেশনের জন্য উপজেলা অথবা বিভাগ নির্বাচন করুন।",
-      path: ["category"],
-    },
-  )
-
-const AdminDelegationDtoFields = z.object({
-  id: z.uuid(),
-  userId: z.string().min(1),
-  upazilaId: z.uuid().nullable(),
-  delegatedRole: z.enum(USER_ROLES),
-  categoryScope: z.string().nullable(),
-  isActive: z.boolean(),
-  expiresAt: z.iso.datetime().nullable(),
-  createdAt: z.iso.datetime(),
-})
-
-export const AdminDelegationDtoSchema = AdminDelegationDtoFields.strict()
-
-export const AdminDelegationListItemSchema = AdminDelegationDtoFields.extend({
-  userName: z.string(),
-  upazilaSlug: z.string().nullable(),
-  upazilaName: z.string().nullable(),
-}).strict()
 
 export const AdminFileUploadResponseSchema = z
   .object({

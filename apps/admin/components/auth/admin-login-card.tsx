@@ -74,7 +74,7 @@ export function AdminLoginCard({
           অ্যাডমিন পোর্টালে প্রবেশ
         </h1>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          শুধুমাত্র অনুমোদিত যাচাইকারী, মডারেটর ও অ্যাডমিন অ্যাকাউন্টের জন্য।
+          শুধুমাত্র অনুমোদিত অ্যাডমিন অ্যাকাউন্টের জন্য।
         </p>
       </div>
 

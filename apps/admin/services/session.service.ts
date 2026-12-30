@@ -26,13 +26,7 @@ export function getAdminProfile(next = "/") {
   return adminRead(async () => {
     const { account } = await adminClients()
     const { data } = await account.getProfile()
-    const activeScope = data.delegations?.some(
-      ({ delegatedRole, expiresAt }) =>
-        (delegatedRole === "MODERATOR" || delegatedRole === "VERIFIER") &&
-        (!expiresAt || Date.parse(expiresAt) > Date.now()),
-    )
-    const staff = ["VERIFIER", "MODERATOR", "ADMIN"].includes(data.role)
-    if (data.status !== "ACTIVE" || (!staff && !activeScope)) {
+    if (data.status !== "ACTIVE" || data.role !== "ADMIN") {
       redirect("/forbidden")
     }
     return data

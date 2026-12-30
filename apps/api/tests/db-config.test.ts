@@ -60,7 +60,6 @@ describe("@arogdisha/api database connection and schema", () => {
       schema.sessions,
       schema.accounts,
       schema.verifications,
-      schema.roleDelegations,
       schema.upazilas,
       schema.locations,
       schema.informationSources,
@@ -89,7 +88,7 @@ describe("@arogdisha/api database connection and schema", () => {
       schema.emergencyContacts,
       schema.files,
     ]
-    expect(tables).toHaveLength(32)
+    expect(tables).toHaveLength(31)
     for (const table of tables) {
       expect(table).toBeDefined()
     }

@@ -69,7 +69,7 @@ describe("admin specialties GET/PATCH", () => {
     )
   })
 
-  it.each(["USER", "VERIFIER"] as const)("denies %s with 403", async (role) => {
+  it.each(["USER"] as const)("denies %s with 403", async (role) => {
     mount(role)
     expect((await send("GET", specialtyUrl)).status).toBe(403)
     mount(role)
@@ -90,18 +90,18 @@ describe("admin specialties GET/PATCH", () => {
   })
 
   it("reads one specialty and 404s when missing", async () => {
-    mount("MODERATOR", [specialtyRow])
+    mount("ADMIN", [specialtyRow])
     const res = await send("GET", specialtyUrl)
     expect(res.status).toBe(200)
     expect(await res.json()).toMatchObject({
       data: { id: sampleId, slug: "cardiology", description: null },
     })
-    mount("MODERATOR", [])
+    mount("ADMIN", [])
     expect((await send("GET", specialtyUrl)).status).toBe(404)
   })
 
   it("updates without touching the slug, audits, and 404s when missing", async () => {
-    const { queries } = mount("MODERATOR", [], [[sampleId]], [specialtyRow], [])
+    const { queries } = mount("ADMIN", [], [[sampleId]], [specialtyRow], [])
     const res = await send("PATCH", specialtyUrl, {
       name: "হৃদরোগ",
       iconName: "heart",
@@ -150,19 +150,19 @@ describe("admin tests catalog GET/PATCH", () => {
     expect((await send("PATCH", testUrl, {})).status).toBe(400)
   })
 
-  it("reads one test item for a verifier and 404s when missing", async () => {
-    mount("VERIFIER", [testRow])
+  it("reads one test item and 404s when missing", async () => {
+    mount("ADMIN", [testRow])
     const res = await send("GET", testUrl)
     expect(res.status).toBe(200)
     expect(await res.json()).toMatchObject({
       data: { id: sampleId, category: "blood", keywords: ["cbc"] },
     })
-    mount("VERIFIER", [])
+    mount("ADMIN", [])
     expect((await send("GET", testUrl)).status).toBe(404)
   })
 
-  it("updates a test for a moderator, audits it, and exposes no internal fields", async () => {
-    const { queries } = mount("MODERATOR", [], [[sampleId]], [testRow], [])
+  it("updates a test, audits it, and exposes no internal fields", async () => {
+    const { queries } = mount("ADMIN", [], [[sampleId]], [testRow], [])
     const res = await send("PATCH", testUrl, {
       name: "Complete Blood Count",
       keywords: ["cbc"],
@@ -185,19 +185,6 @@ describe("admin tests catalog GET/PATCH", () => {
         sampleId,
       ]),
     )
-  })
-
-  it("applies the same unscoped-verifier rule as catalog creation", async () => {
-    const denied = mount("VERIFIER", [], [{ allowed: false }])
-    expect(
-      (await send("PATCH", testUrl, { name: "Complete Blood Count" })).status,
-    ).toBe(403)
-    expect(denied.queries.at(-1)?.query).toBe("rollback")
-
-    mount("VERIFIER", [], [{ allowed: true }], [[sampleId]], [testRow], [])
-    expect(
-      (await send("PATCH", testUrl, { name: "Complete Blood Count" })).status,
-    ).toBe(200)
   })
 
   it("returns 404 when the test does not exist", async () => {

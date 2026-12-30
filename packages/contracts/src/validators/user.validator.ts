@@ -17,15 +17,6 @@ export const UserRoleSchema = z.enum(USER_ROLES)
 export const AccountStatusSchema = z.enum(ACCOUNT_STATUSES)
 export const PermissionSchema = z.enum(PERMISSIONS)
 
-export const MeDelegationSchema = z
-  .object({
-    delegatedRole: UserRoleSchema,
-    upazilaSlug: z.string().nullable(),
-    category: z.string().nullable(),
-    expiresAt: z.iso.datetime().nullable(),
-  })
-  .strict()
-
 export const MeUserDtoSchema = z
   .object({
     id: z.string().min(1),
@@ -35,8 +26,6 @@ export const MeUserDtoSchema = z
     role: UserRoleSchema,
     status: AccountStatusSchema,
     permissions: z.array(PermissionSchema),
-    /** Active scoped delegations (for example a USER acting as a moderator). */
-    delegations: z.array(MeDelegationSchema).optional(),
     createdAt: z.iso.datetime(),
   })
   .strict()

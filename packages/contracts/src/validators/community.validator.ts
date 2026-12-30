@@ -303,11 +303,15 @@ const moderationQueueFilters = z.strictObject({
 export const AdminReviewQueueQuerySchema = moderationQueueFilters.extend({
   status: ReviewStatusSchema.optional(),
   targetType: ReviewTargetTypeSchema.optional(),
+  /** Only what is public without an admin's decision. */
+  unattended: z.literal("yes").optional(),
 })
 
 export const AdminContributionQueueQuerySchema = moderationQueueFilters.extend({
   status: ContributionStatusSchema.optional(),
   category: ContributeCategorySchema.optional(),
+  /** Only what is public without an admin's decision. */
+  unattended: z.literal("yes").optional(),
 })
 
 export const AdminReviewQueueItemSchema = MyReviewItemSchema.extend({

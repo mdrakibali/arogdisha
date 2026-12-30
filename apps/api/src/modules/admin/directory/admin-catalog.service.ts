@@ -7,6 +7,7 @@ import type {
 import { and, eq, isNull } from "drizzle-orm"
 
 import type { Database } from "../../../db"
+import { assertAdmin } from "../../../middleware/authorization"
 import {
   auditEvents,
   medicalTests,
@@ -14,7 +15,7 @@ import {
   testPrices,
 } from "../../../db/schema"
 import { ApiError } from "../../../utils/apiError"
-import { assertDirectoryScope, type DirectoryActor } from "./directory-scope"
+import { type DirectoryActor } from "./directory-scope"
 
 export const specialtyFields = {
   id: specialties.id,
@@ -126,7 +127,7 @@ export async function updateAdminMedicalTest(
   input: AdminMedicalTestUpdate,
 ) {
   return db.transaction(async (tx) => {
-    await assertDirectoryScope(tx, actor)
+    assertAdmin(actor)
     const [existing] = await tx
       .select({ id: medicalTests.id })
       .from(medicalTests)
@@ -166,7 +167,7 @@ export function archiveAdminCatalogItem(
   reason?: string,
 ) {
   return db.transaction(async (tx) => {
-    await assertDirectoryScope(tx, actor)
+    assertAdmin(actor)
     const table = kind === "specialty" ? specialties : medicalTests
     if (kind === "medical_test") {
       const [test] = await tx

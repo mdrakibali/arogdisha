@@ -62,6 +62,8 @@ export const auditEntityLabel = (entityType: string) =>
 /** Falls back to the stored action name, so an unknown event stays visible. */
 export function auditActionLabel(action: string) {
   if (action === "PRIMARY_HOSPITAL_CHANGED") return "প্রধান হাসপাতাল বদলেছে"
+  if (action.endsWith("_AUTO_APPROVED")) return "নিজে থেকে প্রকাশিত হয়েছে"
+  if (action.endsWith("_UNDONE")) return "আগের তথ্য ফেরানো হয়েছে"
   if (action.startsWith("USER_ROLE_")) return "ভূমিকা বদলানো হয়েছে"
   const verification = verificationLabels.get(action)
   if (verification) return verification

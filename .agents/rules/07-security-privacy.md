@@ -10,13 +10,13 @@ Protect citizen privacy, reporter safety, authentication integrity, and secret h
 
 ## Mandatory Requirements
 - **Public vs. Authenticated:** Keep public directory browsing anonymous; enforce **Google OAuth** server-side for contributions, corrections, and reviews.
-- **Server-Side RBAC & Ownership:** Enforce role permissions (`User`, `Trusted Contributor`, `Verifier`, `Moderator`, `Admin`) and resource ownership (contributors may edit/withdraw only their own non-finalized submissions) on the server, never solely in UI state.
+- **Server-Side RBAC & Ownership:** Enforce role permissions (`User`, `Admin`) and resource ownership (contributors may edit/withdraw only their own non-finalized submissions) on the server, never solely in UI state.
 - **Input & Injection Defense:** Validate all inputs with Zod; sanitize/escape rendered user text (no `dangerouslySetInnerHTML`); enforce CSRF/origin checks and rate limiting on write routes.
 - **PII & Medical Exclusion:** Never collect, store, or log patient medical records, prescriptions, NID numbers, or unnecessary personal identifiers; redact accidental PII in moderation. Never publish unverified allegations against identifiable individuals through reviews or contributions. The Complaints module is removed from current scope (no route, table, or contract) and must not be re-introduced without an owner decision.
-- **Secrets & Audit:** Never commit `.env` files, OAuth secrets, DB strings, or signing keys; record immutable `AuditEvent`s for moderation, publication, takedown, and role-delegation actions.
+- **Secrets & Audit:** Never commit `.env` files, OAuth secrets, DB strings, or signing keys; record immutable `AuditEvent`s for moderation, publication, takedown, and role changes.
 
 ## Better Auth, Sessions & Transport (`apps/api`)
-- Authentication is Better Auth with Google OAuth (`apps/api/src/lib/auth/`); middleware is `optionalAuth` / `requireAuth` / `requireRole` / `requirePermission` / `activeDelegationFor` / `delegatedScopeFilter` / `assertResourceOwnership` (`apps/api/src/middleware/`). Never hand-roll sessions.
+- Authentication is Better Auth with Google OAuth (`apps/api/src/lib/auth/`); middleware is `optionalAuth` / `requireAuth` / `requireRole` / `requirePermission` / `assertAdmin` / `assertResourceOwnership` (`apps/api/src/middleware/`). Never hand-roll sessions.
 - **Cookie sessions require a same-site topology:** the session cookie is `httpOnly`, `SameSite=Lax`, host-only, and `Secure` on HTTPS. Web, Admin, and API must be same-site (e.g., `arogdisha.org`, `admin.arogdisha.org`, `api.arogdisha.org`) or the browser will not send it. Do not weaken to `SameSite=None` or add `crossSubDomainCookies` without an owner decision and an ADR. Deployed topology is **unverified** until a staging check passes.
 - Keep `CORS_ALLOWED_ORIGINS` and Better Auth trusted origins as explicit origin lists (no `*` with credentials); cookie-authenticated write routes must pass the origin check (`requireCookieWriteOrigin` in `apps/api/src/lib/auth/credentials.ts`). Redirect/callback targets must be validated against trusted origins.
 - Bearer/JWT transport (short-lived JWT, JWKS) is for non-cookie clients only; JWT verification must re-check the user's current `status` and role in the database (no trust in token claims alone).

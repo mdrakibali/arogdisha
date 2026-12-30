@@ -10,34 +10,12 @@ import {
   emergencyContacts,
   healthcareFacilities,
   reviews,
-  roleDelegations,
   testPrices,
 } from "../../../db/schema"
-import {
-  activeDelegationFor,
-  delegatedScopeFilter,
-} from "../../../middleware/authorization"
-import type { AuthUser } from "../../../types/env"
-import { ApiError } from "../../../utils/apiError"
 
 type ReadDatabase = Pick<Database, "select">
-type ReviewActor = Pick<AuthUser, "id" | "role">
-
-export async function assertModerator(
-  db: ReadDatabase,
-  actor: ReviewActor,
-): Promise<void> {
-  if (actor.role === "ADMIN" || actor.role === "MODERATOR") return
-  const [delegation] = await db
-    .select({ id: roleDelegations.id })
-    .from(roleDelegations)
-    .where(activeDelegationFor(actor.id, "MODERATOR"))
-    .limit(1)
-  if (!delegation) throw ApiError.forbidden()
-}
 
 function doctorUpazila(db: ReadDatabase, targetId: SQLWrapper) {
-  // A doctor-wide decision needs unrestricted geography when chambers span upazilas.
   return db
     .select({
       id: sql`case when count(distinct ${doctorChambers.upazilaId}) = 1 then min(${doctorChambers.upazilaId}::text)::uuid end`,
@@ -71,14 +49,6 @@ export function reviewTargetUpazila(db: ReadDatabase) {
   return sql`case when ${reviews.targetType} = 'doctor'
       then (${doctorUpazila(db, reviews.targetId)})
       else (${facilityUpazila(db, reviews.targetId, sql`${reviews.targetType}::text`)}) end`
-}
-
-export function reviewScope(db: ReadDatabase, actor: ReviewActor) {
-  if (actor.role === "ADMIN" || actor.role === "MODERATOR") return undefined
-  return delegatedScopeFilter(db, actor.id, "MODERATOR", {
-    upazilaId: reviewTargetUpazila(db),
-    category: sql`case when ${reviews.targetType} = 'clinic_diagnostic' then 'clinic' else ${reviews.targetType}::text end`,
-  })
 }
 
 export function contributionTargetUpazila(db: ReadDatabase) {
@@ -122,12 +92,4 @@ export function contributionTargetUpazila(db: ReadDatabase) {
       when 'blood_bank_service' then (${feeUpazila(bloodBankServices)})
       when 'hospital_fee' then (${feeUpazila(hospitalFees)})
       else (${facilityUpazila(db, contributions.targetEntityId, contributions.targetEntityType)}) end`
-}
-
-export function contributionScope(db: ReadDatabase, actor: ReviewActor) {
-  if (actor.role === "ADMIN" || actor.role === "MODERATOR") return undefined
-  return delegatedScopeFilter(db, actor.id, "MODERATOR", {
-    upazilaId: contributionTargetUpazila(db),
-    category: sql`${contributions.category}::text`,
-  })
 }

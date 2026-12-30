@@ -5,7 +5,6 @@ import {
   listPublishedDoctorChambers,
   listPublishedDoctors,
 } from "../src/modules/doctors/doctors.service"
-import { listMyActiveDelegations } from "../src/modules/users/users.service"
 import { ApiError } from "../src/utils/apiError"
 import { toAdminRecord } from "../src/modules/admin/directory/admin-response"
 import { databaseFixture } from "./helpers/pg-fixture"
@@ -50,34 +49,6 @@ describe("pre-integration hardening", () => {
       for (const appEnv of ["production", "staging", "prod", "preview", ""]) {
         expect(isDeployedAuth({ APP_ENV: appEnv }), appEnv).toBe(true)
       }
-    })
-  })
-
-  describe("current user delegations", () => {
-    it("maps active delegations without exposing internal identifiers", async () => {
-      const expiresAt = new Date("2027-01-01T00:00:00.000Z")
-      const { db, queries } = databaseFixture([
-        ["MODERATOR", "sadar", "doctor", expiresAt],
-        ["VERIFIER", null, null, null],
-      ])
-      const delegations = await listMyActiveDelegations(db, "user-1")
-      expect(delegations).toEqual([
-        {
-          delegatedRole: "MODERATOR",
-          upazilaSlug: "sadar",
-          category: "doctor",
-          expiresAt: expiresAt.toISOString(),
-        },
-        {
-          delegatedRole: "VERIFIER",
-          upazilaSlug: null,
-          category: null,
-          expiresAt: null,
-        },
-      ])
-      expect(queries[0].params).toContain("user-1")
-      expect(queries[0].query).toContain('"revoked_at" is null')
-      expect(queries[0].query).toContain('"is_active" = $')
     })
   })
 

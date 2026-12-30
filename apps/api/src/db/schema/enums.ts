@@ -1,12 +1,6 @@
 import { pgEnum } from "drizzle-orm/pg-core"
 
-export const userRoleEnum = pgEnum("user_role", [
-  "USER",
-  "TRUSTED_CONTRIBUTOR",
-  "VERIFIER",
-  "MODERATOR",
-  "ADMIN",
-])
+export const userRoleEnum = pgEnum("user_role", ["USER", "ADMIN"])
 
 export const accountStatusEnum = pgEnum("account_status", [
   "ACTIVE",

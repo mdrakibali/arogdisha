@@ -1,6 +1,6 @@
 import { relations } from "drizzle-orm"
 
-import { accounts, roleDelegations, sessions, users } from "./auth.schema"
+import { accounts, sessions, users } from "./auth.schema"
 import { contributions, reviews, stagedRevisions } from "./contributions.schema"
 import {
   medicalTests,
@@ -23,7 +23,6 @@ import { bloodBankServices } from "./blood-bank.schema"
 export const usersRelations = relations(users, ({ many }) => ({
   sessions: many(sessions),
   accounts: many(accounts),
-  roleDelegations: many(roleDelegations),
   contributions: many(contributions),
   reviews: many(reviews),
 }))

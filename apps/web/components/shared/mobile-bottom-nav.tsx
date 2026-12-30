@@ -6,12 +6,13 @@ import {
   Home,
   type LucideIcon,
   Menu,
-  MessagesSquare,
+  Plus,
   PhoneCall,
   Stethoscope,
 } from "lucide-react"
 import { cn } from "cn"
 
+import { useAccountName } from "@/components/shared/account-provider"
 import { MOBILE_BOTTOM_NAV_ITEMS } from "@/constants/navigation.constant"
 import { isRouteActive } from "@/lib/navigation"
 import type {
@@ -22,15 +23,19 @@ import type {
 const BOTTOM_NAV_ICONS: Record<BottomNavIconId, LucideIcon> = {
   home: Home,
   doctors: Stethoscope,
-  community: MessagesSquare,
+  community: Plus,
   emergency: PhoneCall,
 }
+
+const WRITE_POST = "/community?write=1"
+const WRITE_AFTER_LOGIN = `/login?next=${encodeURIComponent(WRITE_POST)}`
 
 export function MobileBottomNav({
   menuOpen,
   onOpenMenu,
 }: MobileBottomNavProps) {
   const pathname = usePathname()
+  const signedOut = useAccountName() === null
 
   return (
     <nav
@@ -41,6 +46,34 @@ export function MobileBottomNav({
         {MOBILE_BOTTOM_NAV_ITEMS.map((item) => {
           const Icon = BOTTOM_NAV_ICONS[item.id]
           const active = isRouteActive(pathname, item.href)
+          if (item.id === "community")
+            return (
+              <Link
+                key={item.href}
+                href={
+                  !active
+                    ? item.href
+                    : signedOut
+                      ? WRITE_AFTER_LOGIN
+                      : WRITE_POST
+                }
+                data-tour={item.href}
+                aria-current={active ? "page" : undefined}
+                aria-label={
+                  active ? `${item.label}তে নতুন পোস্ট লিখুন` : undefined
+                }
+                className="group relative flex flex-col items-center justify-end px-1 pb-1.5 text-[11px] leading-tight font-semibold text-primary focus-visible:outline-none"
+              >
+                <span className="absolute -top-6 flex size-15 items-center justify-center rounded-full bg-action text-action-foreground shadow-lg ring-4 ring-background transition-transform group-focus-visible:ring-ring group-active:scale-95 motion-reduce:transition-none">
+                  <Plus
+                    className="size-8"
+                    strokeWidth={2.5}
+                    aria-hidden="true"
+                  />
+                </span>
+                {item.label}
+              </Link>
+            )
           return (
             <Link
               key={item.href}

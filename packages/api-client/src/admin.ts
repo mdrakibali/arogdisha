@@ -38,7 +38,6 @@ import {
   AdminHospitalSectionsSchema,
   type AdminHospitalSectionsUpdateSchema,
   type AdminMedicalTestInput,
-  type AdminRoleDelegationInput,
   type AdminSourceInput,
   AdminSourceItemSchema,
   type AdminSpecialtyInput,
@@ -58,10 +57,7 @@ import {
   AdminTestPriceItemSchema,
   AdminTestPriceRecordSchema,
 } from "@arogdisha/contracts/validators/admin-directory"
-import {
-  AdminDelegationDtoSchema,
-  AdminDelegationListItemSchema,
-} from "@arogdisha/contracts/validators/admin-governance"
+import {} from "@arogdisha/contracts/validators/admin-governance"
 import {
   AdminContributionDetailSchema,
   AdminContributionQueueItemSchema,
@@ -147,29 +143,6 @@ export function createAdminClient(config: ApiClientConfig) {
         `/api/v1/admin/users/${encodeURIComponent(id)}/role`,
         envelopeOf(AdminUserSummarySchema),
         { method: "PATCH", body },
-      ),
-
-    getRoleDelegations: () =>
-      request(
-        "/api/v1/admin/role-delegations",
-        envelopeOf(z.array(AdminDelegationListItemSchema)),
-      ),
-
-    createRoleDelegation: (body: AdminRoleDelegationInput) =>
-      request(
-        "/api/v1/admin/role-delegations",
-        envelopeOf(AdminDelegationDtoSchema),
-        {
-          method: "POST",
-          body,
-        },
-      ),
-
-    revokeRoleDelegation: (id: string) =>
-      request(
-        `/api/v1/admin/role-delegations/${encodeURIComponent(id)}`,
-        envelopeOf(z.object({ id: z.uuid(), revoked: z.literal(true) })),
-        { method: "DELETE" },
       ),
 
     createDoctor: (body: z.input<typeof AdminDoctorCreateSchema>) =>
@@ -420,7 +393,7 @@ export function createAdminClient(config: ApiClientConfig) {
       status?: ReviewStatus,
       filters: Pick<
         z.output<typeof AdminReviewQueueQuerySchema>,
-        "q" | "upazila" | "targetType"
+        "q" | "upazila" | "targetType" | "unattended"
       > = {},
     ) =>
       request(
@@ -455,7 +428,7 @@ export function createAdminClient(config: ApiClientConfig) {
       status?: ContributionStatus,
       filters: Pick<
         z.output<typeof AdminContributionQueueQuerySchema>,
-        "q" | "upazila" | "category"
+        "q" | "upazila" | "category" | "unattended"
       > = {},
     ) =>
       request(
@@ -514,6 +487,13 @@ export function createAdminClient(config: ApiClientConfig) {
         envelopeOf(ContributionSummarySchema),
         { method: "POST", body },
       ),
+    undoContribution: (id: string) =>
+      request(
+        `/api/v1/admin/contributions/${encodeURIComponent(id)}/undo`,
+        envelopeOf(ContributionSummarySchema),
+        { method: "POST" },
+      ),
+
     requestContributionRevision: (
       id: string,
       body: z.input<typeof ContributionDecisionInputSchema>,

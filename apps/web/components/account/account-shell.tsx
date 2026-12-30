@@ -76,7 +76,7 @@ export function AccountShell({
         <div className="container grid items-start gap-5 lg:grid-cols-12 lg:gap-6">
           <nav
             aria-label="অ্যাকাউন্ট মেনু"
-            className="-mx-4 flex flex-nowrap gap-2 overflow-x-auto px-4 pb-1 lg:hidden"
+            className="-mx-4 flex flex-nowrap gap-2 overflow-x-auto px-4 [scrollbar-width:none] lg:hidden [&::-webkit-scrollbar]:hidden"
           >
             {ACCOUNT_NAV_ITEMS.map((item) => {
               const isActive = item.id === activeId

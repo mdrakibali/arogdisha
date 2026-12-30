@@ -2,7 +2,7 @@
 
 - **ADR Identifier:** ADR-0005
 - **Title:** Publish Chamber Times That Local People Confirm
-- **Status:** ACCEPTED
+- **Status:** ACCEPTED _(source line, waiting time and roles changed by [ADR-0011](./ADR-0011-publish-after-three-days.md))_
 - **Date:** 2026-12-25
 
 ---
@@ -19,7 +19,7 @@ A proposal that changes only the days and times of a chamber may go public witho
 - One "no" leaves the proposal to a moderator.
 - An account can vote after three days, once per proposal, and never on its own proposal. Editing the proposal starts the count again.
 - While it waits, the doctor page shows the old time and the proposed time side by side.
-- The new time stays `NEEDS_REVERIFICATION`. The source line says that local people gave it.
+- The new time stays `NEEDS_REVERIFICATION`. The page does not say who gave it.
 - The audit log keeps the previous times under `CONTRIBUTION_COMMUNITY_APPROVED`, so a moderator can put them back.
 
 Phone numbers, names, degrees, fees, prices, map points and new records still need a moderator. A broker could use those fields to insert their own number.

@@ -7,8 +7,6 @@
 erDiagram
     users ||--o{ sessions : has
     users ||--o{ accounts : links
-    users ||--o{ role_delegations : receives
-    upazilas ||--o{ role_delegations : scopes
     upazilas ||--o{ locations : contains
     information_sources ||--o{ healthcare_facilities : verifies
     information_sources ||--o{ hospital_fees : verifies

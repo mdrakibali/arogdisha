@@ -10,7 +10,12 @@ import {
   ReviewTargetTypeSchema,
 } from "@arogdisha/contracts/validators/community"
 import { adminQuery, type AdminSearchParams } from "@/lib/admin-query"
+import { UNATTENDED_FILTER } from "@/constants/moderation.constant"
 import { getAdminData } from "@/services/session.service"
+
+/** One more choice in the status menu: public without an admin's decision. */
+const unattended = (status?: string | null) =>
+  status === UNATTENDED_FILTER ? "yes" : undefined
 
 export async function getReviews(searchParams: AdminSearchParams) {
   const { get, page, limit, q, upazila } = await adminQuery(searchParams)
@@ -22,6 +27,7 @@ export async function getReviews(searchParams: AdminSearchParams) {
         q,
         upazila,
         targetType: target.data,
+        unattended: unattended(get("status")),
       }),
     "/reviews",
   )
@@ -37,6 +43,7 @@ export async function getSubmissions(searchParams: AdminSearchParams) {
         q,
         upazila,
         category: category.data,
+        unattended: unattended(get("status")),
       }),
     "/submissions",
   )

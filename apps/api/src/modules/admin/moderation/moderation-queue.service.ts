@@ -4,11 +4,24 @@ import {
   type AdminContributionQueueQuerySchema,
   type AdminReviewQueueQuerySchema,
 } from "@arogdisha/contracts"
-import { and, asc, desc, eq, ilike, isNull, or, sql } from "drizzle-orm"
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  ilike,
+  inArray,
+  isNull,
+  or,
+  sql,
+  type SQLWrapper,
+} from "drizzle-orm"
 import { z } from "zod"
 
 import type { Database } from "../../../db"
+import { assertAdmin } from "../../../middleware/authorization"
 import {
+  auditEvents,
   contributions,
   reviews,
   stagedRevisions,
@@ -28,13 +41,13 @@ import {
 } from "../../../utils/paginate"
 import { listContributionDecisions } from "../../contributions/contributions.repository"
 import { getPublishedTargetVersion } from "../../contributions/contribution-target.service"
+import { UNATTENDED_ACTIONS } from "../../contributions/unattended-publish.service"
 import { toContributionSummary } from "../../contributions/contributions.dto"
 import { toMyReviewItem } from "../../reviews/reviews.dto"
-import {
-  assertModerator,
-  contributionScope,
-  reviewScope,
-} from "./moderation-scope"
+
+const publishedBy = (id: SQLWrapper, actions: readonly string[]) => sql`exists (
+  select 1 from ${auditEvents} where ${auditEvents.entityId} = ${id}::text
+    and ${inArray(auditEvents.action, [...actions])})`
 
 /** Whoever waits longest comes first. Decided ones show the newest first. */
 const waitingOrder = (status?: string) => (status === "PENDING" ? asc : desc)
@@ -44,7 +57,7 @@ export async function listReviews(
   actor: AuthUser,
   query: z.output<typeof AdminReviewQueueQuerySchema>,
 ) {
-  await assertModerator(db, actor)
+  assertAdmin(actor)
   const { page, limit, offset } = getPaginationParams(query)
   const target = reviewTargetFields(db)
   const pattern = containsPattern(query.q)
@@ -56,7 +69,12 @@ export async function listReviews(
       ? or(ilike(target.targetName, pattern), ilike(reviews.comment, pattern))
       : undefined,
     query.status ? eq(reviews.status, query.status) : undefined,
-    reviewScope(db, actor),
+    query.unattended
+      ? and(
+          eq(reviews.status, "APPROVED"),
+          publishedBy(reviews.id, ["REVIEW_AUTO_APPROVED"]),
+        )
+      : undefined,
   )
   const [total] = await db
     .select({ count: sql<number>`cast(count(*) as int)` })
@@ -78,7 +96,7 @@ export async function listContributions(
   actor: AuthUser,
   query: z.output<typeof AdminContributionQueueQuerySchema>,
 ) {
-  await assertModerator(db, actor)
+  assertAdmin(actor)
   const { page, limit, offset } = getPaginationParams(query)
   const target = contributionTargetFields(db)
   const pattern = containsPattern(query.q)
@@ -92,7 +110,12 @@ export async function listContributions(
         )
       : undefined,
     query.status ? eq(contributions.status, query.status) : undefined,
-    contributionScope(db, actor),
+    query.unattended
+      ? and(
+          eq(contributions.status, "APPROVED"),
+          publishedBy(contributions.id, UNATTENDED_ACTIONS),
+        )
+      : undefined,
   )
   const [total] = await db
     .select({ count: sql<number>`cast(count(*) as int)` })
@@ -118,9 +141,9 @@ export async function getModerationReview(
   actor: AuthUser,
   id: string,
 ) {
-  await assertModerator(db, actor)
+  assertAdmin(actor)
   const [row] = await reviewQuery(db).where(
-    and(eq(reviews.id, id), isNull(reviews.deletedAt), reviewScope(db, actor)),
+    and(eq(reviews.id, id), isNull(reviews.deletedAt)),
   )
   if (!row) throw ApiError.notFound("রিভিউ খুঁজে পাওয়া যায়নি।")
   return reviewDto(row)
@@ -131,10 +154,8 @@ export async function getModerationContribution(
   actor: AuthUser,
   id: string,
 ) {
-  await assertModerator(db, actor)
-  const [row] = await contributionQuery(db).where(
-    and(eq(contributions.id, id), contributionScope(db, actor)),
-  )
+  assertAdmin(actor)
+  const [row] = await contributionQuery(db).where(and(eq(contributions.id, id)))
   if (!row) throw ApiError.notFound("অবদান খুঁজে পাওয়া যায়নি।")
   const target = ContributionTargetEntityTypeSchema.safeParse(
     row.row.targetEntityType,

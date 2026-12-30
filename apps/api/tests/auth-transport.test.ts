@@ -368,9 +368,7 @@ describe("ES256 access JWTs", () => {
 
     const { queries } = connect(
       [liveSessionRow("ADMIN")],
-      [], // GET /me delegation lookup
       [liveSessionRow("USER")],
-      [], // GET /me delegation lookup
       [liveSessionRow("USER", "SUSPENDED")],
       [],
     )

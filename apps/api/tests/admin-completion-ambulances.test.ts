@@ -82,7 +82,7 @@ describe("admin ambulances", () => {
     expect((await app.request("/api/v1/admin/ambulances")).status).toBe(401)
   })
 
-  it.each(["USER", "VERIFIER"] as const)("denies %s with 403", async (role) => {
+  it.each(["USER"] as const)("denies %s with 403", async (role) => {
     for (const [method, body] of [
       ["GET", undefined],
       ["PATCH", { name: "Renamed" }],
@@ -111,7 +111,7 @@ describe("admin ambulances", () => {
   })
 
   it("lists with filters, typed items and no internal fields", async () => {
-    const { queries } = mount("MODERATOR", [[1]], [ambulanceRow])
+    const { queries } = mount("ADMIN", [[1]], [ambulanceRow])
     const res = await app.request(
       "/api/v1/admin/ambulances?q=city&upazila=sadar&publicationStatus=DRAFT&vehicleType=ICU",
       { headers: bearer },
@@ -185,7 +185,7 @@ describe("admin ambulances", () => {
 
   it("updates inside a transaction, audits the change and returns the typed item", async () => {
     const { queries } = mount(
-      "MODERATOR",
+      "ADMIN",
       [],
       [[thirdId, null]],
       [],
@@ -235,7 +235,7 @@ describe("admin ambulances", () => {
   })
 
   it("soft-archives with deletedBy recorded, audits, and returns 404 if already archived", async () => {
-    const { queries } = mount("MODERATOR", [], [[sampleId]], [])
+    const { queries } = mount("ADMIN", [], [[sampleId]], [])
     const res = await send("DELETE")
     expect(res.status).toBe(200)
     expect(await res.json()).toMatchObject({

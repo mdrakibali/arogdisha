@@ -210,6 +210,11 @@
         }
       ],
       "workers_dev": false,
+      "triggers": {
+        "crons": [
+          "17 * * * *"
+        ]
+      },
       "ai": {
         "binding": "AI"
       },

@@ -43,7 +43,6 @@ export {
   AdminDashboardSummarySchema,
   AdminFileUploadResponseSchema,
   AdminModerationReasonSchema,
-  AdminRoleDelegationInputSchema,
   AdminSourceInputSchema,
   AdminSourceItemSchema,
   AdminUserRoleUpdateSchema,
@@ -180,7 +179,6 @@ export { TestPriceSchema } from "./validators/price.validator"
 export {
   AccountStatusSchema,
   ManagedUserAccountTypeSchema,
-  MeDelegationSchema,
   MeUserDtoSchema,
   PermissionSchema,
   UpdateMeSchema,
@@ -238,7 +236,6 @@ export type {
   AdminFileUploadResponse,
   AdminMedicalTestInput,
   AdminModerationReason,
-  AdminRoleDelegationInput,
   AdminSourceInput,
   AdminSpecialtyInput,
   AdminTestPriceUpsert,
@@ -301,7 +298,6 @@ export type { HealthResponse, HealthStatus } from "./types/health.type"
 export type { TestPrice } from "./types/price.type"
 export type {
   ManagedUserAccountType,
-  MeDelegation,
   MeUserDto,
   UpdateMeInput,
 } from "./types/user.type"

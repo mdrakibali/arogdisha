@@ -6,6 +6,7 @@ import { and, desc, eq, sql } from "drizzle-orm"
 import { unionAll } from "drizzle-orm/pg-core"
 
 import type { Database } from "../../../db"
+import { assertAdmin } from "../../../middleware/authorization"
 import {
   auditEvents,
   communityPosts,
@@ -20,7 +21,6 @@ import {
   getPaginationParams,
 } from "../../../utils/paginate"
 import { notifyUsersOnce } from "../../notifications/notifications.service"
-import { assertModerator } from "../moderation/moderation-scope"
 
 type Target = AdminCommunityItem["targetType"]
 
@@ -70,7 +70,7 @@ export async function listCommunityForReview(
   actor: AuthUser,
   query: AdminCommunityQuery,
 ) {
-  await assertModerator(db, actor)
+  assertAdmin(actor)
   const { page, limit, offset } = getPaginationParams(query)
   const items = communityItems(db, query.status)
   const rows = await db
@@ -109,7 +109,7 @@ export async function decideCommunityContent(
   id: string,
   status: "VISIBLE" | "HIDDEN",
 ) {
-  await assertModerator(db, actor)
+  assertAdmin(actor)
   const table = tables[targetType]
   await db.transaction(async (tx) => {
     const [changed] = await tx

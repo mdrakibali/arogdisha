@@ -17,7 +17,6 @@ import adminFacilitiesRouter from "./directory/admin-facilities.routes"
 import adminTestsRouter from "./directory/admin-tests.routes"
 import adminFilesRouter from "./files/admin-files.routes"
 import adminModerationRouter from "./moderation/admin-moderation.routes"
-import adminRolesRouter from "./roles/admin-roles.routes"
 import adminUsersRouter from "./users/admin-users.routes"
 import adminVerificationRouter from "./verification/admin-verification.routes"
 
@@ -29,7 +28,6 @@ adminRouter.route("/dashboard", adminDashboardRouter)
 adminRouter.route("/audit-events", adminAuditRouter)
 adminRouter.route("/community", adminCommunityRouter)
 adminRouter.route("/users", adminUsersRouter)
-adminRouter.route("/role-delegations", adminRolesRouter)
 adminRouter.route("/files", adminFilesRouter)
 adminRouter.route("/", adminDirectoryDetailRouter)
 adminRouter.route("/", adminContextualDirectoryRouter)

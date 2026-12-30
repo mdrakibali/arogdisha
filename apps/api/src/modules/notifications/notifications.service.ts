@@ -58,26 +58,28 @@ export async function notifyUsersOnce(
 const STAFF_NEWS = {
   submissions: "নতুন তথ্য জমা পড়েছে। দেখে সিদ্ধান্ত দিন।",
   reviews: "নতুন রিভিউ অনুমোদনের অপেক্ষায় আছে।",
+  "auto-submissions": "কিছু তথ্য ৩ দিন পর নিজে থেকে প্রকাশিত হয়েছে। দেখে নিন।",
+  "auto-reviews": "কিছু রিভিউ ৩ দিন পর নিজে থেকে প্রকাশিত হয়েছে। দেখে নিন।",
   community: "কয়েকজনের অভিযোগে একটি লেখা আটকে আছে। দেখে সিদ্ধান্ত দিন।",
 } as const
 
 /**
- * Tells admins and moderators that work waits in Admin. Unread news of one
+ * Tells the admins that work waits in Admin. Unread news of one
  * kind stays a single line, however much comes in. `/staff/*` opens Admin.
  */
 export async function notifyStaff(
   db: Pick<Database, "insert" | "delete" | "select">,
   queue: keyof typeof STAFF_NEWS,
-  actorId: string,
+  actorId?: string,
 ) {
   const staff = await db
     .select({ id: users.id })
     .from(users)
     .where(
       and(
-        inArray(users.role, ["ADMIN", "MODERATOR"]),
+        eq(users.role, "ADMIN"),
         eq(users.status, "ACTIVE"),
-        ne(users.id, actorId),
+        actorId ? ne(users.id, actorId) : undefined,
       ),
     )
   await notifyUsersOnce(

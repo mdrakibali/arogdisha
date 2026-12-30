@@ -1,14 +1,4 @@
-import {
-  and,
-  asc,
-  desc,
-  eq,
-  ilike,
-  isNull,
-  or,
-  sql,
-  type SQL,
-} from "drizzle-orm"
+import { and, asc, desc, eq, ilike, isNull, or, type SQL } from "drizzle-orm"
 
 import type { Database } from "../../../db"
 import {
@@ -17,7 +7,7 @@ import {
   testPrices,
   upazilas,
 } from "../../../db/schema"
-import { delegatedScopeFilter } from "../../../middleware/authorization"
+import { assertAdmin } from "../../../middleware/authorization"
 import { ApiError } from "../../../utils/apiError"
 import {
   buildPaginationMeta,
@@ -25,15 +15,6 @@ import {
 } from "../../../utils/paginate"
 import { containsPattern } from "../../../utils/like"
 import type { DirectoryActor } from "./directory-scope"
-
-function priceScope(db: Database, actor: DirectoryActor) {
-  if (actor.role === "ADMIN" || actor.role === "MODERATOR") return undefined
-  if (actor.role !== "VERIFIER") throw ApiError.forbidden()
-  return delegatedScopeFilter(db, actor.id, "VERIFIER", {
-    upazilaId: healthcareFacilities.upazilaId,
-    category: sql`CASE WHEN ${healthcareFacilities.facilityType} = 'clinic_diagnostic' THEN 'clinic' END`,
-  })
-}
 
 const priceFields = {
   id: testPrices.id,
@@ -116,11 +97,11 @@ export async function listAdminTestPrices(
     verificationStatus?: typeof testPrices.$inferSelect.verificationStatus
   },
 ) {
+  assertAdmin(actor)
   const { page, limit, offset } = getPaginationParams(query)
   const pattern = containsPattern(query.q)
   const condition = and(
     isNull(healthcareFacilities.deletedAt),
-    priceScope(db, actor),
     isNull(testPrices.archivedAt),
     query.verificationStatus
       ? eq(testPrices.verificationStatus, query.verificationStatus)
@@ -153,13 +134,10 @@ export async function getAdminTestPrice(
   actor: DirectoryActor,
   id: string,
 ) {
+  assertAdmin(actor)
   const [row] = await selectPrices(
     db,
-    and(
-      eq(testPrices.id, id),
-      isNull(healthcareFacilities.deletedAt),
-      priceScope(db, actor),
-    ),
+    and(eq(testPrices.id, id), isNull(healthcareFacilities.deletedAt)),
   ).limit(1)
   if (!row) throw ApiError.notFound("পরীক্ষার মূল্য রেকর্ডটি খুঁজে পাওয়া যায়নি।")
   return toAdminTestPriceItem(row)

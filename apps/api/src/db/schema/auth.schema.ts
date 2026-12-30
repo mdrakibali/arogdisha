@@ -5,11 +5,9 @@ import {
   text,
   timestamp,
   uniqueIndex,
-  uuid,
 } from "drizzle-orm/pg-core"
 
 import { accountStatusEnum, userRoleEnum } from "./enums"
-import { upazilas } from "./geography.schema"
 
 export const users = pgTable("users", {
   id: text("id").primaryKey(),
@@ -110,30 +108,3 @@ export const jwks = pgTable("jwks", {
   alg: text("alg"),
   crv: text("crv"),
 })
-
-export const roleDelegations = pgTable(
-  "role_delegations",
-  {
-    id: uuid("id").primaryKey().defaultRandom(),
-    userId: text("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    delegatedRole: userRoleEnum("delegated_role").notNull(),
-    categoryScope: text("category_scope"),
-    upazilaId: uuid("upazila_id").references(() => upazilas.id, {
-      onDelete: "restrict",
-    }),
-    grantedByUserId: text("granted_by_user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "restrict" }),
-    isActive: boolean("is_active").notNull().default(true),
-    expiresAt: timestamp("expires_at", { withTimezone: true }),
-    createdAt: timestamp("created_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
-    revokedAt: timestamp("revoked_at", { withTimezone: true }),
-  },
-  (table) => [
-    index("role_delegations_user_active_idx").on(table.userId, table.isActive),
-  ],
-)

@@ -5,7 +5,7 @@ import { contributions, reviews } from "../../../db/schema"
 import {
   contributionTargetUpazila,
   reviewTargetUpazila,
-} from "./moderation-scope"
+} from "./moderation-target-area"
 
 export function reviewTargetFields(db: Database) {
   const target = (field: "name" | "slug") => {

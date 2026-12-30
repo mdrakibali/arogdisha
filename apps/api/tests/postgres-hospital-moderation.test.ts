@@ -40,7 +40,7 @@ describe.skipIf(!pgBin)("hospital focus and one-step approval", () => {
         id: moderator.id,
         name: "Moderator",
         email: "moderator@example.test",
-        role: "MODERATOR",
+        role: "ADMIN",
       },
     ])
     const [area] = await db

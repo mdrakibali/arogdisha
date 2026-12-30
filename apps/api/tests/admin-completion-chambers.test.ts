@@ -120,7 +120,7 @@ describe("PATCH/DELETE /api/v1/admin/chambers/{id}", () => {
     }
   })
 
-  it.each(["USER", "VERIFIER"] as const)("denies %s with 403", async (role) => {
+  it.each(["USER"] as const)("denies %s with 403", async (role) => {
     mount(role)
     expect((await send("PATCH", { chamberName: "Renamed" })).status).toBe(403)
     mount(role)
@@ -170,7 +170,7 @@ describe("PATCH/DELETE /api/v1/admin/chambers/{id}", () => {
 
   it("updates fields, replaces slots atomically, demotes the previous primary and audits", async () => {
     const { queries } = mount(
-      "MODERATOR",
+      "ADMIN",
       [],
       [[sampleId]],
       [[sampleId]],
@@ -230,7 +230,7 @@ describe("PATCH/DELETE /api/v1/admin/chambers/{id}", () => {
   })
 
   it("deactivates a chamber, clears primary, audits, and 404s for a missing one", async () => {
-    const { queries } = mount("MODERATOR", [], [[chamberId]])
+    const { queries } = mount("ADMIN", [], [[chamberId]])
     const res = await send("DELETE")
     expect(res.status).toBe(200)
     expect(await res.json()).toMatchObject({

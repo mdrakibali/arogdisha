@@ -30,6 +30,7 @@ Records significant architectural and technical decisions made throughout the li
 | [ADR-0008](./ADR-0008-guided-tour-package.md) | Guide Newcomers with driver.js | `ACCEPTED` *(implemented locally)* | 2026-12-30 |
 | [ADR-0009](./ADR-0009-donor-card-photo-cutout.md) | Cut the Donor Out of the Photo with Cloudflare Images | `ACCEPTED` *(implemented locally)* | 2026-12-30 |
 | [ADR-0010](./ADR-0010-map-point-picker.md) | Pick a Place by Name or on the Map | `ACCEPTED` *(implemented locally)* | 2026-12-30 |
+| [ADR-0011](./ADR-0011-publish-after-three-days.md) | Two Roles, and Low-Risk Changes That Publish After Three Days | `ACCEPTED` | 2026-12-30 |
 
 ## Responsible Development Phase
 

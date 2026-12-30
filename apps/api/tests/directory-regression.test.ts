@@ -7,7 +7,6 @@ import {
 import { describe, expect, it } from "vitest"
 
 import { app } from "../src/app"
-import { assertDirectoryScope } from "../src/modules/admin/directory/directory-scope"
 import { findActiveChambersByDoctorIds } from "../src/modules/doctors/chambers.repository"
 import { searchDirectory } from "../src/modules/search/search.service"
 import { SearchQuerySchema } from "../src/modules/search/search.validation"
@@ -205,28 +204,5 @@ describe("healthcare directory regression", () => {
       }),
     ).rejects.toMatchObject({ statusCode: 409 })
     expect(queries).toHaveLength(1)
-  })
-
-  it("requires an active matching verification delegation for scoped actors", async () => {
-    const { db, queries } = databaseFixture(
-      [{ allowed: false }],
-      [{ allowed: true }],
-    )
-    const scope = { upazilaId: id, category: "clinic" }
-    const actor = { id: "test-actor", role: "VERIFIER" } as const
-
-    await expect(assertDirectoryScope(db, actor, scope)).rejects.toMatchObject({
-      statusCode: 403,
-    })
-    await expect(
-      assertDirectoryScope(db, actor, scope),
-    ).resolves.toBeUndefined()
-    expect(queries[0]?.query).toContain(
-      '"role_delegations"."revoked_at" is null',
-    )
-    expect(queries[0]?.query).toContain('"role_delegations"."expires_at"')
-    expect(queries[0]?.params).toEqual(
-      expect.arrayContaining(["VERIFIER", id, "clinic"]),
-    )
   })
 })

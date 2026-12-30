@@ -6,6 +6,7 @@ import { generateSlug } from "@arogdisha/utils"
 import { and, asc, desc, eq, isNull, sql } from "drizzle-orm"
 
 import type { Database } from "../../../db"
+import { assertAdmin } from "../../../middleware/authorization"
 import {
   auditEvents,
   healthcareFacilities,
@@ -17,11 +18,7 @@ import {
 import { ApiError } from "../../../utils/apiError"
 import { updateTestPriceWithHistory } from "../../tests/price-history.service"
 import { medicalTestFields } from "./admin-catalog.service"
-import {
-  assertDirectoryScope,
-  facilityScopeCategory,
-  type DirectoryActor,
-} from "./directory-scope"
+import { type DirectoryActor } from "./directory-scope"
 
 export async function createAdminMedicalTest(
   db: Database,
@@ -29,7 +26,7 @@ export async function createAdminMedicalTest(
   input: AdminMedicalTestInput,
 ) {
   return db.transaction(async (tx) => {
-    await assertDirectoryScope(tx, actor)
+    assertAdmin(actor)
     const [created] = await tx
       .insert(medicalTests)
       .values({
@@ -83,10 +80,7 @@ export async function upsertAdminTestPrice(
       )
     }
 
-    await assertDirectoryScope(tx, actor, {
-      upazilaId: facility.upazilaId,
-      category: facilityScopeCategory(facility.facilityType),
-    })
+    assertAdmin(actor)
 
     const [test] = await tx
       .select({ id: medicalTests.id })
@@ -188,10 +182,7 @@ export async function listAdminTestPriceHistory(
     )
     .limit(1)
   if (!facility) throw ApiError.notFound("পরীক্ষার মূল্য রেকর্ডটি খুঁজে পাওয়া যায়নি।")
-  await assertDirectoryScope(db, actor, {
-    upazilaId: facility.upazilaId,
-    category: facilityScopeCategory(facility.facilityType),
-  })
+  assertAdmin(actor)
 
   const rows = await db
     .select()
@@ -240,10 +231,7 @@ export async function archiveAdminTestPrice(
       )
       .for("update")
     if (!price) throw ApiError.notFound()
-    await assertDirectoryScope(tx, actor, {
-      upazilaId: price.upazilaId,
-      category: facilityScopeCategory(price.facilityType),
-    })
+    assertAdmin(actor)
     await tx
       .update(testPrices)
       .set({

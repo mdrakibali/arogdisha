@@ -1,21 +1,21 @@
 # Authorization, RBAC & Resource Ownership — Arogdisha
 
 - **Status:** `IMPLEMENTED — Phase 05`
-- **Enforcement:** Server-side only (`requireAuth`, `requireRole`, `requirePermission`, `verifyScopedDelegation`, `assertResourceOwnership`).
+- **Enforcement:** Server-side only (`requireAuth`, `requireRole`, `requirePermission`, `assertResourceOwnership`).
 
 ---
 
 ## 1. Role–Permission Matrix
 
-| Permission | `USER` | `TRUSTED_CONTRIBUTOR` | `VERIFIER` | `MODERATOR` | `ADMIN` |
-| --- | :---: | :---: | :---: | :---: | :---: |
-| `profile:read` / `profile:update` | Yes | Yes | Yes | Yes | Yes |
-| `contribution:create` / `manage_own` | Yes | Yes | Yes | Yes | Yes |
-| `review:create` | Yes | Yes | Yes | Yes | Yes |
-| `test_price:manage` / `verification:execute` | No | No | Scoped | Yes | Yes |
-| `directory:manage` / `doctor:manage` | No | No | No | Yes | Yes |
-| `moderation:review` / `moderation:submission` | No | No | No | Yes | Yes |
-| `user:manage` / `role:delegate` / `audit:read` | No | No | No | No | Yes |
+| Permission | `USER` | `ADMIN` |
+| --- | :---: | :---: |
+| `profile:read` / `profile:update` | Yes | Yes |
+| `contribution:create` / `manage_own` | Yes | Yes |
+| `review:create` | Yes | Yes |
+| `test_price:manage` / `verification:execute` | No | Yes |
+| `directory:manage` / `doctor:manage` | No | Yes |
+| `moderation:review` / `moderation:submission` | No | Yes |
+| `user:manage` / `role:delegate` / `audit:read` | No | Yes |
 
 ---
 
@@ -29,12 +29,8 @@ flowchart TD
     S -- No --> F403[403 FORBIDDEN - Suspended]
     S -- Yes --> P{Has Role Permission?}
     P -- No --> F403
-    P -- Yes --> D{Scoped Role e.g. VERIFIER?}
-    D -- No --> O{Resource Ownership Check}
-    D -- Yes --> DL[Check active non-expired role_delegations for upazila/category]
-    DL -- Missing/Expired --> F403
-    DL -- Valid --> OK[Allow Handler]
-    O -- Owner or Elevated --> OK
+    P -- Yes --> O{Resource Ownership Check}
+    O -- Owner or Admin --> OK[Allow Handler]
     O -- Not Owner --> F403
 ```
 

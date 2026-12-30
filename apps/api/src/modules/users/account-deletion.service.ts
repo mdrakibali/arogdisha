@@ -14,7 +14,6 @@ import {
   postComments,
   postHelpfulMarks,
   reviews,
-  roleDelegations,
   savedItems,
   sessions,
   users,
@@ -97,7 +96,6 @@ export async function deleteMyAccount(db: Database, userId: string) {
       savedItems,
       notifications,
       communityWriteLimits,
-      roleDelegations,
       accounts,
       sessions,
     ])

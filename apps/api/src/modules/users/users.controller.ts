@@ -3,11 +3,7 @@ import { sendResponse } from "../../utils/apiResponse"
 import { catchAsyncWithDb } from "../../utils/catchAsync"
 import { deleteMyAccount } from "./account-deletion.service"
 import type { deleteMeRoute, getMeRoute, patchMeRoute } from "./users.routes"
-import {
-  listMyActiveDelegations,
-  toMeUserDto,
-  updateCurrentUserProfile,
-} from "./users.service"
+import { toMeUserDto, updateCurrentUserProfile } from "./users.service"
 
 export const getMe = catchAsyncWithDb<typeof getMeRoute>(async (c) => {
   const user = c.get("user")
@@ -17,7 +13,7 @@ export const getMe = catchAsyncWithDb<typeof getMeRoute>(async (c) => {
   return sendResponse(c, {
     statusCode: 200,
     message: "প্রোফাইল তথ্য পাওয়া গেছে।",
-    data: toMeUserDto(user, await listMyActiveDelegations(db, user.id)),
+    data: toMeUserDto(user),
   })
 })
 

@@ -15,10 +15,10 @@ A directory is opened once or twice a year. The owner wants a reason to return e
 
 Posts and comments appear at once. Three kinds of post exist: question, blood request and local notice.
 
-- A post or comment is hidden until a moderator looks at it after three different people report it. A moderator can also hide it at any time.
+- A post or comment is hidden until an admin looks at it after three different people report it. An admin can also hide it at any time.
 - The server refuses links, phone numbers in free text, and any offer to buy or sell blood or organs (`BR-030`).
 - One account can write five posts a day.
-- The asker of a health question can hide their name. Only moderators see it.
+- The asker of a health question can hide their name. Only admins see it.
 - A blood request has its own phone field. The number disappears when the request is resolved or its date has passed.
 
 A signed-in person can list themselves as a volunteer donor.
@@ -36,7 +36,7 @@ People hear about each other's acts in the bell, by name:
 - Everyone who commented earlier hears about a new comment, up to the 50 latest people.
 - Unread notices about the same person and post are joined. Nobody hears about their own acts. A hidden asker stays "প্রশ্নকারী" in notices too.
 
-Staff hear about work in the same bell. Every active moderator and admin is told when a submission, a review or a reported text starts to wait, and nobody is told about their own act. Unread notices about the same queue are joined. The line leads to `/staff/<queue>` on the web, which redirects to Admin. Authors hear when their post or comment is hidden and when their review is decided.
+Staff hear about work in the same bell. Every active admin is told when a submission, a review or a reported text starts to wait, and nobody is told about their own act. Unread notices about the same queue are joined. The line leads to `/staff/<queue>` on the web, which redirects to Admin. Authors hear when their post or comment is hidden and when their review is decided.
 
 Posts never change directory records. Those keep the rules in `BR-005` and `BR-038`.
 

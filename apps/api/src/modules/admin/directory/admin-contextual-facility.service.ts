@@ -13,7 +13,7 @@ import {
   healthcareFacilities,
   upazilas,
 } from "../../../db/schema"
-import { delegatedScopeFilter } from "../../../middleware/authorization"
+import { assertAdmin } from "../../../middleware/authorization"
 import { ApiError } from "../../../utils/apiError"
 import { containsPattern } from "../../../utils/like"
 import { getAdminFacility } from "./admin-facilities-read.service"
@@ -24,20 +24,8 @@ export async function lookupPriceFacilities(
   actor: DirectoryActor,
   query: z.output<typeof AdminFacilityLookupQuerySchema>,
 ) {
-  if (
-    actor.role !== "ADMIN" &&
-    actor.role !== "MODERATOR" &&
-    actor.role !== "VERIFIER"
-  )
-    throw ApiError.forbidden()
+  assertAdmin(actor)
   const pattern = containsPattern(query.q)
-  const scope =
-    actor.role === "VERIFIER"
-      ? delegatedScopeFilter(db, actor.id, "VERIFIER", {
-          upazilaId: healthcareFacilities.upazilaId,
-          category: sql`case when ${healthcareFacilities.facilityType} = 'clinic_diagnostic' then 'clinic' end`,
-        })
-      : undefined
   const rows = await db
     .select({
       id: healthcareFacilities.id,
@@ -59,7 +47,6 @@ export async function lookupPriceFacilities(
           : undefined,
         query.upazila ? eq(upazilas.slug, query.upazila) : undefined,
         pattern ? ilike(healthcareFacilities.name, pattern) : undefined,
-        scope,
       ),
     )
     .orderBy(asc(healthcareFacilities.name), asc(healthcareFacilities.id))

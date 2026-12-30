@@ -1,14 +1,8 @@
-import { AdminRoleDelegationInputSchema } from "@arogdisha/contracts"
-import { sql } from "drizzle-orm"
-import { drizzle } from "drizzle-orm/node-postgres"
-import { PgDialect } from "drizzle-orm/pg-core"
 import { describe, expect, it, vi } from "vitest"
 
 import { app } from "../src/app"
 import { createDatabaseConnection } from "../src/db"
-import * as schema from "../src/db/schema"
 import { resolveBetterAuthSession } from "../src/lib/auth/authenticated-session"
-import { delegatedScopeFilter } from "../src/middleware/authorization"
 import {
   updateAdminUserRole,
   updateAdminUserStatus,
@@ -91,7 +85,6 @@ describe("mounted admin authentication and governance", () => {
 
   it.each([
     ["USER", "ACTIVE", "/api/v1/admin/users"],
-    ["MODERATOR", "ACTIVE", "/api/v1/admin/audit-events"],
     ["ADMIN", "SUSPENDED", "/api/v1/admin/users"],
   ] as const)("denies %s with status %s on %s", async (role, status, path) => {
     const close = configureSession(role, status)
@@ -181,54 +174,5 @@ describe("mounted admin authentication and governance", () => {
       }),
     )
     expect(queries.at(-1)?.query).toBe("rollback")
-  })
-})
-
-describe("delegated authorization scope", () => {
-  const dialect = new PgDialect()
-  const db = drizzle.mock({ schema })
-
-  it("requires active, unrevoked and unexpired role-matched delegations in both dimensions", () => {
-    const predicate = delegatedScopeFilter(db, targetId, "MODERATOR", {
-      upazilaId: sql`"resource"."upazila_id"`,
-      category: sql`"resource"."category"`,
-    })
-    const statement = dialect.sqlToQuery(predicate)
-    expect(statement.sql).toContain('"role_delegations"."revoked_at" is null')
-    expect(statement.sql).toContain('"role_delegations"."expires_at" >')
-    expect(statement.sql).toContain(
-      '"role_delegations"."upazila_id" = "resource"."upazila_id"',
-    )
-    expect(statement.sql).toContain(
-      '"role_delegations"."category_scope" = "resource"."category"',
-    )
-    expect(statement.params).toEqual(
-      expect.arrayContaining([targetId, "MODERATOR", true]),
-    )
-  })
-
-  it("accepts only unrestricted dimensions for absent resource scope and requires scoped moderator grants", () => {
-    const statement = dialect.sqlToQuery(
-      delegatedScopeFilter(db, targetId, "VERIFIER", {}),
-    )
-    expect(statement.sql).toContain(
-      'and "role_delegations"."upazila_id" is null',
-    )
-    expect(statement.sql).toContain(
-      'and "role_delegations"."category_scope" is null',
-    )
-    expect(
-      AdminRoleDelegationInputSchema.safeParse({
-        userId: targetId,
-        delegatedRole: "MODERATOR",
-      }).success,
-    ).toBe(false)
-    expect(
-      AdminRoleDelegationInputSchema.safeParse({
-        userId: targetId,
-        delegatedRole: "MODERATOR",
-        category: "doctor",
-      }).success,
-    ).toBe(true)
   })
 })

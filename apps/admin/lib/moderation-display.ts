@@ -33,5 +33,9 @@ export function contributionTitle(item: {
   id: string
 }) {
   if (item.targetName) return item.targetName
-  return `${item.category === "correction" ? "সংশোধন" : "নতুন তথ্য"} · ${item.id.slice(0, 8)}`
+  return `${categoryLabel(item.category)} · ${item.id.slice(0, 8)}`
+}
+
+export function categoryLabel(category: string) {
+  return category === "correction" ? "সংশোধন" : "নতুন তথ্য"
 }

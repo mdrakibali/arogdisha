@@ -36,16 +36,16 @@
 - Hyperdrive's default read-query cache can serve stale reads for up to its configured TTL.
 - **Never rely on Hyperdrive-cached reads for:**
   1. Authentication & session verification (`users`, `sessions`, `accounts`)
-  2. Authorization & role delegation checks (`role_delegations`)
+  2. Authorization checks (`users.role`, `users.status`)
   3. Moderation queues, `contributions`, `staged_revisions`, and restricted `complaints`
   4. Immediate post-update read-after-write verification in admin workflows
 - Configure Hyperdrive caching to be disabled (`caching: { disabled: true }`) or bypassed for auth/moderation/write-verification paths in production deployment.
 
 ---
 
-## 3. Final MVP Table Inventory (32 MVP Tables + `jwks`)
+## 3. Final MVP Table Inventory (31 MVP Tables + `jwks`)
 
-1. **Identity & Delegation (5):** `users`, `sessions`, `accounts`, `verifications`, `role_delegations`
+1. **Identity (4):** `users`, `sessions`, `accounts`, `verifications`
 2. **Geography & Provenance (3):** `upazilas`, `locations`, `information_sources`
 3. **Facilities & Subtypes (7):** `healthcare_facilities`, `hospital_departments`, `hospital_fees`, `hospital_visitor_steps`, `facility_services`, `blood_bank_services`, `ambulance_services`
 4. **Doctors & Normalized Schedules (6):** `specialties`, `doctors`, `doctor_specialties`, `doctor_chambers`, `doctor_chamber_slots`, `doctor_chamber_exceptions`
@@ -59,7 +59,7 @@
 
 ## 4. Privacy, Retention & Audit Privileges
 
-- **Complaints (`complaints`):** Never queried or returned by public routes. Reporter `reporter_user_id` is visible only to assigned `Moderator`/`Admin` roles.
+- **Complaints (`complaints`):** Never queried or returned by public routes. Reporter `reporter_user_id` is visible only to the `Admin` role.
 - **Audit Events (`audit_events`):** Append-only. Application database role should only be granted `INSERT` and `SELECT` (no `UPDATE` or `DELETE` on `audit_events` or `test_price_history` in production Postgres roles). Metadata must never store passwords, OAuth/session tokens, or private complaint text.
 - **Retention:** Soft-deleted directory records retain `deleted_at`/`deleted_by` for auditability and restoration; `sessions` and `verifications` expire via `expires_at`.
 
@@ -76,6 +76,7 @@
 - Migration 0014 adds the eight community tables: `blood_donors`, `donor_contact_views`, `community_posts`, `post_comments`, `post_helpful_marks`, `community_reports`, `notifications` and `saved_items`. The change is additive. Rules are in [ADR-0006](../adr/ADR-0006-community-posts-and-blood-donors.md).
 - Migration 0015 adds `blood_donors.show_photo` (`true` by default). `false` keeps the donor's Google photo out of the public list. The change is additive. Apply it before deploying the API that reads the column.
 - Migration 0016 adds `community_write_limits.post_day` and `posts_on_day`, which count the posts of a day, and a partial index on unread notifications. The change is additive. Apply it before deploying the API that uses it.
+- Migration 0017 drops `role_delegations`, turns every role other than `ADMIN` into `USER`, and shortens the `user_role` enum to those two. It cannot be undone from the data that remains. Deploy the API that no longer reads `role_delegations` before applying it.
 
 Before applying migration 0004 to an existing database, check for duplicate groups over `author_user_id, target_type, target_id` where `deleted_at IS NULL`. Resolve any duplicates through an owner-approved data decision. PostgreSQL refuses the index if duplicates remain. Apply migrations before deploying application code that reads the new version columns. Drizzle connections and `drizzle-kit migrate` now append `search_path=public` to the connection options, so a role with an empty default search path can still apply unqualified migration SQL.
 

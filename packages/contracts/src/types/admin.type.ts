@@ -36,7 +36,6 @@ import type {
   AdminDashboardSummarySchema,
   AdminFileUploadResponseSchema,
   AdminModerationReasonSchema,
-  AdminRoleDelegationInputSchema,
   AdminSourceInputSchema,
   AdminUserRoleUpdateSchema,
   AdminUserStatusUpdateSchema,
@@ -66,9 +65,6 @@ export type AdminModerationReason = z.infer<typeof AdminModerationReasonSchema>
 export type AdminUserSummary = z.infer<typeof AdminUserSummarySchema>
 export type AdminUserStatusUpdate = z.infer<typeof AdminUserStatusUpdateSchema>
 export type AdminUserRoleUpdate = z.infer<typeof AdminUserRoleUpdateSchema>
-export type AdminRoleDelegationInput = z.infer<
-  typeof AdminRoleDelegationInputSchema
->
 export type AdminFileUploadResponse = z.infer<
   typeof AdminFileUploadResponseSchema
 >

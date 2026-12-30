@@ -140,12 +140,12 @@ apps/api/
 | `/search` | `search` (cross-domain BN/EN query) | Public `GET` (Published only) | MVP (R1.0) |
 | `/contribute/*`, `/corrections`, `/account/contributions` | `contributions` (`contributions`, `staged_revisions`) | Google Auth (`User`) to write/track own | MVP (R1.0) |
 | Doctor/Clinic/Blood-bank reviews, `/account/reviews` | `reviews` (`reviews`, `rating_aggregates`) | Public `GET` (Approved only); Auth `POST` (`PENDING`) | MVP (R1.0) |
-| Complaint submission (facility/broker/overcharge) | `complaints` (`complaints` — **separate restricted table**) | Auth `POST`; **never public** (`Moderator`/`Admin` only) | MVP (R1.0) |
+| Complaint submission (facility/broker/overcharge) | `complaints` (`complaints` — **separate restricted table**) | Auth `POST`; **never public** (`Admin` only) | MVP (R1.0) |
 | `/login`, `/account`, `/account/settings` | `auth` & `users` (Better Auth Google OAuth, profile) | Authenticated `User` | MVP (R1.0) |
-| `apps/admin/*` (verification, submissions, reviews, contributors, audit-log) | `moderation` & `admin` (`moderation_decisions`, `audit_events`, `delegations`) | RBAC (`Verifier`, `Moderator`, `Admin`) | MVP (R1.0) |
+| `apps/admin/*` (verification, submissions, reviews, contributors, audit-log) | `moderation` & `admin` (`moderation_decisions`, `audit_events`) | RBAC (`Admin`) | MVP (R1.0) |
 
 ### Proposed PostgreSQL Domain Groups
-1. **Identity & Delegation:** `users`, `sessions`, `accounts`, `verifications`, `role_delegations` (scoped by category/upazila).
+1. **Identity:** `users`, `sessions`, `accounts`, `verifications`.
 2. **Geography:** `upazilas` (Thakurgaon Sadar, Pirganj, Ranisankail, Baliadangi, Haripur), `locations` (address + optional `google_maps_url`).
 3. **Facilities & Services:** `healthcare_facilities` (shared parent with `facility_type`), `hospital_departments`, `facility_services`, `blood_bank_services`, `ambulance_services`.
 4. **Doctors & Chambers:** `doctors` (with `bmdc_registration`), `specialties`, `doctor_chambers` (independent schedule, fee, contact, `last_verified_at`, `source`).
@@ -160,7 +160,7 @@ apps/api/
 - **Public Access Without Login:** All published healthcare directories, prices, schedules, guides, and emergency contacts remain accessible to `Guest` visitors without authentication.
 - **No Sensitive Health Data:** Strictly **no** patient medical records, prescriptions, NID numbers, or diagnostic reports are collected or stored.
 - **Protected Reporter Identity:** `contributions` and `complaints` store `submitted_by_user_id` internally; public endpoints strip all reporter PII, internal notes, `PENDING` records, and `complaints`.
-- **Least-Privilege RBAC & Anti-Escalation:** Roles (`USER`, `TRUSTED_CONTRIBUTOR`, `VERIFIER`, `MODERATOR`, `ADMIN`) are enforced server-side via `requireRole(...)`. Better Auth `databaseHooks` reject/strip any client-supplied `role` escalation on registration or profile update.
+- **Least-Privilege RBAC & Anti-Escalation:** Roles (`USER`, `ADMIN`) are enforced server-side via `requireRole(...)`. Better Auth `databaseHooks` reject/strip any client-supplied `role` escalation on registration or profile update.
 - **Input Validation & Anti-Bot:** All inputs are validated via Zod v4 schemas (`@hono/zod-openapi` + `defaultHook`). Public write endpoints use Cloudflare Turnstile (`verifyTurnstile`).
 - **Environment Variable Ownership:**
   - `apps/api`: `DATABASE_URL` (local/migrations only), `HYPERDRIVE` (binding), `R2_BUCKET` (binding), `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `TURNSTILE_SECRET_KEY`, `APP_ENV`, `CORS_ALLOWED_ORIGINS`.

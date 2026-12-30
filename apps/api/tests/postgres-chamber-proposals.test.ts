@@ -9,6 +9,8 @@ import {
 } from "../src/modules/contributions/chamber-proposals.service"
 import { createContribution } from "../src/modules/contributions/contribution-submission.service"
 import { updateMyContribution } from "../src/modules/contributions/contributions.service"
+import { undoUnattended } from "../src/modules/contributions/unattended-publish.service"
+import type { AuthUser } from "../src/types/env"
 import { pgBin, startMigratedPostgres } from "./helpers/postgres"
 
 type TestDatabase = Awaited<ReturnType<typeof startMigratedPostgres>>
@@ -118,22 +120,31 @@ describe.skipIf(!pgBin)("chamber times confirmed by other people", () => {
       .from(schema.doctorChambers)
       .where(eq(schema.doctorChambers.id, chamberId))
     expect(chamber?.verificationStatus).toBe("NEEDS_REVERIFICATION")
-    const [source] = await db
-      .select()
-      .from(schema.informationSources)
-      .where(eq(schema.informationSources.id, chamber!.sourceId!))
-    expect(source?.name).toBe("সময় স্থানীয়দের জানানো")
+    // Published as it is, without a label about who said it.
+    expect(chamber?.sourceId).toBeNull()
     const [event] = await db
       .select()
       .from(schema.auditEvents)
       .where(eq(schema.auditEvents.entityId, proposal.id))
     expect(event).toMatchObject({
       action: "CONTRIBUTION_COMMUNITY_APPROVED",
-      metadata: { chamberId, votes: 2, previousSlots: [] },
+      metadata: expect.objectContaining({
+        targetId: chamberId,
+        votes: 2,
+        previous: { slots: [] },
+        version: expect.any(Number),
+      }),
     })
+
+    await undoUnattended(
+      db,
+      { id: "first", role: "ADMIN" } as AuthUser,
+      proposal.id,
+    )
+    expect(await currentSlots()).toEqual([])
   })
 
-  it("leaves the decision to a moderator after one no", async () => {
+  it("leaves the decision to an admin after one no", async () => {
     const proposal = await propose({ slots })
     for (const [voter, agrees] of [
       ["first", false],
@@ -177,7 +188,7 @@ describe.skipIf(!pgBin)("chamber times confirmed by other people", () => {
     })
   })
 
-  it("trusts a contributor whose changes moderators approved before", async () => {
+  it("trusts a contributor whose changes were approved before", async () => {
     const past = await db
       .insert(schema.contributions)
       .values(
@@ -206,12 +217,12 @@ describe.skipIf(!pgBin)("chamber times confirmed by other people", () => {
     ).resolves.toEqual({ published: true, agreed: 1 })
   })
 
-  it("trusts a contributor whose role an admin raised", async () => {
+  it("needs one vote when an admin proposed the time", async () => {
     await db.insert(schema.users).values({
       id: "raised",
       name: "raised",
       email: "raised@example.test",
-      role: "TRUSTED_CONTRIBUTOR",
+      role: "ADMIN",
     })
     const proposal = await createContribution(db, "raised", {
       category: "correction",

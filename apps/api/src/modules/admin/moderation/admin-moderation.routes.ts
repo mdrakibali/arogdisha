@@ -24,6 +24,7 @@ import {
 } from "../../../utils/apiResponse"
 import { catchAsyncWithDb } from "../../../utils/catchAsync"
 import { uuidParamSchema } from "../../../validators/common.validator"
+import { undoUnattended } from "../../contributions/unattended-publish.service"
 import {
   moderateContribution,
   moderateReview,
@@ -31,8 +32,7 @@ import {
 import { listContributions, listReviews } from "./moderation-queue.service"
 import moderationDetailRouter from "./moderation-detail.routes"
 
-const description =
-  "Requires a global moderator or administrator, or an active moderator delegation matching the record's upazila and category."
+const description = "Requires an administrator."
 const errors = {
   400: createErrorResponseSchema("প্রদত্ত তথ্য সঠিক নয়।"),
   401: createErrorResponseSchema("লগইন প্রয়োজন।"),
@@ -128,6 +128,21 @@ const requestRevisionRoute = decisionRoute(
   ContributionDecisionInputSchema,
   ContributionSummarySchema,
 )
+
+const undoContributionRoute = createRoute({
+  method: "post",
+  path: "/contributions/{id}/undo",
+  operationId: "undoAdminContribution",
+  security: sessionSecurity,
+  tags: ["Moderation"],
+  summary: "Put back what a change published without an admin replaced",
+  description,
+  request: { params: uuidParamSchema },
+  responses: {
+    ...decisionErrors,
+    200: createApiResponseSchema(ContributionSummarySchema),
+  },
+})
 
 const adminModerationRouter = new OpenAPIHono<AppContext>({ defaultHook })
 adminModerationRouter.openapi(
@@ -242,6 +257,20 @@ adminModerationRouter.openapi(
       data,
     })
   }),
+)
+adminModerationRouter.openapi(
+  undoContributionRoute,
+  catchAsyncWithDb<typeof undoContributionRoute>(async (c) =>
+    sendResponse(c, {
+      statusCode: 200,
+      message: "আগের তথ্য ফিরে এসেছে।",
+      data: await undoUnattended(
+        c.get("db")!,
+        c.get("user")!,
+        c.req.valid("param").id,
+      ),
+    }),
+  ),
 )
 adminModerationRouter.route("/", moderationDetailRouter)
 export default adminModerationRouter

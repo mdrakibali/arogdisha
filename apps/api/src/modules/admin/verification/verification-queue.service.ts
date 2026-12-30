@@ -10,7 +10,7 @@ import type { z } from "zod"
 
 import { moderationDecisions } from "../../../db/schema"
 import type { Database } from "../../../db"
-import { delegatedScopeFilter } from "../../../middleware/authorization"
+import { assertAdmin } from "../../../middleware/authorization"
 import { containsPattern } from "../../../utils/like"
 import { ApiError } from "../../../utils/apiError"
 import {
@@ -68,24 +68,16 @@ const records = sql`
     where facility.deleted_at is null
 `
 
-function verificationReadScope(db: Database, actor: DirectoryActor) {
-  if (actor.role === "ADMIN" || actor.role === "MODERATOR") return sql`true`
-  if (actor.role !== "VERIFIER") throw ApiError.forbidden()
-  return delegatedScopeFilter(db, actor.id, "VERIFIER", {
-    upazilaId: sql`record.upazila_id`,
-    category: sql`record.category`,
-  })
-}
-
 export async function listVerificationHistory(
   db: Database,
   actor: DirectoryActor,
   entityType: AdminVerificationInput["entityType"],
   entityId: string,
 ) {
+  assertAdmin(actor)
   const { rows } = await db.execute(sql`
     select record.id from (${records}) record where record.entity_type = ${entityType}
-      and record.id = ${entityId} and ${verificationReadScope(db, actor)}
+      and record.id = ${entityId}
   `)
   if (!rows.length) throw ApiError.notFound()
   const decisions = await db
@@ -119,7 +111,7 @@ export async function listVerificationQueue(
   query: z.output<typeof AdminVerificationQueueQuerySchema>,
 ) {
   const { page, limit, offset } = getPaginationParams(query)
-  const scope = verificationReadScope(db, actor)
+  assertAdmin(actor)
   const status = query.verificationStatus
     ? sql`record.verification_status = ${query.verificationStatus}`
     : sql`record.verification_status <> 'VERIFIED'`
@@ -127,7 +119,7 @@ export async function listVerificationQueue(
   const from = sql`
     from (${records}) record
     left join upazilas area on area.id = record.upazila_id
-    where ${scope} and ${status}
+    where ${status}
       ${pattern ? sql`and record.name ilike ${pattern}` : sql.empty()}
       ${query.entityType ? sql`and record.entity_type = ${query.entityType}` : sql.empty()}
       ${query.upazila ? sql`and area.slug = ${query.upazila}` : sql.empty()}

@@ -102,10 +102,17 @@ The final backend refinement pass is on `fix/final-backend-refinement` at `d8ccc
 
 ### Waiting work, account deletion and visitor count (2026-12-30)
 
-- **Staff notices:** moderators and admins hear in the bell about new submissions, reviews and reported texts. The Admin overview counts reported texts, and waiting lists show the oldest first. Nothing is approved or rejected by time: a submission nobody decides on waits, and the site keeps the old data.
+- **Staff notices:** admins hear in the bell about new submissions, reviews and reported texts. The Admin overview counts reported texts, and waiting lists show the oldest first.
 - **Authors:** a review's author hears the decision, and the author of a hidden post or comment hears that too.
 - **Account deletion:** a person can delete the own account in the settings. `DELETE /api/v1/me` removes what they wrote and their login, and keeps published directory facts without the name. An admin has to give up the role first.
 - **Visitor count:** Cloudflare Web Analytics is on for the domain with automatic setup, so Cloudflare adds its script to the pages by itself. The repository holds no code for it. The privacy page names it.
+
+### Two roles and publishing after three days (2026-12-30)
+
+- **Roles:** only `USER` and `ADMIN` remain. Migration `0017_two_roles` drops `role_delegations`, and the delegation routes are gone.
+- **Publishing:** an hourly cron trigger publishes chamber times, opening hours and plain reviews that waited three days. Phone numbers, addresses, fees, prices, blood banks and new records wait for an admin ([ADR-0011](./docs/adr/ADR-0011-publish-after-three-days.md)).
+- **Admin:** the lists have the filter "নিজে থেকে প্রকাশিত" with an undo button, and the bell says when something published by itself.
+- **Web on phones:** the community item in the bottom bar is a raised + button that opens the new-post window, and the account menu scrolls without a scrollbar.
 
 ---
 

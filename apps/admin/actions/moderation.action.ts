@@ -61,6 +61,31 @@ export async function moderateReview(
   }
 }
 
+/** Takes back something that was published without an admin. */
+export async function undoPublication(target: {
+  kind: "contribution" | "review"
+  id: string
+  updatedAt: string
+}): Promise<AdminActionState> {
+  try {
+    const id = z.uuid().parse(target.id)
+    const { admin } = await adminClients()
+    if (target.kind === "contribution") await admin.undoContribution(id)
+    else
+      await admin.rejectReview(
+        id,
+        ReviewDecisionInputSchema.parse({
+          reason: "প্রকাশের পর অ্যাডমিন দেখে সরিয়েছেন।",
+          expectedUpdatedAt: target.updatedAt,
+        }),
+      )
+    refresh()
+    return { status: "success", message: "সরানো হয়েছে।" }
+  } catch (error) {
+    return adminActionError(error)
+  }
+}
+
 export async function moderateContribution(
   id: string,
   version: number,

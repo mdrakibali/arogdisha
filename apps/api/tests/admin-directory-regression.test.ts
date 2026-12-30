@@ -59,7 +59,7 @@ describe("admin directory regression", () => {
     )
     const result = await listAdminTestPrices(
       db,
-      { id: "test-actor", role: "VERIFIER" },
+      { id: "test-actor", role: "ADMIN" },
       {
         page: 1,
         limit: 10,
@@ -75,23 +75,18 @@ describe("admin directory regression", () => {
     expect(result.meta.total).toBe(1)
     for (const entry of queries) {
       expect(entry.query).toContain(
-        '"role_delegations"."upazila_id" = "healthcare_facilities"."upazila_id"',
-      )
-      expect(entry.query).toContain(
         '"healthcare_facilities"."deleted_at" is null',
       )
       expect(entry.params).toContain("pirganj")
     }
   })
 
-  it("conceals prices outside a verifier's scope on a detail request", async () => {
+  it("shows price records to admins only", async () => {
     const { db, queries } = databaseFixture([])
     await expect(
-      getAdminTestPrice(db, { id: "test-actor", role: "VERIFIER" }, id),
-    ).rejects.toMatchObject({ statusCode: 404 })
-    expect(queries[0]?.query).toContain(
-      '"role_delegations"."category_scope" = CASE',
-    )
+      getAdminTestPrice(db, { id: "test-actor", role: "USER" }, id),
+    ).rejects.toMatchObject({ statusCode: 403 })
+    expect(queries).toHaveLength(0)
   })
 
   it("requires an observed version before updating an existing diagnostic price", async () => {

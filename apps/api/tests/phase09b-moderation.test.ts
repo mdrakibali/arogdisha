@@ -19,17 +19,26 @@ import {
   targetId,
 } from "./fixtures/community"
 
-describe("moderation revision and scope checks", () => {
-  it("applies the same delegated scope to contribution detail as to decisions", async () => {
-    const delegatedUser = { ...moderator, role: "USER" } as const
-    const { db, queries } = databaseFixture([[id]], [])
+describe("moderation revision and access checks", () => {
+  it("keeps the queue, details and decisions for admins", async () => {
+    const person = { ...moderator, role: "USER" } as const
+    const { db, queries } = databaseFixture()
+    const forbidden = { statusCode: 403 }
     await expect(
-      getModerationContribution(db, delegatedUser, id),
-    ).rejects.toMatchObject({ statusCode: 404 })
-    expect(queries[1]?.sql).toContain(
-      '"role_delegations"."category_scope" = "contributions"."category"::text',
-    )
-    expect(queries[1]?.sql).toContain('"role_delegations"."upazila_id" = case')
+      getModerationContribution(db, person, id),
+    ).rejects.toMatchObject(forbidden)
+    await expect(
+      listReviews(db, person, { page: 1, limit: 10 }),
+    ).rejects.toMatchObject(forbidden)
+    await expect(
+      moderateReview(db, person, {
+        id,
+        decision: "APPROVED",
+        expectedUpdatedAt: date,
+        reason: "Reviewed",
+      }),
+    ).rejects.toMatchObject(forbidden)
+    expect(queries.some(({ sql }) => sql.startsWith("update"))).toBe(false)
   })
 
   it("applies the correction, marks the stage and status, and writes an audit decision in one transaction", async () => {
@@ -119,7 +128,7 @@ describe("moderation revision and scope checks", () => {
     expect(queries.at(-1)?.sql).toBe("rollback")
   })
 
-  it("rejects stale moderation and scope mismatches, filtering lists on the same dimensions", async () => {
+  it("rejects a decision on an older version of a review", async () => {
     const stale = databaseFixture([review("PENDING")])
     await expect(
       moderateReview(stale.db, moderator, {
@@ -129,28 +138,5 @@ describe("moderation revision and scope checks", () => {
         reason: "Reviewed",
       }),
     ).rejects.toMatchObject({ statusCode: 409 })
-    const delegatedUser = { ...moderator, role: "USER" } as const
-    const scoped = databaseFixture([[id]], [], [[id]], [[0]], [])
-    await expect(
-      moderateReview(scoped.db, delegatedUser, {
-        id,
-        decision: "APPROVED",
-        expectedUpdatedAt: date,
-        reason: "Reviewed",
-      }),
-    ).rejects.toMatchObject({ statusCode: 404 })
-    await expect(
-      listReviews(scoped.db, delegatedUser, { page: 1, limit: 10 }),
-    ).resolves.toMatchObject({ items: [], meta: { total: 0 } })
-    const predicates = scoped.queries.filter(({ sql }) =>
-      sql.includes('from "reviews"'),
-    )
-    expect(predicates).toHaveLength(3)
-    for (const { sql, params } of predicates) {
-      expect(sql).toContain('"role_delegations"."upazila_id" = case')
-      expect(sql).toContain('"role_delegations"."category_scope" = case')
-      expect(sql).toContain('"role_delegations"."revoked_at" is null')
-      expect(params).toContain("MODERATOR")
-    }
   })
 })

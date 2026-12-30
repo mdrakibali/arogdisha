@@ -1,6 +1,7 @@
 import { and, eq, isNull } from "drizzle-orm"
 
 import type { Database } from "../../../db"
+import { assertAdmin } from "../../../middleware/authorization"
 import {
   auditEvents,
   contributions,
@@ -15,11 +16,6 @@ import { toContributionSummary } from "../../contributions/contributions.dto"
 import { notifyUsers } from "../../notifications/notifications.service"
 import { executeVerificationDecision } from "../verification/admin-verification.service"
 import { assertReviewTargetPublished } from "../../reviews/reviews.service"
-import {
-  assertModerator,
-  contributionScope,
-  reviewScope,
-} from "./moderation-scope"
 
 const DECISION_NOTICE = {
   APPROVED: "ধন্যবাদ! আপনার দেওয়া তথ্য প্রকাশিত হয়েছে।",
@@ -40,17 +36,11 @@ export async function moderateReview(
   },
 ) {
   return db.transaction(async (tx) => {
-    await assertModerator(tx, actor)
+    assertAdmin(actor)
     const [existing] = await tx
       .select()
       .from(reviews)
-      .where(
-        and(
-          eq(reviews.id, options.id),
-          isNull(reviews.deletedAt),
-          reviewScope(tx, actor),
-        ),
-      )
+      .where(and(eq(reviews.id, options.id), isNull(reviews.deletedAt)))
       .for("update")
     if (!existing) throw ApiError.notFound("রিভিউ খুঁজে পাওয়া যায়নি।")
     if (existing.authorUserId === actor.id)
@@ -119,13 +109,11 @@ export async function moderateContribution(
   },
 ) {
   return db.transaction(async (tx) => {
-    await assertModerator(tx, actor)
+    assertAdmin(actor)
     const [existing] = await tx
       .select()
       .from(contributions)
-      .where(
-        and(eq(contributions.id, options.id), contributionScope(tx, actor)),
-      )
+      .where(and(eq(contributions.id, options.id)))
       .for("update")
     if (!existing) throw ApiError.notFound("অবদানের তথ্য খুঁজে পাওয়া যায়নি।")
     if (existing.submittedByUserId === actor.id)

@@ -20,8 +20,7 @@ import {
 } from "./moderation-queue.service"
 
 const tags = ["Moderation"]
-const description =
-  "Requires a global moderator or administrator, or an active moderator delegation matching the record's upazila and category."
+const description = "Requires an administrator."
 const errors = {
   400: createErrorResponseSchema("আইডি সঠিক নয়।"),
   401: createErrorResponseSchema("লগইন প্রয়োজন।"),

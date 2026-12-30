@@ -3,21 +3,9 @@ import {
   type Permission,
   type UserRole,
 } from "@arogdisha/contracts"
-import {
-  and,
-  eq,
-  exists,
-  gt,
-  isNotNull,
-  isNull,
-  or,
-  type SQLWrapper,
-} from "drizzle-orm"
 import { createMiddleware } from "hono/factory"
 
-import type { Database } from "../db"
-import { roleDelegations } from "../db/schema"
-import type { AppContext } from "../types/env"
+import type { AppContext, AuthUser } from "../types/env"
 import { ApiError } from "../utils/apiError"
 
 export function hasPermission(role: UserRole, permission: Permission): boolean {
@@ -62,56 +50,7 @@ export function requirePermission(permission: Permission) {
   })
 }
 
-type DelegatedScope = {
-  upazilaId?: SQLWrapper | string | null
-  category?: SQLWrapper | string | null
-}
-
-export function activeDelegationFor(userId: string, delegatedRole: UserRole) {
-  return and(
-    eq(roleDelegations.userId, userId),
-    eq(roleDelegations.delegatedRole, delegatedRole),
-    eq(roleDelegations.isActive, true),
-    isNull(roleDelegations.revokedAt),
-    delegatedRole === "MODERATOR"
-      ? or(
-          isNotNull(roleDelegations.upazilaId),
-          isNotNull(roleDelegations.categoryScope),
-        )
-      : undefined,
-    or(
-      isNull(roleDelegations.expiresAt),
-      gt(roleDelegations.expiresAt, new Date()),
-    ),
-  )
-}
-
-export function delegatedScopeFilter(
-  db: Pick<Database, "select">,
-  userId: string,
-  delegatedRole: UserRole,
-  scope: DelegatedScope,
-) {
-  return exists(
-    db
-      .select({ id: roleDelegations.id })
-      .from(roleDelegations)
-      .where(
-        and(
-          activeDelegationFor(userId, delegatedRole),
-          or(
-            isNull(roleDelegations.upazilaId),
-            scope.upazilaId == null
-              ? undefined
-              : eq(roleDelegations.upazilaId, scope.upazilaId),
-          ),
-          or(
-            isNull(roleDelegations.categoryScope),
-            scope.category == null
-              ? undefined
-              : eq(roleDelegations.categoryScope, scope.category),
-          ),
-        ),
-      ),
-  )
+/** For services that change or read what only an admin may. */
+export function assertAdmin(actor: Pick<AuthUser, "role">) {
+  if (actor.role !== "ADMIN") throw ApiError.forbidden()
 }

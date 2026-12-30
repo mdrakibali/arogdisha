@@ -65,7 +65,7 @@ export async function submitReviewAction(
     await community.submitReview(parsed.data, turnstileToken(formData))
     refreshAccountRoute("/account/reviews")
     return createFormActionSuccess({
-      message: "আপনার রিভিউ জমা হয়েছে। অনুমোদনের পর প্রকাশিত হবে।",
+      message: "আপনার রিভিউ জমা হয়েছে। অনুমোদনের পর বা ৩ দিনের মধ্যে প্রকাশ হবে।",
     })
   } catch (error) {
     return apiActionError(error, inputs)

@@ -2,12 +2,10 @@ import type { AdminVerificationInput } from "@arogdisha/contracts"
 import { sql } from "drizzle-orm"
 
 import type { Database } from "../../../db"
+import { assertAdmin } from "../../../middleware/authorization"
 import { ApiError } from "../../../utils/apiError"
 import { assertSourceExists } from "../directory/admin-directory-guards"
-import {
-  assertDirectoryScope,
-  type DirectoryActor,
-} from "../directory/directory-scope"
+import { type DirectoryActor } from "../directory/directory-scope"
 
 const childTables = {
   doctor_chamber: "doctor_chambers",
@@ -60,14 +58,7 @@ export async function verifyChildRecord(
     for update of child
   `)
   if (!record) throw ApiError.notFound()
-  await assertDirectoryScope(tx, actor, {
-    upazilaId: record.upazilaId,
-    category: chamber
-      ? "doctor"
-      : input.entityType === "blood_bank_service"
-        ? "blood_bank"
-        : null,
-  })
+  assertAdmin(actor)
   if (
     input.expectedVersion !== undefined &&
     input.expectedVersion !== record.version

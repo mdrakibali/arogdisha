@@ -109,7 +109,7 @@ describe("GET /api/v1/admin/doctors/{id}", () => {
     expect(res.status).toBe(401)
   })
 
-  it.each(["USER", "VERIFIER"] as const)("denies %s with 403", async (role) => {
+  it.each(["USER"] as const)("denies %s with 403", async (role) => {
     mount(role)
     expect((await get(`/api/v1/admin/doctors/${sampleId}`)).status).toBe(403)
   })
@@ -120,7 +120,7 @@ describe("GET /api/v1/admin/doctors/{id}", () => {
   })
 
   it("returns 404 when the doctor is missing or soft-deleted", async () => {
-    const { queries } = mount("MODERATOR", [])
+    const { queries } = mount("ADMIN", [])
     const res = await get(`/api/v1/admin/doctors/${sampleId}`)
     expect(res.status).toBe(404)
     expect(queries[0]?.query).toContain('"doctors"."deleted_at" is null')
@@ -128,7 +128,7 @@ describe("GET /api/v1/admin/doctors/{id}", () => {
 
   it("returns a DRAFT doctor with specialties, chambers and slots, without internal fields", async () => {
     mount(
-      "MODERATOR",
+      "ADMIN",
       [doctorRow],
       [[sampleId, otherId, "cardiology", "হৃদরোগ"]],
       [chamberRow],
@@ -164,7 +164,7 @@ describe("GET /api/v1/admin/facilities/{id}", () => {
     ).toBe(401)
   })
 
-  it.each(["USER", "VERIFIER"] as const)("denies %s with 403", async (role) => {
+  it.each(["USER"] as const)("denies %s with 403", async (role) => {
     mount(role)
     expect((await get(`/api/v1/admin/facilities/${sampleId}`)).status).toBe(403)
   })
@@ -178,7 +178,7 @@ describe("GET /api/v1/admin/facilities/{id}", () => {
 
   it("returns facility, location and services without soft-delete bookkeeping", async () => {
     mount(
-      "MODERATOR",
+      "ADMIN",
       [
         [
           ...facilityRow,
@@ -250,7 +250,7 @@ describe("admin list filters", () => {
   })
 
   it("filters facilities by upazila, type and search text", async () => {
-    const { queries } = mount("MODERATOR", [[1]], [facilityRow])
+    const { queries } = mount("ADMIN", [[1]], [facilityRow])
     const res = await get(
       "/api/v1/admin/facilities?facilityType=clinic_diagnostic&upazila=sadar&q=city&publicationStatus=DRAFT",
     )

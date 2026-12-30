@@ -11,7 +11,7 @@ export const date = "2026-01-01T00:00:00.000Z"
 export const author = "test-owner"
 export const moderator: AuthUser = {
   id: "test-moderator",
-  role: "MODERATOR",
+  role: "ADMIN",
   status: "ACTIVE",
   name: "Demo",
   email: "test@example.test",

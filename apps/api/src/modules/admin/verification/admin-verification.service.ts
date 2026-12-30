@@ -5,6 +5,7 @@ import type {
 import { and, desc, eq, isNull, sql } from "drizzle-orm"
 
 import type { Database } from "../../../db"
+import { assertAdmin } from "../../../middleware/authorization"
 import {
   ambulanceServices,
   auditEvents,
@@ -13,35 +14,21 @@ import {
   healthcareFacilities,
   informationSources,
   moderationDecisions,
-  roleDelegations,
   testPrices,
 } from "../../../db/schema"
-import { activeDelegationFor } from "../../../middleware/authorization"
 import {
   isChildVerificationTarget,
   verifyChildRecord,
 } from "./verify-child-record.service"
 import { assertSourceExists } from "../directory/admin-directory-guards"
 import { ApiError } from "../../../utils/apiError"
-import {
-  assertDirectoryScope,
-  facilityScopeCategory,
-  type DirectoryActor,
-} from "../directory/directory-scope"
+import { type DirectoryActor } from "../directory/directory-scope"
 
 export async function listInformationSources(
   db: Database,
   actor: DirectoryActor,
 ) {
-  if (actor.role === "VERIFIER") {
-    const [grant] = await db
-      .select({ id: roleDelegations.id })
-      .from(roleDelegations)
-      .where(activeDelegationFor(actor.id, "VERIFIER"))
-      .limit(1)
-    if (!grant) throw ApiError.forbidden()
-  } else await assertDirectoryScope(db, actor)
-
+  assertAdmin(actor)
   const rows = await db
     .select()
     .from(informationSources)
@@ -50,7 +37,6 @@ export async function listInformationSources(
 
   return rows.map((r) => ({
     ...r,
-    notes: actor.role === "VERIFIER" ? null : r.notes,
     createdAt: r.createdAt.toISOString(),
   }))
 }
@@ -61,7 +47,7 @@ export async function createInformationSource(
   input: AdminSourceInput,
 ) {
   return db.transaction(async (tx) => {
-    await assertDirectoryScope(tx, actor)
+    assertAdmin(actor)
     const [created] = await tx
       .insert(informationSources)
       .values({
@@ -128,7 +114,7 @@ export async function executeVerificationDecision(
         now,
       )
     } else if (input.entityType === "doctor") {
-      await assertDirectoryScope(tx, actor, { category: "doctor" })
+      assertAdmin(actor)
       const [doctor] = await tx
         .select({ sourceId: doctors.sourceId, version: doctors.version })
         .from(doctors)
@@ -151,8 +137,6 @@ export async function executeVerificationDecision(
     } else if (input.entityType === "facility") {
       const [facility] = await tx
         .select({
-          upazilaId: healthcareFacilities.upazilaId,
-          type: healthcareFacilities.facilityType,
           sourceId: healthcareFacilities.sourceId,
           version: healthcareFacilities.version,
         })
@@ -165,10 +149,7 @@ export async function executeVerificationDecision(
         )
         .for("update")
       if (!facility) throw ApiError.notFound()
-      await assertDirectoryScope(tx, actor, {
-        upazilaId: facility.upazilaId,
-        category: facilityScopeCategory(facility.type),
-      })
+      assertAdmin(actor)
       await assertSourceExists(tx, sourceId)
       assertVerificationVersion(input.expectedVersion, facility.version)
       assertVerificationSource(lastVerifiedAt, sourceId, facility.sourceId)
@@ -181,7 +162,6 @@ export async function executeVerificationDecision(
     } else if (input.entityType === "ambulance") {
       const [ambulance] = await tx
         .select({
-          upazilaId: ambulanceServices.upazilaId,
           sourceId: ambulanceServices.sourceId,
           version: ambulanceServices.version,
         })
@@ -194,10 +174,7 @@ export async function executeVerificationDecision(
         )
         .for("update")
       if (!ambulance) throw ApiError.notFound()
-      await assertDirectoryScope(tx, actor, {
-        upazilaId: ambulance.upazilaId,
-        category: "ambulance",
-      })
+      assertAdmin(actor)
       await assertSourceExists(tx, sourceId)
       assertVerificationVersion(input.expectedVersion, ambulance.version)
       assertVerificationSource(lastVerifiedAt, sourceId, ambulance.sourceId)
@@ -210,8 +187,6 @@ export async function executeVerificationDecision(
     } else if (input.entityType === "test_price") {
       const [price] = await tx
         .select({
-          upazilaId: healthcareFacilities.upazilaId,
-          type: testPrices.facilityType,
           sourceId: testPrices.sourceId,
           version: testPrices.version,
         })
@@ -229,10 +204,7 @@ export async function executeVerificationDecision(
         )
         .for("update")
       if (!price) throw ApiError.notFound()
-      await assertDirectoryScope(tx, actor, {
-        upazilaId: price.upazilaId,
-        category: facilityScopeCategory(price.type),
-      })
+      assertAdmin(actor)
       await assertSourceExists(tx, sourceId)
       assertVerificationVersion(input.expectedVersion, price.version)
       assertVerificationSource(lastVerifiedAt, sourceId, price.sourceId)
@@ -245,7 +217,6 @@ export async function executeVerificationDecision(
     } else if (input.entityType === "emergency_contact") {
       const [contact] = await tx
         .select({
-          upazilaId: emergencyContacts.upazilaId,
           sourceId: emergencyContacts.sourceId,
           version: emergencyContacts.version,
         })
@@ -258,7 +229,7 @@ export async function executeVerificationDecision(
         )
         .for("update")
       if (!contact) throw ApiError.notFound()
-      await assertDirectoryScope(tx, actor, { upazilaId: contact.upazilaId })
+      assertAdmin(actor)
       await assertSourceExists(tx, sourceId)
       assertVerificationVersion(input.expectedVersion, contact.version)
       assertVerificationSource(lastVerifiedAt, sourceId, contact.sourceId)

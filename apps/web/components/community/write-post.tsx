@@ -40,6 +40,18 @@ export function WritePost({
     startWriting && name !== null ? kind : null,
   )
 
+  // The + of the bottom bar asks again while this page is already open.
+  const [asked, setAsked] = useState(startWriting)
+  if (startWriting !== asked) {
+    setAsked(startWriting)
+    if (startWriting && name !== null) setWriting(kind)
+  }
+
+  function close() {
+    setWriting(null)
+    if (startWriting) router.replace("/community", { scroll: false })
+  }
+
   function write(next: PostKind) {
     if (name === null)
       router.push(
@@ -84,7 +96,7 @@ export function WritePost({
       <Dialog
         open={writing !== null}
         onOpenChange={(open) => {
-          if (!open) setWriting(null)
+          if (!open) close()
         }}
       >
         <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto p-5 sm:max-w-xl">
@@ -99,7 +111,7 @@ export function WritePost({
               upazilas={upazilas}
               onPosted={(post) => {
                 onPosted(post)
-                setWriting(null)
+                close()
               }}
             />
           ) : null}

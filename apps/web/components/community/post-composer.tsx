@@ -155,7 +155,7 @@ export function PostComposer({
             id="post-hide-name"
             name="hideName"
             label="আমার নাম লুকিয়ে রাখুন"
-            description="অসুখের প্রশ্নে নাম না দেখানোই ভালো। শুধু মডারেটর নাম জানতে পারবেন।"
+            description="অসুখের প্রশ্নে নাম না দেখানোই ভালো। শুধু অ্যাডমিন নাম জানতে পারবেন।"
             defaultChecked
           />
         ) : null}

@@ -19,39 +19,27 @@ const number = new Intl.NumberFormat("bn-BD")
 export default async function AdminOverviewPage() {
   const { summary, recent } = await getDashboard()
   const { counts } = summary
-  const global = summary.scope === "GLOBAL"
-  const moderation = global || summary.scope === "MODERATION"
   const tasks = [
-    ...(moderation
-      ? [
-          {
-            title: "নতুন তথ্য ও সংশোধনের অনুরোধ",
-            href: "/submissions",
-            count: counts.pendingContributions,
-          },
-          {
-            title: "প্রকাশের অপেক্ষায় রিভিউ",
-            href: "/reviews",
-            count: counts.pendingReviews,
-          },
-          {
-            title: "অভিযোগে আটকে থাকা পোস্ট ও কমেন্ট",
-            href: "/community",
-            count: counts.pendingCommunity,
-          },
-        ]
-      : []),
-    ...(global || !moderation
-      ? [
-          {
-            title: "যাচাই বাকি থাকা রেকর্ড",
-            href: "/verification",
-            count: global
-              ? counts.unverifiedFacilities
-              : (summary.pendingVerification ?? 0),
-          },
-        ]
-      : []),
+    {
+      title: "নতুন তথ্য ও সংশোধনের অনুরোধ",
+      href: "/submissions?status=PENDING",
+      count: counts.pendingContributions,
+    },
+    {
+      title: "প্রকাশের অপেক্ষায় রিভিউ",
+      href: "/reviews?status=PENDING",
+      count: counts.pendingReviews,
+    },
+    {
+      title: "অভিযোগে আটকে থাকা পোস্ট ও কমেন্ট",
+      href: "/community",
+      count: counts.pendingCommunity,
+    },
+    {
+      title: "যাচাই বাকি থাকা রেকর্ড",
+      href: "/verification",
+      count: counts.unverifiedFacilities,
+    },
   ]
   const waiting = tasks.reduce((sum, task) => sum + task.count, 0)
   const records = [
@@ -87,16 +75,14 @@ export default async function AdminOverviewPage() {
           <p className="text-base text-foreground">
             আগে অনুরোধ আর রিভিউ দেখুন, তারপর যাচাই বাকি রেকর্ড ধরুন।
           </p>
-          {global ? (
-            <Button
-              variant="action"
-              className="gap-1.5"
-              render={<Link href="/doctors/new" />}
-            >
-              <Plus className="size-4" aria-hidden="true" />
-              নতুন ডাক্তার
-            </Button>
-          ) : null}
+          <Button
+            variant="action"
+            className="gap-1.5"
+            render={<Link href="/doctors/new" />}
+          >
+            <Plus className="size-4" aria-hidden="true" />
+            নতুন ডাক্তার
+          </Button>
         </div>
         <AdminIllustration
           name="overview"
@@ -134,44 +120,39 @@ export default async function AdminOverviewPage() {
         </ul>
       </section>
 
-      {global ? (
-        <div className="grid items-start gap-6 lg:grid-cols-2">
-          <VerificationProgress
-            verified={counts.verifiedFacilities}
-            unverified={counts.unverifiedFacilities}
-          />
-          <section
-            aria-labelledby="published-heading"
-            className="rounded-xl border border-border bg-card px-6 py-5"
-          >
-            <h2
-              id="published-heading"
-              className="text-xl font-bold text-primary"
-            >
-              ওয়েবসাইটে এখন যা আছে
-            </h2>
-            <ul className="mt-2 divide-y divide-border">
-              {records.map(({ label, href, Icon, value }) => (
-                <li key={href}>
-                  <Link
-                    href={href}
-                    className="flex min-h-14 items-center gap-3 py-2 text-base font-semibold text-primary hover:text-action"
-                  >
-                    <Icon
-                      className="size-5 shrink-0 text-action"
-                      aria-hidden="true"
-                    />
-                    <span className="flex-1">{label}</span>
-                    <span className="text-xl font-bold">
-                      {number.format(value)}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </div>
-      ) : null}
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <VerificationProgress
+          verified={counts.verifiedFacilities}
+          unverified={counts.unverifiedFacilities}
+        />
+        <section
+          aria-labelledby="published-heading"
+          className="rounded-xl border border-border bg-card px-6 py-5"
+        >
+          <h2 id="published-heading" className="text-xl font-bold text-primary">
+            ওয়েবসাইটে এখন যা আছে
+          </h2>
+          <ul className="mt-2 divide-y divide-border">
+            {records.map(({ label, href, Icon, value }) => (
+              <li key={href}>
+                <Link
+                  href={href}
+                  className="flex min-h-14 items-center gap-3 py-2 text-base font-semibold text-primary hover:text-action"
+                >
+                  <Icon
+                    className="size-5 shrink-0 text-action"
+                    aria-hidden="true"
+                  />
+                  <span className="flex-1">{label}</span>
+                  <span className="text-xl font-bold">
+                    {number.format(value)}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
 
       <RecentActivity events={summary.recentAuditEvents.slice(0, 6)} />
       <RecentFacilities records={recent} />

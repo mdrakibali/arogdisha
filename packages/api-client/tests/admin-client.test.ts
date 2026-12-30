@@ -3,16 +3,7 @@ import { describe, expect, it, vi } from "vitest"
 import { createAdminClient } from "../src/admin"
 
 const baseUrl = "https://api.example.test"
-const delegation = {
-  id: "00000000-0000-4000-8000-000000000001",
-  userId: "fixture-user",
-  upazilaId: null,
-  delegatedRole: "MODERATOR",
-  categoryScope: "doctor",
-  isActive: true,
-  expiresAt: null,
-  createdAt: "2026-12-18T00:00:00.000Z",
-} as const
+const recordId = "00000000-0000-4000-8000-000000000001"
 
 function envelope(data: unknown, status = 200) {
   return Response.json(
@@ -44,56 +35,19 @@ describe("admin governance client", () => {
     )
     expect(result.meta.total).toBe(6)
   })
-
-  it("validates scoped delegation creation, listing and revocation DTOs", async () => {
-    const fetcher = vi
-      .fn()
-      .mockResolvedValueOnce(envelope(delegation, 201))
-      .mockResolvedValueOnce(
-        envelope([
-          {
-            ...delegation,
-            userName: "Fixture user",
-            upazilaSlug: null,
-            upazilaName: null,
-          },
-        ]),
-      )
-      .mockResolvedValueOnce(envelope({ id: delegation.id, revoked: true }))
-    const admin = createAdminClient({ baseUrl, fetcher })
-    await expect(
-      admin.createRoleDelegation({
-        userId: delegation.userId,
-        delegatedRole: delegation.delegatedRole,
-        category: "doctor",
-      }),
-    ).resolves.toMatchObject({ data: delegation })
-    await expect(admin.getRoleDelegations()).resolves.toMatchObject({
-      data: [{ ...delegation, userName: "Fixture user" }],
-    })
-    await expect(
-      admin.revokeRoleDelegation(delegation.id),
-    ).resolves.toMatchObject({
-      data: { id: delegation.id, revoked: true },
-    })
-    expect(fetcher).toHaveBeenLastCalledWith(
-      `${baseUrl}/api/v1/admin/role-delegations/${delegation.id}`,
-      expect.objectContaining({ method: "DELETE" }),
-    )
-  })
 })
 
 it("uses the scoped verification history and directory lookup contracts", async () => {
   const history = [
     {
-      id: delegation.id,
+      id: recordId,
       verificationStatus: "VERIFIED",
       reason: "Synthetic verification reason",
-      createdAt: delegation.createdAt,
+      createdAt: "2026-12-18T00:00:00.000Z",
     },
   ]
   const item = {
-    id: delegation.id,
+    id: recordId,
     name: "Synthetic Clinic",
     upazila: "sadar",
     facilityType: "clinic_diagnostic",
@@ -105,14 +59,14 @@ it("uses the scoped verification history and directory lookup contracts", async 
   const admin = createAdminClient({ baseUrl, fetcher })
 
   await expect(
-    admin.getVerificationHistory("doctor_chamber", delegation.id),
+    admin.getVerificationHistory("doctor_chamber", recordId),
   ).resolves.toMatchObject({ data: history })
   await expect(
     admin.lookupPriceFacilities({ q: "Synthetic Clinic", upazila: "sadar" }),
   ).resolves.toMatchObject({ data: [item] })
   expect(fetcher).toHaveBeenNthCalledWith(
     1,
-    `${baseUrl}/api/v1/admin/verification/doctor_chamber/${delegation.id}/history`,
+    `${baseUrl}/api/v1/admin/verification/doctor_chamber/${recordId}/history`,
     expect.objectContaining({ method: "GET" }),
   )
   expect(fetcher).toHaveBeenNthCalledWith(

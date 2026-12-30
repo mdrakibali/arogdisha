@@ -13,6 +13,11 @@ import { exportAdminCsv, statusBadge } from "@/lib/admin-display"
 import { reviewTarget } from "@/lib/moderation-display"
 import { useAdminFilters } from "@/lib/use-admin-filters"
 import { AdminStatusBadge } from "@/components/shared/admin-status-badge"
+import { UndoPublication } from "@/components/shared/undo-publication"
+import {
+  UNATTENDED_FILTER,
+  UNATTENDED_OPTION,
+} from "@/constants/moderation.constant"
 import { AdminToolbar } from "@/components/shared/admin-toolbar"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import {
@@ -39,6 +44,7 @@ export function ReviewQueue({
   meta: PaginationMeta
 }) {
   const filters = useAdminFilters()
+  const showsUnattended = filters.params.get("status") === UNATTENDED_FILTER
   const category = filters.params.get("category") ?? "all"
   return (
     <div className="space-y-6">
@@ -47,8 +53,9 @@ export function ReviewQueue({
           রেটিং ও রিভিউ
         </h1>
         <p className="text-sm text-muted-foreground sm:text-base">
-          প্রতিটি রিভিউ নির্দিষ্ট ডাক্তার, ক্লিনিক বা ব্লাড ব্যাংকের সাথে যুক্ত; অনুমোদনের
-          পরই সংশ্লিষ্ট পাবলিক প্রোফাইলের রেটিংয়ে যুক্ত হয়।
+          প্রতিটি রিভিউ নির্দিষ্ট ডাক্তার, ক্লিনিক বা ব্লাড ব্যাংকের সাথে যুক্ত। ৩ দিন
+          কেউ না দেখলে রিভিউ নিজে থেকে প্রকাশ হয়। গালি, অভিযোগ, নম্বর বা লিংক
+          থাকলে আপনার অপেক্ষায় থাকে।
         </p>
       </div>
 
@@ -101,6 +108,7 @@ export function ReviewQueue({
               value,
               label: statusBadge(value).label,
             })),
+            UNATTENDED_OPTION,
           ]}
           onStatusChange={(value) => filters.update("status", value)}
           areaValue={filters.params.get("area") ?? "all"}
@@ -150,6 +158,13 @@ export function ReviewQueue({
                   <span className="text-xs font-semibold text-primary">
                     রেটিং: {item.rating} / ৫
                   </span>
+                  {showsUnattended ? (
+                    <UndoPublication
+                      kind="review"
+                      id={item.id}
+                      updatedAt={item.updatedAt}
+                    />
+                  ) : null}
                   <Button
                     variant="outline"
                     size="sm"
@@ -212,7 +227,14 @@ export function ReviewQueue({
                     <TableCell>
                       <AdminStatusBadge {...statusBadge(item.status)} />
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="space-x-2 text-right">
+                      {showsUnattended ? (
+                        <UndoPublication
+                          kind="review"
+                          id={item.id}
+                          updatedAt={item.updatedAt}
+                        />
+                      ) : null}
                       <Button
                         variant="outline"
                         size="sm"

@@ -43,7 +43,7 @@ describe.skipIf(!pgBin)("leaving, and news for staff", () => {
         ["other", "USER"],
         ["r2", "USER"],
         ["r3", "USER"],
-        ["mod", "MODERATOR"],
+        ["mod", "ADMIN"],
         ["boss", "ADMIN"],
       ].map(([id, role]) => ({
         id: id!,
@@ -86,7 +86,7 @@ describe.skipIf(!pgBin)("leaving, and news for staff", () => {
       })
     expect(await countHeldCommunity(db)).toBe(1)
     expect((await titles("mod"))[0]).toContain("আটকে আছে")
-    const actor = { id: "mod", role: "MODERATOR" } as AuthUser
+    const actor = { id: "mod", role: "ADMIN" } as AuthUser
     await decideCommunityContent(db, actor, "post", post.id, "HIDDEN")
     expect(await countHeldCommunity(db)).toBe(0)
     expect((await titles("other"))[0]).toContain("একটি পোস্ট সরানো হয়েছে")
@@ -185,7 +185,7 @@ describe.skipIf(!pgBin)("leaving, and news for staff", () => {
       statusCode: 403,
     })
     expect(await db.$count(schema.users, eq(schema.users.role, "ADMIN"))).toBe(
-      1,
+      2,
     )
   })
 })

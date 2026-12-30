@@ -16,7 +16,8 @@ export default async function AdminSubmissionsPage({
         </h1>
         <p className="text-sm text-muted-foreground sm:text-base">
           নাগরিকদের পাঠানো নতুন প্রতিষ্ঠান ও তথ্য সংশোধনের অনুরোধ (আগে বনাম প্রস্তাবিত)
-          পর্যালোচনা করুন।
+          পর্যালোচনা করুন। ৩ দিন কেউ না দেখলে শুধু সময়ের বদল নিজে থেকে প্রকাশ হয়,
+          বাকি সব আপনার অপেক্ষায় থাকে।
         </p>
       </div>
       <SubmissionsQueue data={data} meta={meta} />

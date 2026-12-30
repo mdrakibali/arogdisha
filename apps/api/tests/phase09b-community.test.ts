@@ -165,7 +165,7 @@ describe("owner contribution lifecycle", () => {
       [revision({ workplace: "Demo" })],
     )
     await expect(
-      getMyContributionById(otherRead.db, id, "other", "MODERATOR"),
+      getMyContributionById(otherRead.db, id, "other", "ADMIN"),
     ).rejects.toMatchObject({ statusCode: 403 })
     const otherEdit = databaseFixture([contribution()])
     await expect(

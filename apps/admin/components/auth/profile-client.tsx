@@ -41,7 +41,7 @@ export function ProfileClient({ profile }: { profile: MeUserDto }) {
           আমার অ্যাডমিন প্রোফাইল
         </h1>
         <p className="text-sm text-muted-foreground sm:text-base">
-          লগইন করা মডারেটরের পরিচয়, দায়িত্বের সীমা ও সেশন নিয়ন্ত্রণ।
+          লগইন করা অ্যাডমিনের পরিচয় ও সেশন নিয়ন্ত্রণ।
         </p>
       </div>
 
@@ -81,16 +81,6 @@ export function ProfileClient({ profile }: { profile: MeUserDto }) {
           </div>
 
           <dl className="divide-y divide-border border-t border-border">
-            <div className="flex justify-between gap-4 py-3 text-sm">
-              <dt className="text-muted-foreground">দায়িত্বপ্রাপ্ত এলাকা</dt>
-              <dd className="font-semibold text-primary">
-                {profile.delegations?.length
-                  ? profile.delegations
-                      .map(({ upazilaSlug }) => upazilaSlug ?? "ঠাকুরগাঁও জেলা")
-                      .join(", ")
-                  : "ঠাকুরগাঁও জেলা"}
-              </dd>
-            </div>
             <div className="flex justify-between gap-4 py-3 text-sm">
               <dt className="text-muted-foreground">প্রবেশ পদ্ধতি</dt>
               <dd className="font-semibold text-primary">Google Auth</dd>

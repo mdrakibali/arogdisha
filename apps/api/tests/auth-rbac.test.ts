@@ -10,6 +10,7 @@ import {
 import {
   hasPermission,
   requirePermission,
+  assertAdmin,
   requireRole,
 } from "../src/middleware/authorization"
 import { errorHandler } from "../src/middleware/errorHandler.middleware"
@@ -95,20 +96,22 @@ describe("@arogdisha/api Phase 05 Auth, RBAC & Ownership", () => {
     expect(
       (
         await testApp.request("/mod-only", {
-          headers: { "x-test-role": "VERIFIER" },
+          headers: { "x-test-role": "USER" },
         })
       ).status,
     ).toBe(403)
     expect(
       (
         await testApp.request("/mod-only", {
-          headers: { "x-test-role": "MODERATOR" },
+          headers: { "x-test-role": "ADMIN" },
         })
       ).status,
     ).toBe(200)
 
-    expect(hasPermission("VERIFIER", "verification:execute")).toBe(true)
-    expect(hasPermission("VERIFIER", "user:manage")).toBe(false)
+    expect(hasPermission("ADMIN", "verification:execute")).toBe(true)
+    expect(hasPermission("USER", "verification:execute")).toBe(false)
+    expect(() => assertAdmin(makeUser({ role: "USER" }))).toThrow()
+    expect(() => assertAdmin(makeUser({ role: "ADMIN" }))).not.toThrow()
   })
 
   it("enforces resource ownership and prevents BOLA/IDOR", () => {
@@ -132,14 +135,14 @@ describe("@arogdisha/api Phase 05 Auth, RBAC & Ownership", () => {
       assertResourceOwnership({
         ownerUserId: "user_1",
         actorUserId: "mod_1",
-        actorRole: "MODERATOR",
-        allowElevatedRoles: ["MODERATOR", "ADMIN"],
+        actorRole: "ADMIN",
+        allowElevatedRoles: ["ADMIN"],
       }),
     ).not.toThrow()
   })
 
   it("returns safe MeUserDto and rejects mass-assignment on UpdateMeSchema", () => {
-    const dto = toMeUserDto(makeUser({ role: "VERIFIER" }))
+    const dto = toMeUserDto(makeUser({ role: "ADMIN" }))
     expect(dto.permissions).toContain("verification:execute")
     expect("token" in dto).toBe(false)
 

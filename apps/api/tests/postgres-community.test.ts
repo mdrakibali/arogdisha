@@ -301,7 +301,7 @@ describe.skipIf(!pgBin)("donors, posts, saved items and notices", () => {
     })
     expect((await getPost(db, "r3", post.id)).status).toBe("PENDING")
 
-    const moderator = { id: "mod", role: "MODERATOR" } as AuthUser
+    const moderator = { id: "mod", role: "ADMIN" } as AuthUser
     await expect(
       listCommunityForReview(db, { id: "r1", role: "USER" } as AuthUser, page),
     ).rejects.toMatchObject({ statusCode: 403 })
@@ -432,7 +432,7 @@ describe.skipIf(!pgBin)("donors, posts, saved items and notices", () => {
     const post = await createPost(db, "r1", bloodRequest)
     const queue = await listCommunityForReview(
       db,
-      { id: "mod", role: "MODERATOR" } as AuthUser,
+      { id: "mod", role: "ADMIN" } as AuthUser,
       { page: 1, limit: 50 },
     )
     const body = (id: string) =>

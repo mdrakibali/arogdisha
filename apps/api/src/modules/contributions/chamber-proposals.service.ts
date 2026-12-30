@@ -7,69 +7,33 @@ import { and, asc, count, eq, inArray, isNull, ne, sql } from "drizzle-orm"
 
 import type { Database } from "../../db"
 import {
-  auditEvents,
   contributions,
   contributionVotes,
   doctorChambers,
   doctors,
-  informationSources,
   moderationDecisions,
   stagedRevisions,
   users,
 } from "../../db/schema"
 import { ApiError } from "../../utils/apiError"
 import { notifyUsers } from "../notifications/notifications.service"
-import { getContributionCurrentValues } from "../admin/moderation/contribution-current-values"
-import { applyContributionRevision } from "./contribution-approval.service"
+import { publishUnattended } from "./unattended-publish.service"
 
-/** Other people who must agree before a new time shows without a moderator. */
+/** Other people who must agree before a new time shows without an admin. */
 const VOTES_NEEDED = 2
-/** This many moderator approvals, or a role an admin gave, needs one less. */
+/** This many approvals by an admin, or being one, needs one less. */
 const TRUSTED_APPROVALS = 5
 /** A new account cannot vote, so one person cannot open three in an evening. */
 const VOTER_MIN_AGE_DAYS = 3
 
 /**
  * Only days and times can go public this way. Phone numbers, names, degrees and
- * fees wait for a moderator: a broker could swap in their own number.
+ * fees wait for an admin: a broker could swap in their own number.
  */
 function timeOnlySlots(payload: unknown) {
   const patch = CorrectionPayloadSchemas.doctor_chamber.safeParse(payload)
   if (!patch.success || Object.keys(patch.data).join() !== "slots") return null
   return patch.data.slots ?? null
-}
-
-const COMMUNITY_NOTE = "সময় স্থানীয়দের জানানো"
-
-/** The phone number still comes from the old source, so both are named. */
-async function creditCommunity(
-  tx: Pick<Database, "select" | "insert" | "update">,
-  chamberId: string,
-) {
-  const [current] = await tx
-    .select({
-      name: informationSources.name,
-      url: informationSources.sourceUrl,
-    })
-    .from(doctorChambers)
-    .innerJoin(
-      informationSources,
-      eq(informationSources.id, doctorChambers.sourceId),
-    )
-    .where(eq(doctorChambers.id, chamberId))
-  if (current?.name.endsWith(COMMUNITY_NOTE)) return
-  const [source] = await tx
-    .insert(informationSources)
-    .values({
-      name: current ? `${current.name}; ${COMMUNITY_NOTE}` : COMMUNITY_NOTE,
-      sourceType: "FIELD_VERIFICATION",
-      sourceUrl: current?.url,
-    })
-    .returning({ id: informationSources.id })
-  await tx
-    .update(doctorChambers)
-    .set({ sourceId: source!.id })
-    .where(eq(doctorChambers.id, chamberId))
 }
 
 async function votesNeeded(
@@ -207,7 +171,7 @@ export async function voteOnProposal(
       proposal.targetEntityType !== "doctor_chamber" ||
       !timeOnlySlots(revision.proposedPayload)
     )
-      throw ApiError.conflict("এই প্রস্তাবটি একজন মডারেটর দেখবেন।")
+      throw ApiError.conflict("এই প্রস্তাবটি অ্যাডমিন দেখবেন।")
 
     const vote = {
       agrees: input.agrees,
@@ -235,41 +199,14 @@ export async function voteOnProposal(
     const needed = (await votesNeeded(tx, [proposal.submittedByUserId]))(
       proposal.submittedByUserId,
     )
-    // One "no" is enough to leave the decision to a moderator.
+    // One "no" is enough to leave the decision to an admin.
     if (agreed < votes.length || agreed < needed)
       return { published: false, agreed }
 
-    const before = await getContributionCurrentValues(
-      tx,
-      "doctor_chamber",
-      proposal.targetEntityId,
-      revision.baseVersion,
-    )
-    await applyContributionRevision(tx, proposal, revision, userId)
-    await creditCommunity(tx, proposal.targetEntityId)
-    const now = new Date()
-    await tx
-      .update(stagedRevisions)
-      .set({ appliedAt: now })
-      .where(eq(stagedRevisions.id, revision.id))
-    await tx
-      .update(contributions)
-      .set({
-        status: "APPROVED",
-        version: proposal.version + 1,
-        updatedAt: now,
-      })
-      .where(eq(contributions.id, contributionId))
-    await tx.insert(auditEvents).values({
-      actorUserId: userId,
-      entityType: "contribution",
-      entityId: contributionId,
+    await publishUnattended(tx, proposal, revision, {
       action: "CONTRIBUTION_COMMUNITY_APPROVED",
-      metadata: {
-        chamberId: proposal.targetEntityId,
-        votes: agreed,
-        previousSlots: before?.slots ?? null,
-      },
+      actorUserId: userId,
+      votes: agreed,
     })
     await notifyUsers(tx, [proposal.submittedByUserId], {
       title: "স্থানীয়রা নিশ্চিত করেছেন। আপনার জানানো সময় এখন প্রকাশিত।",

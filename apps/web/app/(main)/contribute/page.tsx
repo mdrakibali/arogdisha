@@ -52,7 +52,7 @@ export default function ContributePage() {
               কোন তথ্যটি যোগ করতে চান?
             </h2>
             <p className="text-base text-muted-foreground sm:text-lg">
-              নতুন তথ্য বা সংশোধন জমা দিন — অনুমোদনের পর প্রকাশিত হবে।
+              নতুন তথ্য বা সংশোধন জমা দিন।
             </p>
           </div>
 
@@ -94,31 +94,6 @@ export default function ContributePage() {
               )
             })}
           </div>
-
-          <aside
-            aria-labelledby="trusted-contributor-heading"
-            className="flex flex-col gap-4 rounded-xl border border-border bg-muted p-6 sm:flex-row sm:items-center sm:justify-between"
-          >
-            <div className="space-y-1">
-              <h3
-                id="trusted-contributor-heading"
-                className="text-xl font-bold text-primary sm:text-2xl"
-              >
-                বিশ্বস্ত স্থানীয় তথ্যদাতা হন
-              </h3>
-              <p className="text-base text-muted-foreground">
-                স্বেচ্ছাসেবী হিসেবে নির্ধারিত এলাকায় তথ্য যাচাইয়ে সাহায্য করুন।
-              </p>
-            </div>
-            <Button
-              variant="outline"
-              size="lg"
-              className="w-full shrink-0 text-base font-semibold text-primary sm:w-48"
-              render={<Link href="/help" />}
-            >
-              আবেদন করুন
-            </Button>
-          </aside>
         </div>
       </section>
 
@@ -135,8 +110,9 @@ export default function ContributePage() {
           </h2>
           <p className="text-base text-muted-foreground sm:text-lg">
             যে কেউ Google দিয়ে লগইন করে তথ্য যোগ বা সংশোধনের প্রস্তাব দিতে পারবেন।
-            বিশ্বস্ত স্থানীয় যাচাইকারীরা নির্ধারিত তথ্য যাচাই করবেন; অনুমোদন ছাড়া কোনো
-            তথ্য প্রকাশ হবে না।
+            চেম্বারের সময়, খোলার সময় ও রিভিউ অ্যাডমিন না দেখলেও ৩ দিন পরে প্রকাশ
+            হতে পারে। নতুন ডাক্তার বা প্রতিষ্ঠান, ফোন নম্বর ও দাম অ্যাডমিন দেখার পরেই
+            প্রকাশ হয়।
           </p>
         </div>
       </section>

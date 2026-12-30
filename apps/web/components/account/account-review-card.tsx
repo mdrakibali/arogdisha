@@ -91,7 +91,7 @@ export function AccountReviewCard({ item }: { readonly item: MyReviewItem }) {
 
       {item.rejectionFeedback ? (
         <p className="rounded-lg bg-status-rejected-bg px-3 py-2 text-xs text-status-rejected">
-          মডারেটরের কমেন্ট: {item.rejectionFeedback.reason}
+          অ্যাডমিনের কমেন্ট: {item.rejectionFeedback.reason}
         </p>
       ) : null}
 
