@@ -204,6 +204,8 @@
     max-width: 100%;
     scroll-behavior: smooth;
     scroll-padding-top: 4.5rem;
+    /* Keeps the scrollbar's room on short pages too, so nothing jumps sideways. */
+    scrollbar-gutter: stable;
   }
 
   :lang(en) {
