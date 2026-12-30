@@ -5,8 +5,8 @@ import { usePathname } from "next/navigation"
 import {
   Home,
   type LucideIcon,
-  MapPin,
   Menu,
+  MessagesSquare,
   PhoneCall,
   Stethoscope,
 } from "lucide-react"
@@ -22,7 +22,7 @@ import type {
 const BOTTOM_NAV_ICONS: Record<BottomNavIconId, LucideIcon> = {
   home: Home,
   doctors: Stethoscope,
-  nearby: MapPin,
+  community: MessagesSquare,
   emergency: PhoneCall,
 }
 

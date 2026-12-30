@@ -29,7 +29,7 @@ export function AmbulanceContributeForm({
             fields={["vehicleType", "coverageArea", "publishedFareBdt"]}
             upazilas={upazilas}
             state={state}
-            labels={{ publishedFareBdt: "প্রকাশিত অ্যাম্বুলেন্স ভাড়া (৳)" }}
+            labels={{ publishedFareBdt: "অ্যাম্বুলেন্সের ভাড়া (৳)" }}
           />
         </>
       )}

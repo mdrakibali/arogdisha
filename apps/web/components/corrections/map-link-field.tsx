@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type ComponentProps } from "react"
 import { LocateFixed } from "lucide-react"
 
 import { useUserLocation } from "@/hooks/use-user-location"
@@ -11,9 +11,11 @@ import { Button } from "@arogdisha/ui/components/ui/button"
 /** Someone standing at the place can give its map point with one tap. */
 export function MapLinkField({
   defaultValue,
-}: {
-  readonly defaultValue?: string
-}) {
+  ...props
+}: Pick<
+  ComponentProps<typeof FormInput>,
+  "id" | "name" | "label" | "placeholder" | "error" | "hint" | "required"
+> & { defaultValue?: string }) {
   const location = useUserLocation()
   const [here, setHere] = useState<string>()
   const asking = location.status === "asking"
@@ -29,10 +31,9 @@ export function MapLinkField({
   return (
     <div className="space-y-2.5">
       <FormInput
+        {...props}
         key={here}
-        name="value"
-        label="মানচিত্রের লিংক"
-        required
+        inputMode="url"
         defaultValue={here ?? defaultValue}
       />
       <Button

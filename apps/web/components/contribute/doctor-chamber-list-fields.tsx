@@ -1,20 +1,14 @@
 "use client"
 
 import { useState } from "react"
-import {
-  WEEKDAY_LABEL_BN,
-  WeekdaySchema,
-  ContributionChamberSchema,
-} from "@arogdisha/contracts"
+import type { ContributionChamberSchema } from "@arogdisha/contracts"
+import { toBengaliNumber } from "@arogdisha/utils"
 import type { z } from "zod"
-import { toggleFilterValue } from "@/lib/filter-utils"
+
+import { DoctorChamberFields } from "@/components/contribute/doctor-chamber-fields"
 import type { DoctorChamberDraft, SelectOption } from "@/types/contribute.type"
-import { FormInput } from "@arogdisha/ui/components/common/form-input"
-import { FormSelect } from "@arogdisha/ui/components/common/form-select"
-import { FormTimePicker } from "@arogdisha/ui/components/common/form-time-picker"
 import { Button } from "@arogdisha/ui/components/ui/button"
-import { Checkbox } from "@arogdisha/ui/components/ui/checkbox"
-import { FieldLegend, FieldSet } from "@arogdisha/ui/components/ui/field"
+import type { FormFieldErrors } from "@arogdisha/ui/types/form.type"
 
 type Chamber = z.output<typeof ContributionChamberSchema>
 type Draft = DoctorChamberDraft & { originalSlots?: Chamber["slots"] }
@@ -33,9 +27,11 @@ const newChamber = (id: string): Draft => ({
 export function DoctorChamberListFields({
   facilities,
   initial,
+  errors,
 }: {
   facilities: readonly SelectOption[]
   initial?: readonly Chamber[]
+  errors?: FormFieldErrors
 }) {
   const [chambers, setChambers] = useState<Draft[]>(() =>
     initial?.length
@@ -78,41 +74,45 @@ export function DoctorChamberListFields({
     )
   }
 
-  const payload = chambers.flatMap((row) => {
-    if (
-      !row.facilityId &&
-      !row.weekdays.length &&
-      !row.startTime &&
-      !row.endTime &&
-      !row.serialPhone &&
-      !row.visitFee &&
-      !row.effectiveNote
-    )
-      return []
-    return [
-      {
-        facilityId: row.facilityId,
-        serialPhone: row.serialPhone || undefined,
-        visitFeeBdt: row.visitFee.trim() || null,
-        evidence: row.effectiveNote || undefined,
-        slots:
-          row.originalSlots ??
-          // A time without a day is sent, so the server can point it out.
-          (row.weekdays.length || !(row.startTime || row.endTime)
-            ? row.weekdays
-            : [""]
-          ).map((weekday) => ({
-            weekday,
-            startTimeDhaka: row.startTime,
-            endTimeDhaka: row.endTime,
-            isActive: true,
-          })),
-      },
-    ]
-  })
+  const filled = chambers.filter(
+    (row) =>
+      row.facilityId ||
+      row.weekdays.length ||
+      row.startTime ||
+      row.endTime ||
+      row.serialPhone.trim() ||
+      row.visitFee.trim() ||
+      row.effectiveNote.trim(),
+  )
+  const payload = filled.map((row) => ({
+    facilityId: row.facilityId,
+    serialPhone: row.serialPhone.trim() || undefined,
+    visitFeeBdt: row.visitFee.trim() || null,
+    evidence: row.effectiveNote.trim() || undefined,
+    slots:
+      row.originalSlots ??
+      // A time without a day is sent, so the server can point it out.
+      (row.weekdays.length || !(row.startTime || row.endTime)
+        ? row.weekdays
+        : [""]
+      ).map((weekday) => ({
+        weekday,
+        startTimeDhaka: row.startTime,
+        endTimeDhaka: row.endTime,
+        isActive: true,
+      })),
+  }))
   return (
     <div className="space-y-4 rounded-xl border border-border bg-muted/60 p-4 sm:p-5">
       <input type="hidden" name="chambers" value={JSON.stringify(payload)} />
+      <input
+        type="hidden"
+        name="chamberKeys"
+        value={filled.map((row) => row.id).join(",")}
+      />
+      <p className="text-sm text-muted-foreground">
+        চেম্বারের যতটুকু জানেন, ততটুকু দিন। কিছু না জানলে এই অংশ খালি রাখুন।
+      </p>
       {chambers.map((chamber, index) => (
         <div
           key={chamber.id}
@@ -120,17 +120,20 @@ export function DoctorChamberListFields({
         >
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-lg font-bold text-primary sm:text-xl">
-              চেম্বার {index + 1}
+              চেম্বার {toBengaliNumber(index + 1)}
             </h2>
-            {chambers.length > 1 ? (
+            {chambers.length > 1 || filled.length ? (
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
                 onClick={() =>
-                  setChambers((rows) =>
-                    rows.filter((row) => row.id !== chamber.id),
-                  )
+                  setChambers((rows) => {
+                    const rest = rows.filter((row) => row.id !== chamber.id)
+                    return rest.length
+                      ? rest
+                      : [newChamber(crypto.randomUUID())]
+                  })
                 }
                 className="text-destructive hover:text-destructive"
               >
@@ -139,95 +142,11 @@ export function DoctorChamberListFields({
             ) : null}
           </div>
 
-          <FormSelect
-            id={`${chamber.id}-facility`}
-            name={`chambers[${index}].facilityId`}
-            label="প্রতিষ্ঠান"
-            placeholder="বিদ্যমান প্রতিষ্ঠান নির্বাচন করুন"
-            options={facilities}
-            value={chamber.facilityId}
-            onValueChange={(value) =>
-              onUpdate(chamber.id, { facilityId: value })
-            }
-          />
-
-          <FieldSet className="space-y-2">
-            <FieldLegend>সাপ্তাহিক দিন (জানা থাকলে)</FieldLegend>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-7">
-              {WeekdaySchema.options.map((day) => (
-                <label
-                  key={day}
-                  className="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-border bg-background px-2.5 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
-                >
-                  <Checkbox
-                    checked={chamber.weekdays.includes(day)}
-                    onCheckedChange={() =>
-                      onUpdate(chamber.id, {
-                        weekdays: toggleFilterValue(chamber.weekdays, day),
-                      })
-                    }
-                  />
-                  <span>{WEEKDAY_LABEL_BN[day]}</span>
-                </label>
-              ))}
-            </div>
-          </FieldSet>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <FormTimePicker
-              id={`${chamber.id}-start`}
-              name={`chambers[${index}].startTime`}
-              label="শুরুর সময়"
-              value={chamber.startTime}
-              onValueChange={(value) =>
-                onUpdate(chamber.id, { startTime: value })
-              }
-            />
-
-            <FormTimePicker
-              id={`${chamber.id}-end`}
-              name={`chambers[${index}].endTime`}
-              label="শেষ সময়"
-              value={chamber.endTime}
-              onValueChange={(value) =>
-                onUpdate(chamber.id, { endTime: value })
-              }
-            />
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <FormInput
-              id={`${chamber.id}-phone`}
-              name={`chambers[${index}].serialPhone`}
-              label="সিরিয়াল ফোন"
-              value={chamber.serialPhone}
-              onChange={(event) =>
-                onUpdate(chamber.id, { serialPhone: event.target.value })
-              }
-              placeholder="প্রকাশিত ফোন নম্বর"
-            />
-
-            <FormInput
-              id={`${chamber.id}-fee`}
-              name={`chambers[${index}].visitFee`}
-              label="ভিজিট ফি (৳)"
-              value={chamber.visitFee}
-              onChange={(event) =>
-                onUpdate(chamber.id, { visitFee: event.target.value })
-              }
-              placeholder="প্রকাশিত ফি / জানা নেই"
-            />
-          </div>
-
-          <FormInput
-            id={`${chamber.id}-effective`}
-            name={`chambers[${index}].effectiveNote`}
-            label="কার্যকর তারিখ ও তথ্যের উৎস"
-            value={chamber.effectiveNote}
-            onChange={(event) =>
-              onUpdate(chamber.id, { effectiveNote: event.target.value })
-            }
-            placeholder="নোটিশ বা অফিশিয়াল লিংক"
+          <DoctorChamberFields
+            chamber={chamber}
+            facilities={facilities}
+            errorOf={(field) => errors?.[`chambers.${chamber.id}.${field}`]}
+            onUpdate={(patch) => onUpdate(chamber.id, patch)}
           />
         </div>
       ))}

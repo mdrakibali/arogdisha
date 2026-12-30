@@ -1,0 +1,170 @@
+"use client"
+
+import { useActionState, useState } from "react"
+import { useRouter } from "next/navigation"
+import {
+  BloodDonorInputSchema,
+  type MyBloodDonor,
+  type UpazilaItem,
+} from "@arogdisha/contracts"
+
+import { ActionForm } from "@/components/shared/action-form"
+import { BLOOD_GROUP_OPTIONS } from "@/lib/community"
+import { socialClient, socialErrorMessage } from "@/lib/social-client"
+import {
+  fieldText,
+  submitSocialForm,
+  type SocialFormState,
+} from "@/lib/social-form"
+import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
+import { FormCheckbox } from "@arogdisha/ui/components/common/form-checkbox"
+import { FormDatePicker } from "@arogdisha/ui/components/common/form-date-picker"
+import { FormInput } from "@arogdisha/ui/components/common/form-input"
+import { FormSelect } from "@arogdisha/ui/components/common/form-select"
+import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
+import { Button } from "@arogdisha/ui/components/ui/button"
+
+type DonorFormProps = {
+  readonly profile: MyBloodDonor | null
+  readonly name: string
+  readonly upazilas: readonly UpazilaItem[]
+  readonly onSaved: (profile: MyBloodDonor | null) => void
+}
+
+export function DonorForm({
+  profile,
+  name,
+  upazilas,
+  onSaved,
+}: DonorFormProps) {
+  const router = useRouter()
+  const [leaving, setLeaving] = useState(false)
+  const [leaveError, setLeaveError] = useState<string | null>(null)
+  const [state, action, pending] = useActionState(
+    (_: SocialFormState, formData: FormData) =>
+      submitSocialForm(
+        BloodDonorInputSchema,
+        {
+          displayName: fieldText(formData, "displayName") ?? "",
+          bloodGroup: fieldText(formData, "bloodGroup"),
+          upazilaSlug: fieldText(formData, "upazilaSlug") ?? "",
+          phone: fieldText(formData, "phone") ?? "",
+          lastDonatedOn: fieldText(formData, "lastDonatedOn"),
+          isAvailable: formData.has("isAvailable"),
+        },
+        async (input) => {
+          const result = await socialClient.saveMyDonorProfile(input)
+          onSaved(result.data)
+          router.refresh()
+          return result
+        },
+      ),
+    { success: false },
+  )
+
+  async function leave() {
+    setLeaving(true)
+    setLeaveError(null)
+    try {
+      await socialClient.removeMyDonorProfile()
+      onSaved(null)
+      router.refresh()
+    } catch (error) {
+      setLeaveError(socialErrorMessage(error))
+      setLeaving(false)
+    }
+  }
+
+  return (
+    <ActionForm action={action} state={state} className="space-y-4">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormInput
+          id="donor-name"
+          name="displayName"
+          label="নাম"
+          defaultValue={profile?.displayName ?? name}
+          placeholder="যেমন: রহিম উদ্দিন"
+          maxLength={60}
+          error={state.errors?.displayName}
+          required
+        />
+        <FormSelect
+          id="donor-group"
+          name="bloodGroup"
+          label="রক্তের গ্রুপ"
+          placeholder="গ্রুপ বেছে নিন"
+          defaultValue={profile?.bloodGroup}
+          options={BLOOD_GROUP_OPTIONS}
+          error={state.errors?.bloodGroup}
+          required
+        />
+        <FormSelect
+          id="donor-upazila"
+          name="upazilaSlug"
+          label="উপজেলা"
+          placeholder="উপজেলা বেছে নিন"
+          defaultValue={profile?.upazilaSlug}
+          options={upazilas.map((item) => ({
+            value: item.slug,
+            label: item.name,
+          }))}
+          error={state.errors?.upazilaSlug}
+          required
+        />
+        <FormInput
+          id="donor-phone"
+          name="phone"
+          type="tel"
+          inputMode="tel"
+          label="মোবাইল নম্বর"
+          defaultValue={profile?.phone}
+          placeholder="যেমন: ০১৭১২-৩৪৫৬৭৮"
+          hint="তালিকায় দেখা যায় না। কেউ দেখলে আপনাকে জানানো হয়।"
+          error={state.errors?.phone}
+          required
+        />
+        <FormDatePicker
+          name="lastDonatedOn"
+          label="শেষ কবে রক্ত দিয়েছেন (ঐচ্ছিক)"
+          defaultValue={profile?.lastDonatedOn ?? ""}
+          placeholder="আগে দিয়ে থাকলে তারিখ দিন"
+          hint="চার মাস পার না হলে আপনাকে ডাকা হবে না।"
+          error={state.errors?.lastDonatedOn}
+        />
+      </div>
+      <FormCheckbox
+        id="donor-available"
+        name="isAvailable"
+        label="এখন তালিকায় আমাকে দেখান"
+        description="অসুস্থ থাকলে বা এলাকার বাইরে গেলে টিক তুলে দিন।"
+        defaultChecked={profile?.isAvailable ?? true}
+      />
+      <FormAlert state={state} />
+      {leaveError ? (
+        <p role="alert" className="text-sm text-destructive">
+          {leaveError}
+        </p>
+      ) : null}
+      <div className="flex flex-wrap gap-2">
+        <SubmitButton
+          pending={pending}
+          label={profile ? "সংরক্ষণ করুন" : "রক্তদাতা হোন"}
+          pendingLabel="সংরক্ষণ হচ্ছে..."
+          size="lg"
+        />
+        {profile ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            disabled={leaving}
+            onClick={leave}
+            className="text-destructive"
+          >
+            তালিকা থেকে নাম মুছুন
+          </Button>
+        ) : null}
+      </div>
+    </ActionForm>
+  )
+}

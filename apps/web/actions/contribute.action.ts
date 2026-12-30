@@ -2,11 +2,20 @@
 
 import { refreshAccountRoute } from "@/lib/cache-revalidate"
 import {
+  CorrectionPayloadSchemas,
   ContributionSubmissionSchema,
   ContributionUpdateSchema,
 } from "@arogdisha/contracts"
 import { z } from "zod"
 
+import {
+  editedProposal,
+  FIX_FIELDS_MESSAGE,
+  newRecordErrors,
+  payloadErrors,
+  pickFields,
+  sourceErrors,
+} from "@/actions/contribution-form"
 import {
   correctionFields,
   newContributionFields,
@@ -28,6 +37,8 @@ import {
 import type { FormActionState } from "@arogdisha/ui/types/form.type"
 
 type ContributionActionState = FormActionState<Record<string, string>>
+
+const VersionSchema = z.coerce.number().int().positive()
 
 export async function submitContributionAction(
   category: NewContributionCategory,
@@ -53,28 +64,19 @@ export async function submitContributionAction(
         inputs,
       })
     }
-    if (
-      raw.consent !== "on" ||
-      !raw.sourceText?.trim() ||
-      raw.sourceText.trim().length > 300
-    ) {
-      return createValidationErrorState<Record<string, string>>({
-        fieldErrors: {
-          sourceText: ["প্রকাশিত উৎস উল্লেখ করুন (সর্বোচ্চ ৩০০ অক্ষর)।"],
-          ...(raw.consent !== "on" ? { consent: ["সম্মতি দিন।"] } : {}),
-        },
-        inputs,
-      })
-    }
+    const payload = editedProposal({}, newContributionFields[category], raw)
+    applyContributionRows(payload, raw)
     const parsed = contributionInput(category, raw)
-    if (!parsed.success) {
-      const fieldErrors = Object.fromEntries(
-        parsed.error.issues.map((issue) => [
-          String(issue.path[1] ?? issue.path[0] ?? "proposedPayload"),
-          [issue.message],
-        ]),
-      )
+    const fieldErrors = {
+      ...newRecordErrors(category, latinDigitFields(payload), raw, parsed),
+      ...sourceErrors("sourceText", raw.sourceText),
+      ...(raw.consent !== "on"
+        ? { consent: ["তথ্যগুলো সঠিক হলে এখানে টিক দিন।"] }
+        : {}),
+    }
+    if (!parsed.success || Object.keys(fieldErrors).length) {
       return createValidationErrorState<Record<string, string>>({
+        message: FIX_FIELDS_MESSAGE,
         fieldErrors,
         inputs,
       })
@@ -85,7 +87,7 @@ export async function submitContributionAction(
     )
     refreshAccountRoute("/account/contributions")
     return createFormActionSuccess({
-      message: "পর্যালোচনার জন্য তথ্য জমা হয়েছে।",
+      message: "ধন্যবাদ। তথ্যটি জমা হয়েছে, মিলিয়ে দেখে প্রকাশ করা হবে।",
       inputs: { id: data.id, name: inputs.name ?? inputs.fullName },
     })
   } catch (error) {
@@ -97,77 +99,96 @@ export async function updateContributionAction(
   _previous: ContributionActionState,
   formData: FormData,
 ): Promise<ContributionActionState> {
+  const raw = extractFormStrings(formData)
+  const inputs = Object.fromEntries(
+    Object.entries(raw)
+      .filter(([name]) => name.startsWith("payload.") || name === "sourceNote")
+      .map(([name, value]) => [name, value.slice(0, 1000)]),
+  )
   try {
     const { account, community } = await authenticatedClients()
     await account.getProfile()
-    const id = z.uuid().parse(formData.get("id"))
-    const expectedVersion = z.coerce
-      .number()
-      .int()
-      .positive()
-      .parse(formData.get("version"))
+    const id = z.uuid().parse(raw.id)
+    const expectedVersion = VersionSchema.parse(raw.version)
     const { data } = await community.getMyContributionById(id)
-    const fields =
+    const newCategory =
+      data.targetEntityType || data.category === "correction"
+        ? undefined
+        : data.category
+    const target =
       data.targetEntityType &&
       Object.hasOwn(correctionFields, data.targetEntityType)
-        ? correctionFields[
-            data.targetEntityType as keyof typeof correctionFields
-          ]
-        : data.category !== "correction"
-          ? newContributionFields[data.category]
-          : []
-    const proposedPayload = { ...data.proposedPayload }
-    for (const field of fields) {
-      const change = formData.get(`payload.${field}`)
-      if (typeof change !== "string") continue
-      if (field === "specialtyIds") {
-        if (change) proposedPayload[field] = [change]
-      } else if (change.trim()) {
-        proposedPayload[field] = change.trim()
-      } else {
-        delete proposedPayload[field]
-      }
-    }
-    if (
-      data.targetEntityType === "doctor_chamber" &&
-      formData.get("includeSlots") === "yes"
-    ) {
-      proposedPayload.slots = submittedSchedule(formData)
-    }
-    if (!data.targetEntityType)
-      applyContributionRows(proposedPayload, extractFormStrings(formData))
+        ? (data.targetEntityType as keyof typeof correctionFields)
+        : undefined
+    const fields = target
+      ? correctionFields[target]
+      : newCategory
+        ? newContributionFields[newCategory]
+        : []
+    const edited = editedProposal(
+      data.proposedPayload,
+      fields,
+      pickFields(raw, fields, "payload."),
+    )
+    if (target === "doctor_chamber" && raw.includeSlots)
+      edited.slots = submittedSchedule(formData)
+    if (newCategory) applyContributionRows(edited, raw)
+    const proposedPayload = latinDigitFields(edited)
+
     const checked = ContributionSubmissionSchema.safeParse({
       category: data.category,
       targetEntityType: data.targetEntityType ?? undefined,
       targetEntityId: data.targetEntityId ?? undefined,
-      proposedPayload: latinDigitFields(proposedPayload),
+      proposedPayload,
     })
-    if (!checked.success) {
+    const rebase =
+      raw.targetVersion === undefined
+        ? undefined
+        : VersionSchema.safeParse(raw.targetVersion)
+    if (rebase && !rebase.success)
       return createValidationErrorState<Record<string, string>>({
-        message: checked.error.issues[0]?.message,
+        message:
+          "মূল তথ্যটি এখন আর প্রকাশিত নেই, তাই এই প্রস্তাব জমা দেওয়া যাচ্ছে না।",
         fieldErrors: {},
+        inputs,
+      })
+    const fieldErrors = {
+      ...(target &&
+        payloadErrors(
+          CorrectionPayloadSchemas[target],
+          proposedPayload,
+          checked,
+          { slots: formData.getAll("slot.key").map(String) },
+        )),
+      ...(newCategory &&
+        newRecordErrors(newCategory, proposedPayload, raw, checked)),
+      ...sourceErrors("sourceNote", raw.sourceNote),
+      ...(rebase && raw.confirmRebase !== "on"
+        ? { confirmRebase: ["এখনকার প্রকাশিত তথ্য দেখে এখানে টিক দিন।"] }
+        : {}),
+    }
+    if (!checked.success || Object.keys(fieldErrors).length) {
+      return createValidationErrorState<Record<string, string>>({
+        message: Object.keys(edited).length
+          ? FIX_FIELDS_MESSAGE
+          : "অন্তত একটি তথ্য লিখুন। প্রস্তাবটি আর না চাইলে প্রত্যাহার করুন।",
+        fieldErrors,
+        inputs,
       })
     }
     const update = ContributionUpdateSchema.parse({
       expectedVersion,
-      baseVersion:
-        formData.get("confirmRebase") === "on"
-          ? z.coerce
-              .number()
-              .int()
-              .positive()
-              .parse(formData.get("targetVersion"))
-          : undefined,
+      baseVersion: rebase?.data,
       proposedPayload: checked.data.proposedPayload,
-      sourceNote: String(formData.get("sourceNote") ?? "").trim() || null,
+      sourceNote: raw.sourceNote,
     })
     await community.updateMyContribution(id, update, turnstileToken(formData))
     refreshAccountRoute("/account/contributions", id)
     return createFormActionSuccess({
-      message: "পরিবর্তন পর্যালোচনার জন্য জমা হয়েছে।",
+      message: "পরিবর্তন জমা হয়েছে, মিলিয়ে দেখে প্রকাশ করা হবে।",
     })
   } catch (error) {
-    return apiActionError(error)
+    return apiActionError(error, inputs)
   }
 }
 

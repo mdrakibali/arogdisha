@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { PublicFacilityListItem } from "@arogdisha/contracts"
 
-import { distanceLabel, placesByDistance } from "@/lib/nearby"
-import { parseSavedPlaces } from "@/lib/saved-places"
+import { distanceLabel, placesByDistance, savedItemPath } from "@/lib/nearby"
 
 const place = (slug: string, latitude: string | null) =>
   ({
@@ -50,23 +49,13 @@ describe("distanceLabel", () => {
   })
 })
 
-describe("parseSavedPlaces", () => {
-  const saved = {
-    href: "/doctors/abc",
-    title: "ডাক্তার",
-    detail: "মেডিসিন",
-    phone: null,
-  }
-
-  it("reads a valid list", () => {
-    expect(parseSavedPlaces(JSON.stringify([saved]))).toEqual([saved])
-  })
-
-  it.each([
-    null,
-    "not json",
-    JSON.stringify([{ ...saved, href: "https://evil.example/doctors/a" }]),
-  ])("treats unreadable or foreign content as empty: %s", (text) => {
-    expect(parseSavedPlaces(text)).toEqual([])
+describe("savedItemPath", () => {
+  it("opens the page of the saved record", () => {
+    expect(savedItemPath({ entityType: "doctor", slug: "abc" })).toBe(
+      "/doctors/abc",
+    )
+    expect(savedItemPath({ entityType: "blood_bank", slug: "a b" })).toBe(
+      "/blood-banks/a%20b",
+    )
   })
 })

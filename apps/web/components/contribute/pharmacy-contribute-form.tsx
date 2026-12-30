@@ -31,7 +31,7 @@ export function PharmacyContributeForm({
             fields={["licenseNo", "openingHours", "dghsCode", "overview"]}
             upazilas={upazilas}
             state={state}
-            labels={{ licenseNo: "প্রকাশিত ওষুধ বিক্রয় লাইসেন্স" }}
+            labels={{ licenseNo: "ওষুধ বিক্রির লাইসেন্স নম্বর" }}
           />
         </>
       )}

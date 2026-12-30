@@ -112,12 +112,9 @@ export function ClinicProfileHeader({ clinic }: ClinicProfileHeaderProps) {
                 তথ্য সংশোধন প্রস্তাব
               </LinkButton>
               <EntityActions
-                place={{
-                  href: `/clinics/${clinic.slug}`,
-                  title: clinic.name,
-                  detail: clinic.upazilaName,
-                  phone: clinic.phonePrimary,
-                }}
+                item={{ entityType: "clinic_diagnostic", entityId: clinic.id }}
+                title={clinic.name}
+                path={`/clinics/${clinic.slug}`}
               />
             </div>
           </div>

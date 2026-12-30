@@ -2,6 +2,7 @@
 
 import { useActionState, type ReactNode } from "react"
 import type { FormActionState } from "@arogdisha/ui/types/form.type"
+import { ActionForm } from "@/components/shared/action-form"
 import { ContributeSuccessCard } from "./contribute-success-card"
 
 import { submitContributionAction } from "@/actions/contribute.action"
@@ -24,9 +25,9 @@ export function DirectoryContributeForm({
     return <ContributeSuccessCard state={state} />
   }
   return (
-    <form action={action} className="space-y-5">
+    <ActionForm action={action} state={state} className="space-y-5">
       {fields(state)}
-      {["chambers", "services", "proposedPayload"].map((field) => {
+      {["chambers", "services", "form"].map((field) => {
         const message = state.errors?.[field]?.[0]
         return message ? (
           <p key={field} role="alert" className="text-sm text-destructive">
@@ -34,10 +35,7 @@ export function DirectoryContributeForm({
           </p>
         ) : null
       })}
-      <p className="text-sm text-muted-foreground">
-        প্রকাশিত উৎসের লিংক বা বিবরণ দিতে পারবেন। ফাইল সংযুক্তি বর্তমানে উপলব্ধ নয়।
-      </p>
       <ContributeSourceConsent state={state} pending={pending} />
-    </form>
+    </ActionForm>
   )
 }

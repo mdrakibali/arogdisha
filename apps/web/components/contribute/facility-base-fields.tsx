@@ -1,13 +1,14 @@
-"use client"
-
-import { CONTRIBUTION_FIELD_LABELS } from "@arogdisha/contracts"
 import type { UpazilaItem } from "@arogdisha/contracts"
-import { FormInput } from "@arogdisha/ui/components/common/form-input"
-import { FormSelect } from "@arogdisha/ui/components/common/form-select"
-import { FormTextarea } from "@arogdisha/ui/components/common/form-textarea"
+
+import type { GuidedField } from "@/components/contribute/field-guide"
+import { RecordField } from "@/components/contribute/record-field"
 import type { FormActionState } from "@arogdisha/ui/types/form.type"
 
-import { type ContributionField } from "@/constants/contribution-fields.constant"
+const HINTS: Partial<Record<GuidedField, string>> = {
+  address: "ঠিকানা বা ফোন, অন্তত একটি দিন।",
+  phonePrimary: "ঠিকানা বা ফোন, অন্তত একটি দিন।",
+  publishedFareBdt: "জানা না থাকলে খালি রাখুন।",
+}
 
 export function FacilityBaseFields({
   fields,
@@ -15,42 +16,31 @@ export function FacilityBaseFields({
   state,
   labels,
 }: {
-  labels?: Partial<Record<ContributionField, string>>
-  fields: readonly ContributionField[]
+  labels?: Partial<Record<GuidedField, string>>
+  fields: readonly GuidedField[]
   upazilas: readonly UpazilaItem[]
   state: FormActionState<Record<string, string>>
 }) {
   return (
     <div className="space-y-4">
-      {fields.map((field) => {
-        const props = {
-          id: `facility-${field}`,
-          name: field,
-          label:
-            labels?.[field] ??
-            (field === "name"
-              ? "প্রতিষ্ঠানের নাম"
-              : CONTRIBUTION_FIELD_LABELS[field]),
-          defaultValue: state.inputs?.[field],
-          error: state.errors?.[field],
-        }
-        if (field === "upazilaSlug") {
-          return (
-            <FormSelect
-              key={field}
-              {...props}
-              placeholder="উপজেলা নির্বাচন করুন"
-              options={upazilas.map(({ slug, name }) => ({
-                value: slug,
-                label: name,
-              }))}
-            />
-          )
-        }
-        if (field === "overview")
-          return <FormTextarea key={field} {...props} rows={3} />
-        return <FormInput key={field} {...props} required={field === "name"} />
-      })}
+      {fields.map((field) => (
+        <RecordField
+          key={field}
+          id={`facility-${field}`}
+          field={field}
+          label={
+            labels?.[field] ?? (field === "name" ? "প্রতিষ্ঠানের নাম" : undefined)
+          }
+          defaultValue={state.inputs?.[field]}
+          error={state.errors?.[field]}
+          hint={HINTS[field]}
+          options={
+            field === "upazilaSlug"
+              ? upazilas.map(({ slug, name }) => ({ value: slug, label: name }))
+              : undefined
+          }
+        />
+      ))}
     </div>
   )
 }

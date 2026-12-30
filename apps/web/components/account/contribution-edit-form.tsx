@@ -2,6 +2,8 @@
 
 import { z } from "zod"
 import { DoctorChamberListFields } from "@/components/contribute/doctor-chamber-list-fields"
+import { RecordField } from "@/components/contribute/record-field"
+import { SourceNoteField } from "@/components/contribute/source-note-field"
 import { ServiceFeeListFields } from "@/components/contribute/service-fee-list-fields"
 
 import { ConfirmActionDialog } from "@arogdisha/ui/components/common/confirm-action-dialog"
@@ -9,7 +11,6 @@ import { Button } from "@arogdisha/ui/components/ui/button"
 
 import { useActionState, useRef } from "react"
 import {
-  CONTRIBUTION_FIELD_LABELS,
   AdminChamberInputSchema,
   ContributionChamberSchema,
   ContributionClinicServiceSchema,
@@ -21,7 +22,7 @@ import {
   withdrawContributionAction,
 } from "@/actions/contribute.action"
 import { ScheduleFields } from "@/components/corrections/schedule-fields"
-import { DirectoryFilterSelect } from "@/components/shared/directory-filter-form"
+import { ActionForm } from "@/components/shared/action-form"
 import { TurnstileField } from "@/components/shared/turnstile-field"
 import {
   correctionFields,
@@ -29,8 +30,6 @@ import {
 } from "@/constants/contribution-fields.constant"
 import { FormCheckbox } from "@arogdisha/ui/components/common/form-checkbox"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
-import { FormInput } from "@arogdisha/ui/components/common/form-input"
-import { FormTextarea } from "@arogdisha/ui/components/common/form-textarea"
 import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
 import { createInitialFormState } from "@arogdisha/ui/lib/form-data"
 
@@ -80,7 +79,7 @@ export function ContributionEditForm({
         <summary className="cursor-pointer text-action">
           প্রস্তাব সম্পাদনা করুন
         </summary>
-        <form action={update} className="mt-3 space-y-3">
+        <ActionForm action={update} state={edit} className="mt-3 space-y-4">
           <input type="hidden" name="id" value={item.id} />
           <input type="hidden" name="version" value={item.version} />
           {fields.map((field) => {
@@ -92,28 +91,26 @@ export function ContributionEditForm({
               value.length > 1
             )
               return null
-            if (field === "upazilaSlug" || field === "specialtyIds") {
-              const selected = Array.isArray(value) ? value[0] : value
-              const options = field === "upazilaSlug" ? upazilas : specialties
-              return (
-                <DirectoryFilterSelect
-                  key={field}
-                  name={name}
-                  label={CONTRIBUTION_FIELD_LABELS[field]}
-                  value={typeof selected === "string" ? selected : ""}
-                  options={[{ value: "", label: "নির্বাচন করুন" }, ...options]}
-                />
-              )
-            }
+            const [saved]: unknown[] = Array.isArray(value) ? value : [value]
             return (
-              <FormInput
+              <RecordField
                 key={field}
-                label={CONTRIBUTION_FIELD_LABELS[field]}
+                field={field}
                 name={name}
                 defaultValue={
-                  typeof value === "string" || typeof value === "number"
-                    ? String(value)
-                    : ""
+                  edit.inputs?.[name] ??
+                  (typeof saved === "string" || typeof saved === "number"
+                    ? String(saved)
+                    : "")
+                }
+                error={edit.errors?.[field]}
+                required={item.targetEntityType ? false : undefined}
+                options={
+                  field === "upazilaSlug"
+                    ? upazilas
+                    : field === "specialtyIds"
+                      ? specialties
+                      : undefined
                 }
               />
             )
@@ -125,6 +122,7 @@ export function ContributionEditForm({
               <input type="hidden" name="includeSlots" value="yes" />
               <ScheduleFields
                 initial={slots.data.filter((slot) => slot.isActive)}
+                errors={edit.errors}
               />
             </>
           ) : null}
@@ -134,22 +132,22 @@ export function ContributionEditForm({
             <DoctorChamberListFields
               facilities={facilities}
               initial={chambers.data}
+              errors={edit.errors}
             />
           ) : null}
           {!item.targetEntityType &&
           (item.category === "clinic" || item.category === "blood_bank") ? (
             <ServiceFeeListFields
               title="সেবা ও ফি"
-              description="পর্যালোচনাধীন সেবা ও ফি হালনাগাদ করুন।"
+              description="যে সেবা বা পরীক্ষার ফি জানেন, শুধু সেগুলো দিন।"
               tests={tests}
               initial={services.data}
+              errors={edit.errors}
             />
           ) : null}
-          <FormTextarea
-            label="প্রকাশিত উৎস"
-            name="sourceNote"
-            maxLength={300}
-            defaultValue={item.sourceNote ?? ""}
+          <SourceNoteField
+            defaultValue={edit.inputs?.sourceNote ?? item.sourceNote ?? ""}
+            error={edit.errors?.sourceNote}
           />
           {item.conflict ? (
             <>
@@ -161,7 +159,8 @@ export function ContributionEditForm({
               <FormCheckbox
                 id="contribution-confirm-rebase"
                 name="confirmRebase"
-                label="প্রকাশিত রেকর্ডের বর্তমান সংস্করণ দেখে সংশোধনটি আবার জমা দিচ্ছি।"
+                label="এখনকার প্রকাশিত তথ্য দেখে সংশোধনটি আবার জমা দিচ্ছি।"
+                error={edit.errors?.confirmRebase}
                 required
               />
             </>
@@ -173,7 +172,7 @@ export function ContributionEditForm({
             pendingLabel="জমা হচ্ছে…"
             pending={editing || removing}
           />
-        </form>
+        </ActionForm>
       </details>
       <form action={withdraw} ref={withdrawForm} className="space-y-3">
         <input name="id" type="hidden" value={item.id} />

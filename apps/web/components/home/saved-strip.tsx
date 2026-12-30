@@ -4,15 +4,16 @@ import Link from "next/link"
 import { ChevronRight, Phone } from "lucide-react"
 
 import { LinkButton } from "@/components/shared/link-button"
-import { useSavedPlaces } from "@/hooks/use-saved-places"
+import { useSavedItems } from "@/hooks/use-saved-items"
+import { savedItemPath } from "@/lib/nearby"
 import { phoneHref } from "@/lib/public-display"
 
 const SHOWN = 6
 
 /** A returning visitor finds their own doctors first. Others see nothing here. */
 export function SavedStrip() {
-  const places = useSavedPlaces()
-  if (!places.length) return null
+  const { items } = useSavedItems()
+  if (!items.length) return null
   return (
     <section aria-labelledby="saved-strip-heading" className="py-7 sm:py-10">
       <div className="container space-y-3">
@@ -32,19 +33,22 @@ export function SavedStrip() {
           </Link>
         </div>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {places.slice(0, SHOWN).map((place) => {
-            const dial = phoneHref(place.phone)
+          {items.slice(0, SHOWN).map((item) => {
+            const dial = phoneHref(item.phone)
             return (
               <li
-                key={place.href}
+                key={item.entityId}
                 className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card py-2.5 pr-2.5 pl-4"
               >
-                <Link href={place.href} className="min-w-0 hover:underline">
+                <Link
+                  href={savedItemPath(item)}
+                  className="min-w-0 hover:underline"
+                >
                   <span className="block truncate text-base font-semibold text-primary">
-                    {place.title}
+                    {item.title}
                   </span>
                   <span className="block truncate text-sm text-muted-foreground">
-                    {place.detail}
+                    {item.detail}
                   </span>
                 </Link>
                 {dial ? (
@@ -52,7 +56,7 @@ export function SavedStrip() {
                     href={dial}
                     variant="action"
                     size="icon"
-                    aria-label={`${place.title}: কল করুন`}
+                    aria-label={`${item.title}: কল করুন`}
                     className="size-11 shrink-0 rounded-full"
                   >
                     <Phone className="size-5" aria-hidden="true" />

@@ -1,6 +1,8 @@
 import { Suspense } from "react"
 import { HomeSkeleton } from "@/components/loading/home-skeleton"
+import { AssistantSection } from "@/components/home/assistant-section"
 import { BloodBankSection } from "@/components/home/blood-bank-section"
+import { CommunitySection } from "@/components/home/community-section"
 import { ContributionCtaSection } from "@/components/home/contribution-cta-section"
 import { DiagnosticDirectorySection } from "@/components/home/diagnostic-directory-section"
 import { DoctorDiscoverySection } from "@/components/home/doctor-discovery-section"
@@ -22,7 +24,7 @@ export default function HomePage() {
       <HeroSearchSection />
       <SavedStrip />
       <ServiceCategoriesSection />
-      <BrokerWarningCallout />
+      <AssistantSection />
       <Suspense fallback={<HomeSkeleton />}>
         <HomeDirectorySections />
       </Suspense>
@@ -41,6 +43,7 @@ async function HomeDirectorySections() {
     clinics,
     bloodBanks,
     prices,
+    posts,
   } = await getHome()
   return (
     <>
@@ -48,9 +51,11 @@ async function HomeDirectorySections() {
       {doctors.length ? (
         <DoctorDiscoverySection doctors={doctors} todayLabel={todayLabel} />
       ) : null}
+      <CommunitySection posts={posts} />
       {clinics.length ? <DiagnosticDirectorySection centers={clinics} /> : null}
       {prices.length ? <PriceComparisonSection rows={prices} /> : null}
       {bloodBanks.length ? <BloodBankSection banks={bloodBanks} /> : null}
+      <BrokerWarningCallout />
       <VisitorGuideSection />
       <EmergencyAssistanceSection
         contacts={summary.featuredEmergencyContacts}

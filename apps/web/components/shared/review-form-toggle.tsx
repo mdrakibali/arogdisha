@@ -21,7 +21,12 @@ export function ReviewFormToggle({
       onClose={() => setOpen(false)}
     />
   ) : (
-    <Button variant="action" size="lg" onClick={() => setOpen(true)}>
+    <Button
+      variant="action"
+      size="lg"
+      className="w-fit"
+      onClick={() => setOpen(true)}
+    >
       রিভিউ লিখুন
     </Button>
   )

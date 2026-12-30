@@ -6,17 +6,15 @@ import Link from "next/link"
 import type { ContributionSubmission } from "@arogdisha/contracts"
 
 import { submitCorrectionAction } from "@/actions/correction.action"
-import { MapLinkField } from "@/components/corrections/map-link-field"
+import type { GuidedField } from "@/components/contribute/field-guide"
+import { RecordField } from "@/components/contribute/record-field"
+import { SourceNoteField } from "@/components/contribute/source-note-field"
 import { ScheduleFields } from "@/components/corrections/schedule-fields"
+import { ActionForm } from "@/components/shared/action-form"
 import { TurnstileField } from "@/components/shared/turnstile-field"
-import {
-  correctionFields,
-  type ContributionField,
-} from "@/constants/contribution-fields.constant"
+import { correctionFields } from "@/constants/contribution-fields.constant"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { FormSelect } from "@arogdisha/ui/components/common/form-select"
-import { FormInput } from "@arogdisha/ui/components/common/form-input"
-import { FormTextarea } from "@arogdisha/ui/components/common/form-textarea"
 import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
 import { createInitialFormState } from "@arogdisha/ui/lib/form-data"
 
@@ -33,7 +31,7 @@ export function CorrectionForm({
   type: TargetType
   id: string
   name: string
-  values: Partial<Record<ContributionField, string>>
+  values: Partial<Record<GuidedField, string>>
   initialField?: string
   slots: readonly {
     weekday: string
@@ -41,7 +39,7 @@ export function CorrectionForm({
     endTimeDhaka: string
   }[]
 }) {
-  const fields: readonly ContributionField[] =
+  const fields: readonly (GuidedField | "slots")[] =
     type === "doctor_chamber"
       ? [...correctionFields[type], "slots"]
       : correctionFields[type]
@@ -49,7 +47,7 @@ export function CorrectionForm({
     fields.find((item) => item === initialField) ?? fields[0],
   )
   const [state, action, pending] = useActionState(
-    submitCorrectionAction.bind(null, type, id),
+    submitCorrectionAction.bind(null, type, id, values, slots),
     createInitialFormState(),
   )
   if (state.success)
@@ -66,15 +64,17 @@ export function CorrectionForm({
     )
 
   return (
-    <form
+    <ActionForm
       action={action}
-      className="space-y-4 rounded-xl border border-border bg-card p-6"
+      state={state}
+      className="max-w-3xl space-y-4 rounded-xl border border-border bg-card p-4 sm:p-6"
     >
       <h2 className="text-xl font-semibold text-primary">{name}</h2>
       <FormSelect
         id="correction-field"
         name="field"
-        label="যে তথ্য সংশোধন করবেন"
+        label="কোন তথ্য ঠিক করবেন"
+        placeholder="একটি তথ্য বাছুন"
         value={field}
         onValueChange={(value) =>
           setField(fields.find((item) => item === value) ?? fields[0])
@@ -83,51 +83,42 @@ export function CorrectionForm({
           value: item,
           label: CONTRIBUTION_FIELD_LABELS[item],
         }))}
+        error={state.errors?.field}
       />
       {field === "slots" ? (
-        <ScheduleFields initial={slots} />
+        <ScheduleFields initial={slots} errors={state.errors} />
       ) : (
         <>
-          <p className="text-sm break-all text-muted-foreground">
-            প্রকাশিত তথ্য · {values[field] ?? "প্রকাশিত মূল্য বা তথ্য নেই"}
+          <p className="text-sm break-words whitespace-pre-line text-muted-foreground">
+            এখন আছে: {values[field] ?? "কোনো তথ্য নেই"}
           </p>
+          <RecordField
+            key={field}
+            field={field}
+            id="correction-value"
+            name="value"
+            label="সঠিক তথ্য"
+            defaultValue={
+              state.inputs?.field === field
+                ? state.inputs?.value
+                : values[field]
+            }
+            error={state.errors?.[field]}
+          />
           {field === "googleMapsUrl" ? (
-            <MapLinkField
-              defaultValue={
-                state.inputs?.field === field
-                  ? state.inputs?.value
-                  : values[field]
-              }
-            />
-          ) : (
-            <FormInput
-              key={field}
-              name="value"
-              label="প্রস্তাবিত তথ্য"
-              required
-              defaultValue={
-                state.inputs?.field === field
-                  ? state.inputs?.value
-                  : values[field]
-              }
-            />
-          )}
-          {field === "googleMapsUrl" ? (
-            <FormInput
-              name="address"
-              label="প্রতিষ্ঠানের ঠিকানা"
-              defaultValue={values.address}
+            <RecordField
+              field="address"
+              defaultValue={state.inputs?.address ?? values.address}
+              error={state.errors?.address}
+              hint="মানচিত্রের লিংকের সঙ্গে ঠিকানাও লাগবে।"
               required
             />
           ) : null}
         </>
       )}
-      <FormTextarea
-        label="প্রকাশিত উৎস"
-        name="sourceNote"
+      <SourceNoteField
         defaultValue={state.inputs?.sourceNote}
-        maxLength={300}
-        required
+        error={state.errors?.sourceNote}
       />
       <TurnstileField action="correction" key={state.timestamp} />
       <FormAlert state={state} />
@@ -136,6 +127,6 @@ export function CorrectionForm({
         pendingLabel="জমা হচ্ছে…"
         pending={pending}
       />
-    </form>
+    </ActionForm>
   )
 }

@@ -4,13 +4,18 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
   Ambulance,
+  Bookmark,
   Building2,
   Droplets,
   FlaskConical,
+  HeartHandshake,
   Hospital,
   type LucideIcon,
+  Map as MapIcon,
   MapPin,
   Menu,
+  MessageCircleQuestion,
+  MessagesSquare,
   PhoneCall,
   Pill,
   PlusCircle,
@@ -45,6 +50,12 @@ const CATEGORY_ICONS: Record<string, LucideIcon> = {
   "/blood-banks": Droplets,
   "/ambulances": Ambulance,
   "/emergency": PhoneCall,
+  "/assistant": MessageCircleQuestion,
+  "/community": MessagesSquare,
+  "/blood-donors": HeartHandshake,
+  "/nearby": MapPin,
+  "/map": MapIcon,
+  "/saved": Bookmark,
 }
 
 type NavbarMobileDrawerProps = {

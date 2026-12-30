@@ -6,6 +6,7 @@ import {
 } from "@/services/page-entry.service"
 import type { ReactNode } from "react"
 
+import { AccountProvider } from "@/components/shared/account-provider"
 import { PublicFooter } from "@/components/shared/public-footer"
 import { getCurrentProfile } from "@/services/account.service"
 import { PublicNavbar } from "@/components/shared/public-navbar"
@@ -43,12 +44,14 @@ export default async function MainLayout({ children }: MainLayoutProps) {
       ? { name: session.profile.name, email: session.profile.email }
       : null
   return (
-    <div className="flex min-h-screen w-full min-w-0 flex-col overflow-x-clip pb-16 lg:pb-0">
-      <PublicNavbar user={user} />
-      <main id="main-content" className="min-w-0 flex-1">
-        {children}
-      </main>
-      <PublicFooter />
-    </div>
+    <AccountProvider signedIn={user !== null}>
+      <div className="flex min-h-screen w-full min-w-0 flex-col overflow-x-clip pb-16 lg:pb-0">
+        <PublicNavbar user={user} />
+        <main id="main-content" className="min-w-0 flex-1">
+          {children}
+        </main>
+        <PublicFooter />
+      </div>
+    </AccountProvider>
   )
 }

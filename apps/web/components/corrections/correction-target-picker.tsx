@@ -39,7 +39,7 @@ export async function CorrectionTargetPicker({
 
   return (
     <section
-      className="space-y-4 rounded-xl border border-border bg-card p-6"
+      className="space-y-4 rounded-xl border border-border bg-card p-4 sm:p-6 lg:col-span-8"
       aria-labelledby="correction-target-heading"
     >
       <h2
@@ -64,6 +64,7 @@ export async function CorrectionTargetPicker({
           label="ডাক্তার বা প্রতিষ্ঠানের নাম"
           defaultValue={search}
           maxLength={120}
+          placeholder="যেমন: ক্লিনিক, হাসপাতাল বা ডাক্তারের নাম"
         />
         <Button type="submit" variant="outline" className="w-fit">
           রেকর্ড খুঁজুন

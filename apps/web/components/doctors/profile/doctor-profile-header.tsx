@@ -112,14 +112,9 @@ export function DoctorProfileHeader({ doctor }: DoctorProfileHeaderProps) {
             তথ্য সংশোধন প্রস্তাব
           </Button>
           <EntityActions
-            place={{
-              href: `/doctors/${doctor.slug}`,
-              title: doctor.fullName,
-              detail: specialtiesText,
-              phone:
-                doctor.chambers.find((chamber) => chamber.serialPhone)
-                  ?.serialPhone ?? null,
-            }}
+            item={{ entityType: "doctor", entityId: doctor.id }}
+            title={doctor.fullName}
+            path={`/doctors/${doctor.slug}`}
           />
         </div>
       </div>

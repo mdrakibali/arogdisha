@@ -1,13 +1,14 @@
 "use client"
 
 import { useState } from "react"
+import { FormInput } from "@arogdisha/ui/components/common/form-input"
 import { FormSelect } from "@arogdisha/ui/components/common/form-select"
 import type { SelectOption, ServiceFeeDraft } from "@/types/contribute.type"
 import { Button } from "@arogdisha/ui/components/ui/button"
-import { Input } from "@arogdisha/ui/components/ui/input"
-import { Label } from "@arogdisha/ui/components/ui/label"
+import type { FormFieldErrors } from "@arogdisha/ui/types/form.type"
 
 import type { ContributionClinicServiceSchema } from "@arogdisha/contracts"
+import { toBengaliNumber } from "@arogdisha/utils"
 import type { z } from "zod"
 
 type Draft = ServiceFeeDraft & { testId: string }
@@ -26,11 +27,13 @@ export function ServiceFeeListFields({
   description,
   tests,
   initial,
+  errors,
 }: {
   title: string
   description: string
   tests?: readonly SelectOption[]
   initial?: readonly z.output<typeof ContributionClinicServiceSchema>[]
+  errors?: FormFieldErrors
 }) {
   const [items, setItems] = useState<Draft[]>(() =>
     initial?.length
@@ -65,28 +68,33 @@ export function ServiceFeeListFields({
     )
   }
 
-  const payload = items.flatMap((item) => {
-    if (
-      !item.serviceName &&
-      !item.testId &&
-      !item.publishedFee &&
-      !item.unitOrType &&
-      !item.effectiveNote
-    )
-      return []
-    return [
-      {
-        serviceName: item.serviceName,
-        serviceFeeBdt: item.publishedFee.trim() || null,
-        unit: item.unitOrType || undefined,
-        evidence: item.effectiveNote || undefined,
-        ...(item.testId ? { testId: item.testId } : {}),
-      },
-    ]
-  })
+  const filled = items.filter(
+    (item) =>
+      item.testId ||
+      [
+        item.serviceName,
+        item.publishedFee,
+        item.unitOrType,
+        item.effectiveNote,
+      ].some((text) => text.trim()),
+  )
+  const payload = filled.map((item) => ({
+    serviceName: item.serviceName,
+    serviceFeeBdt: item.publishedFee.trim() || null,
+    unit: item.unitOrType.trim() || undefined,
+    evidence: item.effectiveNote.trim() || undefined,
+    ...(item.testId ? { testId: item.testId } : {}),
+  }))
+  const errorOf = (id: string, field: string) =>
+    errors?.[`services.${id}.${field}`]
   return (
     <div className="space-y-4 rounded-xl border border-border bg-muted/60 p-4 sm:p-5">
       <input type="hidden" name="services" value={JSON.stringify(payload)} />
+      <input
+        type="hidden"
+        name="serviceKeys"
+        value={filled.map((item) => item.id).join(",")}
+      />
       <div className="space-y-1">
         <h2 className="text-xl font-bold text-primary sm:text-2xl">{title}</h2>
         <p className="text-sm text-muted-foreground sm:text-base">
@@ -102,7 +110,7 @@ export function ServiceFeeListFields({
           >
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-base font-bold text-primary sm:text-lg">
-                সেবা / পরীক্ষা {index + 1}
+                সেবা / পরীক্ষা {toBengaliNumber(index + 1)}
               </h3>
               {items.length > 1 ? (
                 <Button
@@ -123,64 +131,67 @@ export function ServiceFeeListFields({
               <FormSelect
                 id={`${item.id}-test`}
                 name={`${item.id}-test`}
-                label="প্রকাশিত পরীক্ষার তালিকা"
-                options={[{ value: "none", label: "সাধারণ সেবা" }, ...tests]}
+                label="তালিকা থেকে পরীক্ষা"
+                placeholder="পরীক্ষা বাছুন"
+                options={[
+                  { value: "none", label: "তালিকায় নেই / সাধারণ সেবা" },
+                  ...tests,
+                ]}
                 value={item.testId || "none"}
                 onValueChange={(value) =>
                   onChange(item.id, "testId", value === "none" ? "" : value)
                 }
-                hint="ফি যোগ করতে তালিকা থেকে পরীক্ষা নির্বাচন করুন।"
+                hint="ফি দিতে চাইলে তালিকা থেকে পরীক্ষাটি বাছুন।"
+                error={errorOf(item.id, "testId")}
               />
             ) : null}
-            <div className="space-y-1.5">
-              <Label htmlFor={`${item.id}-name`}>সেবা বা পরীক্ষার নাম</Label>
-              <Input
-                id={`${item.id}-name`}
-                value={item.serviceName}
-                onChange={(event) =>
-                  onChange(item.id, "serviceName", event.target.value)
-                }
-                placeholder="সেবা বা পরীক্ষার নাম"
-              />
-            </div>
+            <FormInput
+              id={`${item.id}-name`}
+              label="সেবা বা পরীক্ষার নাম"
+              value={item.serviceName}
+              onChange={(event) =>
+                onChange(item.id, "serviceName", event.target.value)
+              }
+              placeholder={
+                tests ? "যেমন: রক্তের সুগার পরীক্ষা" : "যেমন: রক্তের গ্রুপ পরীক্ষা"
+              }
+              error={errorOf(item.id, "serviceName")}
+            />
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor={`${item.id}-fee`}>প্রকাশিত ফি (৳)</Label>
-                <Input
-                  id={`${item.id}-fee`}
-                  value={item.publishedFee}
-                  onChange={(event) =>
-                    onChange(item.id, "publishedFee", event.target.value)
-                  }
-                  placeholder="প্রকাশিত ফি / জানা নেই"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor={`${item.id}-unit`}>একক বা পরীক্ষার ধরন</Label>
-                <Input
-                  id={`${item.id}-unit`}
-                  value={item.unitOrType}
-                  onChange={(event) =>
-                    onChange(item.id, "unitOrType", event.target.value)
-                  }
-                  placeholder="যেমন প্রতি পরীক্ষা"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor={`${item.id}-effective`}>কার্যকর তারিখ ও উৎস</Label>
-              <Input
-                id={`${item.id}-effective`}
-                value={item.effectiveNote}
+              <FormInput
+                id={`${item.id}-fee`}
+                label="ফি (৳)"
+                inputMode="decimal"
+                value={item.publishedFee}
                 onChange={(event) =>
-                  onChange(item.id, "effectiveNote", event.target.value)
+                  onChange(item.id, "publishedFee", event.target.value)
                 }
-                placeholder="প্রকাশিত মূল্যতালিকা / নোটিশ"
+                placeholder="যেমন: ৩০০"
+                error={errorOf(item.id, "serviceFeeBdt")}
+              />
+              <FormInput
+                id={`${item.id}-unit`}
+                label="কিসের জন্য এই ফি"
+                value={item.unitOrType}
+                onChange={(event) =>
+                  onChange(item.id, "unitOrType", event.target.value)
+                }
+                placeholder="যেমন: প্রতি পরীক্ষা"
+                error={errorOf(item.id, "unit")}
               />
             </div>
+
+            <FormInput
+              id={`${item.id}-effective`}
+              label="এই ফি কোথায় দেখেছেন (ঐচ্ছিক)"
+              value={item.effectiveNote}
+              onChange={(event) =>
+                onChange(item.id, "effectiveNote", event.target.value)
+              }
+              placeholder="যেমন: কাউন্টারের মূল্যতালিকা, এই মাসের"
+              error={errorOf(item.id, "evidence")}
+            />
           </div>
         ))}
       </div>
@@ -199,7 +210,7 @@ export function ServiceFeeListFields({
       </Button>
 
       <p className="text-xs text-muted-foreground sm:text-sm">
-        ফি অজানা হলে খালি রাখুন; অনুমান বা অযাচাইকৃত মূল্য প্রকাশ হবে না।
+        ফি জানা না থাকলে খালি রাখুন। আন্দাজে কোনো টাকার অঙ্ক দেবেন না।
       </p>
     </div>
   )

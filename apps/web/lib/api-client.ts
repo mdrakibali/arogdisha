@@ -9,6 +9,7 @@ import {
   createCommunityClient,
   createDirectoryClient,
   createMediaClient,
+  createSocialClient,
   type ApiClientConfig,
 } from "@arogdisha/api-client"
 import { ZodError } from "zod"
@@ -102,6 +103,10 @@ export function publicCommunityClient() {
   return createCommunityClient(requestConfig(apiOrigin()))
 }
 
+export function publicSocialClient() {
+  return createSocialClient(requestConfig(apiOrigin()))
+}
+
 export async function authenticatedClients() {
   const origin = apiOrigin()
   const configuredWebOrigin = process.env.NEXT_PUBLIC_WEB_URL
@@ -144,6 +149,7 @@ export async function authenticatedClients() {
   return {
     account: createAccountClient(config),
     community: createCommunityClient(config),
+    social: createSocialClient(config),
     media: createMediaClient(config),
     auth: createApiClient(config),
   }

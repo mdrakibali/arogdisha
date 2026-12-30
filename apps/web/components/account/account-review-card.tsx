@@ -6,6 +6,8 @@ import type { MyReviewItem } from "@arogdisha/contracts"
 import { cn } from "cn"
 
 import { deleteReviewAction, updateReviewAction } from "@/actions/review.action"
+import { ActionForm } from "@/components/shared/action-form"
+import { STAR_LABELS } from "@/components/shared/review-submission-form"
 import {
   REVIEW_STATUS_META,
   REVIEW_TARGET_LABELS,
@@ -13,6 +15,7 @@ import {
 import { ConfirmActionDialog } from "@arogdisha/ui/components/common/confirm-action-dialog"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
+import { FormSelect } from "@arogdisha/ui/components/common/form-select"
 import { FormTextarea } from "@arogdisha/ui/components/common/form-textarea"
 import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
 import { createInitialFormState } from "@arogdisha/ui/lib/form-data"
@@ -56,7 +59,7 @@ export function AccountReviewCard({ item }: { readonly item: MyReviewItem }) {
           </div>
           <div
             className="flex items-center gap-0.5"
-            aria-label={`রেটিং ${item.rating} এর মধ্যে ৫`}
+            aria-label={`রেটিং ৫ এর মধ্যে ${BN_NUMBER.format(item.rating)}`}
           >
             {[1, 2, 3, 4, 5].map((star) => (
               <Star
@@ -140,33 +143,40 @@ export function AccountReviewCard({ item }: { readonly item: MyReviewItem }) {
       <FormAlert state={remove} />
 
       {isEditing ? (
-        <form
+        <ActionForm
           action={update}
+          state={edit}
           className="space-y-3 rounded-lg border border-border bg-muted/40 p-3.5"
         >
           <input name="id" type="hidden" value={item.id} />
-          <FormInput
-            label="রেটিং (১ থেকে ৫)"
+          <FormSelect
+            id={`review-rating-${item.id}`}
+            label="রেটিং"
             name="rating"
-            type="number"
-            min={1}
-            max={5}
+            placeholder="১ থেকে ৫ স্টার বাছুন"
+            options={Object.entries(STAR_LABELS).map(([value, label]) => ({
+              value,
+              label,
+            }))}
             required
-            defaultValue={edit.inputs?.rating ?? item.rating}
+            defaultValue={edit.inputs?.rating ?? String(item.rating)}
             error={edit.errors?.rating}
           />
           <FormInput
-            label="সেবার অভিজ্ঞতা"
+            id={`review-context-${item.id}`}
+            label="কোন সেবার অভিজ্ঞতা (ঐচ্ছিক)"
             name="visitContext"
             maxLength={160}
+            placeholder="যেমন: ডাক্তার দেখানো, রক্ত পরীক্ষা"
             defaultValue={edit.inputs?.visitContext ?? item.visitContext ?? ""}
             error={edit.errors?.visitContext}
           />
           <FormTextarea
+            id={`review-comment-${item.id}`}
             label="মন্তব্য"
             name="comment"
-            minLength={10}
             maxLength={1000}
+            placeholder="যেমন: কতক্ষণ অপেক্ষা করতে হয়েছে, ব্যবহার কেমন ছিল"
             required
             defaultValue={edit.inputs?.comment ?? item.comment}
             error={edit.errors?.comment}
@@ -178,7 +188,7 @@ export function AccountReviewCard({ item }: { readonly item: MyReviewItem }) {
             pending={editing || removing}
             className="min-h-10 rounded-lg"
           />
-        </form>
+        </ActionForm>
       ) : null}
     </article>
   )

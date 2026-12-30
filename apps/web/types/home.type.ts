@@ -6,7 +6,7 @@ export type CategoryIconName =
   | "pill"
   | "droplet"
   | "ambulance"
-  | "life-buoy"
+  | "heart"
 
 export type ServiceCategoryItem = Readonly<{
   id: string

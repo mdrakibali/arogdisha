@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react"
 import type { ReviewTargetType } from "@arogdisha/contracts"
+import { ActionForm } from "@/components/shared/action-form"
 import { TurnstileField } from "@/components/shared/turnstile-field"
 import { Star } from "lucide-react"
 
@@ -28,7 +29,7 @@ type ReviewSubmissionFormProps = {
   readonly targetId: string
 }
 
-const STAR_LABELS: Record<1 | 2 | 3 | 4 | 5, string> = {
+export const STAR_LABELS: Record<1 | 2 | 3 | 4 | 5, string> = {
   1: "১ স্টার (খুবই খারাপ)",
   2: "২ স্টার (সন্তোষজনক নয়)",
   3: "৩ স্টার (মোটামুটি)",
@@ -76,7 +77,7 @@ export function ReviewSubmissionForm({
           </Button>
         </div>
       ) : (
-        <form noValidate action={formAction} className="space-y-4">
+        <ActionForm action={formAction} state={state} className="space-y-4">
           <input type="hidden" name="targetType" value={targetType} />
           <input type="hidden" name="targetId" value={targetId} />
           <Field data-invalid={ratingError ? "true" : undefined}>
@@ -135,7 +136,8 @@ export function ReviewSubmissionForm({
               name="visitContext"
               label="কোন সেবার অভিজ্ঞতা (ঐচ্ছিক)"
               defaultValue={state.inputs?.visitContext ?? ""}
-              placeholder="যেমন: রক্তের গ্রুপ ও ক্রস ম্যাচিং"
+              placeholder="যেমন: ডাক্তার দেখানো, রক্ত পরীক্ষা"
+              maxLength={160}
               error={state.errors?.visitContext}
             />
           </div>
@@ -146,7 +148,8 @@ export function ReviewSubmissionForm({
             label="আপনার মন্তব্য"
             rows={3}
             defaultValue={state.inputs?.comment ?? ""}
-            placeholder="সেবার মান, আচরণ বা অপেক্ষার সময় সম্পর্কে লিখুন..."
+            placeholder="যেমন: কতক্ষণ অপেক্ষা করতে হয়েছে, ব্যবহার কেমন ছিল"
+            maxLength={1000}
             error={state.errors?.comment}
             required
           />
@@ -165,7 +168,7 @@ export function ReviewSubmissionForm({
               বাতিল
             </Button>
           </div>
-        </form>
+        </ActionForm>
       )}
     </div>
   )

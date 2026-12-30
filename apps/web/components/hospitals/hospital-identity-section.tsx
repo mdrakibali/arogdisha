@@ -117,12 +117,9 @@ export function HospitalIdentitySection({
                 তথ্য সংশোধন প্রস্তাব
               </LinkButton>
               <EntityActions
-                place={{
-                  href: `/hospitals/${hospital.slug}`,
-                  title: hospital.name,
-                  detail: hospital.upazilaName,
-                  phone: hospital.phonePrimary,
-                }}
+                item={{ entityType: "hospital", entityId: hospital.id }}
+                title={hospital.name}
+                path={`/hospitals/${hospital.slug}`}
               />
             </div>
           </div>

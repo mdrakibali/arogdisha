@@ -2,6 +2,8 @@
 
 import { Children, useEffect, useRef, useState, type ReactNode } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
+import { toBengaliNumber } from "@arogdisha/utils"
+import { cn } from "cn"
 
 import { Button } from "@arogdisha/ui/components/ui/button"
 
@@ -23,6 +25,7 @@ export function CardSlider({
 }: CardSliderProps) {
   const track = useRef<HTMLUListElement>(null)
   const [edges, setEdges] = useState({ start: true, end: true })
+  const [pages, setPages] = useState({ count: 1, current: 0 })
 
   useEffect(() => {
     const list = track.current
@@ -31,6 +34,14 @@ export function CardSlider({
       setEdges({
         start: list.scrollLeft <= 2,
         end: list.scrollLeft + list.clientWidth >= list.scrollWidth - 2,
+      })
+      const hidden = list.scrollWidth - list.clientWidth
+      const count =
+        hidden > 2 ? Math.ceil(list.scrollWidth / list.clientWidth - 0.05) : 1
+      setPages({
+        count,
+        current:
+          count > 1 ? Math.round((list.scrollLeft / hidden) * (count - 1)) : 0,
       })
     }
     const observer = new ResizeObserver(update)
@@ -45,6 +56,16 @@ export function CardSlider({
   function move(direction: 1 | -1) {
     const list = track.current
     list?.scrollBy({ left: direction * list.clientWidth, behavior: "smooth" })
+  }
+
+  function goTo(page: number) {
+    const list = track.current
+    if (!list) return
+    const hidden = list.scrollWidth - list.clientWidth
+    list.scrollTo({
+      left: (hidden * page) / (pages.count - 1),
+      behavior: "smooth",
+    })
   }
 
   return (
@@ -103,6 +124,30 @@ export function CardSlider({
           </li>
         ))}
       </ul>
+
+      {pages.count > 1 ? (
+        <div className="flex justify-center">
+          {Array.from({ length: pages.count }, (_, page) => (
+            <button
+              key={page}
+              type="button"
+              onClick={() => goTo(page)}
+              aria-label={`${title}: ${toBengaliNumber(page + 1)} নম্বর অংশ`}
+              aria-current={page === pages.current ? "true" : undefined}
+              className="group flex h-8 min-w-6 items-center justify-center px-1 outline-none"
+            >
+              <span
+                className={cn(
+                  "h-2.5 rounded-full transition-all group-focus-visible:ring-3 group-focus-visible:ring-ring",
+                  page === pages.current
+                    ? "w-7 bg-action"
+                    : "w-2.5 bg-primary/25 group-hover:bg-primary/50",
+                )}
+              />
+            </button>
+          ))}
+        </div>
+      ) : null}
     </div>
   )
 }

@@ -27,6 +27,21 @@ function reviewInputs(formData: FormData) {
   }
 }
 
+const FIELD_MESSAGES: Partial<Record<string, string>> = {
+  rating: "১ থেকে ৫ স্টারের মধ্যে একটি বাছুন।",
+  visitContext: "সেবার নাম ১৬০ অক্ষরের মধ্যে লিখুন।",
+  comment: "অন্তত ১০ অক্ষর, সর্বোচ্চ ১০০০ অক্ষরে লিখুন।",
+}
+
+function reviewErrors(error: z.ZodError) {
+  return Object.fromEntries(
+    error.issues.map(({ path, message }) => {
+      const field = String(path[0] ?? "form")
+      return [field, [FIELD_MESSAGES[field] ?? message]]
+    }),
+  )
+}
+
 export async function submitReviewAction(
   _previous: ReviewActionState,
   formData: FormData,
@@ -43,7 +58,7 @@ export async function submitReviewAction(
     })
     if (!parsed.success) {
       return createValidationErrorState<Record<string, string>>({
-        fieldErrors: parsed.error.flatten().fieldErrors,
+        fieldErrors: reviewErrors(parsed.error),
         inputs,
       })
     }
@@ -76,7 +91,7 @@ export async function updateReviewAction(
       })
     if (!parsed.success) {
       return createValidationErrorState<Record<string, string>>({
-        fieldErrors: parsed.error.flatten().fieldErrors,
+        fieldErrors: reviewErrors(parsed.error),
         inputs,
       })
     }

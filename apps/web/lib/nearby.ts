@@ -1,4 +1,4 @@
-import type { PublicFacilityListItem } from "@arogdisha/contracts"
+import type { PublicFacilityListItem, SavedItem } from "@arogdisha/contracts"
 import {
   geoPointOf,
   straightLineKm,
@@ -46,4 +46,12 @@ export function placesByDistance(
       }
       return a.km - b.km
     })
+}
+
+export function savedItemPath({
+  entityType,
+  slug,
+}: Pick<SavedItem, "entityType" | "slug">) {
+  const base = entityType === "doctor" ? "/doctors" : FACILITY_PATHS[entityType]
+  return `${base}/${encodeURIComponent(slug)}`
 }

@@ -51,11 +51,11 @@ export const HOME_CATEGORY_ITEMS: readonly ServiceCategoryItem[] = [
     icon: "ambulance",
   },
   {
-    id: "citizen-help",
-    title: "নাগরিক সহায়তা",
-    subtitle: "জরুরি ও অন্যান্য সহায়তা",
-    href: "/emergency",
-    icon: "life-buoy",
+    id: "blood-donor",
+    title: "রক্তদাতা",
+    subtitle: "খুঁজুন বা নিজে হোন",
+    href: "/blood-donors",
+    icon: "heart",
   },
 ] as const
 
@@ -63,7 +63,7 @@ export const HERO_QUICK_LINKS = [
   { label: "আজ কোন ডাক্তার বসছেন", href: "/doctors?day=today" },
   { label: "কাছে কোথায় কী", href: "/nearby" },
   { label: "পরীক্ষার খরচ", href: "/test-prices" },
-  { label: "রক্ত লাগবে", href: "/blood-banks" },
+  { label: "রক্ত লাগবে", href: "/blood-donors" },
   { label: "জরুরি নম্বর", href: "/emergency" },
 ] as const
 

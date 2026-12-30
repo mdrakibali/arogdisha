@@ -11,6 +11,7 @@ import { BrandLogo } from "@/components/shared/brand-logo"
 import { MobileBottomNav } from "@/components/shared/mobile-bottom-nav"
 import { NavbarMobileDrawer } from "@/components/shared/navbar-mobile-drawer"
 import { NavbarUserMenu } from "@/components/shared/navbar-user-menu"
+import { NotificationBell } from "@/components/shared/notification-bell"
 import {
   NAV_DROPDOWN_GROUPS,
   PRIMARY_NAV_LINKS,
@@ -167,6 +168,7 @@ export function PublicNavbar({ user }: { user: NavbarUser | null }) {
             >
               <Search className="size-5" aria-hidden="true" />
             </Button>
+            {user ? <NotificationBell /> : null}
             <NavbarUserMenu user={user} onLogout={requestLogout} />
             <NavbarMobileDrawer
               open={mobileOpen}

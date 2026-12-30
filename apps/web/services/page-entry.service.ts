@@ -6,6 +6,7 @@ import { notFound } from "next/navigation"
 import { getAmbulance } from "./ambulance.service"
 import { getBloodBank } from "./blood-bank.service"
 import { getClinic } from "./clinic.service"
+import { getCommunityPost } from "./community.service"
 import { getDoctor } from "./doctor.service"
 import { getHospital } from "./hospital.service"
 import { getPharmacy } from "./pharmacy.service"
@@ -19,6 +20,7 @@ const detailLoaders = {
   pharmacies: getPharmacy,
   ambulances: getAmbulance,
   "test-prices": getTest,
+  community: getCommunityPost,
 }
 
 export async function checkPublicPageEntry(pathname: string) {

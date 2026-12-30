@@ -3,7 +3,7 @@ import {
   Ambulance,
   Building2,
   Droplets,
-  LifeBuoy,
+  HeartHandshake,
   Microscope,
   Pill,
   ReceiptText,
@@ -30,8 +30,8 @@ function renderCategoryIcon(icon: CategoryIconName) {
       return <Droplets className={iconClass} aria-hidden="true" />
     case "ambulance":
       return <Ambulance className={iconClass} aria-hidden="true" />
-    case "life-buoy":
-      return <LifeBuoy className={iconClass} aria-hidden="true" />
+    case "heart":
+      return <HeartHandshake className={iconClass} aria-hidden="true" />
   }
 }
 

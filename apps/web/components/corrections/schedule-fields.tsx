@@ -6,10 +6,18 @@ import { WEEKDAY_LABEL_BN, WeekdaySchema } from "@arogdisha/contracts"
 import { DirectoryFilterSelect } from "@/components/shared/directory-filter-form"
 import { FormTimePicker } from "@arogdisha/ui/components/common/form-time-picker"
 import { Button } from "@arogdisha/ui/components/ui/button"
+import { FieldError } from "@arogdisha/ui/components/ui/field"
+import type { FormFieldErrors } from "@arogdisha/ui/types/form.type"
 
 type Slot = { weekday: string; startTimeDhaka: string; endTimeDhaka: string }
 
-export function ScheduleFields({ initial }: { initial: readonly Slot[] }) {
+export function ScheduleFields({
+  initial,
+  errors,
+}: {
+  initial: readonly Slot[]
+  errors?: FormFieldErrors
+}) {
   const [rows, setRows] = useState(() =>
     initial.map((slot, key) => ({ key, slot })),
   )
@@ -26,8 +34,9 @@ export function ScheduleFields({ initial }: { initial: readonly Slot[] }) {
       {rows.map(({ key, slot }) => (
         <div
           key={key}
-          className="grid items-end gap-3 rounded-lg border border-border bg-background p-3 sm:grid-cols-4"
+          className="grid items-start gap-3 rounded-lg border border-border bg-background p-3 sm:grid-cols-4"
         >
+          <input type="hidden" name="slot.key" value={key} />
           <DirectoryFilterSelect
             name="slot.day"
             label="বার"
@@ -50,11 +59,12 @@ export function ScheduleFields({ initial }: { initial: readonly Slot[] }) {
             label="শেষ"
             required
             defaultValue={slot?.endTimeDhaka}
+            error={errors?.[`slots.${key}`]}
           />
           <Button
             type="button"
             variant="outline"
-            className="min-h-11 rounded-lg text-destructive hover:text-destructive"
+            className="min-h-11 rounded-lg text-destructive hover:text-destructive sm:mt-7"
             onClick={() =>
               setRows((prior) => prior.filter((row) => row.key !== key))
             }
@@ -63,6 +73,9 @@ export function ScheduleFields({ initial }: { initial: readonly Slot[] }) {
           </Button>
         </div>
       ))}
+      {errors?.slots ? (
+        <FieldError aria-live="polite">{errors.slots[0]}</FieldError>
+      ) : null}
       <Button
         type="button"
         variant="outline"

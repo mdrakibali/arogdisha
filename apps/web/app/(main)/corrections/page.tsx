@@ -84,57 +84,8 @@ export default async function CorrectionsPage({
 
       <section className="py-10">
         <div className="container grid items-start gap-8 lg:grid-cols-12">
-          <div className="space-y-5 lg:col-span-8">
-            <CorrectionTargetPicker {...params} />
-            <div id="correction-fields" className="scroll-mt-24">
-              {target ? (
-                <Tabs
-                  defaultValue={
-                    params.field || fields.length < 2 ? "quick" : "full"
-                  }
-                  className="space-y-4"
-                >
-                  <TabsList aria-label="সংশোধনের ধরন" className="min-h-11">
-                    {fields.length > 1 ? (
-                      <TabsTrigger value="full" className="min-h-9 px-4">
-                        সকল তথ্য সম্পাদনা
-                      </TabsTrigger>
-                    ) : null}
-                    <TabsTrigger value="quick" className="min-h-9 px-4">
-                      দ্রুত সংশোধন
-                    </TabsTrigger>
-                  </TabsList>
-                  {fields.length > 1 ? (
-                    <TabsContent value="full">
-                      <CorrectionFullEditForm
-                        action={submitFullCorrectionAction.bind(
-                          null,
-                          target.type,
-                          target.id,
-                          values,
-                        )}
-                        fields={fields}
-                        name={target.name}
-                        values={values}
-                      />
-                    </TabsContent>
-                  ) : null}
-                  <TabsContent value="quick">
-                    <CorrectionForm
-                      type={target.type}
-                      id={target.id}
-                      name={target.name}
-                      values={values}
-                      initialField={params.field}
-                      slots={slots.data?.filter((slot) => slot.isActive) ?? []}
-                    />
-                  </TabsContent>
-                </Tabs>
-              ) : null}
-            </div>
-          </div>
-
-          <aside className="space-y-4 rounded-xl border border-border bg-muted p-6 lg:col-span-4">
+          <CorrectionTargetPicker {...params} />
+          <aside className="order-last space-y-4 rounded-xl border border-border bg-muted p-4 sm:p-6 lg:order-none lg:col-span-4">
             <h2 className="text-xl font-bold text-primary">
               সংশোধন কীভাবে যাচাই হয়?
             </h2>
@@ -143,7 +94,7 @@ export default async function CorrectionsPage({
                 ১. চেম্বারের সময় আরও ২ জন নিশ্চিত করলে প্রকাশ হয়। বাকি সব সংশোধন
                 অনুমোদনের পর।
               </li>
-              <li>২. পরীক্ষার মূল্য বা ফি-এর ক্ষেত্রে উৎস ও তারিখ উল্লেখ করুন।</li>
+              <li>২. ফি বা মূল্য হলে কোথায় ও কবে দেখেছেন, তা লিখুন।</li>
               <li>
                 ৩. নতুন প্রতিষ্ঠান বা ডাক্তার যোগ করতে চাইলে{" "}
                 <Link
@@ -156,6 +107,53 @@ export default async function CorrectionsPage({
               </li>
             </ul>
           </aside>
+          <div id="correction-fields" className="scroll-mt-24 lg:col-span-12">
+            {target ? (
+              <Tabs
+                key={target.id}
+                defaultValue={
+                  params.field || fields.length < 2 ? "quick" : "full"
+                }
+                className="space-y-4"
+              >
+                <TabsList aria-label="সংশোধনের ধরন" className="min-h-11">
+                  {fields.length > 1 ? (
+                    <TabsTrigger value="full" className="min-h-9 px-4">
+                      সকল তথ্য সম্পাদনা
+                    </TabsTrigger>
+                  ) : null}
+                  <TabsTrigger value="quick" className="min-h-9 px-4">
+                    দ্রুত সংশোধন
+                  </TabsTrigger>
+                </TabsList>
+                {fields.length > 1 ? (
+                  <TabsContent value="full">
+                    <CorrectionFullEditForm
+                      action={submitFullCorrectionAction.bind(
+                        null,
+                        target.type,
+                        target.id,
+                        values,
+                      )}
+                      fields={fields}
+                      name={target.name}
+                      values={values}
+                    />
+                  </TabsContent>
+                ) : null}
+                <TabsContent value="quick">
+                  <CorrectionForm
+                    type={target.type}
+                    id={target.id}
+                    name={target.name}
+                    values={values}
+                    initialField={params.field}
+                    slots={slots.data?.filter((slot) => slot.isActive) ?? []}
+                  />
+                </TabsContent>
+              </Tabs>
+            ) : null}
+          </div>
         </div>
       </section>
     </>

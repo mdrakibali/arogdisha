@@ -1,0 +1,57 @@
+import type { Metadata } from "next"
+import Link from "next/link"
+
+import { PostThread } from "@/components/community/post-thread"
+import { bloodGroupLabel, POST_KIND_LABEL } from "@/lib/community"
+import {
+  getCommunityComments,
+  getCommunityPost,
+} from "@/services/community.service"
+import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
+
+type PostPageProps = { params: Promise<{ id: string }> }
+
+export async function generateMetadata({
+  params,
+}: PostPageProps): Promise<Metadata> {
+  const post = await getCommunityPost((await params).id)
+  const title = post.blood
+    ? `${bloodGroupLabel(post.blood.bloodGroup)} রক্ত লাগবে: ${post.blood.place}`
+    : post.body.slice(0, 70)
+  return {
+    title: `${title} | আরোগদিশা`,
+    // People's own words and numbers stay out of search engines.
+    robots: { index: false },
+  }
+}
+
+export default async function PostPage({ params }: PostPageProps) {
+  const { id } = await params
+  const [post, comments] = await Promise.all([
+    getCommunityPost(id),
+    getCommunityComments(id),
+  ])
+  return (
+    <section
+      aria-labelledby="post-heading"
+      className="bg-muted/50 py-6 sm:py-10"
+    >
+      <div className="container space-y-4">
+        <div className="mx-auto max-w-3xl space-y-2">
+          <PageBreadcrumb
+            LinkComponent={Link}
+            items={[
+              { label: "হোম", href: "/" },
+              { label: "কমিউনিটি", href: "/community" },
+              { label: POST_KIND_LABEL[post.kind] },
+            ]}
+          />
+          <h1 id="post-heading" className="sr-only">
+            {POST_KIND_LABEL[post.kind]}
+          </h1>
+        </div>
+        <PostThread initialPost={post} initialComments={comments} />
+      </div>
+    </section>
+  )
+}

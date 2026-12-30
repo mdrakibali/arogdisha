@@ -1,11 +1,11 @@
 "use client"
 
 import Link from "next/link"
+import { SourceNoteField } from "@/components/contribute/source-note-field"
 import { TurnstileField } from "@/components/shared/turnstile-field"
 
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { FormCheckbox } from "@arogdisha/ui/components/common/form-checkbox"
-import { FormTextarea } from "@arogdisha/ui/components/common/form-textarea"
 import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import type { FormActionState } from "@arogdisha/ui/types/form.type"
@@ -13,28 +13,20 @@ import type { FormActionState } from "@arogdisha/ui/types/form.type"
 type ContributeSourceConsentProps = {
   readonly state: FormActionState<Record<string, string>>
   readonly pending: boolean
-  readonly sourcePlaceholder?: string
   readonly submitLabel?: string
 }
 
 export function ContributeSourceConsent({
   state,
   pending,
-  sourcePlaceholder = "সরকারি রেজিস্ট্রি বা প্রতিষ্ঠানের প্রকাশিত নোটিশ",
   submitLabel = "পর্যালোচনার জন্য জমা দিন",
 }: ContributeSourceConsentProps) {
   return (
     <div className="space-y-4">
-      <FormTextarea
-        id="contribute-source-evidence"
+      <SourceNoteField
         name="sourceText"
-        label="তথ্যের উৎস / প্রমাণ"
-        rows={3}
-        maxLength={300}
-        defaultValue={state.inputs?.sourceText ?? ""}
-        placeholder={sourcePlaceholder}
+        defaultValue={state.inputs?.sourceText}
         error={state.errors?.sourceText}
-        required
       />
 
       <FormCheckbox

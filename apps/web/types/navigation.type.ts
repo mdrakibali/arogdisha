@@ -4,7 +4,7 @@ export type NavLinkItem = Readonly<{
 }>
 
 export type NavDropdownGroup = Readonly<{
-  id: "other-services" | "help"
+  id: "other-services" | "blood" | "help"
   label: string
   items: readonly NavLinkItem[]
 }>
@@ -19,7 +19,7 @@ export type MobileDrawerCategory = Readonly<{
   href: string
 }>
 
-export type BottomNavIconId = "home" | "doctors" | "nearby" | "emergency"
+export type BottomNavIconId = "home" | "doctors" | "community" | "emergency"
 
 export type BottomNavItem = Readonly<{
   id: BottomNavIconId

@@ -18,14 +18,24 @@ export const PRIMARY_NAV_LINKS: readonly NavLinkItem[] = [
   { label: "হাসপাতাল", href: "/hospitals" },
   { label: "ডাক্তার", href: "/doctors" },
   { label: "ক্লিনিক ও ডায়াগনস্টিক", href: "/clinics" },
-  { label: "ব্লাড ব্যাংক", href: "/blood-banks" },
+  { label: "কমিউনিটি", href: "/community" },
 ] as const
 
 export const NAV_DROPDOWN_GROUPS: readonly NavDropdownGroup[] = [
   {
+    id: "blood",
+    label: "রক্ত",
+    items: [
+      { label: "রক্তদাতা খুঁজুন", href: "/blood-donors" },
+      { label: "রক্ত চেয়ে পোস্ট", href: "/community?kind=BLOOD" },
+      { label: "ব্লাড ব্যাংক", href: "/blood-banks" },
+    ],
+  },
+  {
     id: "other-services",
     label: "অন্যান্য সেবা",
     items: [
+      { label: "কোন ডাক্তার দেখাব?", href: "/assistant" },
       { label: "পরীক্ষার মূল্য", href: "/test-prices" },
       { label: "ফার্মেসি", href: "/pharmacies" },
       { label: "অ্যাম্বুলেন্স", href: "/ambulances" },
@@ -47,11 +57,14 @@ export const NAV_DROPDOWN_GROUPS: readonly NavDropdownGroup[] = [
 ] as const
 
 export const MOBILE_DRAWER_CATEGORIES: readonly MobileDrawerCategory[] = [
+  { label: "কোন ডাক্তার দেখাব?", href: "/assistant" },
   { label: "হাসপাতাল", href: "/hospitals" },
   { label: "ডাক্তার", href: "/doctors" },
   { label: "ক্লিনিক ও ডায়াগনস্টিক", href: "/clinics" },
   { label: "পরীক্ষার মূল্য", href: "/test-prices" },
   { label: "ফার্মেসি", href: "/pharmacies" },
+  { label: "কমিউনিটি", href: "/community" },
+  { label: "রক্তদাতা", href: "/blood-donors" },
   { label: "ব্লাড ব্যাংক", href: "/blood-banks" },
   { label: "অ্যাম্বুলেন্স", href: "/ambulances" },
   { label: "কাছের সেবা", href: "/nearby" },
@@ -63,7 +76,7 @@ export const MOBILE_DRAWER_CATEGORIES: readonly MobileDrawerCategory[] = [
 export const MOBILE_BOTTOM_NAV_ITEMS: readonly BottomNavItem[] = [
   { id: "home", label: "হোম", href: "/" },
   { id: "doctors", label: "ডাক্তার", href: "/doctors" },
-  { id: "nearby", label: "কাছে", href: "/nearby" },
+  { id: "community", label: "কমিউনিটি", href: "/community" },
   { id: "emergency", label: "জরুরি", href: "/emergency", emphasis: true },
 ] as const
 
@@ -75,6 +88,7 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
       { label: "পরীক্ষার মূল্য", href: "/test-prices" },
       { label: "ডায়াগনস্টিক সেন্টার", href: "/clinics" },
       { label: "ব্লাড ব্যাংক", href: "/blood-banks" },
+      { label: "রক্তদাতা", href: "/blood-donors" },
       { label: "ডাক্তার", href: "/doctors" },
       { label: "ফার্মেসি", href: "/pharmacies" },
       { label: "অ্যাম্বুলেন্স", href: "/ambulances" },
@@ -83,6 +97,8 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
   {
     title: "সহায়তা",
     links: [
+      { label: "কোন ডাক্তার দেখাব?", href: "/assistant" },
+      { label: "কমিউনিটি", href: "/community" },
       { label: "সহায়তা কেন্দ্র", href: "/help" },
       { label: "হাসপাতাল গাইড", href: "/hospital-guide" },
       { label: "দালাল থেকে সাবধান", href: "/broker-warning" },

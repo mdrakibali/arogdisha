@@ -19,13 +19,13 @@ export function HeroSearchSection() {
             id="hero-heading"
             className="text-[2rem] font-bold leading-[1.3] text-primary sm:text-5xl sm:leading-[1.3] lg:text-[3.25rem]"
           >
-            অসুখে পথ হারাবেন না,
+            স্বাস্থ্যসেবার তথ্য,
             <br />
-            দিশা সঙ্গে আছে।
+            এখন আরও সহজে।
           </h1>
           <p className="max-w-xl text-base leading-relaxed text-foreground sm:text-lg">
-            ঠাকুরগাঁওয়ের হাসপাতাল, ডাক্তার, পরীক্ষার খরচ ও ব্লাড ব্যাংকের তথ্য এক
-            জায়গায়। যাওয়ার আগে জেনে নিন।
+            ডাক্তার, হাসপাতাল, ক্লিনিক, পরীক্ষার খরচ ও ব্লাড ব্যাংকের তথ্য খুঁজুন। যাওয়ার
+            আগে জেনে নিন সময়সূচি, ঠিকানা ও মানুষের অভিজ্ঞতা।
           </p>
 
           <Form
@@ -41,8 +41,8 @@ export function HeroSearchSection() {
             <Input
               type="search"
               name="q"
-              aria-label="ডাক্তার, হাসপাতাল বা পরীক্ষার নাম লিখুন"
-              placeholder="ডাক্তার, হাসপাতাল বা পরীক্ষা"
+              aria-label="হাসপাতাল, ক্লিনিক বা পরীক্ষা খুঁজুন"
+              placeholder="হাসপাতাল, ক্লিনিক বা পরীক্ষা খুঁজুন"
               className="h-12 min-w-0 flex-1 border-0 bg-transparent! px-1 text-base shadow-none! focus-visible:ring-0 sm:text-lg"
             />
             <Button

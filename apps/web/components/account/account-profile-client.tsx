@@ -15,6 +15,7 @@ import {
 import type { MeUserDto } from "@arogdisha/contracts"
 
 import { updateProfileAction } from "@/actions/account.action"
+import { ActionForm } from "@/components/shared/action-form"
 import { ACCOUNT_QUICK_LINKS } from "@/constants/account.constant"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
@@ -102,9 +103,9 @@ export function AccountProfileClient({
         </div>
 
         {editing ? (
-          <form
-            noValidate
+          <ActionForm
             action={formAction}
+            state={state}
             className="mt-5 space-y-4 border-t border-border pt-5"
           >
             <FormInput
@@ -113,6 +114,7 @@ export function AccountProfileClient({
               label="নাম"
               defaultValue={state.inputs?.displayName ?? currentName}
               error={state.errors?.displayName}
+              placeholder="আপনার নাম"
               required
             />
 
@@ -145,7 +147,7 @@ export function AccountProfileClient({
                 বাতিল
               </Button>
             </div>
-          </form>
+          </ActionForm>
         ) : (
           <p className="mt-4 border-t border-border pt-3 text-xs text-muted-foreground">
             নাম ও ইমেইল Google অ্যাকাউন্ট থেকে সংযুক্ত। এটি কোনো রোগীর মেডিকেল
