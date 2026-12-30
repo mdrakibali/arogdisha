@@ -54,6 +54,31 @@ export function contributorBadge(approvedContributions: number) {
   return null
 }
 
+/**
+ * Brings a list up to date with the newest page. `waiting` holds posts that
+ * are new since the list was read. A post that is gone from the page is gone
+ * from the list, but one older than the whole page is left alone.
+ */
+export function refreshPosts(
+  current: readonly CommunityPost[],
+  latest: readonly CommunityPost[],
+  isWholeList: boolean,
+) {
+  const fresh = new Map(latest.map((post) => [post.id, post]))
+  const known = new Set(current.map((post) => post.id))
+  const newest = current[0]?.createdAt ?? ""
+  const oldest = isWholeList ? "" : (latest.at(-1)?.createdAt ?? "")
+  return {
+    posts: current.flatMap((post) => {
+      const copy = fresh.get(post.id)
+      return copy ? [copy] : post.createdAt < oldest ? [post] : []
+    }),
+    waiting: latest.filter(
+      (post) => !known.has(post.id) && post.createdAt > newest,
+    ),
+  }
+}
+
 /** Newer copies replace older ones; the order stays newest first. */
 export function mergePosts(
   current: readonly CommunityPost[],

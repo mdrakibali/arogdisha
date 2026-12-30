@@ -16,6 +16,7 @@ import {
 import { LinkButton } from "@/components/shared/link-button"
 import { useTrip } from "@/hooks/use-trip"
 import type { MapPlace } from "@/lib/nearby"
+import { Skeleton } from "@arogdisha/ui/components/ui/skeleton"
 
 // The map library is large, so only this page loads it, and only in a browser.
 const MapCanvas = lazy(() => import("@/components/map/map-canvas"))
@@ -146,9 +147,10 @@ export function HealthMap({
       <div className="relative isolate min-h-0 flex-1 bg-muted">
         <Suspense
           fallback={
-            <p className="flex h-full items-center justify-center text-base text-muted-foreground">
-              ম্যাপ আসছে
-            </p>
+            <div role="status" className="h-full">
+              <span className="sr-only">ম্যাপ আসছে</span>
+              <Skeleton className="h-full rounded-none bg-accent" />
+            </div>
           }
         >
           <MapCanvas

@@ -9,7 +9,7 @@ import { useSignedIn } from "@/components/shared/account-provider"
 import { useRefresh } from "@/hooks/use-refresh"
 import { socialClient } from "@/lib/social-client"
 
-const REFRESH_MS = 60_000
+const REFRESH_MS = 15_000
 
 /** One post on its own page. Its comments refresh by themselves. */
 export function PostThread({

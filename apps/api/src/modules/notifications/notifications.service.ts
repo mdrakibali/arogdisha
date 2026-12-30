@@ -3,7 +3,7 @@ import type {
   NotificationItem,
   NotificationQuery,
 } from "@arogdisha/contracts"
-import { and, desc, eq, isNull } from "drizzle-orm"
+import { and, desc, eq, inArray, isNull } from "drizzle-orm"
 
 import type { Database } from "../../db"
 import { notifications } from "../../db/schema"
@@ -18,6 +18,41 @@ export async function notifyUsers(
   await db
     .insert(notifications)
     .values(userIds.map((userId) => ({ userId, ...message })))
+}
+
+/**
+ * For news about one person's act: five comments in a row, or a like taken
+ * back and given again, tell the reader once. An unread copy moves to the top.
+ * With `ever`, a copy that was read counts too.
+ */
+export async function notifyUsersOnce(
+  db: Pick<Database, "insert" | "delete" | "select">,
+  userIds: readonly string[],
+  message: { title: string; href: string },
+  { ever = false } = {},
+) {
+  if (userIds.length === 0) return
+  const same = and(
+    inArray(notifications.userId, [...userIds]),
+    eq(notifications.title, message.title),
+    eq(notifications.href, message.href),
+  )
+  if (!ever) {
+    await db
+      .delete(notifications)
+      .where(and(same, isNull(notifications.readAt)))
+    return notifyUsers(db, userIds, message)
+  }
+  const told = await db
+    .select({ userId: notifications.userId })
+    .from(notifications)
+    .where(same)
+  const known = new Set(told.map(({ userId }) => userId))
+  await notifyUsers(
+    db,
+    userIds.filter((userId) => !known.has(userId)),
+    message,
+  )
 }
 
 /** One indexed count. Every open page asks for it again and again. */

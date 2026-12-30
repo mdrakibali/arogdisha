@@ -1,7 +1,7 @@
 "use client"
 
-import { lazy, Suspense, useEffect, useState } from "react"
-import { LocateFixed, MapPin, MapPinned } from "lucide-react"
+import { lazy, Suspense, useState } from "react"
+import { LocateFixed, MapPinned, X } from "lucide-react"
 import {
   geoPointFromMapsUrl,
   mapsUrlOfPoint,
@@ -9,45 +9,16 @@ import {
 } from "@arogdisha/utils"
 
 import { buildFieldDescribedBy, resolveFieldError } from "../../lib/form-data"
-import {
-  isInDistrict,
-  searchPlaces,
-  type FoundPlace,
-} from "../../lib/place-search"
+import { usePlaceSearch } from "../../hooks/use-place-search"
+import { isInDistrict } from "../../lib/place-search"
 import { Button } from "../ui/button"
 import { Field, FieldDescription, FieldError, FieldLabel } from "../ui/field"
+import { Skeleton } from "../ui/skeleton"
+import { PlaceResults } from "./place-results"
 import { SearchInput } from "./search-input"
 
 // The map library is large, so it comes only when the map is opened.
 const MapPointMap = lazy(() => import("./map-point-map"))
-
-const TYPING_PAUSE_MS = 350
-const FEWEST_LETTERS = 3
-
-type Found = { text: string; places: readonly FoundPlace[] | "failed" }
-
-function usePlaceSearch(text: string) {
-  const [found, setFound] = useState<Found | null>(null)
-  const wanted = text.trim()
-  useEffect(() => {
-    if (wanted.length < FEWEST_LETTERS) return
-    const stop = new AbortController()
-    const timer = setTimeout(() => {
-      searchPlaces(wanted, stop.signal).then(
-        (places) => setFound({ text: wanted, places }),
-        () => {
-          if (!stop.signal.aborted) setFound({ text: wanted, places: "failed" })
-        },
-      )
-    }, TYPING_PAUSE_MS)
-    return () => {
-      clearTimeout(timer)
-      stop.abort()
-    }
-  }, [wanted])
-  if (wanted.length < FEWEST_LETTERS) return null
-  return found?.text === wanted ? found.places : "searching"
-}
 
 export type MapPointFieldProps = {
   readonly id?: string
@@ -79,7 +50,7 @@ export function MapPointField({
   const [text, setText] = useState("")
   const [here, setHere] = useState<"idle" | "asking" | "failed">("idle")
   const [mapFailed, setMapFailed] = useState(false)
-  const places = usePlaceSearch(text)
+  const { places, retry } = usePlaceSearch(text)
   const resolvedError = resolveFieldError(error)
   const inputId = id ?? name
   const { errorId, hintId, describedBy } = buildFieldDescribedBy({
@@ -132,64 +103,38 @@ export function MapPointField({
           }}
         />
         {places ? (
-          <div
-            aria-live="polite"
-            className="overflow-hidden rounded-xl border border-border bg-background"
-          >
-            {typeof places === "string" || !places.length ? (
-              <p className="px-4 py-3 text-base text-muted-foreground">
-                {places === "searching"
-                  ? "খোঁজা হচ্ছে"
-                  : places === "failed"
-                    ? "এখন খোঁজা যাচ্ছে না। নিচে ম্যাপ খুলে জায়গায় চাপুন।"
-                    : "এই নামে পাওয়া যায়নি। কাছের বাজার বা রাস্তার নাম লিখুন, তারপর ম্যাপে ঠিক জায়গায় চাপুন।"}
-              </p>
-            ) : (
-              <ul className="divide-y divide-border">
-                {places.map((place) => (
-                  <li key={place.id}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        choose(place.point)
-                        setText("")
-                      }}
-                      className="flex min-h-12 w-full cursor-pointer items-start gap-3 px-4 py-2.5 text-left transition-colors outline-none hover:bg-muted focus-visible:bg-accent"
-                    >
-                      <MapPin
-                        className="mt-0.5 size-5 shrink-0 text-action"
-                        aria-hidden="true"
-                      />
-                      <span className="min-w-0">
-                        <span className="block text-base leading-snug font-medium text-foreground">
-                          {place.name}
-                        </span>
-                        {place.detail ? (
-                          <span className="block text-sm text-muted-foreground">
-                            {place.detail}
-                          </span>
-                        ) : null}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+          <PlaceResults
+            places={places}
+            onRetry={retry}
+            onChoose={(place) => {
+              choose(place.point)
+              setText("")
+            }}
+          />
         ) : null}
         <div className="flex flex-wrap gap-2">
-          {open ? null : (
-            <Button
-              type="button"
-              variant="outline"
-              size="lg"
-              onClick={() => setOpen(true)}
-              className="gap-2 text-primary"
-            >
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            aria-expanded={open}
+            onClick={() => {
+              setMapFailed(false)
+              setOpen(!open)
+            }}
+            className="gap-2 text-primary"
+          >
+            {open ? (
+              <X className="size-5" aria-hidden="true" />
+            ) : (
               <MapPinned className="size-5" aria-hidden="true" />
-              ম্যাপ থেকে বেছে নিন
-            </Button>
-          )}
+            )}
+            {open
+              ? "ম্যাপ বন্ধ করুন"
+              : point
+                ? "ম্যাপে দেখুন"
+                : "ম্যাপ থেকে বেছে নিন"}
+          </Button>
           <Button
             type="button"
             variant="outline"
@@ -213,33 +158,39 @@ export function MapPointField({
             </Button>
           ) : null}
         </div>
-        {open && !mapFailed ? (
+        {open ? (
           <Suspense
             fallback={
-              <p className="flex h-72 items-center justify-center rounded-xl border border-border bg-muted text-base text-muted-foreground sm:h-80">
-                ম্যাপ আসছে
-              </p>
+              <div role="status">
+                <span className="sr-only">ম্যাপ আসছে</span>
+                <Skeleton className="h-72 rounded-xl bg-accent motion-reduce:animate-none sm:h-80" />
+              </div>
             }
           >
             <MapPointMap
               point={point}
               onChange={choose}
-              onFailed={() => setMapFailed(true)}
+              onFailed={() => {
+                setMapFailed(true)
+                setOpen(false)
+              }}
             />
           </Suspense>
         ) : null}
         <p aria-live="polite" className="text-sm text-muted-foreground">
           {mapFailed
-            ? "ম্যাপ খোলা যায়নি। নাম লিখে খুঁজুন।"
+            ? "ম্যাপ খোলা যায়নি। আবার চেষ্টা করুন বা নাম লিখে খুঁজুন।"
             : here === "failed"
               ? "লোকেশন পাওয়া যায়নি। নাম লিখে খুঁজুন বা ম্যাপে চাপুন।"
               : point && !isInDistrict(point)
                 ? "পিনটা ঠাকুরগাঁও জেলার বাইরে বসেছে। ঠিক আছে কি না দেখুন।"
-                : point
-                  ? "পিন বসেছে। একটু সরাতে হলে পিন টেনে নিন বা ঠিক জায়গায় চাপুন।"
-                  : open
-                    ? "ম্যাপে ঠিক জায়গায় চাপলে পিন বসবে।"
-                    : "নাম লিখে খুঁজে চাপ দিলেই ম্যাপে বসে যাবে। না পেলে খালি রাখুন, পরেও বসানো যাবে।"}
+                : point && !open
+                  ? "জায়গা ঠিক করা আছে।"
+                  : point
+                    ? "পিন বসেছে। একটু সরাতে হলে পিন টেনে নিন বা ঠিক জায়গায় চাপুন।"
+                    : open
+                      ? "ম্যাপে ঠিক জায়গায় চাপলে পিন বসবে।"
+                      : "নাম লিখে খুঁজে চাপ দিলেই ম্যাপে বসে যাবে। না পেলে খালি রাখুন, পরেও বসানো যাবে।"}
         </p>
       </div>
       {hint && !resolvedError ? (

@@ -30,13 +30,19 @@ A signed-in person can list themselves as a volunteer donor.
 - A donor who gave blood in the last 120 days is not called for a new request.
 - Donors can pause or remove their entry themselves, and can hide their Google photo.
 
+People hear about each other's acts in the bell, by name:
+
+- The author hears who commented and who liked. A like is told once, also when it is taken back and given again.
+- Everyone who commented earlier hears about a new comment, up to the 50 latest people.
+- Unread notices about the same person and post are joined. Nobody hears about their own acts. A hidden asker stays "প্রশ্নকারী" in notices too.
+
 Posts never change directory records. Those keep the rules in `BR-005` and `BR-038`.
 
 ## Alternatives Considered
 
 1. **Approve every post first:** safest, but a blood request would wait for the owner.
 2. **Ask for a login before showing a number:** the first version. It slowed people down in an emergency, so the owner dropped it.
-3. **WebSockets:** instant, but costly for the expected use. The page asks for news every few seconds while it is open.
+3. **WebSockets:** instant, but costly for the expected use. The page asks for news while it is in view: comments every 8 seconds, the feed every 10, a single post every 15 and the bell every 20.
 
 ## Consequences
 

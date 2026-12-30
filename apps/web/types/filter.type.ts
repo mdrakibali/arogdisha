@@ -42,13 +42,14 @@ export type DirectorySearchProps = {
   readonly description: string
   readonly searchLabel: string
   readonly searchQuery: string
-  readonly selectedArea: string
-  readonly areaOptions: readonly {
+  /** Left out where the results do not depend on an upazila. */
+  readonly selectedArea?: string
+  readonly areaOptions?: readonly {
     readonly value: string
     readonly label: string
   }[]
   readonly onSearchQueryChange: (value: string) => void
-  readonly onAreaChange: (value: string) => void
+  readonly onAreaChange?: (value: string) => void
   readonly onSearchSubmit: () => void
   readonly extraAction?: {
     readonly label: string

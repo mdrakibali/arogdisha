@@ -6,7 +6,7 @@ import type { NotificationItem } from "@arogdisha/contracts"
 import { useRefresh } from "@/hooks/use-refresh"
 import { socialClient } from "@/lib/social-client"
 
-const REFRESH_MS = 45_000
+const REFRESH_MS = 20_000
 
 type NotificationPanel = {
   readonly status: "loading" | "ready" | "error"

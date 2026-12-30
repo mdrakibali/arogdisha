@@ -94,6 +94,10 @@ describe.skipIf(!pgBin)("donors, posts, saved items and notices", () => {
 
   const unread = async (userId: string) =>
     (await countUnreadNotifications(db, userId)).unread
+  const titles = async (userId: string) =>
+    (await listMyNotifications(db, userId, page)).items.map(
+      (item) => item.title,
+    )
 
   it("tells only donors who can give to the patient now", async () => {
     await saveMyDonorProfile(db, "ready", { ...donor, bloodGroup: "O-" })
@@ -224,11 +228,48 @@ describe.skipIf(!pgBin)("donors, posts, saved items and notices", () => {
     ])
     const publicView = [await getPost(db, null, post.id), comments]
     expect(JSON.stringify(publicView)).not.toContain("Name asker")
-    expect(await unread("asker")).toBe(1)
+    expect(await titles("asker")).toEqual(["Name r1 আপনার পোস্টে কমেন্ট করেছেন।"])
+    expect(await titles("r1")).toEqual([
+      "প্রশ্নকারী নিজের পোস্টে উত্তর দিয়েছেন। আপনিও সেখানে কমেন্ট করেছিলেন।",
+    ])
 
     await setHelpful(db, "r1", post.id, true)
     const marked = await setHelpful(db, "r1", post.id, true)
     expect(marked).toMatchObject({ helpfulCount: 1, markedHelpful: true })
+  })
+
+  it("tells who commented and who liked, once each", async () => {
+    await markMyNotificationsRead(db, "asker")
+    const post = await createPost(db, "asker", {
+      ...question("কোথায় এক্সরে করাব?"),
+      hideName: false,
+    })
+    await addComment(db, "r2", post.id, "হাসপাতালের নিচতলায়।")
+    await addComment(db, "r2", post.id, "সকালে যাবেন।")
+    await setHelpful(db, "r2", post.id, true)
+    await setHelpful(db, "r2", post.id, false)
+    await setHelpful(db, "r2", post.id, true)
+    await setHelpful(db, "asker", post.id, true)
+    const news = [
+      "Name r2 আপনার পোস্টে লাইক দিয়েছেন।",
+      "Name r2 আপনার পোস্টে কমেন্ট করেছেন।",
+    ]
+    expect((await titles("asker")).slice(0, 2)).toEqual(news)
+    expect(await unread("asker")).toBe(2)
+
+    // After reading, a new comment is news again. The same like is not.
+    await markMyNotificationsRead(db, "asker")
+    await setHelpful(db, "r2", post.id, false)
+    await setHelpful(db, "r2", post.id, true)
+    expect(await unread("asker")).toBe(0)
+    await addComment(db, "r2", post.id, "টিকিট লাগবে।")
+    expect(await unread("asker")).toBe(1)
+
+    await addComment(db, "r3", post.id, "ধন্যবাদ।")
+    expect((await titles("r2"))[0]).toBe(
+      "আপনি যে পোস্টে কমেন্ট করেছেন, সেখানে Name r3 কমেন্ট করেছেন।",
+    )
+    expect(await unread("r3")).toBe(0)
   })
 
   it.each([

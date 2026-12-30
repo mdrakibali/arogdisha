@@ -13,6 +13,8 @@ import {
 import { todayDhaka } from "../../utils/today-dhaka"
 
 const HIDDEN_NAME = "নাম প্রকাশে অনিচ্ছুক"
+/** The asker of a post without a name, inside its own talk. */
+export const HIDDEN_ASKER = "প্রশ্নকারী"
 
 /** Not settled by its author, and the day blood is needed has not passed. */
 export const isOpenPost = sql<boolean>`${communityPosts.resolvedAt} is null and coalesce(${communityPosts.neededOn} >= ${todayDhaka}, true)`
@@ -114,7 +116,7 @@ export async function selectComments(
     id: comment.id,
     body: comment.body,
     author: isHiddenAsker
-      ? { name: "প্রশ্নকারী", approvedContributions: 0 }
+      ? { name: HIDDEN_ASKER, approvedContributions: 0 }
       : {
           name: row.authorName,
           approvedContributions: row.approvedContributions,

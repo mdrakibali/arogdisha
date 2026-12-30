@@ -11,8 +11,9 @@ import { LinkButton } from "@/components/shared/link-button"
 import { useRefresh } from "@/hooks/use-refresh"
 import { contributorBadge, timeAgo } from "@/lib/community"
 import { socialClient, socialErrorMessage } from "@/lib/social-client"
+import { Skeleton } from "@arogdisha/ui/components/ui/skeleton"
 
-const REFRESH_MS = 15_000
+const REFRESH_MS = 8_000
 
 type PostCommentsProps = {
   readonly postId: string
@@ -80,9 +81,15 @@ export function PostComments({
         </p>
       ) : null}
       {comments === null && !error ? (
-        <p role="status" className="text-base text-muted-foreground">
-          কমেন্ট আসছে
-        </p>
+        <div role="status" className="space-y-3">
+          <span className="sr-only">কমেন্ট আসছে</span>
+          {["w-3/5", "w-2/5"].map((width) => (
+            <div key={width} className="flex items-start gap-2.5">
+              <Skeleton className="size-9 shrink-0 rounded-full" />
+              <Skeleton className={`h-14 rounded-2xl ${width}`} />
+            </div>
+          ))}
+        </div>
       ) : null}
       {comments?.length === 0 ? (
         <p className="text-base text-muted-foreground">

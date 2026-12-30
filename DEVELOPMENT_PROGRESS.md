@@ -92,6 +92,14 @@ The final backend refinement pass is on `fix/final-backend-refinement` at `d8ccc
 > - **Verification (uncached, after the audit changes):** `format:check`, `lint`, `typecheck`, `test` (API 158, contracts 11, api-client 13, ui 5, utils 3, mock-api 1) and `build` all passed; `db:check` passed; `npm audit --omit=dev` reports 8 moderate and 0 high/critical advisories.
 > - **Uncommitted:** the audit work is on branch `chore/pre-integration-audit`, not yet committed, pushed or reviewed.
 
+### Form map, live community and policy pages (2026-12-30)
+
+- **Map field:** the search shows a skeleton, understands common Banglish spellings, gives up after seven seconds with a retry button, and the map can be closed again. See [ADR-0010](./docs/adr/ADR-0010-map-point-picker.md).
+- **Search boxes:** text typed before the page is ready is now searched. This was lost on every page with a search box.
+- **Community:** likes and comments notify by name, deleted posts leave the open feed, and new posts show at once for readers at the top. See [ADR-0006](./docs/adr/ADR-0006-community-posts-and-blood-donors.md).
+- **Pages:** terms, privacy, medical disclaimer, about and the FAQ describe the features that exist today. The texts are in `apps/web/constants/policy.constant.ts` and `privacy.constant.ts`. No lawyer has read them.
+- **Open:** there is no button to delete a whole account and no public contact address. The privacy page says the first.
+
 ---
 
 ## Current Phase

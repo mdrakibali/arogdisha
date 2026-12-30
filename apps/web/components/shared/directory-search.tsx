@@ -84,29 +84,31 @@ export function DirectorySearch({
             inputClassName="border-0 shadow-none focus-visible:ring-0"
           />
 
-          <Select
-            value={selectedArea}
-            onValueChange={(value) => {
-              if (value !== null) onAreaChange(value)
-            }}
-          >
-            <SelectTrigger
-              aria-label="উপজেলা বেছে নিন"
-              className="h-12! w-full rounded-xl border-border bg-muted px-3 text-base font-medium text-primary lg:w-64"
+          {areaOptions ? (
+            <Select
+              value={selectedArea}
+              onValueChange={(value) => {
+                if (value) onAreaChange?.(value)
+              }}
             >
-              <SelectValue>
-                {areaOptions.find((option) => option.value === selectedArea)
-                  ?.label ?? "উপজেলা: সব"}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {areaOptions.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+              <SelectTrigger
+                aria-label="উপজেলা বেছে নিন"
+                className="h-12! w-full rounded-xl border-border bg-muted px-3 text-base font-medium text-primary lg:w-64"
+              >
+                <SelectValue>
+                  {areaOptions.find((option) => option.value === selectedArea)
+                    ?.label ?? "উপজেলা: সব"}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {areaOptions.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          ) : null}
 
           <Button
             type="submit"

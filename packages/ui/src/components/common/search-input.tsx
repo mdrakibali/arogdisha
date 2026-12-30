@@ -1,6 +1,12 @@
 "use client"
 
-import { useRef, useState, type ComponentProps } from "react"
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type ComponentProps,
+} from "react"
 import { cn } from "cn"
 import { Search, X } from "lucide-react"
 
@@ -35,6 +41,13 @@ export function SearchInput({
     setTyped(next)
     onValueChange?.(next)
   }
+
+  // On a slow phone people type before the page is ready. That text is kept.
+  const takeEarlyText = useEffectEvent(() => {
+    const early = field.current?.value ?? ""
+    if (early !== text) change(early)
+  })
+  useEffect(() => takeEarlyText(), [])
 
   return (
     <div className={cn("relative min-w-0", className)}>

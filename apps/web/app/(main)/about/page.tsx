@@ -1,15 +1,18 @@
 import { Illustration } from "@/components/shared/illustration"
 import { PageBanner } from "@/components/shared/page-banner"
 import type { Metadata } from "next"
+import Link from "next/link"
+import { ArrowRight } from "lucide-react"
 
 export const metadata: Metadata = {
   title: "আমাদের সম্পর্কে | আরোগদিশা",
   description:
-    "আরোগদিশা একটি স্বাধীন নাগরিক স্বাস্থ্যতথ্য উদ্যোগ — সঠিক তথ্য, সুস্থতার পথে।",
+    "ঠাকুরগাঁওয়ের ডাক্তার, হাসপাতাল, টেস্টের দাম, রক্তদাতা ও ম্যাপ এক জায়গায়।",
 }
 
 import { AboutSourcesSection } from "@/components/about/about-sources-section"
 import {
+  ABOUT_FEATURES,
   ABOUT_PRINCIPLES,
   HOW_IT_WORKS_STEPS,
 } from "@/constants/pages.constant"
@@ -20,7 +23,7 @@ export default function AboutPage() {
       <PageBanner
         headingId="about-heading"
         title="আরোগদিশা সম্পর্কে"
-        description="সঠিক তথ্য, সুস্থতার পথে।"
+        description="ঠাকুরগাঁওয়ের স্বাস্থ্যসেবার তথ্য এক জায়গায়, সবার জন্য ফ্রি।"
         breadcrumbs={[{ label: "হোম", href: "/" }, { label: "আমাদের সম্পর্কে" }]}
         illustration="banner-community"
       />
@@ -38,8 +41,10 @@ export default function AboutPage() {
               আরোগদিশা একটি স্বাধীন নাগরিক স্বাস্থ্যতথ্য উদ্যোগ।
             </p>
             <p className="text-base leading-relaxed text-foreground sm:text-lg">
-              ঠাকুরগাঁও থেকে শুরু করে হাসপাতাল, ডাক্তার, টেস্টের দাম ও প্রয়োজনীয় সেবার
-              তথ্য সহজভাবে খুঁজে পাওয়ার সুযোগ তৈরি করাই আমাদের উদ্দেশ্য।
+              কোন ডাক্তার কোথায় বসেন, টেস্টে কত লাগবে, রক্ত কোথায় পাওয়া যাবে, এসব
+              জানতে মানুষকে অনেক জায়গায় ঘুরতে হয়। আমরা ঠাকুরগাঁও জেলার সেই তথ্য এক
+              জায়গায় রাখি। দেখতে লগইন বা টাকা, কোনোটাই লাগে না। ভুল থাকলে যে কেউ
+              জানাতে পারেন।
             </p>
           </div>
 
@@ -47,6 +52,38 @@ export default function AboutPage() {
             name="step-arrive"
             className="h-auto w-full rounded-2xl lg:col-span-6"
           />
+        </div>
+      </section>
+
+      <section aria-labelledby="about-features-heading" className="pb-12">
+        <div className="container space-y-6">
+          <h2
+            id="about-features-heading"
+            className="text-2xl font-bold text-primary sm:text-3xl"
+          >
+            এখানে যা পাবেন
+          </h2>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {ABOUT_FEATURES.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className="group flex h-full flex-col gap-1.5 rounded-xl border border-border bg-card p-5 transition-colors hover:border-action focus-visible:border-action focus-visible:outline-none"
+                >
+                  <span className="flex items-center justify-between gap-2 text-lg font-bold text-primary">
+                    {item.title}
+                    <ArrowRight
+                      className="size-5 shrink-0 text-action transition-transform group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <span className="text-base text-muted-foreground">
+                    {item.description}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -63,7 +100,7 @@ export default function AboutPage() {
               আমাদের কাজের মূলনীতি
             </h2>
             <p className="text-base text-muted-foreground sm:text-lg">
-              তথ্যের স্বচ্ছতা, সহজ ব্যবহার ও নাগরিক সহযোগিতা।
+              এই তিনটি কথা মাথায় রেখে সব তথ্য সাজাই।
             </p>
           </div>
 

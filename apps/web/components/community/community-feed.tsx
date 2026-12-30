@@ -14,11 +14,14 @@ import { WritePost } from "@/components/community/write-post"
 import { useSignedIn } from "@/components/shared/account-provider"
 import { EmptyState } from "@/components/shared/empty-state"
 import { useRefresh } from "@/hooks/use-refresh"
-import { mergePosts } from "@/lib/community"
+import { mergePosts, refreshPosts } from "@/lib/community"
 import { socialClient, socialErrorMessage } from "@/lib/social-client"
 import { Button } from "@arogdisha/ui/components/ui/button"
+import { Skeleton } from "@arogdisha/ui/components/ui/skeleton"
 
-const REFRESH_MS = 15_000
+const REFRESH_MS = 10_000
+/** Someone this near the top is not reading further down. */
+const NEAR_TOP_PX = 160
 
 type CommunityFeedProps = {
   readonly query: Pick<CommunityPostQuery, "kind" | "mine">
@@ -54,19 +57,19 @@ export function CommunityFeed({
     setPosts((current) => mergePosts(current, [post]))
   }
 
-  /** Changes show at once. New posts wait, so the text being read stays put. */
+  /** At the top new posts show at once. Further down they wait for a tap. */
   async function refresh() {
     const before = changes.current
     try {
-      const { data } = await socialClient.listPosts({ kind, mine })
+      const { data, meta } = await socialClient.listPosts({ kind, mine })
       if (changes.current !== before) return
-      const newest = posts[0]?.createdAt ?? ""
-      const known = new Set(posts.map((post) => post.id))
-      setWaiting(
-        data.filter((post) => !known.has(post.id) && post.createdAt > newest),
-      )
-      const fresh = new Map(data.map((post) => [post.id, post]))
-      setPosts((current) => current.map((post) => fresh.get(post.id) ?? post))
+      const isWholeList = !meta.hasMore
+      const atTop = window.scrollY < NEAR_TOP_PX
+      setWaiting(atTop ? [] : refreshPosts(posts, data, isWholeList).waiting)
+      setPosts((current) => {
+        const next = refreshPosts(current, data, isWholeList)
+        return atTop ? mergePosts(next.posts, next.waiting) : next.posts
+      })
     } catch {
       // The next round tries again. What is on the page stays readable.
     }
@@ -197,9 +200,11 @@ export function CommunityFeed({
           </Button>
         ) : null}
         {!ready ? (
-          <p role="status" className="py-8 text-base text-muted-foreground">
-            পোস্ট আসছে
-          </p>
+          <div role="status" className="w-full space-y-3 sm:space-y-4">
+            <span className="sr-only">পোস্ট আসছে</span>
+            <Skeleton className="h-44 rounded-xl" />
+            <Skeleton className="h-44 rounded-xl" />
+          </div>
         ) : null}
       </div>
     </div>

@@ -18,12 +18,12 @@ import { buildPaginationMeta, getPaginationParams } from "../../utils/paginate"
 import { assertSafeText } from "../../utils/safe-text"
 import { alertMatchingDonors } from "../blood-donors/blood-donors.service"
 import { findUpazilaId } from "../geography/geography.service"
-import { notifyUsers } from "../notifications/notifications.service"
 import {
   isOpenPost,
   selectComments,
   selectPosts,
 } from "./community-posts.repository"
+import { tellAboutComment, tellAboutLike } from "./community-notices"
 import { takePostTurn } from "./post-turns"
 
 const REPORTS_TO_HOLD = 3
@@ -177,10 +177,14 @@ export async function setHelpful(
 ) {
   await getPost(db, userId, postId)
   if (helpful)
-    await db
-      .insert(postHelpfulMarks)
-      .values({ postId, userId })
-      .onConflictDoNothing()
+    await db.transaction(async (tx) => {
+      const added = await tx
+        .insert(postHelpfulMarks)
+        .values({ postId, userId })
+        .onConflictDoNothing()
+        .returning({ postId: postHelpfulMarks.postId })
+      if (added.length) await tellAboutLike(tx, postId, userId)
+    })
   else
     await db
       .delete(postHelpfulMarks)
@@ -211,7 +215,10 @@ export async function addComment(
   assertSafeText(body)
   await db.transaction(async (tx) => {
     const [post] = await tx
-      .select({ authorId: communityPosts.authorUserId })
+      .select({
+        authorId: communityPosts.authorUserId,
+        hideName: communityPosts.hideName,
+      })
       .from(communityPosts)
       .where(
         and(
@@ -221,11 +228,7 @@ export async function addComment(
       )
     if (!post) throw postMissing()
     await tx.insert(postComments).values({ postId, authorUserId: userId, body })
-    if (post.authorId !== userId)
-      await notifyUsers(tx, [post.authorId], {
-        title: "আপনার পোস্টে নতুন কমেন্ট এসেছে।",
-        href: `/community/${postId}`,
-      })
+    await tellAboutComment(tx, { id: postId, ...post }, userId)
   })
   return selectComments(db, userId, postId)
 }

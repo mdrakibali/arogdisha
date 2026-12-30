@@ -1,13 +1,4 @@
-import type { HelpAreaOption, HelpTopicCardItem } from "@/types/help.type"
-
-export const HELP_AREA_OPTIONS: readonly HelpAreaOption[] = [
-  { value: "all", label: "উপজেলা: সব" },
-  { value: "sadar", label: "ঠাকুরগাঁও সদর" },
-  { value: "pirganj", label: "পীরগঞ্জ" },
-  { value: "ranisankail", label: "রাণীশংকৈল" },
-  { value: "baliadangi", label: "বালিয়াডাঙ্গী" },
-  { value: "haripur", label: "হরিপুর" },
-] as const
+import type { HelpTopicCardItem } from "@/types/help.type"
 
 export const HELP_TOPIC_ITEMS: readonly HelpTopicCardItem[] = [
   {
@@ -54,6 +45,33 @@ export const HELP_TOPIC_ITEMS: readonly HelpTopicCardItem[] = [
     href: "/emergency",
     icon: "emergency",
     keywords: ["জরুরি", "৯৯৯", "১৬২৬৩", "হেল্পলাইন", "emergency"],
+  },
+  {
+    id: "community",
+    title: "মানুষের কাছে জানতে চান",
+    description: "প্রশ্ন করুন, এলাকার মানুষ উত্তর দেবেন",
+    buttonLabel: "কমিউনিটি খুলুন",
+    href: "/community",
+    icon: "community",
+    keywords: ["প্রশ্ন", "পোস্ট", "কমেন্ট", "community", "post"],
+  },
+  {
+    id: "blood",
+    title: "রক্ত লাগলে",
+    description: "রক্তদাতা খুঁজুন বা নিজে রক্তদাতা হোন",
+    buttonLabel: "রক্তদাতা দেখুন",
+    href: "/blood-donation",
+    icon: "blood",
+    keywords: ["রক্ত", "রক্তদাতা", "ডোনার", "কার্ড", "blood"],
+  },
+  {
+    id: "rules",
+    title: "নিয়ম ও প্রাইভেসি",
+    description: "আপনার তথ্য কে দেখে, কী লেখা যাবে",
+    buttonLabel: "প্রাইভেসি দেখুন",
+    href: "/privacy",
+    icon: "rules",
+    keywords: ["প্রাইভেসি", "শর্ত", "নিয়ম", "privacy", "terms"],
   },
   {
     id: "faq",

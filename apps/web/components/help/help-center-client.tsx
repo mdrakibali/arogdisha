@@ -5,7 +5,10 @@ import Link from "next/link"
 import { filterBySearch } from "@arogdisha/utils"
 import {
   Building2,
+  Droplet,
   HelpCircle,
+  Lock,
+  MessageCircle,
   Pencil,
   Phone,
   ShieldAlert,
@@ -14,7 +17,6 @@ import {
 
 import { EmptyState } from "@/components/shared/empty-state"
 import { DirectorySearch } from "@/components/shared/directory-search"
-import { HELP_AREA_OPTIONS } from "@/constants/help.constant"
 import type { HelpTopicCardItem, HelpTopicIconKey } from "@/types/help.type"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
@@ -29,12 +31,14 @@ const TOPIC_ICONS: Record<HelpTopicIconKey, typeof Building2> = {
   contribute: Users,
   emergency: Phone,
   faq: HelpCircle,
+  community: MessageCircle,
+  blood: Droplet,
+  rules: Lock,
 }
 
 export function HelpCenterClient({ topics }: HelpCenterClientProps) {
   const [searchQuery, setSearchQuery] = useState("")
   const [submittedQuery, setSubmittedQuery] = useState("")
-  const [selectedArea, setSelectedArea] = useState("all")
 
   const activeQuery = (searchQuery || submittedQuery).trim()
 
@@ -51,7 +55,6 @@ export function HelpCenterClient({ topics }: HelpCenterClientProps) {
   function handleReset() {
     setSearchQuery("")
     setSubmittedQuery("")
-    setSelectedArea("all")
   }
 
   return (
@@ -61,16 +64,13 @@ export function HelpCenterClient({ topics }: HelpCenterClientProps) {
         headingId="help-center-heading"
         breadcrumb="হেল্প"
         title="কীভাবে সাহায্য করতে পারি?"
-        description="সাইট ব্যবহার, তথ্য সংশোধন ও রিভিউ দেওয়ার নিয়ম দেখুন।"
+        description="হাসপাতাল, রক্ত, তথ্য সংশোধন বা সাইটের নিয়ম, যা জানতে চান লিখুন।"
         searchLabel="হেল্পের বিষয় লিখুন"
         searchQuery={searchQuery}
-        selectedArea={selectedArea}
-        areaOptions={HELP_AREA_OPTIONS}
         onSearchQueryChange={(value) => {
           setSearchQuery(value)
           if (!value.trim()) setSubmittedQuery("")
         }}
-        onAreaChange={setSelectedArea}
         onSearchSubmit={() => setSubmittedQuery(searchQuery)}
       />
 
@@ -81,24 +81,27 @@ export function HelpCenterClient({ topics }: HelpCenterClientProps) {
           </h2>
 
           {filteredTopics.length > 0 ? (
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {filteredTopics.map((topic) => {
                 const Icon = TOPIC_ICONS[topic.icon]
                 return (
                   <article
                     key={topic.id}
-                    className="flex flex-col items-start gap-4 rounded-xl border border-border bg-card p-6"
+                    className="flex flex-col items-start justify-between gap-4 rounded-xl border border-border bg-card p-5"
                   >
-                    <div className="space-y-1">
-                      <h3 className="text-xl font-bold text-primary sm:text-2xl">
-                        {topic.title}
-                      </h3>
-                      <p className="text-base text-muted-foreground">
-                        {topic.description}
-                      </p>
+                    <div className="flex items-start gap-3">
+                      <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent text-action">
+                        <Icon className="size-5" aria-hidden="true" />
+                      </span>
+                      <div className="space-y-0.5">
+                        <h3 className="text-xl font-bold text-primary">
+                          {topic.title}
+                        </h3>
+                        <p className="text-base text-muted-foreground">
+                          {topic.description}
+                        </p>
+                      </div>
                     </div>
-
-                    <Icon className="size-6 text-action" aria-hidden="true" />
 
                     <Button
                       variant="outline"

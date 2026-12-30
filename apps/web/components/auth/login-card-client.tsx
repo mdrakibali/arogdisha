@@ -131,14 +131,23 @@ export function LoginCardClient({
           সাধারণ তথ্য দেখতে লগইনের প্রয়োজন নেই।
         </p>
 
-        <div className="border-t border-border pt-4">
+        <p className="border-t border-border pt-4 text-sm text-muted-foreground">
+          লগইন করলে আপনি{" "}
           <Link
-            href="/help"
-            className="text-sm font-medium text-action hover:underline"
+            href="/terms"
+            className="font-medium text-action underline-offset-4 hover:underline"
           >
-            প্রাইভেসি পলিসি ও ব্যবহারের শর্ত
-          </Link>
-        </div>
+            ব্যবহারের শর্ত
+          </Link>{" "}
+          ও{" "}
+          <Link
+            href="/privacy"
+            className="font-medium text-action underline-offset-4 hover:underline"
+          >
+            প্রাইভেসি পলিসি
+          </Link>{" "}
+          মেনে নিচ্ছেন।
+        </p>
       </div>
     </div>
   )
