@@ -104,6 +104,7 @@ export type HospitalVisitorStepDraft = {
   stepNumber: string
   title: string
   description: string
+  photoFileId?: string | null
 }
 
 export type AdminBottomTabIconId =

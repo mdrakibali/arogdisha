@@ -19,6 +19,19 @@ export class ApiClientError extends Error {
   }
 }
 
+/** The reason the API gave, or a general sentence when it gave none. */
+export async function apiErrorOf(response: Response) {
+  const body: unknown = await response.json().catch(() => null)
+  const { data } = ApiErrorResponseSchema.safeParse(body)
+  return new ApiClientError({
+    statusCode: response.status,
+    code: data?.error.code ?? "HTTP_ERROR",
+    message:
+      data?.error.message ?? "অনুরোধ সম্পন্ন করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
+    details: data?.error.details,
+  })
+}
+
 export interface ApiClientConfig {
   baseUrl: string
   credentials?: RequestCredentials
@@ -65,26 +78,9 @@ export function createApiClient(config: ApiClientConfig) {
         : {}),
     })
 
+    if (!response.ok) throw await apiErrorOf(response)
+
     const rawJson: unknown = await response.json().catch(() => null)
-
-    if (!response.ok) {
-      const parsedError = ApiErrorResponseSchema.safeParse(rawJson)
-      if (parsedError.success) {
-        throw new ApiClientError({
-          statusCode: response.status,
-          code: parsedError.data.error.code,
-          message: parsedError.data.error.message,
-          details: parsedError.data.error.details,
-        })
-      }
-
-      throw new ApiClientError({
-        statusCode: response.status,
-        code: "HTTP_ERROR",
-        message: "অনুরোধ সম্পন্ন করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
-      })
-    }
-
     return schema.parse(rawJson)
   }
 

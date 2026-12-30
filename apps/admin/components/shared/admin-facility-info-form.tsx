@@ -14,6 +14,7 @@ import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
 
 import { saveFacility } from "@/actions/facility.action"
 import { AdminFacilityDetailFields } from "@/components/shared/admin-facility-detail-fields"
+import { AdminCurrentPhoto } from "@/components/shared/admin-photo"
 import { ADMIN_AREA_OPTIONS } from "@/constants/navigation.constant"
 import { useAdminForm } from "@/lib/use-admin-form"
 
@@ -138,12 +139,15 @@ export function AdminFacilityInfoForm({
         />
 
         {facilityKind === "ambulance" ? null : (
-          <ImageUploadDropzone
-            id="facility-image-upload"
-            name="facilityImage"
-            label="প্রতিষ্ঠানের আসল ছবি (ঐচ্ছিক)"
-            hint="ভবন বা সাইনবোর্ডের একটি ছবি (JPG, PNG বা WebP, সর্বোচ্চ ৫ MB)। নতুন ছবি দিলে আগেরটি বদলে যাবে।"
-          />
+          <div className="space-y-3">
+            <AdminCurrentPhoto fileId={facility?.photoFileId} />
+            <ImageUploadDropzone
+              id="facility-image-upload"
+              name="facilityImage"
+              label="প্রতিষ্ঠানের আসল ছবি (ঐচ্ছিক)"
+              hint="ভবন বা সাইনবোর্ডের একটি ছবি (JPG, PNG বা WebP)। বড় ছবি নিজে থেকেই ছোট হয়ে যাবে।"
+            />
+          </div>
         )}
       </div>
 

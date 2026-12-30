@@ -20,6 +20,7 @@ import { AdminEmptyState } from "@/components/shared/admin-empty-state"
 import { archiveRecord } from "@/actions/archive.action"
 import { AdminArchiveDialog } from "@/components/shared/admin-archive-dialog"
 import { AdminPagination } from "@/components/shared/admin-pagination"
+import { AdminPhoto } from "@/components/shared/admin-photo"
 import { AdminRecordDrawer } from "@/components/shared/admin-record-drawer"
 import { AdminStatusBadge } from "@/components/shared/admin-status-badge"
 import { AdminToolbar } from "@/components/shared/admin-toolbar"
@@ -163,7 +164,10 @@ export function AdminDirectoryTableClient({
               className="space-y-3 rounded-xl border border-border bg-background p-3.5 shadow-xs"
             >
               <div className="flex items-start justify-between gap-2.5">
-                <div className="min-w-0 space-y-0.5">
+                {"photoFileId" in entity ? (
+                  <AdminPhoto fileId={entity.photoFileId} />
+                ) : null}
+                <div className="min-w-0 flex-1 space-y-0.5">
                   <h3 className="truncate text-[15px] font-semibold text-primary">
                     {row.name}
                   </h3>
@@ -236,7 +240,12 @@ export function AdminDirectoryTableClient({
               return (
                 <TableRow key={entity.id}>
                   <TableCell className="font-semibold text-primary">
-                    {row.name}
+                    <div className="flex items-center gap-3">
+                      {"photoFileId" in entity ? (
+                        <AdminPhoto fileId={entity.photoFileId} />
+                      ) : null}
+                      <span>{row.name}</span>
+                    </div>
                   </TableCell>
                   <TableCell>{row.area}</TableCell>
                   <TableCell className="text-muted-foreground">

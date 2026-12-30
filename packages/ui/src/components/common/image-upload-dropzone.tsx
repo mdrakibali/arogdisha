@@ -4,6 +4,7 @@ import { useRef, useState, type DragEvent } from "react"
 import { ImagePlus, X } from "lucide-react"
 
 import { cn } from "cn"
+import { shrinkPhoto } from "../../lib/shrink-photo"
 import { Button } from "../ui/button"
 import { Field, FieldDescription, FieldError, FieldLabel } from "../ui/field"
 
@@ -46,8 +47,8 @@ export function ImageUploadDropzone({
   const resolvedHint =
     hint ??
     (allowSvg
-      ? "PNG, JPG, WebP বা SVG (প্রতিটি সর্বোচ্চ ৫ MB)"
-      : "PNG, JPG বা WebP (প্রতিটি সর্বোচ্চ ৫ MB)")
+      ? "PNG, JPG, WebP বা SVG। বড় ছবি নিজে থেকেই ছোট হয়ে যাবে।"
+      : "PNG, JPG বা WebP। বড় ছবি নিজে থেকেই ছোট হয়ে যাবে।")
   const inputRef = useRef<HTMLInputElement>(null)
   const [isDragging, setIsDragging] = useState(false)
   const [previews, setPreviews] = useState<readonly PreviewEntry[]>([])
@@ -65,17 +66,24 @@ export function ImageUploadDropzone({
     setPreviews(entries)
   }
 
-  function handleFiles(fileList: FileList | null) {
+  async function handleFiles(fileList: FileList | null) {
     if (!fileList || fileList.length === 0) return
 
     const nextEntries: PreviewEntry[] = []
-    for (const file of Array.from(fileList)) {
-      if (!acceptedTypes.includes(file.type)) {
+    // The browser empties the list once this function waits.
+    for (const original of Array.from(fileList)) {
+      if (!acceptedTypes.includes(original.type)) {
         setLocalError(
           allowSvg
             ? "শুধুমাত্র JPG, PNG, WebP বা SVG ছবি আপলোড করা যাবে।"
             : "শুধুমাত্র JPG, PNG বা WebP ছবি আপলোড করা যাবে।",
         )
+        show(previews)
+        return
+      }
+      const file = await shrinkPhoto(original).catch(() => null)
+      if (!file) {
+        setLocalError("ছবিটি খোলা যায়নি। অন্য একটি ছবি দিন।")
         show(previews)
         return
       }
@@ -111,7 +119,7 @@ export function ImageUploadDropzone({
     event.preventDefault()
     setIsDragging(false)
     if (event.dataTransfer.files?.length) {
-      handleFiles(event.dataTransfer.files)
+      void handleFiles(event.dataTransfer.files)
     }
   }
 
@@ -137,7 +145,7 @@ export function ImageUploadDropzone({
             ? "image/jpeg,image/png,image/webp,image/svg+xml"
             : "image/jpeg,image/png,image/webp"
         }
-        onChange={(event) => handleFiles(event.target.files)}
+        onChange={(event) => void handleFiles(event.target.files)}
         className="sr-only"
       />
 

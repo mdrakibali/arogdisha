@@ -123,6 +123,12 @@ The final backend refinement pass is on `fix/final-backend-refinement` at `d8ccc
 - **Words that wait for an admin** moved to `apps/api/src/utils/rude-words.ts`, with the owner's longer list.
 - **Development server:** pages lost their styles after loading since 76ec290. Fixed in `global-error.tsx` of both apps.
 
+### Photos in Admin (2026-12-30)
+
+- **Cause:** a Server Action takes 1 MB by default, so a form with a larger photo was refused and nothing reached R2 or the database. A 3.2 MB photo reproduced it.
+- **Fix:** the browser scales a photo to 1,600 pixels before it is sent ([shrink-photo.ts](./packages/ui/src/lib/shrink-photo.ts)), Admin accepts 6 MB, and a refused upload shows the reason the API gave.
+- **Lists and forms:** the directory tables show the photo before the name, and the facility, doctor and visitor guide forms show the photo that is stored now.
+
 ## Current Phase
 
 - **Active Phase:** Phase 04B — Frontend Engineering Foundation (`IN_REVIEW`)

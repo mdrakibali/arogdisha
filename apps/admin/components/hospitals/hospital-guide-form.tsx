@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { Plus, Trash2 } from "lucide-react"
 import { saveHospitalSection } from "@/actions/hospital.action"
+import { AdminCurrentPhoto } from "@/components/shared/admin-photo"
 import { useAdminForm } from "@/lib/use-admin-form"
 import type { AdminHospitalSectionsSchema } from "@arogdisha/contracts"
 import type { z } from "zod"
@@ -135,6 +136,7 @@ export function HospitalGuideForm({ sections }: { sections?: Sections }) {
             placeholder="যেমন: নিচতলার কাউন্টার থেকে টিকিট নিন। দালালকে টাকা দেবেন না।"
           />
 
+          <AdminCurrentPhoto fileId={step.photoFileId} />
           <ImageUploadDropzone
             id={`step-svg-${step.id}`}
             name={`${step.id}.photo`}

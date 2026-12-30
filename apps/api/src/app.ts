@@ -29,6 +29,13 @@ app.use("*", async (c, next) => {
   await next()
 })
 app.use("*", requestLogger)
+app.use("*", async (c, next) => {
+  await next()
+  // Locally the apps run on other ports, where the stricter default keeps
+  // uploaded photos out of their pages. Live they share one origin.
+  if (c.env?.APP_ENV !== "production")
+    c.header("Cross-Origin-Resource-Policy", "cross-origin")
+})
 app.use(
   "*",
   secureHeaders({

@@ -8,6 +8,7 @@ import { saveDoctor } from "@/actions/doctor.action"
 import { DoctorChamberEditorCard } from "@/components/doctors/doctor-chamber-editor-card"
 import { DoctorEditorActions } from "@/components/doctors/doctor-editor-actions"
 import { DoctorNewChambers } from "@/components/doctors/doctor-new-chambers"
+import { AdminCurrentPhoto } from "@/components/shared/admin-photo"
 import type { ChamberFacilityOption } from "@/types/admin.type"
 import { useAdminForm } from "@/lib/use-admin-form"
 import type {
@@ -162,11 +163,11 @@ export function DoctorEditorClient({
             />
           </div>
 
+          <AdminCurrentPhoto fileId={initialData?.photoFileId} />
           <ImageUploadDropzone
             id="doc-portrait-upload"
             name="portrait"
             label="ডাক্তারের ছবি (ঐচ্ছিক, ডাক্তারের সম্মতি থাকলে)"
-            hint="PNG, JPG বা WebP (সর্বোচ্চ ৫ MB)"
           />
         </section>
 

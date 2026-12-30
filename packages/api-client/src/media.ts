@@ -2,7 +2,7 @@ import { AdminFileUploadResponseSchema } from "@arogdisha/contracts"
 import { z } from "zod"
 
 import { envelopeOf } from "./envelope"
-import { ApiClientError, createApiClient, type ApiClientConfig } from "./client"
+import { apiErrorOf, createApiClient, type ApiClientConfig } from "./client"
 
 const deleteResultSchema = envelopeOf(
   z.object({ id: z.string(), deleted: z.boolean() }),
@@ -23,13 +23,7 @@ export function createMediaClient(config: ApiClientConfig) {
       credentials: bearer ? "omit" : (config.credentials ?? "include"),
       redirect: bearer ? "error" : "follow",
     })
-    if (!response.ok) {
-      throw new ApiClientError({
-        statusCode: response.status,
-        code: "REQUEST_FAILED",
-        message: "মিডিয়া অনুরোধ সম্পন্ন হয়নি।",
-      })
-    }
+    if (!response.ok) throw await apiErrorOf(response)
     return response
   }
 

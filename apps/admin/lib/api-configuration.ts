@@ -10,6 +10,10 @@ export const webUrl =
   process.env.NEXT_PUBLIC_WEB_URL ??
   (process.env.NODE_ENV === "production" ? "" : "http://127.0.0.1:3000")
 
+/** A stored file, readable only with an admin session. */
+export const adminFileUrl = (id: string) =>
+  `${apiUrl}/api/v1/admin/files/${encodeURIComponent(id)}`
+
 function defaultAdminOrigin() {
   if (process.env.NODE_ENV === "production") return ""
   const api = URL.parse(apiUrl)
