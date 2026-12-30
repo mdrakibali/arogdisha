@@ -1,11 +1,17 @@
 import { z } from "zod"
 
+import { DEFAULT_PAGE_SIZE } from "../constants/pagination.constant"
 import { WeekdaySchema } from "../constants/weekday.constant"
 import { ThakurgaonUpazilaSlugSchema } from "./facility.validator"
 
 export const PaginationQuerySchema = z.object({
   page: z.coerce.number<number>().int().min(1).default(1),
-  limit: z.coerce.number<number>().int().min(1).max(100).default(20),
+  limit: z.coerce
+    .number<number>()
+    .int()
+    .min(1)
+    .max(100)
+    .default(DEFAULT_PAGE_SIZE),
 })
 
 const order = z.enum(["asc", "desc"])

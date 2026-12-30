@@ -60,7 +60,7 @@ export const listPharmacyServicesRoute = createRoute({
   responses: {
     200: createApiResponseSchema(
       z.array(FacilityServiceItemSchema),
-      "ফার্মেসির সেবাসমূহ",
+      "ফার্মেসির সেবা",
     ),
     404: createErrorResponseSchema("ফার্মেসির তথ্য খুঁজে পাওয়া যায়নি।"),
   },

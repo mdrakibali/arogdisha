@@ -7,6 +7,7 @@ import {
 import type { ReactNode } from "react"
 
 import { AccountProvider } from "@/components/shared/account-provider"
+import { FooterSlot } from "@/components/shared/footer-slot"
 import { PublicFooter } from "@/components/shared/public-footer"
 import { getCurrentProfile } from "@/services/account.service"
 import { PublicNavbar } from "@/components/shared/public-navbar"
@@ -29,6 +30,7 @@ export default async function MainLayout({ children }: MainLayoutProps) {
     pathname === "/account" ||
     pathname.startsWith("/account/") ||
     pathname === "/corrections" ||
+    pathname === "/blood-donation/join" ||
     pathname.startsWith("/contribute/")
   if (protectedRoute && session?.status === "signed-out") {
     redirect(`/login?next=${encodeURIComponent(route)}`)
@@ -41,16 +43,22 @@ export default async function MainLayout({ children }: MainLayoutProps) {
   }
   const user =
     session?.status === "active"
-      ? { name: session.profile.name, email: session.profile.email }
+      ? {
+          name: session.profile.name,
+          email: session.profile.email,
+          image: session.profile.image,
+        }
       : null
   return (
-    <AccountProvider signedIn={user !== null}>
+    <AccountProvider name={user?.name ?? null} image={user?.image ?? null}>
       <div className="flex min-h-screen w-full min-w-0 flex-col overflow-x-clip pb-16 lg:pb-0">
         <PublicNavbar user={user} />
         <main id="main-content" className="min-w-0 flex-1">
           {children}
         </main>
-        <PublicFooter />
+        <FooterSlot>
+          <PublicFooter />
+        </FooterSlot>
       </div>
     </AccountProvider>
   )

@@ -1,51 +1,56 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { ArrowUp, PenLine } from "lucide-react"
-import { cn } from "cn"
-import type { CommunityPost, PostKind, UpazilaItem } from "@arogdisha/contracts"
+import { useEffect, useRef, useState } from "react"
+import { ArrowUp } from "lucide-react"
+import type {
+  CommunityPost,
+  CommunityPostQuery,
+  UpazilaItem,
+} from "@arogdisha/contracts"
 import { toBengaliNumber } from "@arogdisha/utils"
 
 import { PostCard } from "@/components/community/post-card"
-import { PostComposer } from "@/components/community/post-composer"
+import { WritePost } from "@/components/community/write-post"
 import { useSignedIn } from "@/components/shared/account-provider"
 import { EmptyState } from "@/components/shared/empty-state"
 import { useRefresh } from "@/hooks/use-refresh"
-import { mergePosts, POST_KIND_LABEL } from "@/lib/community"
+import { mergePosts } from "@/lib/community"
 import { socialClient, socialErrorMessage } from "@/lib/social-client"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
 const REFRESH_MS = 15_000
-const TABS = [undefined, "QUESTION", "BLOOD", "NOTICE"] as const
+
+type CommunityFeedProps = {
+  readonly query: Pick<CommunityPostQuery, "kind" | "mine">
+  /** Null when the list belongs to one person, so only the browser can ask. */
+  readonly initialPosts: readonly CommunityPost[] | null
+  readonly initialHasMore: boolean
+  readonly upazilas: readonly UpazilaItem[]
+  readonly startWriting: boolean
+}
 
 export function CommunityFeed({
-  kind,
+  query,
   initialPosts,
   initialHasMore,
   upazilas,
   startWriting,
-}: {
-  readonly kind: PostKind | undefined
-  readonly initialPosts: readonly CommunityPost[]
-  readonly initialHasMore: boolean
-  readonly upazilas: readonly UpazilaItem[]
-  readonly startWriting: boolean
-}) {
+}: CommunityFeedProps) {
+  const { kind, mine } = query
   const signedIn = useSignedIn()
-  const router = useRouter()
-  const [posts, setPosts] = useState(initialPosts)
+  const [posts, setPosts] = useState(initialPosts ?? [])
+  const [ready, setReady] = useState(initialPosts !== null)
   const [waiting, setWaiting] = useState<readonly CommunityPost[]>([])
-  const [writing, setWriting] = useState(startWriting && signedIn)
   const [page, setPage] = useState(1)
   const [hasMore, setHasMore] = useState(initialHasMore)
+  const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const end = useRef<HTMLDivElement>(null)
 
   /** Changes show at once. New posts wait, so the text being read stays put. */
   async function refresh() {
     try {
-      const { data } = await socialClient.listPosts({ kind })
+      const { data } = await socialClient.listPosts({ kind, mine })
       const newest = posts[0]?.createdAt ?? ""
       const known = new Set(posts.map((post) => post.id))
       setWaiting(
@@ -57,131 +62,141 @@ export function CommunityFeed({
       // The next round tries again. What is on the page stays readable.
     }
   }
-  useRefresh(refresh, REFRESH_MS)
+  useRefresh(refresh, REFRESH_MS, ready)
 
   useEffect(() => {
     // The server renders the list for everyone, so own marks come after.
     if (!signedIn) return
     let active = true
-    socialClient.listPosts({ kind }).then(
-      ({ data }) => active && setPosts((current) => mergePosts(current, data)),
-      () => undefined,
+    socialClient.listPosts({ kind, mine }).then(
+      ({ data, meta }) => {
+        if (!active) return
+        setPosts((current) => mergePosts(current, data))
+        setHasMore((more) => more || meta.hasMore)
+        setReady(true)
+      },
+      (cause) => {
+        if (!active) return
+        setReady(true)
+        if (mine) setError(socialErrorMessage(cause))
+      },
     )
     return () => {
       active = false
     }
-  }, [signedIn, kind])
+  }, [signedIn, kind, mine])
 
   async function loadMore() {
+    setLoading(true)
     setError(null)
     try {
-      const result = await socialClient.listPosts({ kind, page: page + 1 })
+      const result = await socialClient.listPosts({
+        kind,
+        mine,
+        page: page + 1,
+      })
       setPosts((current) => mergePosts(current, result.data))
       setPage(page + 1)
       setHasMore(result.meta.hasMore)
     } catch (cause) {
       setError(socialErrorMessage(cause))
+    } finally {
+      setLoading(false)
     }
   }
 
+  const mayLoad = hasMore && !loading && !error
+  useEffect(() => {
+    // The next ten come before the reader reaches the end.
+    if (!mayLoad || !end.current) return
+    const button = end.current.querySelector("button")
+    const watcher = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) button?.click()
+      },
+      { rootMargin: "600px" },
+    )
+    watcher.observe(end.current)
+    return () => watcher.disconnect()
+  }, [mayLoad])
+
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
-      {writing ? (
-        <PostComposer
-          initialKind={kind ?? "QUESTION"}
+    <div className="space-y-3 sm:space-y-4">
+      {mine ? null : (
+        <WritePost
+          kind={kind ?? "QUESTION"}
+          startWriting={startWriting}
           upazilas={upazilas}
-          onPosted={(post) => {
+          onPosted={(post) =>
             setPosts((current) => mergePosts(current, [post]))
-            setWriting(false)
-          }}
-          onClose={() => setWriting(false)}
-        />
-      ) : (
-        <button
-          type="button"
-          onClick={() =>
-            signedIn
-              ? setWriting(true)
-              : router.push("/login?next=/community%3Fwrite%3D1")
           }
-          className="flex min-h-14 w-full items-center gap-3 rounded-2xl border border-border bg-card px-4 text-left text-base text-muted-foreground transition-colors hover:border-action focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none sm:text-lg"
-        >
-          <PenLine className="size-5 shrink-0 text-action" aria-hidden="true" />
-          প্রশ্ন করুন, রক্ত চান বা খবর জানান
-        </button>
+        />
       )}
 
-      <nav aria-label="পোস্টের ধরন" className="flex flex-wrap gap-2">
-        {TABS.map((tab) => (
-          <Link
-            key={tab ?? "all"}
-            href={tab ? `/community?kind=${tab}` : "/community"}
-            aria-current={tab === kind ? "page" : undefined}
-            className={cn(
-              "inline-flex min-h-11 items-center rounded-full border px-4 text-base font-medium transition-colors",
-              tab === kind
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-border bg-background text-primary hover:border-action",
-            )}
-          >
-            {tab ? POST_KIND_LABEL[tab] : "সব"}
-          </Link>
-        ))}
-      </nav>
-
-      <div aria-live="polite">
+      <div aria-live="polite" className="sticky top-20 z-20 sm:top-32">
         {waiting.length ? (
           <Button
             type="button"
             variant="action"
-            size="lg"
-            className="mx-auto flex gap-2 rounded-full px-5"
+            className="mx-auto flex gap-2 rounded-full px-5 text-base shadow-md"
             onClick={() => {
               setPosts((current) => mergePosts(current, waiting))
               setWaiting([])
+              window.scrollTo({ top: 0 })
             }}
           >
             <ArrowUp className="size-4" aria-hidden="true" />
-            নতুন {toBengaliNumber(waiting.length)}টি পোস্ট দেখুন
+            {toBengaliNumber(waiting.length)}টি নতুন পোস্ট
           </Button>
         ) : null}
       </div>
 
-      {posts.length ? (
-        posts.map((post) => (
-          <PostCard
-            key={post.id}
-            post={post}
-            onChange={(next) =>
-              setPosts((current) => mergePosts(current, [next]))
-            }
-            onRemove={(id) =>
-              setPosts((current) => current.filter((item) => item.id !== id))
-            }
-          />
-        ))
-      ) : (
-        <EmptyState
-          title="এখনো কোনো পোস্ট নেই"
-          description="প্রথম প্রশ্নটি আপনিই করুন। আশপাশের মানুষ উত্তর দেবেন।"
+      {posts.map((post) => (
+        <PostCard
+          key={post.id}
+          post={post}
+          onChange={(next) =>
+            setPosts((current) => mergePosts(current, [next]))
+          }
+          onRemove={(id) =>
+            setPosts((current) => current.filter((item) => item.id !== id))
+          }
         />
-      )}
-      {hasMore ? (
-        <Button
-          type="button"
-          variant="outline"
-          size="lg"
-          className="mx-auto flex px-8"
-          onClick={loadMore}
-        >
-          আরও দেখুন
-        </Button>
+      ))}
+
+      {ready && !posts.length && !error ? (
+        <EmptyState
+          title={mine ? "আপনি এখনো কিছু লেখেননি" : "এখনো কোনো পোস্ট নেই"}
+          description={
+            mine
+              ? "আপনার প্রশ্ন, খবর ও রক্তের পোস্ট এখানে জমা থাকবে।"
+              : "ওপরের বাক্সে লিখুন। ঠাকুরগাঁওয়ের মানুষ দেখবেন ও উত্তর দেবেন।"
+          }
+        />
       ) : null}
       {error ? (
-        <p role="alert" className="text-center text-sm text-destructive">
+        <p role="alert" className="px-4 text-center text-base text-destructive">
           {error}
         </p>
       ) : null}
+      <div ref={end} className="flex justify-center">
+        {hasMore ? (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={loading}
+            className="px-8 text-base"
+            onClick={loadMore}
+          >
+            {loading ? "আরও পোস্ট আসছে" : "আরও দেখুন"}
+          </Button>
+        ) : null}
+        {!ready ? (
+          <p role="status" className="py-8 text-base text-muted-foreground">
+            পোস্ট আসছে
+          </p>
+        ) : null}
+      </div>
     </div>
   )
 }

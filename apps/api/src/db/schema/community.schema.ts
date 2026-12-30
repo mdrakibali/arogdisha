@@ -75,6 +75,7 @@ export const bloodDonors = pgTable(
     phone: text("phone").notNull(),
     lastDonatedOn: date("last_donated_on"),
     isAvailable: boolean("is_available").notNull().default(true),
+    showPhoto: boolean("show_photo").notNull().default(true),
     createdAt: createdAt(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()

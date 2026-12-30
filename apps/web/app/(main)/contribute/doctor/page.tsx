@@ -8,7 +8,7 @@ import { getSpecialties } from "@/services/directory-lookups.service"
 export const metadata = {
   title: "ডাক্তার ও চেম্বার যোগ করুন | আরোগদিশা",
   description:
-    "নতুন ডাক্তার, BMDC নিবন্ধন, বিশেষজ্ঞ বিভাগ এবং একাধিক চেম্বারের সময়সূচি যোগ করার অনুরোধ পাঠান।",
+    "নতুন ডাক্তার, BMDC রেজিস্ট্রেশন, বিশেষজ্ঞ বিভাগ এবং একাধিক চেম্বারের সময়সূচি যোগ করার অনুরোধ পাঠান।",
 } as const
 
 export default async function ContributeDoctorPage() {

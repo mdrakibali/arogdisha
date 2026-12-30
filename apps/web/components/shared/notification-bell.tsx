@@ -1,60 +1,34 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import Link from "next/link"
 import { Bell } from "lucide-react"
 import { cn } from "cn"
-import type { NotificationList } from "@arogdisha/contracts"
 import { toBengaliNumber } from "@arogdisha/utils"
 
-import { useRefresh } from "@/hooks/use-refresh"
+import { useNotifications } from "@/hooks/use-notifications"
 import { timeAgo } from "@/lib/community"
-import { socialClient } from "@/lib/social-client"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@arogdisha/ui/components/ui/popover"
-
-const REFRESH_MS = 45_000
-const EMPTY: NotificationList = { unread: 0, items: [] }
+import { Skeleton } from "@arogdisha/ui/components/ui/skeleton"
 
 /** Shown to signed-in people only. */
 export function NotificationBell() {
-  const [list, setList] = useState(EMPTY)
-  const [open, setOpen] = useState(false)
-
-  function refresh() {
-    // While the list is open its "new" marks must not vanish under the reader.
-    if (open) return
-    socialClient.listNotifications().then(
-      ({ data }) => setList(data),
-      () => undefined,
-    )
-  }
-  useRefresh(refresh, REFRESH_MS)
-  useEffect(() => {
-    let active = true
-    socialClient.listNotifications().then(
-      ({ data }) => active && setList(data),
-      () => undefined,
-    )
-    return () => {
-      active = false
-    }
-  }, [])
+  const { unread, panel, open, loadMore } = useNotifications()
+  const [shown, setShown] = useState(false)
+  const { status, items, nextPage } = panel
 
   function change(next: boolean) {
-    setOpen(next)
-    if (next && list.unread) {
-      setList({ ...list, unread: 0 })
-      void socialClient.markNotificationsRead().catch(() => undefined)
-    }
+    setShown(next)
+    if (next) void open()
   }
 
   return (
-    <Popover open={open} onOpenChange={change}>
+    <Popover open={shown} onOpenChange={change}>
       <PopoverTrigger
         render={
           <Button
@@ -63,20 +37,20 @@ export function NotificationBell() {
             size="icon"
             className="relative size-11 rounded-full text-primary"
             aria-label={
-              list.unread
-                ? `নোটিফিকেশন, নতুন ${toBengaliNumber(list.unread)}টি`
+              unread
+                ? `নোটিফিকেশন, নতুন ${toBengaliNumber(unread)}টি`
                 : "নোটিফিকেশন"
             }
           />
         }
       >
         <Bell className="size-5" aria-hidden="true" />
-        {list.unread ? (
+        {unread ? (
           <span
             aria-hidden="true"
-            className="absolute top-1 right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-xs font-bold text-white"
+            className="absolute top-1 right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-xs font-bold text-destructive-foreground"
           >
-            {list.unread > 9 ? "৯+" : toBengaliNumber(list.unread)}
+            {unread > 9 ? "৯+" : toBengaliNumber(unread)}
           </span>
         ) : null}
       </PopoverTrigger>
@@ -87,31 +61,58 @@ export function NotificationBell() {
         <h2 className="border-b border-border px-4 py-3 text-base font-bold text-primary">
           নোটিফিকেশন
         </h2>
-        {list.items.length ? (
-          <ul className="divide-y divide-border">
-            {list.items.map((item) => (
-              <li key={item.id}>
-                <Link
-                  href={item.href}
-                  onClick={() => setOpen(false)}
-                  className={cn(
-                    "block space-y-0.5 px-4 py-3 text-base transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none",
-                    !item.isRead && "bg-accent/60 font-semibold",
-                  )}
-                >
-                  <span className="block text-primary">{item.title}</span>
-                  <span className="block text-sm font-normal text-muted-foreground">
-                    {timeAgo(item.createdAt)}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
+        <ul className="divide-y divide-border">
+          {items.map((item) => (
+            <li key={item.id}>
+              <Link
+                href={item.href}
+                onClick={() => setShown(false)}
+                className={cn(
+                  "block space-y-0.5 px-4 py-3 text-base transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none",
+                  !item.isRead && "bg-accent/60 font-semibold",
+                )}
+              >
+                <span className="block text-primary">{item.title}</span>
+                <span className="block text-sm font-normal text-muted-foreground">
+                  {timeAgo(item.createdAt)}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        {status === "loading" && !items.length ? (
+          <div role="status" className="space-y-3 px-4 py-4">
+            <span className="sr-only">নোটিফিকেশন আসছে</span>
+            <Skeleton className="h-10" />
+            <Skeleton className="h-10" />
+            <Skeleton className="h-10" />
+          </div>
+        ) : null}
+        {status === "ready" && !items.length ? (
           <p className="px-4 py-6 text-center text-base text-muted-foreground">
             এখনো নতুন কিছু নেই।
           </p>
-        )}
+        ) : null}
+        {status === "error" ? (
+          <p role="alert" className="px-4 pt-4 text-center text-base">
+            নোটিফিকেশন আনা যায়নি।
+          </p>
+        ) : null}
+        {status === "error" || (items.length && nextPage) ? (
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={status === "loading"}
+            onClick={() => void loadMore()}
+            className="min-h-11 w-full rounded-none text-base text-action"
+          >
+            {status === "error"
+              ? "আবার চেষ্টা করুন"
+              : status === "loading"
+                ? "আসছে..."
+                : "আরও দেখুন"}
+          </Button>
+        ) : null}
       </PopoverContent>
     </Popover>
   )

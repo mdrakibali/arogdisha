@@ -10,8 +10,9 @@ import {
   type UpazilaItem,
 } from "@arogdisha/contracts"
 
+import { BloodRequestFields } from "@/components/community/blood-request-fields"
 import { ActionForm } from "@/components/shared/action-form"
-import { BLOOD_GROUP_OPTIONS, POST_KIND_LABEL } from "@/lib/community"
+import { POST_KIND_LABEL } from "@/lib/community"
 import { socialClient } from "@/lib/social-client"
 import {
   fieldText,
@@ -20,8 +21,6 @@ import {
 } from "@/lib/social-form"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { FormCheckbox } from "@arogdisha/ui/components/common/form-checkbox"
-import { FormDatePicker } from "@arogdisha/ui/components/common/form-date-picker"
-import { FormInput } from "@arogdisha/ui/components/common/form-input"
 import { FormSelect } from "@arogdisha/ui/components/common/form-select"
 import { FormTextarea } from "@arogdisha/ui/components/common/form-textarea"
 import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
@@ -47,8 +46,7 @@ const BODY = {
   },
   NOTICE: {
     label: "কী জানাতে চান?",
-    placeholder:
-      "যেমন: শুক্রবার সদর হাসপাতাল মাঠে বিনা মূল্যে চক্ষু শিবির, সকাল ৯টা থেকে",
+    placeholder: "যেমন: শুক্রবার সদর হাসপাতাল মাঠে ফ্রি চক্ষু শিবির, সকাল ৯টা থেকে",
   },
 }
 
@@ -56,12 +54,10 @@ export function PostComposer({
   initialKind,
   upazilas,
   onPosted,
-  onClose,
 }: {
   readonly initialKind: PostKind
   readonly upazilas: readonly UpazilaItem[]
   readonly onPosted: (post: CommunityPost) => void
-  readonly onClose: () => void
 }) {
   const [kind, setKind] = useState(initialKind)
 
@@ -97,7 +93,7 @@ export function PostComposer({
   const [state, action, pending] = useActionState(submit, { success: false })
 
   return (
-    <div className="space-y-4 rounded-2xl border border-action/40 bg-card p-4 sm:p-5">
+    <div className="space-y-4">
       <div
         role="group"
         aria-label="কী ধরনের পোস্ট"
@@ -110,12 +106,11 @@ export function PostComposer({
               key={item}
               type="button"
               variant="outline"
-              size="lg"
               aria-pressed={kind === item}
               onClick={() => setKind(item)}
               className={cn(
-                "gap-2 rounded-lg px-2 text-primary",
-                kind === item && "border-action bg-accent",
+                "gap-2 px-2 text-base text-primary",
+                kind === item && "border-action bg-accent hover:bg-accent",
               )}
             >
               <Icon className="size-4 text-action" aria-hidden="true" />
@@ -131,7 +126,7 @@ export function PostComposer({
         state={state}
         className="space-y-4"
       >
-        {kind === "BLOOD" ? <BloodFields state={state} /> : null}
+        {kind === "BLOOD" ? <BloodRequestFields state={state} /> : null}
         <FormTextarea
           id="post-body"
           name="body"
@@ -142,21 +137,19 @@ export function PostComposer({
           error={state.errors?.body}
           required={kind !== "BLOOD"}
         />
-        <div className="grid gap-4 sm:grid-cols-2">
-          <FormSelect
-            id="post-upazila"
-            name="upazilaSlug"
-            label="কোন এলাকার জন্য"
-            defaultValue={WHOLE_DISTRICT}
-            options={[
-              { value: WHOLE_DISTRICT, label: "পুরো ঠাকুরগাঁও জেলা" },
-              ...upazilas.map((item) => ({
-                value: item.slug,
-                label: item.name,
-              })),
-            ]}
-          />
-        </div>
+        <FormSelect
+          id="post-upazila"
+          name="upazilaSlug"
+          label="কোন এলাকার জন্য"
+          defaultValue={WHOLE_DISTRICT}
+          options={[
+            { value: WHOLE_DISTRICT, label: "পুরো ঠাকুরগাঁও জেলা" },
+            ...upazilas.map((item) => ({
+              value: item.slug,
+              label: item.name,
+            })),
+          ]}
+        />
         {kind === "QUESTION" ? (
           <FormCheckbox
             id="post-hide-name"
@@ -171,70 +164,14 @@ export function PostComposer({
           কথা লেখা আইনত নিষিদ্ধ।
         </p>
         <FormAlert state={state} />
-        <div className="flex flex-wrap gap-2">
-          <SubmitButton
-            pending={pending}
-            label="পোস্ট করুন"
-            pendingLabel="পোস্ট হচ্ছে..."
-            size="lg"
-          />
-          <Button type="button" variant="outline" size="lg" onClick={onClose}>
-            বাতিল
-          </Button>
-        </div>
+        <SubmitButton
+          pending={pending}
+          label="পোস্ট করুন"
+          pendingLabel="পোস্ট হচ্ছে..."
+          size="lg"
+          className="w-full"
+        />
       </ActionForm>
-    </div>
-  )
-}
-
-function BloodFields({ state }: { readonly state: SocialFormState }) {
-  return (
-    <div className="grid gap-4 sm:grid-cols-2">
-      <FormSelect
-        id="post-blood-group"
-        name="bloodGroup"
-        label="রক্তের গ্রুপ"
-        placeholder="গ্রুপ বেছে নিন"
-        options={BLOOD_GROUP_OPTIONS}
-        error={state.errors?.bloodGroup}
-        required
-      />
-      <FormInput
-        id="post-bags"
-        name="bags"
-        label="কত ব্যাগ"
-        inputMode="numeric"
-        defaultValue="১"
-        placeholder="যেমন: ২"
-        error={state.errors?.bags}
-        required
-      />
-      <FormInput
-        id="post-place"
-        name="place"
-        label="কোথায় লাগবে"
-        placeholder="যেমন: ২৫০ শয্যা হাসপাতাল, সার্জারি ওয়ার্ড"
-        error={state.errors?.place}
-        required
-      />
-      <FormDatePicker
-        name="neededOn"
-        label="কবে লাগবে"
-        placeholder="তারিখ বেছে নিন"
-        error={state.errors?.neededOn}
-        required
-      />
-      <FormInput
-        id="post-contact-phone"
-        name="contactPhone"
-        type="tel"
-        inputMode="tel"
-        label="যোগাযোগের মোবাইল নম্বর"
-        placeholder="যেমন: ০১৭১২-৩৪৫৬৭৮"
-        hint="নম্বরটি সবাই দেখবেন। রক্ত পেলে বা তারিখ পার হলে আর দেখা যাবে না।"
-        error={state.errors?.contactPhone}
-        required
-      />
     </div>
   )
 }

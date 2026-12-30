@@ -20,7 +20,7 @@ const ERROR_TEXT: Partial<Record<string, string>> = {
   ...Object.fromEntries(
     Object.entries(FIELD_GUIDE).map(([field, { error }]) => [field, error]),
   ),
-  serviceName: "সেবা বা পরীক্ষার নাম লিখুন, অন্তত ২ অক্ষরের।",
+  serviceName: "সেবা বা টেস্টের নাম লিখুন, অন্তত ২ অক্ষরের।",
   unit: "একক ৬০ অক্ষরের মধ্যে লিখুন।",
   evidence: "২৫০ অক্ষরের মধ্যে লিখুন।",
 }

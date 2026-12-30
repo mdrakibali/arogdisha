@@ -1,4 +1,7 @@
-import { ThakurgaonUpazilaSlugSchema } from "@arogdisha/contracts"
+import {
+  DEFAULT_PAGE_SIZE,
+  ThakurgaonUpazilaSlugSchema,
+} from "@arogdisha/contracts"
 
 export type RouteQuery = Readonly<Record<string, string | string[] | undefined>>
 
@@ -20,7 +23,7 @@ export function directoryQuery(query: RouteQuery) {
   )
   return {
     page: parsePage(query.page),
-    limit: 20,
+    limit: DEFAULT_PAGE_SIZE,
     q: queryValue(query.q)?.slice(0, 120) || undefined,
     upazila: upazila.success ? upazila.data : undefined,
   }

@@ -29,7 +29,7 @@ export const FIELD_GUIDE: Record<
   },
   bmdcRegistration: {
     placeholder: "যেমন: A-১২৩৪৫",
-    error: "নিবন্ধন নম্বরটি ৬০ অক্ষরের মধ্যে লিখুন।",
+    error: "রেজিস্ট্রেশন নম্বরটি ৬০ অক্ষরের মধ্যে লিখুন।",
   },
   workplace: {
     placeholder: "যেমন: উপজেলা স্বাস্থ্য কমপ্লেক্স, পীরগঞ্জ",
@@ -49,7 +49,7 @@ export const FIELD_GUIDE: Record<
   },
   address: {
     placeholder: "যেমন: বাসস্ট্যান্ডের পাশে, পীরগঞ্জ",
-    error: "ঠিকানা ২৫০ অক্ষরের মধ্যে লিখুন। মানচিত্রের লিংক দিলে ঠিকানাও লাগবে।",
+    error: "ঠিকানা ২৫০ অক্ষরের মধ্যে লিখুন। ম্যাপের লিংক দিলে ঠিকানাও লাগবে।",
   },
   googleMapsUrl: {
     placeholder: "যেমন: https://maps.app.goo.gl/...",

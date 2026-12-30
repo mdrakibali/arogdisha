@@ -29,6 +29,7 @@ import {
   resolveSortColumn,
   resolveSortOrder,
 } from "../../utils/query"
+import { soundsLike } from "../../utils/sound-match"
 import { escapeLikePattern } from "../../utils/like"
 import { isRecordStale } from "../facilities/facilities.service"
 
@@ -81,6 +82,8 @@ export async function listPublishedAmbulances(
         ilike(ambulanceServices.name, pattern),
         ilike(sql`coalesce(${ambulanceServices.coverageArea}, '')`, pattern),
         ilike(sql`coalesce(${ambulanceServices.vehicleType}, '')`, pattern),
+        soundsLike(ambulanceServices.name, search),
+        soundsLike(ambulanceServices.coverageArea, search),
       )!,
     )
   }

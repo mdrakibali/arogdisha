@@ -16,7 +16,7 @@ export function ClinicTestPricesSection({
   tests,
   slug,
   id = "services",
-  description = "পরীক্ষার প্রকাশিত মূল্য বাংলাদেশি টাকায়।",
+  description = "টেস্টের প্রকাশিত দাম বাংলাদেশি টাকায়।",
 }: ClinicTestPricesSectionProps) {
   return (
     <section
@@ -30,18 +30,18 @@ export function ClinicTestPricesSection({
             id="clinic-test-prices-heading"
             className="text-2xl font-bold text-primary sm:text-3xl"
           >
-            পরীক্ষা ও প্রকাশিত মূল্য
+            টেস্ট ও প্রকাশিত দাম
           </h2>
           <p className="text-base text-muted-foreground">{description}</p>
         </div>
 
         {!tests.length ? (
           <EmptyState
-            title="পরীক্ষার মূল্য এখনো প্রকাশিত হয়নি"
-            description="মূল্যতালিকা জানা থাকলে রসিদ বা তালিকার ছবিসহ পাঠান। যাচাইয়ের পর প্রকাশ করা হবে।"
+            title="টেস্টের দাম এখনো প্রকাশিত হয়নি"
+            description="দামের তালিকা জানা থাকলে রসিদ বা তালিকার ছবিসহ পাঠান। যাচাইয়ের পর প্রকাশ করা হবে।"
           >
             <LinkButton href="/contribute" variant="outline" size="lg">
-              মূল্যের তথ্য দিন
+              দামের তথ্য দিন
             </LinkButton>
           </EmptyState>
         ) : null}
@@ -87,18 +87,18 @@ export function ClinicTestPricesSection({
         >
           <table className="w-full table-fixed border-collapse text-left">
             <caption className="sr-only">
-              পরীক্ষার নাম, প্রকাশিত মূল্য এবং উৎস
+              টেস্টের নাম, প্রকাশিত দাম এবং উৎস
             </caption>
             <thead className="bg-muted text-sm font-semibold text-primary sm:text-base">
               <tr>
                 <th scope="col" className="w-[42%] px-3 py-3 sm:px-4">
-                  পরীক্ষা
+                  টেস্ট
                 </th>
                 <th scope="col" className="w-[28%] px-3 py-3 sm:px-4">
-                  প্রকাশিত মূল্য
+                  প্রকাশিত দাম
                 </th>
                 <th scope="col" className="w-[30%] px-3 py-3 sm:px-4">
-                  উৎস ও যাচাই
+                  তথ্যের উৎস
                 </th>
               </tr>
             </thead>

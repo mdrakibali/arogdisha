@@ -68,7 +68,7 @@ function SavedPlaces() {
     return (
       <EmptyState
         title="এখনো কিছু সেভ করেননি"
-        description="ডাক্তার বা ক্লিনিকের পাতায় “সেভ করুন” চাপলে এখানে জমা হবে। পরের বার আর খুঁজতে হবে না।"
+        description="ডাক্তার বা ক্লিনিকের পেজে “সেভ করুন” চাপলে এখানে জমা হবে। পরের বার আর খুঁজতে হবে না।"
       >
         <LinkButton href="/doctors" variant="action" size="lg">
           ডাক্তার খুঁজুন

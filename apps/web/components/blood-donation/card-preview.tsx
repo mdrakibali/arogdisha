@@ -1,0 +1,129 @@
+"use client"
+
+import { useEffect, useState } from "react"
+import { Download, Share2 } from "lucide-react"
+
+import { makeCardPicture, type CardLook } from "@/lib/donor-card/draw"
+import { CARD_HEIGHT, CARD_WIDTH } from "@/lib/donor-card/pen"
+import type { DonorCardDetails } from "@/types/donor-card.type"
+import { Button } from "@arogdisha/ui/components/ui/button"
+
+const FILE_NAME = "ami-roktodata-arogdisha.png"
+const REDRAW_MS = 120
+
+type Picture = { readonly url: string; readonly file: File }
+
+/** The card at full size with its two buttons. */
+export function CardPreview({
+  look,
+  details,
+  notReady,
+}: {
+  readonly look: CardLook
+  readonly details: DonorCardDetails
+  /** Why the card cannot be taken yet. */
+  readonly notReady: string | null
+}) {
+  const [picture, setPicture] = useState<Picture | null>(null)
+  const [failed, setFailed] = useState(false)
+
+  useEffect(() => {
+    let old = false
+    const timer = window.setTimeout(async () => {
+      try {
+        const blob = await makeCardPicture(look, details)
+        if (old) return
+        setFailed(false)
+        setPicture({
+          url: URL.createObjectURL(blob),
+          file: new File([blob], FILE_NAME, { type: blob.type }),
+        })
+      } catch {
+        if (!old) setFailed(true)
+      }
+    }, REDRAW_MS)
+    return () => {
+      old = true
+      window.clearTimeout(timer)
+    }
+  }, [look, details])
+
+  useEffect(() => {
+    if (picture) return () => URL.revokeObjectURL(picture.url)
+  }, [picture])
+
+  function download() {
+    if (!picture) return
+    const link = document.createElement("a")
+    link.href = picture.url
+    link.download = FILE_NAME
+    link.click()
+  }
+
+  /** Opens the phone's share sheet. A computer without one downloads. */
+  async function share() {
+    if (!picture) return
+    const data = { files: [picture.file] }
+    if (!navigator.canShare?.(data)) return download()
+    try {
+      await navigator.share(data)
+    } catch {
+      // Closing the share sheet also lands here, and needs no message.
+    }
+  }
+
+  const blocked = !picture || notReady !== null
+  return (
+    <section aria-label="আপনার কার্ড" className="space-y-4">
+      <div
+        className="mx-auto max-w-sm overflow-hidden rounded-xl border border-border bg-muted lg:max-w-none"
+        style={{ aspectRatio: `${CARD_WIDTH} / ${CARD_HEIGHT}` }}
+      >
+        {picture ? (
+          // A plain image, so a phone can also save it with a long press.
+          <img
+            src={picture.url}
+            width={CARD_WIDTH}
+            height={CARD_HEIGHT}
+            alt={`আমি রক্তদাতা কার্ড, গ্রুপ ${details.group}, ${details.name}`}
+            className="h-auto w-full"
+          />
+        ) : null}
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <Button
+          type="button"
+          variant="action"
+          size="lg"
+          disabled={blocked}
+          onClick={download}
+          className="gap-2 text-base"
+        >
+          <Download className="size-5" aria-hidden="true" />
+          ডাউনলোড
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="lg"
+          disabled={blocked}
+          onClick={share}
+          className="gap-2 text-base"
+        >
+          <Share2 className="size-5" aria-hidden="true" />
+          শেয়ার করুন
+        </Button>
+      </div>
+      <p
+        role={failed ? "alert" : undefined}
+        className={
+          failed ? "text-sm text-destructive" : "text-sm text-muted-foreground"
+        }
+      >
+        {failed
+          ? "কার্ড তৈরি করা যায়নি। পেজটি আবার খুলে চেষ্টা করুন।"
+          : (notReady ?? "ডাউনলোড না হলে ছবিটি চেপে ধরে সেভ করুন।")}
+      </p>
+    </section>
+  )
+}

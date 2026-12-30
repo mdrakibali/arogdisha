@@ -343,7 +343,10 @@ describe.skipIf(!pgBin)("isolated PostgreSQL migrations and integrity", () => {
       from medical_tests
     `)
     expect(rates.rows).toEqual([{ tests: 64, rated: 60, sourced: 60 }])
-    const { items: xrays } = await listMedicalTests(seedDb, { q: "এক্স-রে" })
+    const { items: xrays } = await listMedicalTests(seedDb, {
+      q: "এক্স-রে",
+      limit: 50,
+    })
     expect(xrays).toHaveLength(13)
     expect(xrays[0]).toMatchObject({
       governmentRateSourceUrl: expect.stringContaining("hospitaldghs.gov.bd"),

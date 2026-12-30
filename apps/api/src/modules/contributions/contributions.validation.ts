@@ -1,6 +1,7 @@
 import {
   ContributeCategorySchema,
   ContributionStatusSchema,
+  DEFAULT_PAGE_SIZE,
 } from "@arogdisha/contracts"
 import { z } from "zod"
 
@@ -10,7 +11,7 @@ export const MyContributionsQuerySchema = z.object({
   status: ContributionStatusSchema.optional(),
   category: ContributeCategorySchema.optional(),
   page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(50).default(20),
+  limit: z.coerce.number().int().min(1).max(50).default(DEFAULT_PAGE_SIZE),
 })
 
 export type MyContributionsQuery = z.infer<typeof MyContributionsQuerySchema>

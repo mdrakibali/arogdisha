@@ -1,6 +1,7 @@
 import { z } from "zod"
 
 import { BLOOD_GROUPS } from "../constants/blood.constant"
+import { DEFAULT_PAGE_SIZE } from "../constants/pagination.constant"
 
 const BENGALI_ZERO = "০".charCodeAt(0)
 
@@ -44,6 +45,8 @@ export const BloodDonorInputSchema = z
       )
       .nullable(),
     isAvailable: z.boolean(),
+    /** False keeps the Google photo off the list. */
+    showPhoto: z.boolean().default(true),
   })
   .strict()
 
@@ -55,14 +58,17 @@ export const MyBloodDonorSchema = z
     phone: z.string(),
     lastDonatedOn: z.iso.date().nullable(),
     isAvailable: z.boolean(),
+    showPhoto: z.boolean(),
   })
   .strict()
 
-/** What everyone sees. The phone number is never part of it. */
+/** What the list holds. The phone number is asked for one donor at a time. */
 export const PublicBloodDonorSchema = z
   .object({
     id: z.uuid(),
     displayName: z.string(),
+    /** The donor's Google photo. Null when there is none or it is hidden. */
+    imageUrl: z.string().nullable(),
     bloodGroup: BloodGroupSchema,
     upazilaName: z.string(),
     /** The day the usual gap ends. Null when the donor can give now. */
@@ -73,8 +79,10 @@ export const PublicBloodDonorSchema = z
 export const BloodDonorQuerySchema = z.object({
   bloodGroup: BloodGroupSchema.optional(),
   upazila: z.string().min(1).optional(),
+  /** Only people whose usual gap since the last donation has passed. */
+  ready: z.literal("yes").optional(),
   page: z.coerce.number().int().positive().default(1),
-  limit: z.coerce.number().int().min(1).max(50).default(20),
+  limit: z.coerce.number().int().min(1).max(50).default(DEFAULT_PAGE_SIZE),
 })
 
 export const BloodDonorContactSchema = z.object({ phone: z.string() }).strict()

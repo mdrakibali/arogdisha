@@ -24,7 +24,7 @@ export function BloodBankContributeForm({
           <ServiceFeeListFields
             errors={state.errors}
             title="রক্ত পরিসঞ্চালন কেন্দ্রের সেবা ও ফি"
-            description="রক্ত পরীক্ষা ও পরিসঞ্চালনের যে ফি জানেন, শুধু সেগুলো দিন। রক্ত বিক্রির কোনো তথ্য দেওয়া যাবে না।"
+            description="রক্তের টেস্ট ও পরিসঞ্চালনের যে ফি জানেন, শুধু সেগুলো দিন। রক্ত বিক্রির কোনো তথ্য দেওয়া যাবে না।"
           />
         </>
       )}

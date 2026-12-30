@@ -37,7 +37,7 @@ export const listHospitalsRoute = createRoute({
       PublicFacilityListItemSchema,
       "হাসপাতালের তালিকা",
     ),
-    400: createErrorResponseSchema("অবৈধ পৃষ্ঠা বা সীমা।"),
+    400: createErrorResponseSchema("অবৈধ পেজ বা সীমা।"),
   },
 })
 
@@ -79,7 +79,7 @@ export const getHospitalServicesRoute = createRoute({
   responses: {
     200: createApiResponseSchema(
       z.array(FacilityServiceItemSchema),
-      "হাসপাতালের সেবাসমূহ",
+      "হাসপাতালের সেবা",
     ),
   },
 })
@@ -109,7 +109,7 @@ export const getHospitalTestsRoute = createRoute({
   responses: {
     200: createApiResponseSchema(
       z.array(ClinicTestPriceItemSchema),
-      "হাসপাতালের পরীক্ষার মূল্য",
+      "হাসপাতালের টেস্টের দাম",
     ),
   },
 })
@@ -126,7 +126,7 @@ export const getHospitalDoctorsRoute = createRoute({
       DoctorSummarySchema,
       "হাসপাতালের ডাক্তারগণ",
     ),
-    400: createErrorResponseSchema("অবৈধ পৃষ্ঠা বা সীমা।"),
+    400: createErrorResponseSchema("অবৈধ পেজ বা সীমা।"),
   },
 })
 

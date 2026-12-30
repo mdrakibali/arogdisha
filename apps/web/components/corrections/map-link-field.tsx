@@ -45,11 +45,11 @@ export function MapLinkField({
         className="gap-2 text-primary"
       >
         <LocateFixed className="size-5" aria-hidden="true" />
-        {asking ? "অবস্থান খোঁজা হচ্ছে" : "আমি এখন এই প্রতিষ্ঠানেই আছি"}
+        {asking ? "লোকেশন খোঁজা হচ্ছে" : "আমি এখন এই প্রতিষ্ঠানেই আছি"}
       </Button>
       <p aria-live="polite" className="text-sm text-muted-foreground">
         {location.status === "denied" || location.status === "failed"
-          ? "অবস্থান পাওয়া যায়নি। Google Maps থেকে লিংক কপি করে দিন।"
+          ? "লোকেশন পাওয়া যায়নি। Google Maps থেকে লিংক কপি করে দিন।"
           : here
             ? "আপনার এখনকার জায়গাটি বসানো হয়েছে। দেখে জমা দিন।"
             : "প্রতিষ্ঠানে দাঁড়িয়ে চাপলে সেই জায়গাটি প্রস্তাবে বসে যাবে।"}

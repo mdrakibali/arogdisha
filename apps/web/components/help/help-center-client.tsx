@@ -57,10 +57,10 @@ export function HelpCenterClient({ topics }: HelpCenterClientProps) {
       <DirectorySearch
         illustration="banner-help"
         headingId="help-center-heading"
-        breadcrumb="সহায়তা"
+        breadcrumb="হেল্প"
         title="কীভাবে সাহায্য করতে পারি?"
-        description="প্রয়োজনীয় নির্দেশনা, তথ্য সংশোধন ও মতামতের পথ খুঁজুন।"
-        searchLabel="সহায়তার বিষয় লিখুন"
+        description="সাইট ব্যবহার, তথ্য সংশোধন ও রিভিউ দেওয়ার নিয়ম দেখুন।"
+        searchLabel="হেল্পের বিষয় লিখুন"
         searchQuery={searchQuery}
         selectedArea={selectedArea}
         areaOptions={HELP_AREA_OPTIONS}
@@ -70,13 +70,12 @@ export function HelpCenterClient({ topics }: HelpCenterClientProps) {
         }}
         onAreaChange={setSelectedArea}
         onSearchSubmit={() => setSubmittedQuery(searchQuery)}
-        showContributeButton={false}
       />
 
       <section aria-labelledby="help-topics-heading" className="py-10">
         <div className="container">
           <h2 id="help-topics-heading" className="sr-only">
-            সহায়তার বিষয়সমূহ
+            যেসব বিষয়ে হেল্প পাবেন
           </h2>
 
           {filteredTopics.length > 0 ? (
@@ -114,7 +113,7 @@ export function HelpCenterClient({ topics }: HelpCenterClientProps) {
           ) : (
             <EmptyState
               illustration="spot-search"
-              title="এ নিয়ে কোনো সাহায্যের পাতা নেই"
+              title="এ নিয়ে কোনো সাহায্যের পেজ নেই"
             >
               <Button type="button" variant="outline" onClick={handleReset}>
                 সব বিষয় দেখুন

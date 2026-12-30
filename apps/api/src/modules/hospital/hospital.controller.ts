@@ -81,7 +81,7 @@ export const getHospitalTests = catchAsyncWithDb<typeof getHospitalTestsRoute>(
     const hospital = await getHospitalRecord(db, c.req.valid("query").slug)
     return sendResponse(c, {
       statusCode: 200,
-      message: "হাসপাতালের পরীক্ষার মূল্য পাওয়া গেছে।",
+      message: "হাসপাতালের টেস্টের দাম পাওয়া গেছে।",
       data: await listFacilityTestPrices(db, hospital.id),
     })
   },

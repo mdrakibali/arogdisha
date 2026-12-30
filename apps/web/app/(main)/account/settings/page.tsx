@@ -5,7 +5,7 @@ import { AccountShell } from "@/components/account/account-shell"
 
 export const metadata = {
   title: "অ্যাকাউন্ট সেটিংস | আরোগদিশা",
-  description: "অ্যাকাউন্ট, সেশন ও গোপনীয়তা নিয়ন্ত্রণ করুন।",
+  description: "অ্যাকাউন্ট, সেশন ও প্রাইভেসি নিয়ন্ত্রণ করুন।",
 } as const
 
 export default async function AccountSettingsPage() {
@@ -18,7 +18,7 @@ export default async function AccountSettingsPage() {
       activeId="settings"
       breadcrumbLabel="অ্যাকাউন্ট সেটিংস"
       title="অ্যাকাউন্ট সেটিংস"
-      description="অ্যাকাউন্ট, সেশন ও গোপনীয়তা নিয়ন্ত্রণ করুন।"
+      description="অ্যাকাউন্ট, সেশন ও প্রাইভেসি নিয়ন্ত্রণ করুন।"
     >
       <AccountSettingsClient sessions={sessions} />
     </AccountShell>

@@ -57,7 +57,7 @@ export function ReportMenu({ target, isMine, onDelete }: ReportMenuProps) {
               variant="ghost"
               size="icon"
               aria-label="আরও"
-              className="size-10 rounded-full text-muted-foreground"
+              className="size-11 rounded-full text-muted-foreground"
             />
           }
         >
@@ -80,12 +80,12 @@ export function ReportMenu({ target, isMine, onDelete }: ReportMenuProps) {
                   run(
                     () =>
                       socialClient.report({ ...target, reason: reason.value }),
-                    "জানানো হয়েছে। ধন্যবাদ।",
+                    "রিপোর্ট করা হয়েছে। ধন্যবাদ।",
                   )
                 }
               >
                 <Flag className="size-4" aria-hidden="true" />
-                {reason.label}
+                রিপোর্ট: {reason.label}
               </DropdownMenuItem>
             ))
           )}

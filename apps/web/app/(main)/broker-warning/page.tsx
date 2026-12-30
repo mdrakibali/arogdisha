@@ -21,7 +21,7 @@ import {
 export const metadata: Metadata = {
   title: "দালাল থেকে সাবধান | আরোগদিশা",
   description:
-    "হাসপাতালে সিট, পরীক্ষা, ওষুধ বা অ্যাম্বুলেন্সের নামে অচেনা কেউ টাকা চাইলে কী বলবেন, কী করবেন।",
+    "হাসপাতালে সিট, টেস্ট, ওষুধ বা অ্যাম্বুলেন্সের নামে অচেনা কেউ টাকা চাইলে কী বলবেন, কী করবেন।",
 }
 
 export default async function BrokerWarningPage() {
@@ -36,7 +36,7 @@ export default async function BrokerWarningPage() {
       <PageBanner
         headingId="broker-warning-heading"
         title="দালালের হাতে টাকা দেবেন না"
-        description="সিট, পরীক্ষা, ওষুধ বা গাড়ির নামে অচেনা কেউ টাকা চাইলে একটাই উত্তর: “লাগবে না, আমি কাউন্টারে কথা বলছি।”"
+        description="সিট, টেস্ট, ওষুধ বা গাড়ির নামে অচেনা কেউ টাকা চাইলে একটাই উত্তর: “লাগবে না, আমি কাউন্টারে কথা বলছি।”"
         breadcrumbs={[
           { label: "হোম", href: "/" },
           { label: "হাসপাতাল গাইড", href: "/hospital-guide" },

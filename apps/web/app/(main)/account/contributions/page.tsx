@@ -19,7 +19,7 @@ import { Button } from "@arogdisha/ui/components/ui/button"
 
 export const metadata = {
   title: "আমার যোগ করা তথ্য | আরোগদিশা",
-  description: "নিজের জমা দেওয়া অনুরোধ ও পর্যালোচনার অবস্থা দেখুন।",
+  description: "নিজের জমা দেওয়া অনুরোধ ও যাচাইয়ের অবস্থা দেখুন।",
 }
 
 export default async function AccountContributionsPage({
@@ -45,7 +45,7 @@ export default async function AccountContributionsPage({
   return (
     <AccountShell
       activeId="contributions"
-      breadcrumbLabel="আমার তথ্য সংযোজন"
+      breadcrumbLabel="আমার দেওয়া তথ্য"
       title="আমার যোগ করা তথ্য"
       description={metadata.description}
     >
@@ -54,7 +54,7 @@ export default async function AccountContributionsPage({
           pathname={pathname}
           category={category.data}
           status={status.data}
-          label="অবদানের অবস্থা ফিল্টার"
+          label="তথ্যের অবস্থা ফিল্টার"
           options={Object.entries(CONTRIBUTION_STATUS_LABELS).map(
             ([value, label]) => ({ value, label }),
           )}

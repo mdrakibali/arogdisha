@@ -3,6 +3,7 @@ import { OpenAPIHono, createRoute } from "@hono/zod-openapi"
 
 import { sessionSecurity } from "../../lib/auth/auth.config"
 import { requireAuth } from "../../middleware/authentication"
+import { limitAccountWrites } from "../../middleware/community-write-limit"
 import { defaultHook } from "../../middleware/defaultHook"
 import type { AppContext } from "../../types/env"
 import {
@@ -37,7 +38,7 @@ export const patchMeRoute = createRoute({
   security: sessionSecurity,
   tags: ["Users"],
   summary: "Update current user display name",
-  middleware: [requireAuth] as const,
+  middleware: [requireAuth, limitAccountWrites] as const,
   request: {
     body: {
       required: true,
@@ -47,10 +48,11 @@ export const patchMeRoute = createRoute({
     },
   },
   responses: {
-    200: createApiResponseSchema(MeUserDtoSchema, "প্রোফাইল হালনাগাদ সফল"),
+    200: createApiResponseSchema(MeUserDtoSchema, "প্রোফাইল আপডেট সফল"),
     400: createErrorResponseSchema("ভুল তথ্য প্রদান করা হয়েছে।"),
     401: createErrorResponseSchema("লগইন প্রয়োজন।"),
     403: createErrorResponseSchema("অ্যাকাউন্ট স্থগিত।"),
+    429: createErrorResponseSchema("খুব দ্রুত অনেকবার চেষ্টা হয়েছে।"),
   },
 })
 

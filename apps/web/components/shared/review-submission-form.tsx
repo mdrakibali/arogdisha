@@ -97,7 +97,7 @@ export function ReviewSubmissionForm({
                   ) ?? 0,
                 )
               }
-              aria-label="১ থেকে ৫ স্টার রেটিং নির্বাচন করুন"
+              aria-label="১ থেকে ৫ স্টার রেটিং বেছে নিন"
               aria-invalid={ratingError ? true : undefined}
               className="flex flex-wrap items-center gap-1.5"
             >
@@ -136,7 +136,7 @@ export function ReviewSubmissionForm({
               name="visitContext"
               label="কোন সেবার অভিজ্ঞতা (ঐচ্ছিক)"
               defaultValue={state.inputs?.visitContext ?? ""}
-              placeholder="যেমন: ডাক্তার দেখানো, রক্ত পরীক্ষা"
+              placeholder="যেমন: ডাক্তার দেখানো, রক্তের টেস্ট"
               maxLength={160}
               error={state.errors?.visitContext}
             />
@@ -145,7 +145,7 @@ export function ReviewSubmissionForm({
           <FormTextarea
             id="review-comment"
             name="comment"
-            label="আপনার মন্তব্য"
+            label="আপনার কমেন্ট"
             rows={3}
             defaultValue={state.inputs?.comment ?? ""}
             placeholder="যেমন: কতক্ষণ অপেক্ষা করতে হয়েছে, ব্যবহার কেমন ছিল"

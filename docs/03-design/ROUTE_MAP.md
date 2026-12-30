@@ -30,8 +30,10 @@
 | `/broker-warning` | What brokers say, the published hospital fees, and whom to call | *None (2026-12-25)* | *None* | `FR-015`, `FEAT-ASSIST-002` | Guest | Static text with published fees |
 | `/saved` | Places and doctors the visitor saved to their account | *None (2026-12-25)* | *None* | `FR-013` | Guest | Empty, populated |
 | `/community` & `/community/[id]` | Questions, blood requests and local notices with comments | *None (2026-12-30)* | *None* | ADR-0006 | Guest (read) / User (write) | Empty, populated, hidden, resolved |
-| `/blood-donors` | Find volunteer donors, join or leave the list | *None (2026-12-30)* | *None* | ADR-0006 | Guest (read) / User (join, open a number) | Empty, populated, joined, paused |
-| `/assistant` | Suggests which department and doctor to visit | *None (2026-12-30)* | *None* | ADR-0007 | Guest | Answer, emergency, unavailable |
+| `/blood-donation` | Volunteer donors by group and upazila, one tap to call. `/blood-donors` redirects here | *None (2026-12-30)* | *None* | ADR-0006 | Guest (read, call) / User (join) | Empty, populated, joined, paused |
+| `/blood-donation/join` | Join, change or leave the donor list | *None (2026-12-30)* | *None* | ADR-0006 | User | New, joined, paused, load error |
+| `/blood-donation/card` | Make, download and share an "আমি রক্তদাতা" picture. Drawn in the browser, nothing is stored | *None (2026-12-30)* | *None* | ADR-0006 | Guest | No group yet, ready, wrong count or date, drawing error |
+| `/assistant` | AI search: a health problem, test, blood, ambulance, pharmacy, clinic or doctor in the visitor's own words | *None (2026-12-30)* | *None* | ADR-0007 | Guest | Answer, emergency, unavailable |
 
 ---
 
@@ -76,4 +78,3 @@
 
 - `/download` (`22:1087`) and `/apk-install` (`22:1186`) — **Deferred** with Android native application (`FEAT-PLATFORM-003`).
 - Android Native Screens `A01`–`A07` (`52:257`–`52:549`) — **Deferred** (`FEAT-PLATFORM-002`).
-

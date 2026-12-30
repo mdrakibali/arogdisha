@@ -1,6 +1,7 @@
 import { z } from "zod"
 
 import { ACCOUNT_STATUSES, USER_ROLES } from "../constants/auth.constant"
+import { DEFAULT_PAGE_SIZE } from "../constants/pagination.constant"
 import { optionalText, requiredText } from "./admin-text.validator"
 import {
   ContributeCategorySchema,
@@ -31,7 +32,7 @@ export const AdminAuditEventsQuerySchema = z
     from: z.iso.datetime({ offset: true }).optional(),
     to: z.iso.datetime({ offset: true }).optional(),
     page: z.coerce.number().int().min(1).default(1),
-    limit: z.coerce.number().int().min(1).max(100).default(20),
+    limit: z.coerce.number().int().min(1).max(100).default(DEFAULT_PAGE_SIZE),
   })
   .refine(
     ({ from, to }) => !from || !to || Date.parse(from) < Date.parse(to),
@@ -113,7 +114,7 @@ export const AdminVerificationQueueQuerySchema = z.strictObject({
   verificationStatus: VerificationStatusSchema.optional(),
   upazila: ThakurgaonUpazilaSlugSchema.optional(),
   page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(50).default(20),
+  limit: z.coerce.number().int().min(1).max(50).default(DEFAULT_PAGE_SIZE),
 })
 
 export const AdminVerificationQueueItemSchema =

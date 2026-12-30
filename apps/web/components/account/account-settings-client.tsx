@@ -44,7 +44,7 @@ export function AccountSettingsClient({
             </span>
             <div>
               <p className="text-sm font-semibold text-primary">
-                গোপনীয়তা নীতি
+                প্রাইভেসি পলিসি
               </p>
               <p className="text-xs text-muted-foreground">
                 আপনার জমা দেওয়া তথ্য ও ডেটা ব্যবহারের নিয়ম
@@ -152,7 +152,7 @@ export function AccountSettingsClient({
               অ্যাকাউন্ট মুছে ফেলার অনুরোধ
             </p>
             <p className="text-xs text-muted-foreground">
-              এই সুবিধাটি এখনো উপলব্ধ নয়।
+              এই সুবিধাটি এখনো চালু নেই।
             </p>
           </div>
         </div>

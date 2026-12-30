@@ -79,7 +79,7 @@ export function FormTimePicker({
   value: controlledValue,
   defaultValue = "",
   onValueChange,
-  placeholder = "সময় নির্বাচন করুন",
+  placeholder = "সময় বেছে নিন",
   required,
   error,
   hint,

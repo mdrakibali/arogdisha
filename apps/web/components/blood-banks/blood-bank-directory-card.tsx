@@ -4,10 +4,9 @@ import { Droplets, Navigation, MapPin } from "lucide-react"
 import type { PublicFacilityListItem } from "@arogdisha/contracts"
 import { LinkButton } from "@/components/shared/link-button"
 import { DistanceBadge } from "@/components/shared/distance-badge"
-import { VerificationIcon } from "@/components/shared/verification-icon"
+import { VerifiedMark } from "@/components/shared/verified-mark"
 import { directionsLink } from "@/lib/directions-link"
-import { unavailable, verificationLabel } from "@/lib/public-display"
-import { Badge } from "@arogdisha/ui/components/ui/badge"
+import { unavailable } from "@/lib/public-display"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
 type BloodBankDirectoryCardProps = {
@@ -26,13 +25,7 @@ export function BloodBankDirectoryCard({ item }: BloodBankDirectoryCardProps) {
         </div>
 
         <div className="min-w-0 flex-1 space-y-1">
-          <Badge
-            variant="secondary"
-            className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium"
-          >
-            <VerificationIcon status={item.verificationStatus} />
-            {verificationLabel(item.verificationStatus)}
-          </Badge>
+          <VerifiedMark status={item.verificationStatus} />
 
           <h3 className="text-base font-semibold leading-snug text-primary sm:text-xl">
             <Link
@@ -77,7 +70,7 @@ export function BloodBankDirectoryCard({ item }: BloodBankDirectoryCardProps) {
             size="default"
             className="min-h-10 flex-1 gap-1.5 rounded-lg text-sm text-action sm:w-full sm:flex-none"
           >
-            <span>মানচিত্র</span>
+            <span>ম্যাপ</span>
             <Navigation className="size-3.5" aria-hidden="true" />
           </LinkButton>
         ) : null}

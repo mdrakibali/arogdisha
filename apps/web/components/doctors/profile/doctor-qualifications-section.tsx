@@ -20,7 +20,7 @@ export function DoctorQualificationsSection({
     { id: "degrees", label: "শিক্ষাগত যোগ্যতা", value: doctor.degrees },
     {
       id: "reg",
-      label: "নিবন্ধন নম্বর",
+      label: "রেজিস্ট্রেশন নম্বর",
       value: doctor.bmdcRegistration ?? unavailable,
     },
     {
@@ -44,7 +44,7 @@ export function DoctorQualificationsSection({
             পরিচিতি ও যোগ্যতা
           </h2>
           <p className="text-base text-muted-foreground">
-            প্রকাশিত যোগ্যতা ও পেশাগত নিবন্ধনের তথ্য এখানে থাকবে।
+            প্রকাশিত যোগ্যতা ও পেশাগত রেজিস্ট্রেশনের তথ্য এখানে থাকবে।
           </p>
         </div>
 

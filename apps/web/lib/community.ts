@@ -13,6 +13,12 @@ export const BLOOD_GROUP_OPTIONS = BLOOD_GROUPS.map((group) => ({
   label: bloodGroupLabel(group),
 }))
 
+/** What the API writes in place of a name the person asked to hide. */
+export const HIDDEN_AUTHORS: ReadonlySet<string> = new Set([
+  "নাম প্রকাশে অনিচ্ছুক",
+  "প্রশ্নকারী",
+])
+
 /** "AB-" is read as "AB−", so a minus is never missed. */
 export function bloodGroupLabel(group: string) {
   return group.replace("-", "−")

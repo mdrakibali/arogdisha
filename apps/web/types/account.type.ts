@@ -1,6 +1,6 @@
 import type { MeUserDto } from "@arogdisha/contracts"
 
-export type NavbarUser = Pick<MeUserDto, "name" | "email">
+export type NavbarUser = Pick<MeUserDto, "name" | "email" | "image">
 
 export type AccountNavId = "profile" | "reviews" | "contributions" | "settings"
 

@@ -4,7 +4,7 @@ import { getUpazilas } from "@/services/directory-lookups.service"
 import { searchDirectory } from "@/services/search.service"
 
 export const metadata = {
-  title: "স্বাস্থ্যসেবা অনুসন্ধান | আরোগদিশা",
+  title: "স্বাস্থ্যসেবা সার্চ | আরোগদিশা",
   description: "স্বাস্থ্যসেবার প্রকাশিত তথ্য এক জায়গায় খুঁজুন।",
 } as const
 

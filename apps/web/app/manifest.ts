@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "আরোগদিশা — ঠাকুরগাঁওয়ের স্বাস্থ্যতথ্য",
     short_name: "আরোগদিশা",
     description:
-      "ঠাকুরগাঁওয়ের হাসপাতাল, ডাক্তার, পরীক্ষার খরচ ও জরুরি নম্বর এক জায়গায়।",
+      "ঠাকুরগাঁওয়ের হাসপাতাল, ডাক্তার, টেস্টের খরচ ও জরুরি নম্বর এক জায়গায়।",
     lang: "bn",
     start_url: "/",
     display: "standalone",

@@ -51,7 +51,7 @@ export function AccountSkeleton({
 
 export function LoginSkeleton() {
   return (
-    <RouteSkeleton name="প্রবেশের তথ্য লোড হচ্ছে">
+    <RouteSkeleton name="লগইনের তথ্য লোড হচ্ছে">
       <section className="bg-muted py-12 sm:py-16">
         <div className="container grid items-center gap-10 lg:grid-cols-12">
           <Skeleton className="aspect-[16/10] w-full rounded-2xl bg-background lg:col-span-7" />

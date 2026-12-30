@@ -10,6 +10,7 @@ import {
   queryTestSearch,
 } from "./search.repository"
 import type { SearchQuery } from "./search.validation"
+import { listedTestName } from "./test-spelling"
 
 function escapeLike(term: string): string {
   return term
@@ -44,6 +45,7 @@ export async function searchDirectory(
       ...(await queryFacilitySearch(db, {
         facilityTypes,
         pattern,
+        text: normalized,
         upazila: query.upazila,
         limit: perGroupLimit,
       })),
@@ -54,6 +56,7 @@ export async function searchDirectory(
     results.push(
       ...(await queryDoctorSearch(db, {
         pattern,
+        text: normalized,
         upazila: query.upazila,
         limit: perGroupLimit,
       })),
@@ -63,7 +66,8 @@ export async function searchDirectory(
   if (!query.type || query.type === "test") {
     results.push(
       ...(await queryTestSearch(db, {
-        pattern,
+        pattern: `%${escapeLike(listedTestName(normalized))}%`,
+        text: normalized,
         upazila: query.upazila,
         limit: perGroupLimit,
       })),
@@ -74,6 +78,7 @@ export async function searchDirectory(
     results.push(
       ...(await queryAmbulanceSearch(db, {
         pattern,
+        text: normalized,
         upazila: query.upazila,
         limit: perGroupLimit,
       })),
@@ -84,6 +89,7 @@ export async function searchDirectory(
     results.push(
       ...(await queryEmergencySearch(db, {
         pattern,
+        text: normalized,
         upazila: query.upazila,
         limit: perGroupLimit,
       })),

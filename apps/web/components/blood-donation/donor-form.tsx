@@ -28,15 +28,9 @@ type DonorFormProps = {
   readonly profile: MyBloodDonor | null
   readonly name: string
   readonly upazilas: readonly UpazilaItem[]
-  readonly onSaved: (profile: MyBloodDonor | null) => void
 }
 
-export function DonorForm({
-  profile,
-  name,
-  upazilas,
-  onSaved,
-}: DonorFormProps) {
+export function DonorForm({ profile, name, upazilas }: DonorFormProps) {
   const router = useRouter()
   const [leaving, setLeaving] = useState(false)
   const [leaveError, setLeaveError] = useState<string | null>(null)
@@ -51,10 +45,10 @@ export function DonorForm({
           phone: fieldText(formData, "phone") ?? "",
           lastDonatedOn: fieldText(formData, "lastDonatedOn"),
           isAvailable: formData.has("isAvailable"),
+          showPhoto: !formData.has("hidePhoto"),
         },
         async (input) => {
           const result = await socialClient.saveMyDonorProfile(input)
-          onSaved(result.data)
           router.refresh()
           return result
         },
@@ -67,7 +61,7 @@ export function DonorForm({
     setLeaveError(null)
     try {
       await socialClient.removeMyDonorProfile()
-      onSaved(null)
+      router.push("/blood-donation")
       router.refresh()
     } catch (error) {
       setLeaveError(socialErrorMessage(error))
@@ -119,7 +113,7 @@ export function DonorForm({
           label="মোবাইল নম্বর"
           defaultValue={profile?.phone}
           placeholder="যেমন: ০১৭১২-৩৪৫৬৭৮"
-          hint="তালিকায় দেখা যায় না। কেউ দেখলে আপনাকে জানানো হয়।"
+          hint="কল বাটনে চাপলে যে কেউ এই নম্বর দেখতে পাবেন।"
           error={state.errors?.phone}
           required
         />
@@ -133,11 +127,21 @@ export function DonorForm({
         />
       </div>
       <FormCheckbox
+        // A saved profile brings new starting values, so the box starts over.
+        key={`available-${profile?.isAvailable}`}
         id="donor-available"
         name="isAvailable"
         label="এখন তালিকায় আমাকে দেখান"
-        description="অসুস্থ থাকলে বা এলাকার বাইরে গেলে টিক তুলে দিন।"
+        description="আপনার নাম, গ্রুপ, উপজেলা ও Google প্রোফাইলের ছবি সবাই দেখবেন। অসুস্থ থাকলে বা এলাকার বাইরে গেলে টিক তুলে দিন।"
         defaultChecked={profile?.isAvailable ?? true}
+      />
+      <FormCheckbox
+        key={`photo-${profile?.showPhoto}`}
+        id="donor-hide-photo"
+        name="hidePhoto"
+        label="আমার ছবি লুকান"
+        description="টিক দিলে ছবির জায়গায় শুধু নামের প্রথম অক্ষর থাকবে।"
+        defaultChecked={profile ? !profile.showPhoto : false}
       />
       <FormAlert state={state} />
       {leaveError ? (
@@ -148,8 +152,8 @@ export function DonorForm({
       <div className="flex flex-wrap gap-2">
         <SubmitButton
           pending={pending}
-          label={profile ? "সংরক্ষণ করুন" : "রক্তদাতা হোন"}
-          pendingLabel="সংরক্ষণ হচ্ছে..."
+          label={profile ? "সেভ করুন" : "রক্তদাতা হোন"}
+          pendingLabel="সেভ হচ্ছে..."
           size="lg"
         />
         {profile ? (

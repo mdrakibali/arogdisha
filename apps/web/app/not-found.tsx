@@ -30,7 +30,7 @@ export default function NotFoundPage() {
 
             <div className="space-y-2">
               <p className="text-sm font-semibold tracking-wide text-action">
-                ৪০৪ · পৃষ্ঠা পাওয়া যায়নি
+                ৪০৪ · পেজ পাওয়া যায়নি
               </p>
               <h1 className="text-3xl font-bold leading-tight text-primary sm:text-4xl">
                 এই পথে কিছু নেই
@@ -57,7 +57,7 @@ export default function NotFoundPage() {
                 render={<Link href="/search" />}
               >
                 <Search className="size-4" aria-hidden="true" />
-                <span>তথ্য অনুসন্ধান করুন</span>
+                <span>তথ্য সার্চ করুন</span>
               </Button>
               <Button
                 variant="outline"
@@ -72,7 +72,7 @@ export default function NotFoundPage() {
 
             <div className="border-t border-border pt-5">
               <p className="mb-3 text-sm font-medium text-muted-foreground">
-                জনপ্রিয় সেবাসমূহ
+                জনপ্রিয় সেবা
               </p>
               <div className="flex flex-wrap justify-center gap-2">
                 {QUICK_DIRECTORY_LINKS.map((item) => (

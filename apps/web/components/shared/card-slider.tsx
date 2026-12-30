@@ -119,7 +119,7 @@ export function CardSlider({
         className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto overscroll-x-contain px-4 pb-1 [scrollbar-width:none] motion-reduce:scroll-auto sm:gap-4 md:mx-0 md:scroll-px-0 md:px-0 [&::-webkit-scrollbar]:hidden"
       >
         {Children.map(children, (child) => (
-          <li className="flex w-[82%] shrink-0 snap-start sm:w-[46%] lg:w-[calc((100%-3rem)/4)]">
+          <li className="flex w-[82%] shrink-0 snap-start sm:w-[46%] lg:w-[calc((100%-2rem)/3)]">
             {child}
           </li>
         ))}

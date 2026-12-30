@@ -26,8 +26,8 @@ export function ClinicContributeForm({
           />
           <ServiceFeeListFields
             errors={state.errors}
-            title="ক্লিনিকের সেবা ও পরীক্ষার ফি"
-            description="যে সেবা বা পরীক্ষার ফি জানেন, শুধু সেগুলো দিন। না জানলে খালি রাখুন।"
+            title="ক্লিনিকের সেবা ও টেস্টের ফি"
+            description="যে সেবা বা টেস্টের ফি জানেন, শুধু সেগুলো দিন। না জানলে খালি রাখুন।"
             tests={tests}
           />
         </>

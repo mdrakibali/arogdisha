@@ -27,11 +27,11 @@ export function AccountAccessNotice({
         </h1>
         <p className="text-base text-muted-foreground">
           {status === "forbidden"
-            ? "অ্যাকাউন্ট স্থগিত থাকলে সহায়তা কেন্দ্রে যোগাযোগ করুন।"
+            ? "অ্যাকাউন্ট স্থগিত থাকলে হেল্প সেন্টারে যোগাযোগ করুন।"
             : "ডাক্তার, ক্লিনিক ও জরুরি নম্বর দেখতে অ্যাকাউন্ট লাগে না।"}
         </p>
         <LinkButton href="/help" variant="outline" size="lg">
-          সহায়তা কেন্দ্র
+          হেল্প সেন্টার
         </LinkButton>
       </div>
     </section>

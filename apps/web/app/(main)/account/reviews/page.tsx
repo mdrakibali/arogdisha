@@ -9,7 +9,7 @@ import { requireProfile } from "@/services/account.service"
 import { getMyReviews } from "@/services/review.service"
 
 export const metadata = {
-  title: "আমার মতামত | আরোগদিশা",
+  title: "আমার রিভিউ | আরোগদিশা",
   description: "জমা দেওয়া সেবার অভিজ্ঞতার অবস্থা দেখুন।",
 } as const
 
@@ -31,8 +31,8 @@ export default async function AccountReviewsPage({
   return (
     <AccountShell
       activeId="reviews"
-      breadcrumbLabel="আমার মতামত"
-      title="আমার মতামত"
+      breadcrumbLabel="আমার রিভিউ"
+      title="আমার রিভিউ"
       description="জমা দেওয়া সেবার অভিজ্ঞতার অবস্থা দেখুন।"
     >
       <div className="mb-4">
@@ -41,9 +41,9 @@ export default async function AccountReviewsPage({
           status={status.data}
           label="রিভিউ অবস্থা ফিল্টার"
           options={[
-            { value: "PENDING", label: "পর্যালোচনাধীন" },
+            { value: "PENDING", label: "যাচাই চলছে" },
             { value: "APPROVED", label: "অনুমোদিত" },
-            { value: "REJECTED", label: "প্রত্যাখ্যাত" },
+            { value: "REJECTED", label: "বাতিল" },
           ]}
         />
       </div>

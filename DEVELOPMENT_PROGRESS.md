@@ -57,6 +57,23 @@ The final backend refinement pass is on `fix/final-backend-refinement` at `d8ccc
 - **Roles** An admin can make someone a trusted contributor. Their chamber times need one confirmation instead of two.
 - **Open** A doctor has not reviewed the AI answers or the emergency word list. Correcting only the address of a place still removes its map point.
 
+### Follow-up on the owner's review (2026-12-30, local, not deployed)
+
+- **Blood donation** has its own pages: `/blood-donation` (donor cards with the Google profile photo, filters, one tap to call without a login) and `/blood-donation/join`. `/blood-donors` redirects.
+- **Community** keeps the page banner and site container, with a feed, post window, inline comments, own posts and open blood requests beside it.
+- **Map** fills the container and the place list or trip panel lies on it.
+- **Home** shows three doctor or clinic cards in a row with hours, fee and phone. A newcomer gets a short guided tour ([ADR-0008](./docs/adr/ADR-0008-guided-tour-package.md)), which the help menu can start again. It replaces the first-visit card and `/start`. The community section was removed from the home page.
+- **AI search** is the one question box of the home page. It answers with listed doctors, tests, clinics, pharmacies, ambulances and donors, and understands tests, blood, ambulances, pharmacies, clinics and doctor names as well as health problems ([ADR-0007](./docs/adr/ADR-0007-ai-doctor-finder.md)).
+- **Wording** uses the English words people say, in Bengali letters: লাইক, কমেন্ট, টেস্ট, ম্যাপ, সার্চ, লগইন, সেভ, এডিট, লোকেশন. Bengali words printed on hospital signs stay beside them.
+- **Search** finds Bangla names typed in Latin letters or with another spelling ("iris rahman", "harer daktar", "ফার্মেসি" for "ফার্মেসী"). The key is built from consonants in `packages/utils` and in SQL, without a new column or extension.
+- **Verification** At the owner's request, a record that waits for its check shows no label. Checked records keep the "যাচাই করা" mark, and detail pages still ask the visitor to phone before going.
+- **Profile photo** The visitor's own Google photo shows in the menu, on the account page and where they write. A donor can hide the photo (migration 0015, applied only to local databases so far).
+- **Donor card** `/blood-donation/card` makes a 1080×1350 "আমি রক্তদাতা" picture in eight designs and eight colours, with the blood group and, if wanted, name, photo, number of donations and last date. The photo is moved and zoomed with `react-easy-crop` (MIT, approved by the owner). The picture is drawn in the browser, needs no sign-in and stores nothing. The home page shows sample cards made from our own drawings.
+- **Contribute links** stay in the top bar, the mobile menu and empty lists. The account pages and list headers no longer repeat them.
+- **Lists** return 10 records by default.
+- **Reverted at the owner's request**: a wider redesign of the home, directory, login and Admin screens. Those keep their earlier look.
+- **Rules**: `.agents/rules/19-database-migrations.md` is restored after an accidental deletion. Profile changes and notification marks are rate limited.
+
 ## Historical Snapshot (2026-12-18, pre-integration audit)
 
 > The phase table and narrative below were last maintained at Phase 04B and are **historical**. The verified state of the repository is:

@@ -42,7 +42,6 @@ export function PharmacyDirectoryResults({
         onSearchQueryChange={filters.setSearchQuery}
         onAreaChange={filters.setSelectedArea}
         onSearchSubmit={() => filters.apply()}
-        contributeHref="/contribute/pharmacy"
       />
 
       <section

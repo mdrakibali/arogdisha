@@ -10,10 +10,12 @@ import {
   upazilas,
   users,
 } from "../../db/schema"
+import { todayDhaka } from "../../utils/today-dhaka"
 
 const HIDDEN_NAME = "নাম প্রকাশে অনিচ্ছুক"
 
-const todayDhaka = sql`(now() at time zone 'Asia/Dhaka')::date`
+/** Not settled by its author, and the day blood is needed has not passed. */
+export const isOpenPost = sql<boolean>`${communityPosts.resolvedAt} is null and coalesce(${communityPosts.neededOn} >= ${todayDhaka}, true)`
 const approvedContributions = sql<number>`(
   select cast(count(*) as int) from ${contributions}
   where ${contributions.submittedByUserId} = ${users.id}
@@ -32,7 +34,7 @@ export async function selectPosts(
       authorName: users.name,
       approvedContributions,
       upazilaName: upazilas.name,
-      isOpen: sql<boolean>`${communityPosts.resolvedAt} is null and coalesce(${communityPosts.neededOn} >= ${todayDhaka}, true)`,
+      isOpen: isOpenPost,
       commentCount: sql<number>`(
         select cast(count(*) as int) from ${postComments}
         where ${postComments.postId} = ${communityPosts.id}

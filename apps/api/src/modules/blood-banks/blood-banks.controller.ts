@@ -56,7 +56,7 @@ export const getBloodBankServices = catchAsyncWithDb<
   const data = await listFacilityServices(db, id)
   return sendResponse(c, {
     statusCode: 200,
-    message: "ব্লাড ব্যাংকের সেবাসমূহ পাওয়া গেছে।",
+    message: "ব্লাড ব্যাংকের সেবা পাওয়া গেছে।",
     data,
   })
 })

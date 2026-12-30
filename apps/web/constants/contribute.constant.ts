@@ -48,7 +48,7 @@ export const CONTRIBUTE_HOW_IT_WORKS_STEPS: readonly string[] = [
 ] as const
 
 export const PHARMACY_HOW_IT_WORKS_STEPS: readonly string[] = [
-  "১. Google দিয়ে প্রবেশ করুন।",
+  "১. Google দিয়ে লগইন করুন।",
   "২. উৎসসহ তথ্য জমা দিন।",
   "৩. ডুপ্লিকেট ও উৎস যাচাই হবে।",
   "৪. অনুমোদিত তথ্য প্রকাশ হবে।",

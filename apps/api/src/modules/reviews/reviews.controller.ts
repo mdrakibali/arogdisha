@@ -26,7 +26,7 @@ export const postReview = catchAsyncWithDb<typeof submitReviewRoute>(
     const data = await createReview(c.get("db")!, user.id, body)
     return sendResponse(c, {
       statusCode: 201,
-      message: "আপনার রিভিউ পর্যালোচনার জন্য জমা হয়েছে।",
+      message: "আপনার রিভিউ যাচাইয়ের জন্য জমা হয়েছে।",
       data,
     })
   },
@@ -101,7 +101,7 @@ export const patchMyReview = catchAsyncWithDb<typeof updateMyReviewRoute>(
     )
     return sendResponse(c, {
       statusCode: 200,
-      message: "রিভিউ হালনাগাদ হয়েছে ও পুনরায় পর্যালোচনায় পাঠানো হয়েছে।",
+      message: "রিভিউ আপডেট হয়েছে ও পুনরায় যাচাইয়ে পাঠানো হয়েছে।",
       data,
     })
   },

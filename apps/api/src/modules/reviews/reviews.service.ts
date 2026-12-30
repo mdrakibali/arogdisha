@@ -183,7 +183,7 @@ export async function updateMyReview(
       })
       .where(eq(reviews.id, reviewId))
       .returning()
-    if (!updated) throw ApiError.internal("রিভিউ হালনাগাদ করা যায়নি।")
+    if (!updated) throw ApiError.internal("রিভিউ আপডেট করা যায়নি।")
     return toMyReviewItem(updated)
   })
 }

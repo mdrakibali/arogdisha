@@ -26,7 +26,7 @@ export function ClinicDirectoryIntro({
       headingId="clinics-directory-heading"
       breadcrumb="ক্লিনিক ও ডায়াগনস্টিক"
       title="ক্লিনিক ও ডায়াগনস্টিক খুঁজুন"
-      description="পরীক্ষার তালিকা, ডায়াগনস্টিক ও ক্লিনিকের সেবা সম্পর্কে জেনে নিন।"
+      description="টেস্টের তালিকা, ডায়াগনস্টিক ও ক্লিনিকের সেবা সম্পর্কে জেনে নিন।"
       searchLabel="ক্লিনিক বা ডায়াগনস্টিকের নাম লিখুন"
       searchQuery={searchQuery}
       selectedArea={selectedArea}
@@ -34,7 +34,6 @@ export function ClinicDirectoryIntro({
       onSearchQueryChange={onSearchQueryChange}
       onAreaChange={onAreaChange}
       onSearchSubmit={onSearchSubmit}
-      contributeHref="/contribute/clinic"
     />
   )
 }

@@ -1,5 +1,6 @@
 import { z } from "zod"
 
+import { DEFAULT_PAGE_SIZE } from "../constants/pagination.constant"
 import {
   AdminEmergencyContactInputSchema,
   AdminFacilityInputSchema,
@@ -157,7 +158,7 @@ export const AdminFacilityLookupQuerySchema = z.strictObject({
   q: z.string().trim().max(120).optional(),
   upazila: ThakurgaonUpazilaSlugSchema.optional(),
   facilityType: z.enum(["hospital", "clinic_diagnostic"]).optional(),
-  limit: z.coerce.number().int().min(1).max(50).default(20),
+  limit: z.coerce.number().int().min(1).max(50).default(DEFAULT_PAGE_SIZE),
 })
 
 export const AdminFacilityLookupItemSchema = z.strictObject({

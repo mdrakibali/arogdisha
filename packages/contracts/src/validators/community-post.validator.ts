@@ -1,5 +1,6 @@
 import { z } from "zod"
 
+import { DEFAULT_PAGE_SIZE } from "../constants/pagination.constant"
 import {
   BloodGroupSchema,
   MobileNumberSchema,
@@ -96,8 +97,12 @@ export const CommunityPostSchema = z
 export const CommunityPostQuerySchema = z.object({
   kind: PostKindSchema.optional(),
   bloodGroup: BloodGroupSchema.optional(),
+  /** Only the signed-in person's own posts. */
+  mine: z.literal("yes").optional(),
+  /** Only posts still waiting: not settled, and the day has not passed. */
+  open: z.literal("yes").optional(),
   page: z.coerce.number().int().positive().default(1),
-  limit: z.coerce.number().int().min(1).max(50).default(20),
+  limit: z.coerce.number().int().min(1).max(50).default(DEFAULT_PAGE_SIZE),
 })
 
 export const PostCommentInputSchema = z
@@ -105,7 +110,7 @@ export const PostCommentInputSchema = z
     body: z
       .string()
       .trim()
-      .min(2, "মন্তব্য লিখুন।")
+      .min(2, "কমেন্ট লিখুন।")
       .max(600, "৬০০ অক্ষরের মধ্যে লিখুন।"),
   })
   .strict()
@@ -145,7 +150,7 @@ export const AdminCommunityItemSchema = z
 export const AdminCommunityQuerySchema = z.object({
   status: CommunityStatusSchema.optional(),
   page: z.coerce.number().int().positive().default(1),
-  limit: z.coerce.number().int().min(1).max(50).default(20),
+  limit: z.coerce.number().int().min(1).max(50).default(DEFAULT_PAGE_SIZE),
 })
 
 export const AdminCommunityDecisionSchema = z

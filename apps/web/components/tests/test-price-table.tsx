@@ -5,11 +5,8 @@ import { cn } from "cn"
 import type { TestPriceComparisonRow } from "@arogdisha/contracts"
 import { EmptyState } from "@/components/shared/empty-state"
 import { LinkButton } from "@/components/shared/link-button"
-import {
-  feeLabel,
-  freshnessLabel,
-  verificationLabel,
-} from "@/lib/public-display"
+import { VerifiedMark } from "@/components/shared/verified-mark"
+import { feeLabel, freshnessLabel } from "@/lib/public-display"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import {
   Table,
@@ -59,10 +56,10 @@ export function TestPriceTable({
               id="facility-prices-heading"
               className="text-xl font-bold leading-tight text-primary sm:text-3xl"
             >
-              প্রতিষ্ঠানভিত্তিক মূল্য
+              কোথায় কত দাম
             </h2>
             <p className="text-sm text-muted-foreground sm:text-lg">
-              মূল্য না পাওয়া গেলে সেটি বিনামূল্যের সেবা বোঝায় না।
+              দাম না পাওয়া গেলে সেটি ফ্রি সেবা বোঝায় না।
             </p>
           </div>
           {rows.length || filtered ? (
@@ -72,7 +69,7 @@ export function TestPriceTable({
 
         {rows.length ? null : (
           <EmptyState
-            title="এই পরীক্ষার দাম কোনো প্রতিষ্ঠান এখনো প্রকাশ করেনি"
+            title="এই টেস্টের দাম কোনো প্রতিষ্ঠান এখনো প্রকাশ করেনি"
             description="ক্লিনিকে ফোন করে দাম জেনে নিন। রসিদসহ দাম জানা থাকলে আমাদের জানাতে পারেন।"
           >
             {filtered ? (
@@ -131,9 +128,7 @@ export function TestPriceTable({
 
               <div className="flex items-center justify-between gap-2 border-t border-border pt-2.5 text-xs">
                 <div className="min-w-0 text-muted-foreground">
-                  <p className="font-medium text-foreground">
-                    {verificationLabel(row.verificationStatus)}
-                  </p>
+                  <VerifiedMark status={row.verificationStatus} />
                   <p className="truncate">
                     {[
                       row.sourceName,
@@ -167,13 +162,13 @@ export function TestPriceTable({
                   প্রতিষ্ঠান
                 </TableHead>
                 <TableHead className="h-auto px-4 py-4 text-base font-semibold text-primary sm:w-[220px]">
-                  পরীক্ষা
+                  টেস্ট
                 </TableHead>
                 <TableHead className="h-auto px-4 py-4 text-base font-semibold text-primary sm:w-[260px]">
-                  প্রকাশিত মূল্য
+                  প্রকাশিত দাম
                 </TableHead>
                 <TableHead className="h-auto px-4 py-4 text-base font-semibold text-primary">
-                  যাচাই
+                  তথ্যের উৎস
                 </TableHead>
               </TableRow>
             </TableHeader>
@@ -207,7 +202,7 @@ export function TestPriceTable({
                     </Link>
                   </TableCell>
                   <TableCell className="px-4 py-4 text-base whitespace-normal text-foreground">
-                    {verificationLabel(row.verificationStatus)}
+                    <VerifiedMark status={row.verificationStatus} />
                     <p className="text-sm text-muted-foreground">
                       {[
                         row.sourceName,
@@ -234,11 +229,10 @@ export function TestPriceTable({
             id="verify-price-heading"
             className="text-xl font-semibold text-primary sm:text-2xl"
           >
-            মূল্য যাচাই করুন
+            দাম যাচাই করুন
           </h3>
           <p className="text-base text-muted-foreground sm:text-lg">
-            একই পরীক্ষার পদ্ধতি, সেবা চার্জ ও রিপোর্টের সময় প্রতিষ্ঠান থেকে নিশ্চিত
-            করুন।
+            একই টেস্টের পদ্ধতি, সেবা চার্জ ও রিপোর্টের সময় প্রতিষ্ঠান থেকে নিশ্চিত করুন।
           </p>
           <Button
             variant="outline"
@@ -246,7 +240,7 @@ export function TestPriceTable({
             className="w-full text-sm font-semibold text-primary sm:w-[240px] sm:text-base"
             render={<Link href="/corrections?type=test_price" />}
           >
-            তথ্য সম্পাদনা / সংশোধন প্রস্তাব
+            তথ্য এডিট / সংশোধন প্রস্তাব
           </Button>
         </aside>
       </div>

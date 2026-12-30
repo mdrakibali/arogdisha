@@ -3,25 +3,23 @@
 import { useActionState, useState } from "react"
 import Link from "next/link"
 import {
+  Bookmark,
   ChevronRight,
-  FilePlus2,
+  Droplets,
   type LucideIcon,
-  MessageSquareText,
   Pencil,
-  PlusCircle,
-  Settings,
   ShieldCheck,
 } from "lucide-react"
 import type { MeUserDto } from "@arogdisha/contracts"
 
 import { updateProfileAction } from "@/actions/account.action"
 import { ActionForm } from "@/components/shared/action-form"
+import { PersonPhoto } from "@/components/shared/person-photo"
 import { ACCOUNT_QUICK_LINKS } from "@/constants/account.constant"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
 import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
 import { createInitialFormState } from "@arogdisha/ui/lib/form-data"
-import { Avatar, AvatarFallback } from "@arogdisha/ui/components/ui/avatar"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
@@ -29,30 +27,22 @@ const QUICK_LINK_ICONS: Record<
   (typeof ACCOUNT_QUICK_LINKS)[number]["id"],
   LucideIcon
 > = {
-  contribute: PlusCircle,
-  contributions: FilePlus2,
-  reviews: MessageSquareText,
-  settings: Settings,
+  saved: Bookmark,
+  donor: Droplets,
 }
 
 export function AccountProfileClient({
   profile,
 }: {
-  profile: Pick<MeUserDto, "name" | "email">
+  profile: Pick<MeUserDto, "name" | "email" | "image">
 }) {
-  const { name, email } = profile
+  const { name, email, image } = profile
   const [editing, setEditing] = useState(false)
   const [state, formAction, pending] = useActionState(
     updateProfileAction,
     createInitialFormState(),
   )
   const currentName = state.success ? (state.inputs?.displayName ?? name) : name
-  const initials = currentName
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part.charAt(0))
-    .join("")
 
   return (
     <div className="space-y-5">
@@ -62,11 +52,11 @@ export function AccountProfileClient({
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3.5 sm:gap-4">
-            <Avatar className="size-14 shrink-0 border border-border bg-accent sm:size-16">
-              <AvatarFallback className="bg-accent text-lg font-bold text-primary sm:text-xl">
-                {initials || "উ"}
-              </AvatarFallback>
-            </Avatar>
+            <PersonPhoto
+              name={currentName}
+              image={image}
+              className="size-14 text-lg sm:size-16 sm:text-xl"
+            />
 
             <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
@@ -97,7 +87,7 @@ export function AccountProfileClient({
               className="min-h-9 shrink-0 gap-1.5 rounded-lg text-primary"
             >
               <Pencil className="size-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">সম্পাদনা</span>
+              <span className="hidden sm:inline">এডিট</span>
             </Button>
           ) : null}
         </div>
@@ -132,8 +122,8 @@ export function AccountProfileClient({
             <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
               <SubmitButton
                 pending={pending}
-                label="সংরক্ষণ করুন"
-                pendingLabel="সংরক্ষণ হচ্ছে..."
+                label="সেভ করুন"
+                pendingLabel="সেভ হচ্ছে..."
                 size="default"
                 className="min-h-11 rounded-lg sm:w-auto"
               />
@@ -156,14 +146,7 @@ export function AccountProfileClient({
         )}
       </section>
 
-      <section aria-labelledby="account-quick-links" className="space-y-3">
-        <h3
-          id="account-quick-links"
-          className="text-sm font-semibold text-muted-foreground"
-        >
-          দ্রুত অ্যাক্সেস
-        </h3>
-
+      <section aria-label="আমার অন্যান্য তথ্য">
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3">
           {ACCOUNT_QUICK_LINKS.map((item) => {
             const Icon = QUICK_LINK_ICONS[item.id]
@@ -171,20 +154,10 @@ export function AccountProfileClient({
               <Link
                 key={item.href}
                 href={item.href}
-                className={
-                  item.highlight
-                    ? "group flex items-center justify-between gap-3 rounded-xl border border-action/30 bg-accent/60 p-4 transition-colors hover:border-action hover:bg-accent"
-                    : "group flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-action/40 hover:bg-muted/40"
-                }
+                className="group flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-action/40 hover:bg-muted/40"
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <span
-                    className={
-                      item.highlight
-                        ? "flex size-10 shrink-0 items-center justify-center rounded-lg bg-action text-action-foreground"
-                        : "flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-action"
-                    }
-                  >
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-action">
                     <Icon className="size-5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">

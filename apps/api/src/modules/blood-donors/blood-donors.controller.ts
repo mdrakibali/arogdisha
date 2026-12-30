@@ -61,7 +61,7 @@ export const postContact = catchAsyncWithDb<typeof donorContactRoute>(
       message: "ফোন করার সময় ভদ্রভাবে কথা বলুন। রক্তের জন্য টাকা দেবেন না।",
       data: await openDonorContact(
         c.get("db")!,
-        c.get("user")!.id,
+        c.get("user")?.id ?? null,
         c.req.valid("param").id,
       ),
     }),

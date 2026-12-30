@@ -22,7 +22,7 @@ export function PolicyDocumentPage({
   title,
   description,
   sections,
-  noteText = "নীতির বিস্তারিত জানতে সহায়তা কেন্দ্রে যোগাযোগ করুন।",
+  noteText = "নীতির বিস্তারিত জানতে হেল্প সেন্টারে যোগাযোগ করুন।",
 }: PolicyDocumentPageProps) {
   return (
     <>
@@ -38,13 +38,13 @@ export function PolicyDocumentPage({
       <section className="py-10">
         <div className="container grid items-start gap-8 lg:grid-cols-12">
           <aside
-            aria-label="বিষয়বস্তু"
+            aria-label="সূচি"
             className="rounded-xl border border-border bg-card p-5 lg:sticky lg:top-28 lg:col-span-4"
           >
             <h2 className="pb-3 text-lg font-bold text-primary sm:text-xl">
-              বিষয়বস্তু
+              সূচি
             </h2>
-            <nav aria-label="পৃষ্ঠার অনুচ্ছেদ">
+            <nav aria-label="পেজের অনুচ্ছেদ">
               <ul className="space-y-2.5">
                 {sections.map((section) => (
                   <li key={section.id}>
@@ -86,7 +86,7 @@ export function PolicyDocumentPage({
                 href="/help"
                 className="font-medium text-action underline-offset-4 hover:underline"
               >
-                সহায়তা কেন্দ্র দেখুন
+                হেল্প সেন্টার দেখুন
               </Link>
             </p>
           </div>

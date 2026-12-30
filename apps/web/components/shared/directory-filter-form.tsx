@@ -8,7 +8,7 @@ import type { ReactNode } from "react"
 import type { UpazilaItem } from "@arogdisha/contracts"
 
 import { Button } from "@arogdisha/ui/components/ui/button"
-import { Input } from "@arogdisha/ui/components/ui/input"
+import { SearchInput } from "@arogdisha/ui/components/common/search-input"
 
 export function DirectoryFilterSelect({
   name,
@@ -79,13 +79,7 @@ export function DirectoryFilterForm({
           {search ? (
             <label className="grid min-w-52 flex-1 gap-1 text-sm font-medium text-primary">
               নাম দিয়ে খুঁজুন
-              <Input
-                type="search"
-                name="q"
-                className="min-h-11"
-                defaultValue={q}
-                maxLength={120}
-              />
+              <SearchInput name="q" defaultValue={q} maxLength={120} />
             </label>
           ) : null}
           <DirectoryFilterSelect
@@ -102,7 +96,7 @@ export function DirectoryFilterForm({
           />
           {children}
           <Button type="submit" variant="action" size="lg">
-            অনুসন্ধান
+            সার্চ
           </Button>
           <Button variant="outline" size="lg" render={<Link href={pathname} />}>
             ফিল্টার মুছুন

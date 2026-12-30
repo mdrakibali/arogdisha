@@ -32,7 +32,7 @@ export default function ErrorPage({ error, reset }: GlobalRouteErrorProps) {
               সাময়িক ত্রুটি
             </p>
             <h1 className="text-2xl font-bold leading-tight text-primary sm:text-3xl">
-              {rateLimited ? "একটু বেশি দ্রুত হয়ে গেছে" : "পাতাটি এখন খুলছে না"}
+              {rateLimited ? "একটু বেশি দ্রুত হয়ে গেছে" : "পেজটি এখন খুলছে না"}
             </h1>
             <p className="text-base text-muted-foreground sm:text-lg">
               {rateLimited

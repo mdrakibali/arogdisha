@@ -9,7 +9,7 @@ export function Pagination({
   totalPages,
   hasMore,
   totalItems,
-  ariaLabel = "পৃষ্ঠা নেভিগেশন",
+  ariaLabel = "পেজ নেভিগেশন",
   showSinglePage = false,
   hrefForPage,
   linkComponent: PageLink = "a",
@@ -34,7 +34,7 @@ export function Pagination({
       )}
     >
       <p className="text-xs text-muted-foreground sm:text-sm">
-        পৃষ্ঠা{" "}
+        পেজ{" "}
         <span className="font-semibold text-foreground">
           {formatBnNumber(page)}
         </span>
@@ -57,7 +57,7 @@ export function Pagination({
         {canGoPrev ? (
           <PageLink
             href={hrefForPage(page - 1)}
-            aria-label="আগের পৃষ্ঠা"
+            aria-label="আগের পেজ"
             className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-border bg-background px-3 text-sm font-medium text-primary transition-colors hover:border-action/50 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             <ChevronLeft className="size-4" aria-hidden="true" />
@@ -116,7 +116,7 @@ export function Pagination({
         {canGoNext ? (
           <PageLink
             href={hrefForPage(page + 1)}
-            aria-label="পরের পৃষ্ঠা"
+            aria-label="পরের পেজ"
             className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-border bg-background px-3 text-sm font-medium text-primary transition-colors hover:border-action/50 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             <span>পরে</span>

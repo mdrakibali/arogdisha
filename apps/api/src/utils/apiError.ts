@@ -54,7 +54,7 @@ export class ApiError extends Error {
     })
   }
 
-  public static conflict(message = "এই তথ্যটি ইতিমধ্যে সংরক্ষিত আছে।"): ApiError {
+  public static conflict(message = "এই তথ্যটি ইতিমধ্যে সেভ আছে।"): ApiError {
     return new ApiError({
       statusCode: StatusCodes.CONFLICT,
       code: "CONFLICT",

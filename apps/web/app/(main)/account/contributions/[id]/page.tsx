@@ -22,7 +22,7 @@ import {
   getUpazilas,
 } from "@/services/directory-lookups.service"
 
-export const metadata = { title: "অবদানের বিস্তারিত | আরোগদিশা" }
+export const metadata = { title: "জমা দেওয়া তথ্যের বিস্তারিত | আরোগদিশা" }
 
 export default async function ContributionDetailPage({
   params,
@@ -59,7 +59,7 @@ export default async function ContributionDetailPage({
   return (
     <AccountShell
       activeId="contributions"
-      breadcrumbLabel="অবদানের বিস্তারিত"
+      breadcrumbLabel="জমা দেওয়া তথ্যের বিস্তারিত"
       title={CONTRIBUTION_CATEGORY_LABELS[item.category]}
       description={CONTRIBUTION_STATUS_LABELS[item.status]}
     >
@@ -86,9 +86,7 @@ export default async function ContributionDetailPage({
             </div>
           ))}
         </dl>
-        <h2 className="text-xl font-semibold text-primary">
-          পর্যালোচনার ইতিহাস
-        </h2>
+        <h2 className="text-xl font-semibold text-primary">যাচাইয়ের ইতিহাস</h2>
         {item.moderationHistory.length ? (
           <ul className="space-y-2">
             {item.moderationHistory.map((entry, index) => (
@@ -100,7 +98,7 @@ export default async function ContributionDetailPage({
             ))}
           </ul>
         ) : (
-          <p>পর্যালোচনার সিদ্ধান্ত এখনো নেই।</p>
+          <p>যাচাইয়ের সিদ্ধান্ত এখনো নেই।</p>
         )}
         {editable ? (
           <ContributionEditForm

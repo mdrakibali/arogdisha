@@ -6,6 +6,7 @@ import { toBengaliNumber } from "@arogdisha/utils"
 
 import { DoctorAvatar } from "@/components/doctors/doctor-avatar"
 import { LinkButton } from "@/components/shared/link-button"
+import { VerifiedMark } from "@/components/shared/verified-mark"
 import { scheduleLines, todayInDhaka } from "@/lib/chamber-schedule"
 import { feeLabel, phoneHref, unavailable } from "@/lib/public-display"
 
@@ -16,39 +17,41 @@ export function HomeDoctorCard({ doctor }: { readonly doctor: DoctorSummary }) {
   const [todayLine] = scheduleLines(
     slots.filter((slot) => slot.weekday === today),
   )
-  const [firstLine] = scheduleLines(slots)
+  const week = scheduleLines(slots)
+  const href = `/doctors/${encodeURIComponent(doctor.slug)}`
   const phone = phoneHref(chamber?.serialPhone)
   const place = chamber?.name ?? doctor.workplace
 
   return (
     <article className="group relative flex w-full flex-col rounded-2xl border border-border bg-card transition-colors hover:border-action/50 has-[h3_a:focus-visible]:ring-3 has-[h3_a:focus-visible]:ring-ring">
-      <div className="flex items-start gap-3 p-4 pb-3">
+      <div className="flex items-start gap-3 p-5 pb-4">
         <DoctorAvatar
           name={doctor.fullName}
           imageUrl={doctor.imageUrl}
           imageAlt={doctor.imageAlt}
-          className="size-16"
+          className="size-20"
         />
         <div className="min-w-0 space-y-0.5">
-          <p className="line-clamp-1 text-sm font-semibold text-action">
+          <p className="line-clamp-1 text-base font-semibold text-action">
             {doctor.specialties.map((item) => item.name).join(", ") ||
               unavailable}
           </p>
-          <h3 className="line-clamp-2 text-lg font-semibold leading-snug text-primary">
+          <h3 className="line-clamp-2 text-xl font-semibold leading-snug text-primary">
             <Link
-              href={`/doctors/${encodeURIComponent(doctor.slug)}`}
+              href={href}
               className="outline-none after:absolute after:inset-0 group-hover:text-action"
             >
               {doctor.fullName}
             </Link>
           </h3>
-          <p className="line-clamp-2 text-sm text-muted-foreground">
+          <p className="line-clamp-2 text-base text-muted-foreground">
             {doctor.degrees}
           </p>
+          <VerifiedMark status={doctor.verificationStatus} />
         </div>
       </div>
 
-      <dl className="flex-1 space-y-2 border-t border-border px-4 py-3 text-sm text-foreground">
+      <dl className="flex-1 space-y-2.5 border-t border-border px-5 py-4 text-base text-foreground">
         <Row icon={MapPin} term="কোথায় বসেন">
           <span className="line-clamp-2">
             {place ?? unavailable}
@@ -62,38 +65,52 @@ export function HomeDoctorCard({ doctor }: { readonly doctor: DoctorSummary }) {
         </Row>
         <Row icon={Clock} term="কখন বসেন">
           {todayLine ? (
-            <span className="font-semibold text-primary">
+            <span className="block font-semibold text-primary">
               আজ {todayLine.time}
             </span>
-          ) : firstLine ? (
-            <span className="line-clamp-2">
-              {firstLine.days}, {firstLine.time}
-            </span>
+          ) : null}
+          {week.length ? (
+            week.slice(0, 2).map((line) => (
+              <span key={line.time} className="block">
+                {line.days}, {line.time}
+              </span>
+            ))
           ) : (
             <span className="text-muted-foreground">সময় জানা যায়নি</span>
           )}
         </Row>
-        {chamber?.visitFeeBdt ? (
-          <Row icon={Banknote} term="ভিজিট">
-            ভিজিট {feeLabel(chamber.visitFeeBdt)}
-          </Row>
-        ) : null}
+        <Row icon={Banknote} term="ভিজিট">
+          {chamber?.visitFeeBdt ? (
+            `ভিজিট ${feeLabel(chamber.visitFeeBdt)}`
+          ) : (
+            <span className="text-muted-foreground">ভিজিট জানা যায়নি</span>
+          )}
+        </Row>
       </dl>
 
-      {phone ? (
-        <div className="px-4 pb-4">
+      <div className="flex gap-2 px-5 pb-5">
+        {phone ? (
           <LinkButton
             href={phone}
-            variant="outline"
+            variant="action"
             size="lg"
             aria-label={`${doctor.fullName}: সিরিয়ালের জন্য কল করুন`}
-            className="relative z-10 w-full gap-2 text-primary"
+            className="relative z-10 flex-1 gap-2 px-3"
           >
             <Phone className="size-4" aria-hidden="true" />
             সিরিয়াল নিন
           </LinkButton>
-        </div>
-      ) : null}
+        ) : null}
+        <LinkButton
+          href={href}
+          variant="outline"
+          size="lg"
+          aria-label={`${doctor.fullName}: বিস্তারিত`}
+          className="relative z-10 flex-1 px-3 text-primary"
+        >
+          বিস্তারিত
+        </LinkButton>
+      </div>
     </article>
   )
 }
@@ -108,10 +125,10 @@ function Row({
   readonly children: ReactNode
 }) {
   return (
-    <div className="flex items-start gap-2">
+    <div className="flex items-start gap-2.5">
       <dt>
         <span className="sr-only">{term}</span>
-        <Icon className="mt-0.5 size-4 text-action" aria-hidden="true" />
+        <Icon className="mt-1 size-4 text-action" aria-hidden="true" />
       </dt>
       <dd className="min-w-0">{children}</dd>
     </div>

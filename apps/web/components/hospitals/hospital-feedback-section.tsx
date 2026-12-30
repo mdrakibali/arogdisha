@@ -31,7 +31,7 @@ export function HospitalFeedbackSection({
             তথ্য সংশোধন ও উৎস
           </h2>
           <p className="text-base text-muted-foreground sm:text-lg">
-            প্রকাশিত তথ্যে কোনো ভুল বা পরিবর্তন থাকলে Google দিয়ে প্রবেশ করে সংশোধনের
+            প্রকাশিত তথ্যে কোনো ভুল বা পরিবর্তন থাকলে Google দিয়ে লগইন করে সংশোধনের
             অনুরোধ জানান।
           </p>
         </div>
@@ -80,9 +80,11 @@ export function HospitalFeedbackSection({
               </Link>
             </p>
           ) : null}
-          <p className="text-sm text-muted-foreground sm:text-base">
-            {freshnessLabel(hospital.lastVerifiedAt, hospital.isStale)}
-          </p>
+          {hospital.lastVerifiedAt ? (
+            <p className="text-sm text-muted-foreground sm:text-base">
+              {freshnessLabel(hospital.lastVerifiedAt, hospital.isStale)}
+            </p>
+          ) : null}
         </div>
       </div>
     </section>

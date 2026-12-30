@@ -19,7 +19,7 @@ type ContributeSourceConsentProps = {
 export function ContributeSourceConsent({
   state,
   pending,
-  submitLabel = "পর্যালোচনার জন্য জমা দিন",
+  submitLabel = "যাচাইয়ের জন্য জমা দিন",
 }: ContributeSourceConsentProps) {
   return (
     <div className="space-y-4">

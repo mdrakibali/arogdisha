@@ -45,6 +45,7 @@ export function MobileBottomNav({
             <Link
               key={item.href}
               href={item.href}
+              data-tour={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
                 "relative flex min-h-11 flex-col items-center justify-center gap-0.5 px-1 pt-2 pb-1.5 text-[11px] leading-none transition-colors",
@@ -86,6 +87,7 @@ export function MobileBottomNav({
         <button
           type="button"
           onClick={onOpenMenu}
+          data-tour="menu"
           aria-expanded={menuOpen}
           aria-label="আরও মেনু খুলুন"
           className={cn(

@@ -24,7 +24,7 @@ export function BloodBankInfoPanel({ profile }: BloodBankInfoPanelProps) {
     },
     { label: "সেবার সময়", value: profile.openingHours ?? unavailable },
     {
-      label: "নিবন্ধন",
+      label: "রেজিস্ট্রেশন",
       value: profile.licenseNo ?? profile.dghsCode ?? unavailable,
     },
   ] as const
@@ -62,7 +62,7 @@ export function BloodBankInfoPanel({ profile }: BloodBankInfoPanelProps) {
             id="contact-location-heading"
             className="text-xl font-semibold text-primary sm:text-2xl"
           >
-            যোগাযোগ ও অবস্থান
+            যোগাযোগ ও লোকেশন
           </h2>
           <p className="text-base text-muted-foreground sm:text-lg">
             সেবা গ্রহণের আগে সরাসরি যোগাযোগ করে নিশ্চিত করুন।
@@ -88,7 +88,7 @@ export function BloodBankInfoPanel({ profile }: BloodBankInfoPanelProps) {
                 />
               }
             >
-              তথ্য সম্পাদনা / সংশোধন প্রস্তাব
+              তথ্য এডিট / সংশোধন প্রস্তাব
             </Button>
           </div>
         </aside>

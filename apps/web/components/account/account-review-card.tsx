@@ -91,7 +91,7 @@ export function AccountReviewCard({ item }: { readonly item: MyReviewItem }) {
 
       {item.rejectionFeedback ? (
         <p className="rounded-lg bg-status-rejected-bg px-3 py-2 text-xs text-status-rejected">
-          মডারেটরের মন্তব্য: {item.rejectionFeedback.reason}
+          মডারেটরের কমেন্ট: {item.rejectionFeedback.reason}
         </p>
       ) : null}
 
@@ -101,7 +101,7 @@ export function AccountReviewCard({ item }: { readonly item: MyReviewItem }) {
           variant="outline"
           size="sm"
           onClick={() => setIsEditing((prev) => !prev)}
-          className="min-h-9 gap-1.5 rounded-lg text-primary"
+          className="min-h-11 gap-1.5 rounded-lg text-primary"
         >
           {isEditing ? (
             <>
@@ -111,7 +111,7 @@ export function AccountReviewCard({ item }: { readonly item: MyReviewItem }) {
           ) : (
             <>
               <Pencil className="size-3.5" aria-hidden="true" />
-              সম্পাদনা
+              এডিট
             </>
           )}
         </Button>
@@ -125,7 +125,7 @@ export function AccountReviewCard({ item }: { readonly item: MyReviewItem }) {
                 variant="ghost"
                 size="sm"
                 disabled={removing || editing}
-                className="min-h-9 gap-1.5 rounded-lg text-destructive hover:bg-destructive/10 hover:text-destructive"
+                className="min-h-11 gap-1.5 rounded-lg text-destructive hover:bg-destructive/10 hover:text-destructive"
               >
                 <Trash2 className="size-3.5" aria-hidden="true" />
                 সরান
@@ -167,13 +167,13 @@ export function AccountReviewCard({ item }: { readonly item: MyReviewItem }) {
             label="কোন সেবার অভিজ্ঞতা (ঐচ্ছিক)"
             name="visitContext"
             maxLength={160}
-            placeholder="যেমন: ডাক্তার দেখানো, রক্ত পরীক্ষা"
+            placeholder="যেমন: ডাক্তার দেখানো, রক্তের টেস্ট"
             defaultValue={edit.inputs?.visitContext ?? item.visitContext ?? ""}
             error={edit.errors?.visitContext}
           />
           <FormTextarea
             id={`review-comment-${item.id}`}
-            label="মন্তব্য"
+            label="কমেন্ট"
             name="comment"
             maxLength={1000}
             placeholder="যেমন: কতক্ষণ অপেক্ষা করতে হয়েছে, ব্যবহার কেমন ছিল"
@@ -186,7 +186,7 @@ export function AccountReviewCard({ item }: { readonly item: MyReviewItem }) {
             label="পরিবর্তন জমা দিন"
             pendingLabel="জমা হচ্ছে…"
             pending={editing || removing}
-            className="min-h-10 rounded-lg"
+            className="min-h-11 rounded-lg"
           />
         </ActionForm>
       ) : null}

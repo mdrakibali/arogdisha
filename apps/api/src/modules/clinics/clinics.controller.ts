@@ -101,7 +101,7 @@ export const getClinicTests = catchAsyncWithDb<typeof listClinicTestsRoute>(
     const data = await listClinicTestPrices(c.get("db")!, id)
     return sendResponse(c, {
       statusCode: 200,
-      message: "পরীক্ষার মূল্য তালিকা পাওয়া গেছে।",
+      message: "টেস্টের দামের তালিকা পাওয়া গেছে।",
       data,
     })
   },

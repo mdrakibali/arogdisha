@@ -18,7 +18,11 @@ import { buildPaginationMeta, getPaginationParams } from "../../utils/paginate"
 import { alertMatchingDonors } from "../blood-donors/blood-donors.service"
 import { findUpazilaId } from "../geography/geography.service"
 import { notifyUsers } from "../notifications/notifications.service"
-import { selectComments, selectPosts } from "./community-posts.repository"
+import {
+  isOpenPost,
+  selectComments,
+  selectPosts,
+} from "./community-posts.repository"
 import { assertSafeText } from "./post-safety"
 
 const POSTS_PER_DAY = 5
@@ -40,8 +44,14 @@ export async function listPosts(
   query: CommunityPostQuery,
 ) {
   const { page, limit, offset } = getPaginationParams(query)
+  if (query.mine && !viewerId)
+    throw ApiError.unauthorized("নিজের পোস্ট দেখতে লগইন করুন।")
   const where = and(
-    eq(communityPosts.status, "VISIBLE"),
+    // Own posts also show the ones that wait for a moderator.
+    query.mine && viewerId
+      ? eq(communityPosts.authorUserId, viewerId)
+      : eq(communityPosts.status, "VISIBLE"),
+    query.open ? isOpenPost : undefined,
     query.kind ? eq(communityPosts.kind, query.kind) : undefined,
     query.bloodGroup
       ? eq(communityPosts.bloodGroup, query.bloodGroup)
@@ -225,7 +235,7 @@ export async function addComment(
     await tx.insert(postComments).values({ postId, authorUserId: userId, body })
     if (post.authorId !== userId)
       await notifyUsers(tx, [post.authorId], {
-        title: "আপনার পোস্টে নতুন মন্তব্য এসেছে।",
+        title: "আপনার পোস্টে নতুন কমেন্ট এসেছে।",
         href: `/community/${postId}`,
       })
   })
@@ -240,7 +250,7 @@ export async function removeComment(db: Database, userId: string, id: string) {
         and(eq(postComments.id, id), eq(postComments.authorUserId, userId)),
       )
       .returning({ id: postComments.id })
-    if (!removed) throw ApiError.notFound("মন্তব্যটি খুঁজে পাওয়া যায়নি।")
+    if (!removed) throw ApiError.notFound("কমেন্টটি খুঁজে পাওয়া যায়নি।")
     await tx
       .delete(communityReports)
       .where(

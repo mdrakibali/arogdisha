@@ -18,7 +18,7 @@ export async function updateTestPriceWithHistory(
   },
 ) {
   if (input.newPriceBdt != null && Number(input.newPriceBdt) < 0) {
-    throw ApiError.badRequest("পরীক্ষার মূল্য ঋণাত্মক হতে পারবে না।")
+    throw ApiError.badRequest("টেস্টের দাম ঋণাত্মক হতে পারবে না।")
   }
 
   const [current] = await tx
@@ -40,12 +40,12 @@ export async function updateTestPriceWithHistory(
     .limit(1)
 
   if (!current) {
-    throw ApiError.notFound("পরীক্ষার মূল্য রেকর্ডটি খুঁজে পাওয়া যায়নি।")
+    throw ApiError.notFound("টেস্টের দাম রেকর্ডটি খুঁজে পাওয়া যায়নি।")
   }
 
   if (current.version !== input.expectedVersion) {
     throw ApiError.conflict(
-      "এই মূল্য রেকর্ডটি ইতিমধ্যে অন্য একজন হালনাগাদ করেছেন। অনুগ্রহ করে রিফ্রেশ করুন।",
+      "এই দাম রেকর্ডটি ইতিমধ্যে অন্য একজন আপডেট করেছেন। অনুগ্রহ করে রিফ্রেশ করুন।",
     )
   }
 
@@ -87,7 +87,7 @@ export async function updateTestPriceWithHistory(
     .returning()
 
   if (!updated) {
-    throw ApiError.conflict("সমসাময়িক আপডেটের কারণে মূল্য সংরক্ষণ করা যায়নি।")
+    throw ApiError.conflict("সমসাময়িক আপডেটের কারণে দাম সেভ করা যায়নি।")
   }
 
   if (changedPrice)

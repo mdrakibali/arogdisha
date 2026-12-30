@@ -15,7 +15,7 @@ export const correctionTargetOptions = [
   },
   {
     value: "test_price",
-    label: "পরীক্ষার মূল্য",
+    label: "টেস্টের দাম",
     entity: "clinic_diagnostic",
     child: true,
   },

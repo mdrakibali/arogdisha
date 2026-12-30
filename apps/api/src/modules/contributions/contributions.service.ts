@@ -53,7 +53,7 @@ export async function getMyContributionById(
   actorRole: UserRole,
 ): Promise<ContributionDetail> {
   const found = await findContributionAndRevision(db, contributionId)
-  if (!found) throw ApiError.notFound("অবদানের তথ্য খুঁজে পাওয়া যায়নি।")
+  if (!found) throw ApiError.notFound("জমা দেওয়া তথ্য খুঁজে পাওয়া যায়নি।")
 
   assertResourceOwnership({
     ownerUserId: found.row.submittedByUserId,
@@ -84,7 +84,7 @@ export async function updateMyContribution(
       .where(eq(contributions.id, contributionId))
       .limit(1)
 
-    if (!existing) throw ApiError.notFound("অবদানের তথ্য খুঁজে পাওয়া যায়নি।")
+    if (!existing) throw ApiError.notFound("জমা দেওয়া তথ্য খুঁজে পাওয়া যায়নি।")
 
     assertResourceOwnership({
       ownerUserId: existing.submittedByUserId,
@@ -94,7 +94,7 @@ export async function updateMyContribution(
 
     if (!EDITABLE_STATUSES.has(existing.status)) {
       throw ApiError.conflict(
-        "অনুমোদিত, প্রত্যাখ্যাত বা প্রত্যাহারকৃত অবদান সম্পাদনা করা যাবে না।",
+        "অনুমোদিত, বাতিল বা তুলে নেওয়া তথ্য এডিট করা যাবে না।",
       )
     }
 
@@ -119,7 +119,7 @@ export async function updateMyContribution(
       input.expectedVersion !== undefined &&
       input.expectedVersion !== existing.version
     )
-      throw ApiError.conflict("অবদানটি ইতিমধ্যে পরিবর্তিত হয়েছে।")
+      throw ApiError.conflict("তথ্যটি ইতিমধ্যে পরিবর্তিত হয়েছে।")
     if (
       input.baseVersion !== undefined &&
       input.baseVersion !==
@@ -146,7 +146,7 @@ export async function updateMyContribution(
       )
       .returning()
 
-    if (!updated) throw ApiError.conflict("অবদানটি ইতিমধ্যে পরিবর্তিত হয়েছে।")
+    if (!updated) throw ApiError.conflict("তথ্যটি ইতিমধ্যে পরিবর্তিত হয়েছে।")
 
     if (input.proposedPayload) {
       const [revision] = await tx
@@ -164,7 +164,7 @@ export async function updateMyContribution(
         )
         .returning({ id: stagedRevisions.id })
       if (!revision)
-        throw ApiError.conflict("সম্পাদনার জন্য প্রস্তাবিত সংশোধন খুঁজে পাওয়া যায়নি।")
+        throw ApiError.conflict("এডিটের জন্য প্রস্তাবিত সংশোধন খুঁজে পাওয়া যায়নি।")
     }
 
     return getMyContributionById(tx, contributionId, actorUserId, actorRole)
@@ -183,7 +183,7 @@ export async function withdrawMyContribution(
     .where(eq(contributions.id, contributionId))
     .limit(1)
 
-  if (!existing) throw ApiError.notFound("অবদানের তথ্য খুঁজে পাওয়া যায়নি।")
+  if (!existing) throw ApiError.notFound("জমা দেওয়া তথ্য খুঁজে পাওয়া যায়নি।")
 
   assertResourceOwnership({
     ownerUserId: existing.submittedByUserId,
@@ -192,7 +192,7 @@ export async function withdrawMyContribution(
   })
 
   if (!EDITABLE_STATUSES.has(existing.status)) {
-    throw ApiError.conflict("এই অবস্থায় অবদান প্রত্যাহার করা যাবে না।")
+    throw ApiError.conflict("এই অবস্থায় তথ্যটি তুলে নেওয়া যাবে না।")
   }
 
   const [updated] = await db
@@ -210,6 +210,6 @@ export async function withdrawMyContribution(
     )
     .returning()
 
-  if (!updated) throw ApiError.conflict("অবদানটি ইতিমধ্যে পরিবর্তিত হয়েছে।")
+  if (!updated) throw ApiError.conflict("তথ্যটি ইতিমধ্যে পরিবর্তিত হয়েছে।")
   return toContributionSummary(updated)
 }

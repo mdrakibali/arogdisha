@@ -79,7 +79,7 @@ export function FilterSidebar({
                   </SheetTitle>
                   {selectedCount > 0 ? (
                     <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-primary">
-                      {toBengaliNumber(selectedCount)}টি নির্বাচিত
+                      {toBengaliNumber(selectedCount)}টি বেছে নেওয়া
                     </span>
                   ) : null}
                 </div>

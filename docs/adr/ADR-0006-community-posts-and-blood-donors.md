@@ -3,7 +3,7 @@
 - **ADR Identifier:** ADR-0006
 - **Title:** Community Posts and Volunteer Blood Donors
 - **Status:** ACCEPTED
-- **Date:** 2026-12-30
+- **Date:** 2026-12-30 (donor numbers opened to everyone the same day, at the owner's request)
 
 ---
 
@@ -23,27 +23,31 @@ Posts and comments appear at once. Three kinds of post exist: question, blood re
 
 A signed-in person can list themselves as a volunteer donor.
 
-- The public list shows name, blood group and upazila, never the phone number.
-- A signed-in person can open ten numbers a day, and the donor is told each time.
+- Joining needs a Google login. The public list shows name, Google profile photo, blood group and upazila.
+- Anyone can open a donor's number without a login, one donor at a time. The list itself never carries numbers, and one address can open 20 a minute.
+- The donor form says that the name, photo and number are public.
+- When a signed-in person opens a number, the donor is told, at most once a day for each person.
 - A donor who gave blood in the last 120 days is not called for a new request.
-- Donors can pause or remove their entry themselves.
+- Donors can pause or remove their entry themselves, and can hide their Google photo.
 
 Posts never change directory records. Those keep the rules in `BR-005` and `BR-038`.
 
 ## Alternatives Considered
 
 1. **Approve every post first:** safest, but a blood request would wait for the owner.
-2. **Show donor numbers openly:** faster to call, but the list would be copied by brokers.
+2. **Ask for a login before showing a number:** the first version. It slowed people down in an emergency, so the owner dropped it.
 3. **WebSockets:** instant, but costly for the expected use. The page asks for news every few seconds while it is open.
 
 ## Consequences
 
 - Migration `0014` adds `blood_donors`, `donor_contact_views`, `community_posts`, `post_comments`, `post_helpful_marks`, `community_reports`, `notifications` and `saved_items`.
+- Migration `0015` adds `blood_donors.show_photo`.
 - The privacy page describes what is stored for each feature.
 
 ## Risks
 
 - A harmful post can be seen before three people report it. Someone has to look at `/community` in Admin every day.
+- Someone patient can still copy the numbers one by one. A donor can pause or remove their entry at any time.
 - A caller can still ask a donor for money after the call starts. The pages say that buying and selling blood is illegal.
 
 ## Validation Requirements

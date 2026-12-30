@@ -180,7 +180,7 @@ export async function voteOnProposal(
       proposal.status !== "PENDING" ||
       proposal.version !== input.expectedVersion
     )
-      throw ApiError.conflict("প্রস্তাবটি ইতিমধ্যে বদলে গেছে। পাতাটি আবার খুলুন।")
+      throw ApiError.conflict("প্রস্তাবটি ইতিমধ্যে বদলে গেছে। পেজটি আবার খুলুন।")
 
     const [voter] = await tx
       .select({

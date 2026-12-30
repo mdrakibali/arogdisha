@@ -1,10 +1,11 @@
 "use client"
 
 import { useId, useState } from "react"
-import { Clock, MapPin, Search } from "lucide-react"
+import { Clock, MapPin } from "lucide-react"
 
 import type { HospitalDepartmentItem } from "@arogdisha/contracts"
-import { Input } from "@arogdisha/ui/components/ui/input"
+import { SearchInput } from "@arogdisha/ui/components/common/search-input"
+import { matchesSearch } from "@arogdisha/utils"
 
 /** Departments with where they sit and when they are open, filtered by name. */
 export function DepartmentFinder({
@@ -14,30 +15,23 @@ export function DepartmentFinder({
 }) {
   const id = useId()
   const [query, setQuery] = useState("")
-  const term = query.trim().toLowerCase()
   const matches = departments.filter((item) =>
-    `${item.name} ${item.floorOrBuilding ?? ""}`.toLowerCase().includes(term),
+    matchesSearch(`${item.name} ${item.floorOrBuilding ?? ""}`, query),
   )
 
   return (
     <div className="space-y-4">
       {departments.length > 6 ? (
-        <div className="relative max-w-md">
+        <div className="max-w-md">
           <label htmlFor={id} className="sr-only">
             বিভাগের নাম লিখুন
           </label>
-          <Search
-            className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <Input
+          <SearchInput
             id={id}
-            type="search"
             value={query}
             maxLength={80}
-            onChange={(event) => setQuery(event.target.value)}
+            onValueChange={setQuery}
             placeholder="বিভাগের নাম লিখুন, যেমন: শিশু"
-            className="h-12 rounded-xl bg-background pl-11 text-base"
           />
         </div>
       ) : null}

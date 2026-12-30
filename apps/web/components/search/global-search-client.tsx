@@ -46,10 +46,10 @@ export function GlobalSearchClient({
     <div className="bg-background">
       <DirectorySearch
         headingId="global-search-heading"
-        breadcrumb="অনুসন্ধান"
-        title="স্বাস্থ্যসেবা অনুসন্ধান"
-        description="হাসপাতাল, ডাক্তার, পরীক্ষা ও অন্যান্য সেবা এক জায়গায় খুঁজুন।"
-        searchLabel="হাসপাতাল, ডাক্তার বা পরীক্ষার নাম লিখুন"
+        breadcrumb="সার্চ"
+        title="স্বাস্থ্যসেবা সার্চ"
+        description="হাসপাতাল, ডাক্তার, টেস্ট ও অন্যান্য সেবা এক জায়গায় খুঁজুন।"
+        searchLabel="হাসপাতাল, ডাক্তার বা টেস্টের নাম লিখুন"
         searchQuery={searchQuery}
         selectedArea={selectedArea}
         areaOptions={[
@@ -61,7 +61,6 @@ export function GlobalSearchClient({
         onSearchSubmit={() =>
           navigate(searchQuery, selectedArea, activeCategory)
         }
-        showContributeButton={false}
       />
 
       <section
@@ -101,7 +100,7 @@ export function GlobalSearchClient({
               id="search-results-heading"
               className="text-xl font-bold leading-tight text-primary sm:text-3xl"
             >
-              অনুসন্ধানের ফলাফল
+              সার্চ রেজাল্ট
             </h2>
             <p className="text-sm text-muted-foreground sm:text-lg">
               ফলাফল সেবার ধরন অনুযায়ী দেখুন।
@@ -141,7 +140,7 @@ export function GlobalSearchClient({
               title={
                 initialQuery ? "কোনো ফলাফল পাওয়া যায়নি" : "খুঁজতে একটি নাম লিখুন"
               }
-              description="ডাক্তার, হাসপাতাল, ক্লিনিক বা পরীক্ষার নাম লিখুন। যেমন: হাড়ের ডাক্তার, CBC।"
+              description="ডাক্তার, হাসপাতাল, ক্লিনিক বা টেস্টের নাম লিখুন। যেমন: হাড়ের ডাক্তার, CBC।"
             >
               {initialQuery ? (
                 <Button

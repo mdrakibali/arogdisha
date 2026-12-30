@@ -24,6 +24,7 @@ import {
   upazilas,
 } from "../../db/schema"
 import { normalizeSearchQuery, resolveSortColumn } from "../../utils/query"
+import { soundsLike } from "../../utils/sound-match"
 import { escapeLikePattern } from "../../utils/like"
 import { publicChamberFacility } from "./chambers.repository"
 
@@ -49,6 +50,7 @@ export function buildPublishedDoctorWhere(
         ilike(doctors.fullName, pattern),
         ilike(doctors.degrees, pattern),
         ilike(doctors.workplace, pattern),
+        soundsLike(doctors.fullName, search),
         exists(
           db
             .select({ one: sql`1` })
@@ -60,7 +62,10 @@ export function buildPublishedDoctorWhere(
             .where(
               and(
                 eq(doctorSpecialties.doctorId, doctors.id),
-                ilike(specialties.name, pattern),
+                or(
+                  ilike(specialties.name, pattern),
+                  soundsLike(specialties.name, search),
+                ),
                 isNull(specialties.archivedAt),
               ),
             ),

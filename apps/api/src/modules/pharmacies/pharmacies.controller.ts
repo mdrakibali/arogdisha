@@ -54,7 +54,7 @@ export const getPharmacyServices = catchAsyncWithDb<
   const data = await listFacilityServices(db, id)
   return sendResponse(c, {
     statusCode: 200,
-    message: "ফার্মেসির সেবাসমূহ পাওয়া গেছে।",
+    message: "ফার্মেসির সেবা পাওয়া গেছে।",
     data,
   })
 })

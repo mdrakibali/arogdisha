@@ -2,7 +2,7 @@
 export const CONTRIBUTION_FIELD_LABELS = {
   fullName: "ডাক্তারের পূর্ণ নাম",
   degrees: "ডিগ্রি ও যোগ্যতা",
-  bmdcRegistration: "বিএমডিসি নিবন্ধন নম্বর",
+  bmdcRegistration: "বিএমডিসি রেজিস্ট্রেশন নম্বর",
   workplace: "কর্মস্থল",
   specialtyIds: "বিশেষত্ব",
   name: "নাম",
@@ -22,7 +22,7 @@ export const CONTRIBUTION_FIELD_LABELS = {
   visitFeeBdt: "ভিজিট ফি (৳)",
   serviceFeeBdt: "সেবার ফি (৳)",
   feeBdt: "প্রকাশিত ফি (৳)",
-  priceBdt: "প্রকাশিত মূল্য (৳)",
+  priceBdt: "প্রকাশিত দাম (৳)",
   serialPhone: "সিরিয়াল ফোন",
   chamberName: "চেম্বারের নাম",
   title: "নাম",

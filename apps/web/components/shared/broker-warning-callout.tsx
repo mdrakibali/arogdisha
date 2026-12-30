@@ -14,7 +14,7 @@ export function BrokerWarningCallout() {
               দালালের হাতে টাকা দেবেন না
             </h2>
             <p className="text-base text-foreground sm:text-lg">
-              সিট, পরীক্ষা বা ওষুধের নামে অচেনা কেউ টাকা চাইলে না বলুন। টাকা শুধু
+              সিট, টেস্ট বা ওষুধের নামে অচেনা কেউ টাকা চাইলে না বলুন। টাকা শুধু
               কাউন্টারে, রসিদ নিয়ে।
             </p>
             <LinkButton href="/broker-warning" variant="outline" size="lg">

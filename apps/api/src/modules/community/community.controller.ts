@@ -93,7 +93,7 @@ export const getComments = catchAsyncWithDb<typeof routes.listCommentsRoute>(
   async (c) =>
     sendResponse(c, {
       statusCode: 200,
-      message: "মন্তব্য পাওয়া গেছে।",
+      message: "কমেন্ট পাওয়া গেছে।",
       data: await service.listComments(
         c.get("db")!,
         c.get("user")?.id ?? null,
@@ -106,7 +106,7 @@ export const postComment = catchAsyncWithDb<typeof routes.addCommentRoute>(
   async (c) =>
     sendResponse(c, {
       statusCode: 201,
-      message: "মন্তব্য যোগ হয়েছে।",
+      message: "কমেন্ট যোগ হয়েছে।",
       data: await service.addComment(
         c.get("db")!,
         c.get("user")!.id,
@@ -125,7 +125,7 @@ export const deleteComment = catchAsyncWithDb<typeof routes.removeCommentRoute>(
     )
     return sendResponse(c, {
       statusCode: 200,
-      message: "মন্তব্যটি মুছে ফেলা হয়েছে।",
+      message: "কমেন্টটি মুছে ফেলা হয়েছে।",
       data: DONE,
     })
   },

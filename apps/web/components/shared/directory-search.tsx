@@ -2,14 +2,13 @@
 
 import type { FormEvent } from "react"
 import Link from "next/link"
-import { Search } from "lucide-react"
 
 import { LinkButton } from "@/components/shared/link-button"
 import { Illustration } from "@/components/shared/illustration"
 import type { DirectorySearchProps } from "@/types/filter.type"
+import { SearchInput } from "@arogdisha/ui/components/common/search-input"
 import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
 import { Button } from "@arogdisha/ui/components/ui/button"
-import { Input } from "@arogdisha/ui/components/ui/input"
 import {
   Select,
   SelectContent,
@@ -30,8 +29,6 @@ export function DirectorySearch({
   onSearchQueryChange,
   onAreaChange,
   onSearchSubmit,
-  showContributeButton = true,
-  contributeHref = "/contribute",
   extraAction,
   illustration = "banner-directory",
 }: DirectorySearchProps) {
@@ -74,23 +71,18 @@ export function DirectorySearch({
           role="search"
           aria-label={title}
           onSubmit={handleSubmit}
-          className="relative flex flex-col gap-2.5 rounded-2xl border border-border bg-background p-2 shadow-sm sm:gap-3 sm:rounded-xl sm:p-2.5 lg:flex-row lg:items-center"
+          className="relative flex flex-col gap-2.5 rounded-2xl border border-border bg-background p-2 shadow-sm transition-colors focus-within:border-action sm:gap-3 sm:p-2.5 lg:flex-row lg:items-center"
         >
-          <div className="flex flex-1 items-center gap-2 px-2">
-            <Search
-              className="size-5 shrink-0 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <Input
-              type="search"
-              maxLength={120}
-              value={searchQuery}
-              onChange={(event) => onSearchQueryChange(event.target.value)}
-              aria-label={searchLabel}
-              placeholder={searchLabel}
-              className="h-11 min-w-0 flex-1 border-0 bg-transparent! px-1 text-base shadow-none! focus-visible:ring-0"
-            />
-          </div>
+          <SearchInput
+            maxLength={120}
+            value={searchQuery}
+            onValueChange={onSearchQueryChange}
+            aria-label={searchLabel}
+            placeholder={searchLabel}
+            enterKeyHint="search"
+            className="flex-1"
+            inputClassName="border-0 shadow-none focus-visible:ring-0"
+          />
 
           <Select
             value={selectedArea}
@@ -99,8 +91,8 @@ export function DirectorySearch({
             }}
           >
             <SelectTrigger
-              aria-label="উপজেলা নির্বাচন করুন"
-              className="h-11 w-full rounded-xl border-border bg-muted px-3 text-sm font-medium text-primary sm:h-12 sm:rounded-lg sm:text-base lg:w-80"
+              aria-label="উপজেলা বেছে নিন"
+              className="h-12! w-full rounded-xl border-border bg-muted px-3 text-base font-medium text-primary lg:w-64"
             >
               <SelectValue>
                 {areaOptions.find((option) => option.value === selectedArea)
@@ -120,9 +112,9 @@ export function DirectorySearch({
             type="submit"
             variant="action"
             size="lg"
-            className="min-h-11 w-full rounded-xl sm:rounded-md lg:w-48"
+            className="h-12 w-full rounded-xl text-base lg:w-40"
           >
-            অনুসন্ধান
+            সার্চ
           </Button>
         </form>
 
@@ -138,19 +130,6 @@ export function DirectorySearch({
             >
               {extraAction.label}
             </LinkButton>
-          </div>
-        ) : null}
-
-        {showContributeButton ? (
-          <div>
-            <Button
-              variant="outline"
-              size="lg"
-              className="min-h-11 w-full text-primary sm:w-auto"
-              render={<Link href={contributeHref} />}
-            >
-              নতুন তথ্য যোগ করুন
-            </Button>
           </div>
         ) : null}
       </div>

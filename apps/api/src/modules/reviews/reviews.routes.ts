@@ -125,7 +125,7 @@ export const updateMyReviewRoute = createRoute({
   },
   responses: {
     429: createErrorResponseSchema("অতিরিক্ত অনুরোধ পাঠানো হয়েছে।"),
-    200: createApiResponseSchema(MyReviewItemSchema, "রিভিউ হালনাগাদ হয়েছে"),
+    200: createApiResponseSchema(MyReviewItemSchema, "রিভিউ আপডেট হয়েছে"),
     400: createErrorResponseSchema("রিভিউর তথ্য সঠিক নয়।"),
     401: createErrorResponseSchema("লগইন প্রয়োজন।"),
     403: createErrorResponseSchema("অনুমতি নেই।"),

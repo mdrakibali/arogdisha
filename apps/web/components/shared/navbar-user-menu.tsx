@@ -1,8 +1,9 @@
 "use client"
 
 import Link from "next/link"
-import { ChevronDown, LogOut, User } from "lucide-react"
+import { ChevronDown, LogOut } from "lucide-react"
 
+import { PersonPhoto } from "@/components/shared/person-photo"
 import type { NavbarUser } from "@/types/account.type"
 import { ACCOUNT_NAV_ITEMS } from "@/constants/account.constant"
 import { Button } from "@arogdisha/ui/components/ui/button"
@@ -40,14 +41,16 @@ export function NavbarUserMenu({ user, onLogout }: NavbarUserMenuProps) {
           <Button
             variant="outline"
             size="sm"
-            className="hidden gap-2 rounded-full border-border px-2.5 text-primary sm:inline-flex"
+            className="hidden gap-2 rounded-full border-border pr-2.5 pl-1 text-primary sm:inline-flex"
             aria-label="ব্যবহারকারী মেনু"
           />
         }
       >
-        <span className="flex size-6 items-center justify-center rounded-full bg-accent text-primary">
-          <User className="size-3.5" aria-hidden="true" />
-        </span>
+        <PersonPhoto
+          name={user.name}
+          image={user.image}
+          className="size-7 text-xs"
+        />
         <span className="max-w-28 truncate text-sm font-semibold">
           {user.name}
         </span>
@@ -67,9 +70,6 @@ export function NavbarUserMenu({ user, onLogout }: NavbarUserMenuProps) {
             {item.label}
           </DropdownMenuItem>
         ))}
-        <DropdownMenuItem render={<Link href="/contribute" />}>
-          + নতুন তথ্য যোগ করুন
-        </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onClick={onLogout}

@@ -2,9 +2,9 @@ import Link from "next/link"
 import { MapPin } from "lucide-react"
 
 import type { DoctorSummary } from "@arogdisha/contracts"
-import { VerificationIcon } from "@/components/shared/verification-icon"
+import { VerifiedMark } from "@/components/shared/verified-mark"
 import { DoctorAvatar } from "@/components/doctors/doctor-avatar"
-import { unavailable, verificationLabel } from "@/lib/public-display"
+import { unavailable } from "@/lib/public-display"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
@@ -34,10 +34,7 @@ export function DoctorDirectoryCard({ doctor }: DoctorDirectoryCardProps) {
             >
               {specialtiesText}
             </Badge>
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
-              <VerificationIcon status={doctor.verificationStatus} />
-              {verificationLabel(doctor.verificationStatus)}
-            </span>
+            <VerifiedMark status={doctor.verificationStatus} />
           </div>
 
           <h3 className="text-base font-semibold leading-snug text-primary sm:text-xl">

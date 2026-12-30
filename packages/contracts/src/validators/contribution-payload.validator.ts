@@ -33,7 +33,7 @@ const facility = facilityFields
   })
   .refine((input) => !input.googleMapsUrl || Boolean(input.address), {
     path: ["address"],
-    message: "মানচিত্রের লিংকের সাথে ঠিকানা প্রদান করুন।",
+    message: "ম্যাপের লিংকের সাথে ঠিকানা প্রদান করুন।",
   })
 const ambulance = AdminAmbulanceInputSchema.omit({
   publicationStatus: true,
@@ -74,7 +74,7 @@ export const ContributionServiceSchema = z.strictObject({
 export const ContributionClinicServiceSchema = ContributionServiceSchema.extend(
   { testId: z.uuid().optional() },
 ).refine((row) => row.serviceFeeBdt === null || Boolean(row.testId), {
-  message: "ফি দিতে হলে তালিকা থেকে পরীক্ষাটি বাছুন।",
+  message: "ফি দিতে হলে তালিকা থেকে টেস্টটি বাছুন।",
   path: ["testId"],
 })
 
@@ -85,7 +85,7 @@ const clinicRows = z
   .refine((rows) => {
     const ids = rows.flatMap((row) => (row.testId ? [row.testId] : []))
     return new Set(ids).size === ids.length
-  }, "একই পরীক্ষা একবারের বেশি দেওয়া যাবে না।")
+  }, "একই টেস্ট একবারের বেশি দেওয়া যাবে না।")
 
 export const NewContributionPayloadSchemas = {
   doctor: doctor.extend({
@@ -106,7 +106,7 @@ const facilityCorrection = facilityFields
   .partial()
   .refine((input) => !input.googleMapsUrl || Boolean(input.address), {
     path: ["address"],
-    message: "মানচিত্রের লিংকের সাথে ঠিকানা প্রদান করুন।",
+    message: "ম্যাপের লিংকের সাথে ঠিকানা প্রদান করুন।",
   })
 
 export const CorrectionPayloadSchemas = {

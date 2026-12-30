@@ -17,47 +17,32 @@ export const ACCOUNT_NAV_ITEMS: readonly {
 
 export const CONTRIBUTION_STATUS_LABELS = {
   DRAFT: "খসড়া",
-  PENDING: "পর্যালোচনাধীন",
+  PENDING: "যাচাই চলছে",
   NEEDS_REVISION: "সংশোধন প্রয়োজন",
   APPROVED: "অনুমোদিত",
-  REJECTED: "প্রত্যাখ্যাত",
-  WITHDRAWN: "প্রত্যাহার করা হয়েছে",
+  REJECTED: "বাতিল",
+  WITHDRAWN: "তুলে নেওয়া হয়েছে",
 } as const
 
+/** Only what the account menu does not already hold. */
 export const ACCOUNT_QUICK_LINKS = [
   {
-    id: "contribute",
-    href: "/contribute",
-    title: "তথ্য যোগ করুন",
-    subtitle: "নতুন ডাক্তার বা প্রতিষ্ঠান",
-    highlight: true,
+    id: "saved",
+    href: "/saved",
+    title: "সেভ করা তালিকা",
+    subtitle: "ডাক্তার, ক্লিনিক ও অন্যান্য",
   },
   {
-    id: "contributions",
-    href: "/account/contributions",
-    title: "আমার অবদান",
-    subtitle: "জমা দেওয়া তথ্যের অবস্থা",
-    highlight: false,
-  },
-  {
-    id: "reviews",
-    href: "/account/reviews",
-    title: "আমার রিভিউ",
-    subtitle: "প্রকাশিত ও পর্যালোচনাধীন",
-    highlight: false,
-  },
-  {
-    id: "settings",
-    href: "/account/settings",
-    title: "সেটিংস ও সেশন",
-    subtitle: "নিরাপত্তা ও গোপনীয়তা",
-    highlight: false,
+    id: "donor",
+    href: "/blood-donation/join",
+    title: "রক্তদাতার তথ্য",
+    subtitle: "নম্বর, ছবি ও শেষ রক্ত দেওয়ার তারিখ",
   },
 ] as const
 
 export const REVIEW_STATUS_META = {
   PENDING: {
-    label: "পর্যালোচনাধীন",
+    label: "যাচাই চলছে",
     className: "bg-status-pending-bg text-status-pending",
   },
   APPROVED: {
@@ -65,7 +50,7 @@ export const REVIEW_STATUS_META = {
     className: "bg-status-verified-bg text-status-verified",
   },
   REJECTED: {
-    label: "প্রত্যাখ্যাত",
+    label: "বাতিল",
     className: "bg-status-rejected-bg text-status-rejected",
   },
 } as const

@@ -341,9 +341,12 @@ export {
   RED_CELL_DONORS,
   type BloodGroup,
 } from "./constants/blood.constant"
+export { DEFAULT_PAGE_SIZE } from "./constants/pagination.constant"
 export {
   AssistantQuestionSchema,
   AssistantGuideSchema,
+  AssistantMatchSchema,
+  AssistantTopicSchema,
 } from "./validators/assistant.validator"
 export {
   MobileNumberSchema,
@@ -373,8 +376,9 @@ export {
   SavedEntityTypeSchema,
   SavedItemInputSchema,
   SavedItemSchema,
+  NotificationCountSchema,
   NotificationItemSchema,
-  NotificationListSchema,
+  NotificationQuerySchema,
 } from "./validators/saved-item.validator"
 export type {
   BloodDonorInput,
@@ -395,8 +399,11 @@ export type {
   SavedEntityType,
   SavedItem,
   SavedItemInput,
+  NotificationCount,
   NotificationItem,
-  NotificationList,
+  NotificationQuery,
   AssistantGuide,
+  AssistantMatch,
+  AssistantTopic,
   AssistantQuestion,
 } from "./types/social.type"

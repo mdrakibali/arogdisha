@@ -1,4 +1,5 @@
 import {
+  DEFAULT_PAGE_SIZE,
   DirectoryListQuerySchema,
   DoctorListQuerySchema,
   PaginationQuerySchema,
@@ -34,7 +35,7 @@ function readQuery(url: URL, allowed: ReadonlySet<string>) {
 }
 
 function boundedPage(page: number, limit: number) {
-  return page <= maxCachedPage && limit === 20
+  return page <= maxCachedPage && limit === DEFAULT_PAGE_SIZE
 }
 
 function encode(parts: Record<string, string | number | undefined>) {

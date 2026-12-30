@@ -8,9 +8,10 @@ import {
 import { OpenAPIHono, createRoute } from "@hono/zod-openapi"
 
 import { sessionSecurity } from "../../lib/auth/auth.config"
-import { requireAuth } from "../../middleware/authentication"
+import { optionalAuth, requireAuth } from "../../middleware/authentication"
 import { limitSocialWrites } from "../../middleware/community-write-limit"
 import { defaultHook } from "../../middleware/defaultHook"
+import { rateLimit } from "../../middleware/rate-limit"
 import type { AppContext } from "../../types/env"
 import {
   createApiResponseSchema,
@@ -89,16 +90,15 @@ export const donorContactRoute = createRoute({
   method: "post",
   path: "/{id}/contact",
   operationId: "openDonorContact",
-  security: sessionSecurity,
   tags,
-  summary: "Show a donor's number to a signed-in person and tell the donor",
-  middleware: [requireAuth, limitSocialWrites] as const,
+  summary: "Show one donor's number, without a login",
+  // A person can call at once; a script cannot copy the whole list quickly.
+  middleware: [optionalAuth, rateLimit("contribution")] as const,
   request: { params: uuidParamSchema },
   responses: {
     200: createApiResponseSchema(BloodDonorContactSchema, "যোগাযোগের নম্বর"),
-    401: createErrorResponseSchema("লগইন প্রয়োজন।"),
     404: createErrorResponseSchema("রক্তদাতা খুঁজে পাওয়া যায়নি।"),
-    429: createErrorResponseSchema("দৈনিক সীমা শেষ।"),
+    429: createErrorResponseSchema("অতিরিক্ত অনুরোধ পাঠানো হয়েছে।"),
   },
 })
 

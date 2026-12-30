@@ -36,8 +36,11 @@ const FIELD_GROUPS: readonly {
     title: "যোগাযোগ",
     fields: ["phonePrimary", "phoneSecondary", "serialPhone", "phone", "email"],
   },
-  { title: "ঠিকানা ও মানচিত্র", fields: ["address", "googleMapsUrl"] },
-  { title: "নিবন্ধন", fields: ["licenseNo", "dghsCode", "bmdcRegistration"] },
+  { title: "ঠিকানা ও ম্যাপ", fields: ["address", "googleMapsUrl"] },
+  {
+    title: "রেজিস্ট্রেশন",
+    fields: ["licenseNo", "dghsCode", "bmdcRegistration"],
+  },
   {
     title: "সেবা ও ভাড়া",
     fields: ["vehicleType", "coverageArea", "publishedFareBdt"],

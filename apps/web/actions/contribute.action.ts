@@ -60,7 +60,7 @@ export async function submitContributionAction(
     await account.getProfile()
     if (!Object.hasOwn(newContributionFields, category)) {
       return createValidationErrorState<Record<string, string>>({
-        fieldErrors: { category: ["সঠিক বিভাগ নির্বাচন করুন।"] },
+        fieldErrors: { category: ["সঠিক বিভাগ বেছে নিন।"] },
         inputs,
       })
     }
@@ -171,7 +171,7 @@ export async function updateContributionAction(
       return createValidationErrorState<Record<string, string>>({
         message: Object.keys(edited).length
           ? FIX_FIELDS_MESSAGE
-          : "অন্তত একটি তথ্য লিখুন। প্রস্তাবটি আর না চাইলে প্রত্যাহার করুন।",
+          : "অন্তত একটি তথ্য লিখুন। প্রস্তাবটি আর না চাইলে তুলে নিন।",
         fieldErrors,
         inputs,
       })
@@ -202,7 +202,7 @@ export async function withdrawContributionAction(
     const id = z.uuid().parse(formData.get("id"))
     await community.withdrawMyContribution(id)
     refreshAccountRoute("/account/contributions", id)
-    return createFormActionSuccess({ message: "অবদান প্রত্যাহার হয়েছে।" })
+    return createFormActionSuccess({ message: "তথ্যটি তুলে নেওয়া হয়েছে।" })
   } catch (error) {
     return apiActionError(error)
   }

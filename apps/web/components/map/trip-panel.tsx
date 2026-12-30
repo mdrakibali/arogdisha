@@ -36,7 +36,7 @@ const arrivalLabel = (seconds: number) =>
 
 const LOCATION_PROBLEMS: Partial<Record<Trip["location"]["status"], string>> = {
   denied: "লোকেশনের অনুমতি বন্ধ আছে। ব্রাউজারের সেটিংস থেকে অনুমতি দিয়ে আবার চাপুন।",
-  failed: "আপনার অবস্থান পাওয়া যায়নি। ফোনের লোকেশন চালু করে আবার চাপুন।",
+  failed: "আপনার লোকেশন পাওয়া যায়নি। ফোনের লোকেশন চালু করে আবার চাপুন।",
 }
 
 export function TripPanel({
@@ -205,7 +205,7 @@ export function TripPanel({
 
       {route ? null : (
         <p className="text-sm text-muted-foreground">
-          পথ বের করতে আপনার অবস্থান OpenStreetMap-এর পথ খোঁজার সেবায় পাঠানো হয়।
+          পথ বের করতে আপনার লোকেশন OpenStreetMap-এর পথ খোঁজার সেবায় পাঠানো হয়।
           আমরা তা জমা রাখি না।
         </p>
       )}

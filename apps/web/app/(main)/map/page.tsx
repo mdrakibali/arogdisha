@@ -5,9 +5,9 @@ import { queryValue, type RouteQuery } from "@/lib/route-query"
 import { getAllFacilities } from "@/services/nearby.service"
 
 export const metadata: Metadata = {
-  title: "স্বাস্থ্যসেবার মানচিত্র ও যাওয়ার পথ | আরোগদিশা",
+  title: "স্বাস্থ্যসেবার ম্যাপ ও যাওয়ার পথ | আরোগদিশা",
   description:
-    "ঠাকুরগাঁওয়ের হাসপাতাল, ক্লিনিক ও ব্লাড ব্যাংক মানচিত্রে দেখুন এবং মোড়ে মোড়ে পথ জেনে যান।",
+    "ঠাকুরগাঁওয়ের হাসপাতাল, ক্লিনিক ও ব্লাড ব্যাংক ম্যাপে দেখুন এবং মোড়ে মোড়ে পথ জেনে যান।",
 }
 
 export default async function MapPage({
@@ -21,10 +21,7 @@ export default async function MapPage({
   ])
   const slug = queryValue(to) ?? null
   return (
-    <div className="container space-y-3 py-4 sm:py-6">
-      <h1 className="text-2xl font-bold text-primary sm:text-3xl">
-        মানচিত্র ও যাওয়ার পথ
-      </h1>
+    <div className="mx-auto max-w-[1240px] sm:px-4 sm:py-4 md:px-6 xl:px-8">
       <HealthMap key={slug} facilities={facilities} initialSlug={slug} />
     </div>
   )

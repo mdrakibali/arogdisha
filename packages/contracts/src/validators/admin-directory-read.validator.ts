@@ -1,5 +1,6 @@
 import { z } from "zod"
 
+import { DEFAULT_PAGE_SIZE } from "../constants/pagination.constant"
 import { WeekdaySchema } from "../constants/weekday.constant"
 import {
   AdminAmbulanceInputSchema,
@@ -30,7 +31,7 @@ export const AdminFacilityTypeFilterSchema = z.enum([
 
 const listQuery = {
   page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(100).default(20),
+  limit: z.coerce.number().int().min(1).max(100).default(DEFAULT_PAGE_SIZE),
   q: z.string().trim().max(120).optional(),
   publicationStatus: PublicationStatusSchema.optional(),
 }

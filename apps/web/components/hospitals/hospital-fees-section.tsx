@@ -43,7 +43,7 @@ export function HospitalFeesSection({
         {!fees.length ? (
           <EmptyState
             title="ফি এখনো প্রকাশিত হয়নি"
-            description="টিকিট কাউন্টারের মূল্যতালিকা দেখে নিন। তালিকার তথ্য জানা থাকলে সংশোধনের অনুরোধে জানাতে পারেন।"
+            description="টিকিট কাউন্টারের দামের তালিকা দেখে নিন। তালিকার তথ্য জানা থাকলে সংশোধনের অনুরোধে জানাতে পারেন।"
           />
         ) : null}
         <div className="space-y-3 md:hidden">
@@ -98,7 +98,7 @@ export function HospitalFeesSection({
                   প্রকাশিত ফি
                 </TableHead>
                 <TableHead className="px-4 py-3.5 text-base font-semibold text-primary">
-                  কাউন্টার / অবস্থান
+                  কাউন্টার / কোথায়
                 </TableHead>
                 <TableHead className="px-4 py-3.5 text-base font-semibold text-primary">
                   তথ্যের অবস্থা
@@ -137,13 +137,13 @@ export function HospitalFeesSection({
         </div>
 
         <p className="text-sm font-medium text-muted-foreground sm:text-base">
-          তথ্য নেই মানে বিনামূল্যে নয়। কোনো অপ্রকাশিত মূল্যকে সরকারি ফি হিসেবে দেখানো
-          হবে না।
+          তথ্য নেই মানে ফ্রি নয়। কোনো অপ্রকাশিত দামকে সরকারি ফি হিসেবে দেখানো হবে
+          না।
         </p>
 
         <div>
           <LinkButton href="/test-prices" variant="outline" size="lg">
-            পরীক্ষার মূল্য তুলনা
+            টেস্টের দাম তুলনা
           </LinkButton>
         </div>
       </div>

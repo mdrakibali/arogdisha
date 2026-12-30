@@ -18,17 +18,17 @@ export function PriceComparisonSection({
             id="price-comparison-heading"
             className="text-2xl font-bold leading-snug text-primary sm:text-3xl lg:text-4xl"
           >
-            পরীক্ষার খরচ
+            টেস্টের খরচ
             <br />
             আগে থেকেই জানুন
           </h2>
           <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
-            একই পরীক্ষার প্রকাশিত মূল্য দেখুন, যাতে যাওয়ার আগে সম্ভাব্য খরচ সম্পর্কে
-            ধারণা পান।
+            একই টেস্টের প্রকাশিত দাম দেখুন, যাতে যাওয়ার আগে সম্ভাব্য খরচ সম্পর্কে ধারণা
+            পান।
           </p>
           <div className="pt-1">
             <LinkButton href="/test-prices" variant="action" size="lg">
-              মূল্য তুলনা করুন
+              দাম তুলনা করুন
             </LinkButton>
           </div>
         </div>
@@ -38,9 +38,9 @@ export function PriceComparisonSection({
             <table className="w-full min-w-0 border-collapse text-left">
               <thead>
                 <tr className="bg-muted text-sm font-semibold text-primary sm:text-base">
-                  <th className="rounded-l-lg px-3 py-2.5">পরীক্ষার নাম</th>
+                  <th className="rounded-l-lg px-3 py-2.5">টেস্টের নাম</th>
                   <th className="rounded-r-lg px-3 py-2.5 text-right">
-                    প্রকাশিত মূল্য
+                    প্রকাশিত দাম
                   </th>
                 </tr>
               </thead>

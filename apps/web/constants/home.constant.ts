@@ -18,14 +18,14 @@ export const HOME_CATEGORY_ITEMS: readonly ServiceCategoryItem[] = [
   {
     id: "diagnostic",
     title: "ডায়াগনস্টিক",
-    subtitle: "পরীক্ষার প্রতিষ্ঠান",
+    subtitle: "টেস্টের প্রতিষ্ঠান",
     href: "/clinics",
     icon: "microscope",
   },
   {
     id: "test-price",
-    title: "পরীক্ষার মূল্য",
-    subtitle: "মূল্য তুলনা",
+    title: "টেস্টের দাম",
+    subtitle: "দাম তুলনা",
     href: "/test-prices",
     icon: "receipt",
   },
@@ -54,17 +54,28 @@ export const HOME_CATEGORY_ITEMS: readonly ServiceCategoryItem[] = [
     id: "blood-donor",
     title: "রক্তদাতা",
     subtitle: "খুঁজুন বা নিজে হোন",
-    href: "/blood-donors",
+    href: "/blood-donation",
     icon: "heart",
   },
 ] as const
 
 export const HERO_QUICK_LINKS = [
   { label: "আজ কোন ডাক্তার বসছেন", href: "/doctors?day=today" },
-  { label: "কাছে কোথায় কী", href: "/nearby" },
-  { label: "পরীক্ষার খরচ", href: "/test-prices" },
-  { label: "রক্ত লাগবে", href: "/blood-donors" },
+  { label: "রক্তদাতার কার্ড বানান", href: "/blood-donation/card" },
+  { label: "রক্ত লাগবে", href: "/blood-donation" },
+  { label: "টেস্টের খরচ", href: "/test-prices" },
   { label: "জরুরি নম্বর", href: "/emergency" },
+  { label: "কাছে কোথায় কী", href: "/nearby" },
+  { label: "সব ডাক্তার", href: "/doctors" },
+  { label: "হাসপাতাল", href: "/hospitals" },
+  { label: "ক্লিনিক ও ডায়াগনস্টিক", href: "/clinics" },
+  { label: "ফার্মেসি", href: "/pharmacies" },
+  { label: "অ্যাম্বুলেন্স", href: "/ambulances" },
+  { label: "ব্লাড ব্যাংক", href: "/blood-banks" },
+  { label: "ম্যাপ", href: "/map" },
+  { label: "কমিউনিটি", href: "/community" },
+  { label: "হাসপাতাল গাইড", href: "/hospital-guide" },
+  { label: "দালাল থেকে সাবধান", href: "/broker-warning" },
 ] as const
 
 export const HOME_TRUST_PILLARS: readonly TrustPillarItem[] = [
@@ -76,8 +87,8 @@ export const HOME_TRUST_PILLARS: readonly TrustPillarItem[] = [
   },
   {
     id: "transparent-price",
-    title: "স্বচ্ছ মূল্য",
-    description: "একই পরীক্ষার প্রকাশিত মূল্য তুলনা করুন।",
+    title: "স্বচ্ছ দাম",
+    description: "একই টেস্টের প্রকাশিত দাম তুলনা করুন।",
     icon: "flask",
   },
   {

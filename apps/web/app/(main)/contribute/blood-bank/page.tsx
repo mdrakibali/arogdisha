@@ -7,7 +7,7 @@ import { ContributeFormShell } from "@/components/contribute/contribute-form-she
 export const metadata = {
   title: "ব্লাড ব্যাংক যোগ করুন | আরোগদিশা",
   description:
-    "রক্ত পরিসঞ্চালন কেন্দ্র বা ব্লাড ব্যাংকের তথ্য, পরীক্ষা ও প্রকাশিত সেবা ফি যোগ করুন।",
+    "রক্ত পরিসঞ্চালন কেন্দ্র বা ব্লাড ব্যাংকের তথ্য, টেস্ট ও প্রকাশিত সেবা ফি যোগ করুন।",
 } as const
 
 export default async function ContributeBloodBankPage() {

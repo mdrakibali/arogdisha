@@ -86,3 +86,11 @@ export const limitSocialWrites = createMiddleware<AppContext>(
     await next()
   },
 )
+
+/** For changes to the person's own profile and notification marks. */
+export const limitAccountWrites = createMiddleware<AppContext>(
+  async (c, next) => {
+    await enforceRateLimit(c, "contribution")
+    await next()
+  },
+)

@@ -14,7 +14,7 @@ export function AccountReviewsClient({
     return (
       <EmptyState
         title="এখনো কোনো রিভিউ লেখেননি"
-        description="ডাক্তার বা ক্লিনিকের পাতা থেকে আপনার অভিজ্ঞতা লিখুন।"
+        description="ডাক্তার বা ক্লিনিকের পেজ থেকে আপনার অভিজ্ঞতা লিখুন।"
       />
     )
   }

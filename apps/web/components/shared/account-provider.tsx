@@ -4,19 +4,30 @@ import { createContext, useContext, useEffect, type ReactNode } from "react"
 
 import { loadSavedItems } from "@/hooks/use-saved-items"
 
-const SignedInContext = createContext(false)
+const AccountNameContext = createContext<string | null>(null)
+const AccountPhotoContext = createContext<string | null>(null)
 
 export function AccountProvider({
-  signedIn,
+  name,
+  image,
   children,
 }: {
-  readonly signedIn: boolean
+  /** Null for a visitor who is not signed in. */
+  readonly name: string | null
+  readonly image: string | null
   readonly children: ReactNode
 }) {
+  const signedIn = name !== null
   useEffect(() => {
     if (signedIn) void loadSavedItems()
   }, [signedIn])
-  return <SignedInContext value={signedIn}>{children}</SignedInContext>
+  return (
+    <AccountNameContext value={name}>
+      <AccountPhotoContext value={image}>{children}</AccountPhotoContext>
+    </AccountNameContext>
+  )
 }
 
-export const useSignedIn = () => useContext(SignedInContext)
+export const useAccountName = () => useContext(AccountNameContext)
+export const useAccountPhoto = () => useContext(AccountPhotoContext)
+export const useSignedIn = () => useAccountName() !== null

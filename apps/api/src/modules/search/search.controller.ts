@@ -9,7 +9,7 @@ export const searchAll = catchAsyncWithDb<typeof searchDirectoryRoute>(
     const items = await searchDirectory(c.get("db")!, query)
     return sendResponse(c, {
       statusCode: 200,
-      message: "অনুসন্ধানের ফলাফল পাওয়া গেছে।",
+      message: "সার্চ রেজাল্ট পাওয়া গেছে।",
       data: items,
     })
   },

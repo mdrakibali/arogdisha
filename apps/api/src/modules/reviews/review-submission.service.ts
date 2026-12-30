@@ -52,7 +52,7 @@ export async function createReview(
       })
       .returning()
 
-    if (!created) throw ApiError.internal("রিভিউ সংরক্ষণ করা যায়নি।")
+    if (!created) throw ApiError.internal("রিভিউ সেভ করা যায়নি।")
     return toMyReviewItem(created)
   })
 }

@@ -12,7 +12,7 @@ interface TestPriceDetailPageProps {
 
 export async function generateMetadata({ params }: TestPriceDetailPageProps) {
   const test = await getTest((await params).slug)
-  return { title: `${test.name} পরীক্ষার মূল্য তুলনা | আরোগদিশা` }
+  return { title: `${test.name} টেস্টের দাম তুলনা | আরোগদিশা` }
 }
 
 export default async function TestPriceDetailPage({

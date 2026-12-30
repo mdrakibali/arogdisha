@@ -1,10 +1,13 @@
-import type { NotificationList } from "@arogdisha/contracts"
-import { and, desc, eq, isNull, sql } from "drizzle-orm"
+import type {
+  NotificationCount,
+  NotificationItem,
+  NotificationQuery,
+} from "@arogdisha/contracts"
+import { and, desc, eq, isNull } from "drizzle-orm"
 
 import type { Database } from "../../db"
 import { notifications } from "../../db/schema"
-
-const RECENT = 30
+import { buildPaginationMeta, getPaginationParams } from "../../utils/paginate"
 
 export async function notifyUsers(
   db: Pick<Database, "insert">,
@@ -17,33 +20,44 @@ export async function notifyUsers(
     .values(userIds.map((userId) => ({ userId, ...message })))
 }
 
+/** One indexed count. Every open page asks for it again and again. */
+export async function countUnreadNotifications(
+  db: Database,
+  userId: string,
+): Promise<NotificationCount> {
+  const unread = await db.$count(
+    notifications,
+    and(eq(notifications.userId, userId), isNull(notifications.readAt)),
+  )
+  return { unread }
+}
+
 export async function listMyNotifications(
   db: Database,
   userId: string,
-): Promise<NotificationList> {
-  const [rows, [count]] = await Promise.all([
+  query: NotificationQuery,
+) {
+  const { page, limit, offset } = getPaginationParams(query)
+  const mine = eq(notifications.userId, userId)
+  const [rows, total] = await Promise.all([
     db
       .select()
       .from(notifications)
-      .where(eq(notifications.userId, userId))
-      .orderBy(desc(notifications.createdAt))
-      .limit(RECENT),
-    db
-      .select({ unread: sql<number>`cast(count(*) as int)` })
-      .from(notifications)
-      .where(
-        and(eq(notifications.userId, userId), isNull(notifications.readAt)),
-      ),
+      .where(mine)
+      .orderBy(desc(notifications.createdAt), desc(notifications.id))
+      .limit(limit)
+      .offset(offset),
+    db.$count(notifications, mine),
   ])
   return {
-    unread: count?.unread ?? 0,
-    items: rows.map((row) => ({
+    items: rows.map((row): NotificationItem => ({
       id: row.id,
       title: row.title,
       href: row.href,
       isRead: row.readAt !== null,
       createdAt: row.createdAt.toISOString(),
     })),
+    meta: buildPaginationMeta(total, page, limit),
   }
 }
 

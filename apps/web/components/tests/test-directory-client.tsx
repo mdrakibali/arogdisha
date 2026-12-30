@@ -24,10 +24,10 @@ import {
 } from "@arogdisha/ui/components/ui/select"
 
 const categoryOptions = [
-  { value: "", label: "সব পরীক্ষা" },
-  { value: "blood", label: "রক্ত পরীক্ষা" },
-  { value: "imaging", label: "ইমেজিং পরীক্ষা" },
-  { value: "other", label: "অন্যান্য পরীক্ষা" },
+  { value: "", label: "সব টেস্ট" },
+  { value: "blood", label: "রক্তের টেস্ট" },
+  { value: "imaging", label: "ইমেজিং টেস্ট" },
+  { value: "other", label: "অন্যান্য টেস্ট" },
 ] as const
 
 const sortOptions = [
@@ -81,7 +81,7 @@ export function TestDirectoryResults({
               id="tests-catalogue-heading"
               className="text-xl font-bold leading-tight text-primary sm:text-2xl"
             >
-              পরীক্ষাসমূহ
+              সব টেস্ট
             </h2>
 
             <Select
@@ -118,7 +118,7 @@ export function TestDirectoryResults({
 
           <div
             role="group"
-            aria-label="পরীক্ষার ধরন"
+            aria-label="টেস্টের ধরন"
             className="flex flex-wrap items-center gap-2 py-0.5"
           >
             {categoryOptions.map((option) => {
@@ -147,7 +147,7 @@ export function TestDirectoryResults({
               <p className="rounded-xl bg-accent px-4 py-3 text-base text-foreground">
                 সরকারি রেট মানে ২০১০ সালে মন্ত্রণালয়ের ঠিক করা সরকারি হাসপাতালের
                 ফি। কাউন্টারে এখনকার রেট মিলিয়ে নিন। ক্লিনিকের প্রকাশিত দাম দেখতে
-                পরীক্ষার নামে চাপুন।
+                টেস্টের নামে চাপুন।
               </p>
               {categories.map((category) => (
                 <TestCategoryCard
@@ -160,7 +160,7 @@ export function TestDirectoryResults({
           ) : (
             <EmptyState
               illustration="spot-search"
-              title="এই নামে কোনো পরীক্ষা পাওয়া যায়নি"
+              title="এই নামে কোনো টেস্ট পাওয়া যায়নি"
               description="ডাক্তারের কাগজে লেখা ইংরেজি নামটি লিখে দেখুন, যেমন CBC বা X-ray।"
             >
               <Button type="button" variant="outline" onClick={filters.reset}>

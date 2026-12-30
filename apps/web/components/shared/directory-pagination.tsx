@@ -37,7 +37,7 @@ export function DirectoryPagination({
       totalPages={totalPages}
       hasMore={meta.hasMore}
       totalItems={meta.total}
-      ariaLabel="ফলাফলের পৃষ্ঠা"
+      ariaLabel="ফলাফলের পেজ"
       showSinglePage={showSinglePage}
       hrefForPage={href}
       linkComponent={Link}

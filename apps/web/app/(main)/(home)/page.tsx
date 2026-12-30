@@ -1,15 +1,15 @@
 import { Suspense } from "react"
 import { HomeSkeleton } from "@/components/loading/home-skeleton"
-import { AssistantSection } from "@/components/home/assistant-section"
 import { BloodBankSection } from "@/components/home/blood-bank-section"
-import { CommunitySection } from "@/components/home/community-section"
 import { ContributionCtaSection } from "@/components/home/contribution-cta-section"
 import { DiagnosticDirectorySection } from "@/components/home/diagnostic-directory-section"
 import { DoctorDiscoverySection } from "@/components/home/doctor-discovery-section"
+import { DonorCardSection } from "@/components/home/donor-card-section"
 import { EmergencyAssistanceSection } from "@/components/home/emergency-assistance-section"
 import { HeroSearchSection } from "@/components/home/hero-search-section"
 import { HospitalHighlightSection } from "@/components/home/hospital-highlight-section"
 import { PriceComparisonSection } from "@/components/home/price-comparison-section"
+import { SiteTour } from "@/components/tour/site-tour"
 import { SavedStrip } from "@/components/home/saved-strip"
 import { ServiceCategoriesSection } from "@/components/home/service-categories-section"
 import { TrustTransparencySection } from "@/components/home/trust-transparency-section"
@@ -22,9 +22,12 @@ export default function HomePage() {
   return (
     <>
       <HeroSearchSection />
+      <Suspense>
+        <SiteTour />
+      </Suspense>
       <SavedStrip />
+      <DonorCardSection />
       <ServiceCategoriesSection />
-      <AssistantSection />
       <Suspense fallback={<HomeSkeleton />}>
         <HomeDirectorySections />
       </Suspense>
@@ -43,7 +46,6 @@ async function HomeDirectorySections() {
     clinics,
     bloodBanks,
     prices,
-    posts,
   } = await getHome()
   return (
     <>
@@ -51,7 +53,6 @@ async function HomeDirectorySections() {
       {doctors.length ? (
         <DoctorDiscoverySection doctors={doctors} todayLabel={todayLabel} />
       ) : null}
-      <CommunitySection posts={posts} />
       {clinics.length ? <DiagnosticDirectorySection centers={clinics} /> : null}
       {prices.length ? <PriceComparisonSection rows={prices} /> : null}
       {bloodBanks.length ? <BloodBankSection banks={bloodBanks} /> : null}

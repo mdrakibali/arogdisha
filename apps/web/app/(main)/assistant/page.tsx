@@ -4,9 +4,9 @@ import { AssistantClient } from "@/components/assistant/assistant-client"
 import { PageBanner } from "@/components/shared/page-banner"
 
 export const metadata: Metadata = {
-  title: "কোন ডাক্তার দেখাব? | আরোগদিশা",
+  title: "AI সার্চ: কী দরকার লিখুন | আরোগদিশা",
   description:
-    "সমস্যাটি নিজের ভাষায় লিখুন। কোন বিভাগে যাবেন ও ঠাকুরগাঁওয়ে কোন ডাক্তার আছেন জেনে নিন।",
+    "শরীরের সমস্যা, টেস্ট, রক্ত বা অ্যাম্বুলেন্স, যা দরকার নিজের ভাষায় লিখুন। ঠাকুরগাঁওয়ে কোথায় পাবেন জেনে নিন।",
 }
 
 export default function AssistantPage() {
@@ -14,13 +14,13 @@ export default function AssistantPage() {
     <>
       <PageBanner
         headingId="assistant-heading"
-        title="কোন ডাক্তার দেখাব?"
-        description="সমস্যাটি নিজের ভাষায় লিখুন। কোন বিভাগে যাবেন, কী সঙ্গে নেবেন আর ঠাকুরগাঁওয়ে কে আছেন, বলে দেব।"
-        breadcrumbs={[{ label: "হোম", href: "/" }, { label: "ডাক্তার বাছাই" }]}
+        title="AI সার্চ"
+        description="শরীরের সমস্যা, টেস্ট, রক্ত বা অ্যাম্বুলেন্স, যা দরকার নিজের ভাষায় লিখুন।"
+        breadcrumbs={[{ label: "হোম", href: "/" }, { label: "AI সার্চ" }]}
         illustration="banner-doctors"
         compact
       />
-      <section aria-label="সমস্যা লিখুন" className="bg-muted/50 py-6 sm:py-10">
+      <section aria-label="কী দরকার লিখুন" className="bg-muted/50 py-6 sm:py-10">
         <div className="container">
           <AssistantClient />
         </div>

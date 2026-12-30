@@ -2,3 +2,61 @@
 
 @source "../../../packages/ui/src";
 @source "../";
+
+/* The driver.js popover in our own colours and type. */
+.site-tour.driver-popover {
+  max-width: min(22rem, calc(100vw - 1.5rem));
+  padding: 1.25rem;
+  border-radius: calc(var(--radius) * 2);
+  background: var(--background);
+  color: var(--foreground);
+}
+.site-tour.driver-popover,
+.site-tour.driver-popover * {
+  font-family: var(--font-bengali);
+}
+.site-tour .driver-popover-title {
+  padding-right: 2rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--primary);
+}
+.site-tour .driver-popover-description {
+  margin-top: 0.25rem;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.site-tour .driver-popover-footer {
+  margin-top: 1rem;
+}
+.site-tour .driver-popover-progress-text {
+  font-size: 1rem;
+  color: var(--muted-foreground);
+}
+.site-tour .driver-popover-footer button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--background);
+  color: var(--primary);
+  font-size: 1rem;
+  font-weight: 600;
+  text-shadow: none;
+}
+.site-tour .driver-popover-footer .driver-popover-next-btn {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--action-foreground);
+}
+.site-tour .driver-popover-close-btn {
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 1.5rem;
+  color: var(--muted-foreground);
+}
+.site-tour button:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}

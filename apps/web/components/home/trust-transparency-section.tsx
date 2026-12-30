@@ -31,7 +31,7 @@ export function TrustTransparencySection() {
             তথ্য জানুন, যাচাই করে সিদ্ধান্ত নিন
           </h2>
           <p className="text-sm text-muted-foreground sm:text-lg">
-            প্রকাশিত তথ্যের উৎস, যাচাইয়ের অবস্থা ও সর্বশেষ হালনাগাদের তারিখ দেখুন।
+            প্রকাশিত তথ্যের উৎস, যাচাইয়ের অবস্থা ও সর্বশেষ আপডেটের তারিখ দেখুন।
           </p>
         </div>
 

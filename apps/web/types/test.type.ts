@@ -21,7 +21,7 @@ export interface MedicalTestCategoryGroup {
   readonly tests: readonly MedicalTestItem[]
 }
 
-export type TestVerificationStatus = "অপেক্ষমাণ" | "যাচাইকৃত"
+export type TestVerificationStatus = "অপেক্ষমাণ" | "যাচাই করা"
 
 export interface TestPriceComparisonRow {
   readonly id: string

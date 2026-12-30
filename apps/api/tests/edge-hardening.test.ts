@@ -179,7 +179,7 @@ describe("bounded public catalog caching", () => {
       return policy ? cacheEntryKey(policy, "0") : undefined
     }
     expect(key("category=blood&page=2")).toBe(
-      key("page=02&category=blood&sort=name&limit=20"),
+      key("page=02&category=blood&sort=name&limit=10"),
     )
     expect(key("page=1&category=blood")).not.toBe(key("page=2&category=blood"))
     expect(key("page=3&category=blood")).toBeDefined()

@@ -77,7 +77,7 @@ export function ContributionEditForm({
     <div className="space-y-4">
       <details>
         <summary className="cursor-pointer text-action">
-          প্রস্তাব সম্পাদনা করুন
+          প্রস্তাব এডিট করুন
         </summary>
         <ActionForm action={update} state={edit} className="mt-3 space-y-4">
           <input type="hidden" name="id" value={item.id} />
@@ -139,7 +139,7 @@ export function ContributionEditForm({
           (item.category === "clinic" || item.category === "blood_bank") ? (
             <ServiceFeeListFields
               title="সেবা ও ফি"
-              description="যে সেবা বা পরীক্ষার ফি জানেন, শুধু সেগুলো দিন।"
+              description="যে সেবা বা টেস্টের ফি জানেন, শুধু সেগুলো দিন।"
               tests={tests}
               initial={services.data}
               errors={edit.errors}
@@ -184,11 +184,11 @@ export function ContributionEditForm({
               variant="destructive"
               disabled={removing || editing}
             >
-              অবদান প্রত্যাহার করুন
+              তথ্যটি তুলে নিন
             </Button>
           }
-          title="অবদান প্রত্যাহার করুন"
-          description="পর্যালোচনা থেকে এই প্রস্তাবটি প্রত্যাহার করতে চান?"
+          title="তথ্যটি তুলে নিন"
+          description="এই তথ্যটি তুলে নিতে চান?"
           confirmLabel="নিশ্চিত করুন"
           variant="destructive"
           onConfirm={() => withdrawForm.current?.requestSubmit()}

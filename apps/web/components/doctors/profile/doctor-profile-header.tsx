@@ -3,9 +3,9 @@ import { MapPin } from "lucide-react"
 
 import type { DoctorDetail } from "@arogdisha/contracts"
 import { EntityActions } from "@/components/shared/entity-actions"
-import { VerificationIcon } from "@/components/shared/verification-icon"
+import { VerifiedMark } from "@/components/shared/verified-mark"
 import { DoctorAvatar } from "@/components/doctors/doctor-avatar"
-import { unavailable, verificationLabel } from "@/lib/public-display"
+import { unavailable } from "@/lib/public-display"
 import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { Button } from "@arogdisha/ui/components/ui/button"
@@ -51,10 +51,7 @@ export function DoctorProfileHeader({ doctor }: DoctorProfileHeaderProps) {
                 >
                   {specialtiesText}
                 </Badge>
-                <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground sm:text-sm">
-                  <VerificationIcon status={doctor.verificationStatus} />
-                  {verificationLabel(doctor.verificationStatus)}
-                </span>
+                <VerifiedMark status={doctor.verificationStatus} />
               </div>
 
               <h1

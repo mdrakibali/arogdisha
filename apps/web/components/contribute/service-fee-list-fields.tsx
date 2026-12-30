@@ -110,7 +110,7 @@ export function ServiceFeeListFields({
           >
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-base font-bold text-primary sm:text-lg">
-                সেবা / পরীক্ষা {toBengaliNumber(index + 1)}
+                সেবা / টেস্ট {toBengaliNumber(index + 1)}
               </h3>
               {items.length > 1 ? (
                 <Button
@@ -131,8 +131,8 @@ export function ServiceFeeListFields({
               <FormSelect
                 id={`${item.id}-test`}
                 name={`${item.id}-test`}
-                label="তালিকা থেকে পরীক্ষা"
-                placeholder="পরীক্ষা বাছুন"
+                label="তালিকা থেকে টেস্ট"
+                placeholder="টেস্ট বাছুন"
                 options={[
                   { value: "none", label: "তালিকায় নেই / সাধারণ সেবা" },
                   ...tests,
@@ -141,19 +141,19 @@ export function ServiceFeeListFields({
                 onValueChange={(value) =>
                   onChange(item.id, "testId", value === "none" ? "" : value)
                 }
-                hint="ফি দিতে চাইলে তালিকা থেকে পরীক্ষাটি বাছুন।"
+                hint="ফি দিতে চাইলে তালিকা থেকে টেস্টটি বাছুন।"
                 error={errorOf(item.id, "testId")}
               />
             ) : null}
             <FormInput
               id={`${item.id}-name`}
-              label="সেবা বা পরীক্ষার নাম"
+              label="সেবা বা টেস্টের নাম"
               value={item.serviceName}
               onChange={(event) =>
                 onChange(item.id, "serviceName", event.target.value)
               }
               placeholder={
-                tests ? "যেমন: রক্তের সুগার পরীক্ষা" : "যেমন: রক্তের গ্রুপ পরীক্ষা"
+                tests ? "যেমন: রক্তের সুগার টেস্ট" : "যেমন: রক্তের গ্রুপ টেস্ট"
               }
               error={errorOf(item.id, "serviceName")}
             />
@@ -177,7 +177,7 @@ export function ServiceFeeListFields({
                 onChange={(event) =>
                   onChange(item.id, "unitOrType", event.target.value)
                 }
-                placeholder="যেমন: প্রতি পরীক্ষা"
+                placeholder="যেমন: প্রতি টেস্ট"
                 error={errorOf(item.id, "unit")}
               />
             </div>
@@ -189,7 +189,7 @@ export function ServiceFeeListFields({
               onChange={(event) =>
                 onChange(item.id, "effectiveNote", event.target.value)
               }
-              placeholder="যেমন: কাউন্টারের মূল্যতালিকা, এই মাসের"
+              placeholder="যেমন: কাউন্টারের দামের তালিকা, এই মাসের"
               error={errorOf(item.id, "evidence")}
             />
           </div>
@@ -206,7 +206,7 @@ export function ServiceFeeListFields({
         }
         className="w-full text-base font-semibold text-primary"
       >
-        আরও সেবা বা পরীক্ষা যোগ করুন
+        আরও সেবা বা টেস্ট যোগ করুন
       </Button>
 
       <p className="text-xs text-muted-foreground sm:text-sm">

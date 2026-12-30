@@ -51,7 +51,7 @@ export function HospitalProfile({
           id="tests"
           tests={sections.tests}
           slug={hospital.slug}
-          description="সরকারি হাসপাতালে পরীক্ষার হার। যাচাই না হওয়া পর্যন্ত টাকার অঙ্ক দেখানো হয় না।"
+          description="সরকারি হাসপাতালে টেস্টের রেট। যাচাই না হওয়া পর্যন্ত টাকার অঙ্ক দেখানো হয় না।"
         />
       ) : null}
       <HospitalVisitorGuideSection

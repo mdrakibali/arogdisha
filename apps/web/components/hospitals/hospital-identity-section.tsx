@@ -5,13 +5,9 @@ import type { HospitalDetail } from "@arogdisha/contracts"
 import { LinkButton } from "@/components/shared/link-button"
 import { EntityActions } from "@/components/shared/entity-actions"
 import { HospitalPhoto } from "@/components/hospitals/hospital-photo"
-import {
-  freshnessLabel,
-  unavailable,
-  verificationLabel,
-} from "@/lib/public-display"
+import { VerifiedMark } from "@/components/shared/verified-mark"
+import { freshnessLabel, unavailable } from "@/lib/public-display"
 import { directionsLink } from "@/lib/directions-link"
-import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
 interface HospitalIdentitySectionProps {
@@ -50,12 +46,10 @@ export function HospitalIdentitySection({
 
         <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
           <div className="space-y-4 lg:col-span-7">
-            <Badge
-              variant="secondary"
-              className="rounded-md bg-accent px-3 py-1 text-sm font-medium text-primary"
-            >
-              {verificationLabel(hospital.verificationStatus)}
-            </Badge>
+            <VerifiedMark
+              status={hospital.verificationStatus}
+              className="text-base"
+            />
 
             <h1
               id="hospital-profile-heading"
@@ -134,14 +128,16 @@ export function HospitalIdentitySection({
           </div>
         </div>
 
-        <div className="flex flex-col gap-2 rounded-xl border border-border bg-background p-4 sm:flex-row sm:items-center sm:gap-4">
-          <p className="shrink-0 text-base font-semibold text-primary sm:min-w-48">
-            তথ্য যাচাই
-          </p>
-          <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-            {freshnessLabel(hospital.lastVerifiedAt, hospital.isStale)}
-          </p>
-        </div>
+        {hospital.lastVerifiedAt ? (
+          <div className="flex flex-col gap-2 rounded-xl border border-border bg-background p-4 sm:flex-row sm:items-center sm:gap-4">
+            <p className="shrink-0 text-base font-semibold text-primary sm:min-w-48">
+              তথ্য যাচাই
+            </p>
+            <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+              {freshnessLabel(hospital.lastVerifiedAt, hospital.isStale)}
+            </p>
+          </div>
+        ) : null}
       </div>
     </section>
   )

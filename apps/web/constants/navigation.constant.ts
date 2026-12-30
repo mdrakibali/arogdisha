@@ -5,10 +5,11 @@ import type {
   NavDropdownGroup,
   NavLinkItem,
 } from "@/types/navigation.type"
+import { TOUR_HREF } from "@/constants/tour.constant"
 
 export const UTILITY_BAR_CONFIG = {
   districtLabel: "ঠাকুরগাঁও জেলা",
-  helplineSummary: "জরুরি সেবা: ৯৯৯ · স্বাস্থ্য বাতায়ন: ১৬২৬৩ · বাংলা",
+  helplineSummary: "জরুরি সেবা ৯৯৯, স্বাস্থ্য বাতায়ন ১৬২৬৩",
   contributeLabel: "+ তথ্য যোগ করুন",
   contributeHref: "/contribute",
 } as const
@@ -18,37 +19,31 @@ export const PRIMARY_NAV_LINKS: readonly NavLinkItem[] = [
   { label: "হাসপাতাল", href: "/hospitals" },
   { label: "ডাক্তার", href: "/doctors" },
   { label: "ক্লিনিক ও ডায়াগনস্টিক", href: "/clinics" },
+  { label: "রক্তদান", href: "/blood-donation" },
   { label: "কমিউনিটি", href: "/community" },
 ] as const
 
 export const NAV_DROPDOWN_GROUPS: readonly NavDropdownGroup[] = [
   {
-    id: "blood",
-    label: "রক্ত",
-    items: [
-      { label: "রক্তদাতা খুঁজুন", href: "/blood-donors" },
-      { label: "রক্ত চেয়ে পোস্ট", href: "/community?kind=BLOOD" },
-      { label: "ব্লাড ব্যাংক", href: "/blood-banks" },
-    ],
-  },
-  {
     id: "other-services",
     label: "অন্যান্য সেবা",
     items: [
-      { label: "কোন ডাক্তার দেখাব?", href: "/assistant" },
-      { label: "পরীক্ষার মূল্য", href: "/test-prices" },
+      { label: "AI সার্চ", href: "/assistant" },
+      { label: "টেস্টের দাম", href: "/test-prices" },
+      { label: "ব্লাড ব্যাংক", href: "/blood-banks" },
       { label: "ফার্মেসি", href: "/pharmacies" },
       { label: "অ্যাম্বুলেন্স", href: "/ambulances" },
       { label: "কাছের সেবা", href: "/nearby" },
-      { label: "মানচিত্র", href: "/map" },
+      { label: "ম্যাপ", href: "/map" },
       { label: "সেভ করা তালিকা", href: "/saved" },
     ],
   },
   {
     id: "help",
-    label: "সহায়তা",
+    label: "হেল্প",
     items: [
-      { label: "সহায়তা কেন্দ্র", href: "/help" },
+      { label: "সাইট ঘুরে দেখুন", href: TOUR_HREF },
+      { label: "হেল্প সেন্টার", href: "/help" },
       { label: "জরুরি যোগাযোগ", href: "/emergency" },
       { label: "হাসপাতাল গাইড", href: "/hospital-guide" },
       { label: "দালাল থেকে সাবধান", href: "/broker-warning" },
@@ -57,20 +52,21 @@ export const NAV_DROPDOWN_GROUPS: readonly NavDropdownGroup[] = [
 ] as const
 
 export const MOBILE_DRAWER_CATEGORIES: readonly MobileDrawerCategory[] = [
-  { label: "কোন ডাক্তার দেখাব?", href: "/assistant" },
+  { label: "AI সার্চ", href: "/assistant" },
   { label: "হাসপাতাল", href: "/hospitals" },
   { label: "ডাক্তার", href: "/doctors" },
   { label: "ক্লিনিক ও ডায়াগনস্টিক", href: "/clinics" },
-  { label: "পরীক্ষার মূল্য", href: "/test-prices" },
+  { label: "টেস্টের দাম", href: "/test-prices" },
   { label: "ফার্মেসি", href: "/pharmacies" },
   { label: "কমিউনিটি", href: "/community" },
-  { label: "রক্তদাতা", href: "/blood-donors" },
+  { label: "রক্তদান", href: "/blood-donation" },
   { label: "ব্লাড ব্যাংক", href: "/blood-banks" },
   { label: "অ্যাম্বুলেন্স", href: "/ambulances" },
   { label: "কাছের সেবা", href: "/nearby" },
-  { label: "মানচিত্র", href: "/map" },
+  { label: "ম্যাপ", href: "/map" },
   { label: "সেভ করা তালিকা", href: "/saved" },
   { label: "জরুরি যোগাযোগ", href: "/emergency" },
+  { label: "সাইট ঘুরে দেখুন", href: TOUR_HREF },
 ] as const
 
 export const MOBILE_BOTTOM_NAV_ITEMS: readonly BottomNavItem[] = [
@@ -82,28 +78,29 @@ export const MOBILE_BOTTOM_NAV_ITEMS: readonly BottomNavItem[] = [
 
 export const FOOTER_COLUMNS: readonly FooterColumn[] = [
   {
-    title: "সেবাসমূহ",
+    title: "সেবা",
     links: [
       { label: "২৫০ শয্যা হাসপাতাল", href: "/hospitals" },
-      { label: "পরীক্ষার মূল্য", href: "/test-prices" },
+      { label: "টেস্টের দাম", href: "/test-prices" },
       { label: "ডায়াগনস্টিক সেন্টার", href: "/clinics" },
       { label: "ব্লাড ব্যাংক", href: "/blood-banks" },
-      { label: "রক্তদাতা", href: "/blood-donors" },
+      { label: "রক্তদান", href: "/blood-donation" },
       { label: "ডাক্তার", href: "/doctors" },
       { label: "ফার্মেসি", href: "/pharmacies" },
       { label: "অ্যাম্বুলেন্স", href: "/ambulances" },
     ],
   },
   {
-    title: "সহায়তা",
+    title: "হেল্প",
     links: [
-      { label: "কোন ডাক্তার দেখাব?", href: "/assistant" },
+      { label: "সাইট ঘুরে দেখুন", href: TOUR_HREF },
+      { label: "AI সার্চ", href: "/assistant" },
       { label: "কমিউনিটি", href: "/community" },
-      { label: "সহায়তা কেন্দ্র", href: "/help" },
+      { label: "হেল্প সেন্টার", href: "/help" },
       { label: "হাসপাতাল গাইড", href: "/hospital-guide" },
       { label: "দালাল থেকে সাবধান", href: "/broker-warning" },
       { label: "কাছের সেবা", href: "/nearby" },
-      { label: "মানচিত্র ও পথ", href: "/map" },
+      { label: "ম্যাপ ও পথ", href: "/map" },
       { label: "জরুরি যোগাযোগ", href: "/emergency" },
     ],
   },
@@ -113,7 +110,7 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
       { label: "আমাদের সম্পর্কে", href: "/about" },
       { label: "তথ্যের উৎস", href: "/about#sources" },
       { label: "সাধারণ জিজ্ঞাসা", href: "/help#faq" },
-      { label: "গোপনীয়তা", href: "/privacy" },
+      { label: "প্রাইভেসি", href: "/privacy" },
       { label: "ব্যবহারের শর্ত", href: "/terms" },
       { label: "চিকিৎসা সংক্রান্ত ঘোষণা", href: "/medical-disclaimer" },
     ],

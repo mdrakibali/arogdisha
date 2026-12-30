@@ -61,7 +61,7 @@ export const listBloodBankServicesRoute = createRoute({
   responses: {
     200: createApiResponseSchema(
       z.array(FacilityServiceItemSchema),
-      "ব্লাড ব্যাংকের সেবাসমূহ",
+      "ব্লাড ব্যাংকের সেবা",
     ),
     404: createErrorResponseSchema("ব্লাড ব্যাংকের তথ্য খুঁজে পাওয়া যায়নি।"),
   },

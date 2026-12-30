@@ -5,11 +5,9 @@ import { Building2, Navigation, MapPin } from "lucide-react"
 import type { PublicFacilityListItem } from "@arogdisha/contracts"
 import { LinkButton } from "@/components/shared/link-button"
 import { DistanceBadge } from "@/components/shared/distance-badge"
-import { VerificationIcon } from "@/components/shared/verification-icon"
+import { VerifiedMark } from "@/components/shared/verified-mark"
 import { directionsLink } from "@/lib/directions-link"
 import { publicMediaUrl } from "@/lib/api-configuration"
-import { verificationLabel } from "@/lib/public-display"
-import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
 interface ClinicDirectoryCardProps {
@@ -42,13 +40,7 @@ export function ClinicDirectoryCard({ clinic }: ClinicDirectoryCardProps) {
         )}
 
         <div className="min-w-0 flex-1 space-y-1">
-          <Badge
-            variant="secondary"
-            className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium"
-          >
-            <VerificationIcon status={clinic.verificationStatus} />
-            {verificationLabel(clinic.verificationStatus)}
-          </Badge>
+          <VerifiedMark status={clinic.verificationStatus} />
 
           <h3 className="text-base font-semibold leading-snug text-primary sm:text-xl">
             <Link
@@ -95,7 +87,7 @@ export function ClinicDirectoryCard({ clinic }: ClinicDirectoryCardProps) {
             size="default"
             className="min-h-10 flex-1 gap-1.5 rounded-lg text-sm text-action sm:w-full sm:flex-none"
           >
-            <span>মানচিত্র</span>
+            <span>ম্যাপ</span>
             <Navigation className="size-3.5" aria-hidden="true" />
           </LinkButton>
         ) : null}

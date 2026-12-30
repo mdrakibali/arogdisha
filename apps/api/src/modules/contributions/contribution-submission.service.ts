@@ -60,7 +60,7 @@ export async function createContribution(
       })
       .returning()
 
-    if (!created) throw ApiError.internal("অবদান সংরক্ষণ করা যায়নি।")
+    if (!created) throw ApiError.internal("জমা দেওয়া তথ্য সেভ করা যায়নি।")
 
     const [revision] = await tx
       .insert(stagedRevisions)
@@ -72,7 +72,7 @@ export async function createContribution(
       })
       .returning()
 
-    if (!revision) throw ApiError.internal("প্রস্তাবিত সংশোধন সংরক্ষণ করা যায়নি।")
+    if (!revision) throw ApiError.internal("প্রস্তাবিত সংশোধন সেভ করা যায়নি।")
     return toContributionDetail(
       created,
       revision,

@@ -78,7 +78,7 @@ export function PharmacyInfoPanel({ profile }: PharmacyInfoPanelProps) {
               id="pharmacy-contact-heading"
               className="text-xl font-semibold text-primary sm:text-2xl"
             >
-              যোগাযোগ ও অবস্থান
+              যোগাযোগ ও লোকেশন
             </h2>
             <p className="text-base text-muted-foreground sm:text-lg">
               সেবা গ্রহণের আগে সরাসরি যোগাযোগ করে নিশ্চিত করুন।
@@ -91,7 +91,7 @@ export function PharmacyInfoPanel({ profile }: PharmacyInfoPanelProps) {
                   size="lg"
                   className="w-full text-sm font-semibold text-primary sm:w-[220px] sm:text-base"
                 >
-                  মানচিত্রে দেখুন
+                  ম্যাপে দেখুন
                 </LinkButton>
               ) : null}
               <Button
@@ -123,10 +123,10 @@ export function PharmacyInfoPanel({ profile }: PharmacyInfoPanelProps) {
             সেবা সম্পর্কিত তথ্য
           </h2>
           <p className="text-base text-muted-foreground sm:text-lg">
-            ওষুধের প্রাপ্যতা বা মূল্য জানতে ফার্মেসিতে যোগাযোগ করুন।
+            ওষুধ আছে কি না আর দাম কত, ফার্মেসিতে ফোন করে জেনে নিন।
           </p>
           <p className="text-base text-foreground">
-            যাচাই না হওয়া তথ্যকে বর্তমান প্রাপ্যতা হিসেবে দেখানো হয় না।
+            যাওয়ার আগে ফোন করে জেনে নিন।
           </p>
         </div>
       </section>

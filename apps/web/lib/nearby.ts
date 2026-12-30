@@ -13,6 +13,12 @@ export const FACILITY_PATHS = {
   pharmacy: "/pharmacies",
 } as const satisfies Record<PublicFacilityListItem["facilityType"], string>
 
+/** A place that has a sourced point on the map. */
+export interface MapPlace {
+  readonly facility: PublicFacilityListItem
+  readonly point: GeoPoint
+}
+
 export interface NearbyPlace {
   readonly facility: PublicFacilityListItem
   /** `null` when the place has no sourced coordinates or no position is known. */

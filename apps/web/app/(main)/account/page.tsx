@@ -19,9 +19,7 @@ export default async function AccountPage() {
       title="আমার প্রোফাইল"
       description="Google অ্যাকাউন্টের তথ্য ও আপনার কার্যক্রম।"
     >
-      <AccountProfileClient
-        profile={{ name: session.profile.name, email: session.profile.email }}
-      />
+      <AccountProfileClient profile={session.profile} />
     </AccountShell>
   )
 }

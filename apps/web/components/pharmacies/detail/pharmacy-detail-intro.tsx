@@ -28,7 +28,7 @@ export function PharmacyDetailIntro({ name }: PharmacyDetailIntroProps) {
           {name}
         </h1>
         <p className="text-sm text-muted-foreground sm:text-lg">
-          ঠিকানা, খোলার সময়, নিবন্ধন ও যোগাযোগ।
+          ঠিকানা, খোলার সময়, রেজিস্ট্রেশন ও যোগাযোগ।
         </p>
       </div>
     </section>

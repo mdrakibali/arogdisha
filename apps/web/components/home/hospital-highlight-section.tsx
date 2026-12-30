@@ -38,9 +38,11 @@ export function HospitalHighlightSection({
           <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
             {hospital.overview ?? unavailable}
           </p>
-          <p className="text-sm font-medium text-action sm:text-base">
-            {freshnessLabel(hospital.lastVerifiedAt, hospital.isStale)}
-          </p>
+          {hospital.lastVerifiedAt ? (
+            <p className="text-sm font-medium text-action sm:text-base">
+              {freshnessLabel(hospital.lastVerifiedAt, hospital.isStale)}
+            </p>
+          ) : null}
 
           <div className="flex flex-wrap gap-3 pt-2">
             <LinkButton href="/hospitals" variant="action" size="lg">

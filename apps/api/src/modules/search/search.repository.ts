@@ -16,6 +16,7 @@ import {
   testPrices,
   upazilas,
 } from "../../db/schema"
+import { soundsLike } from "../../utils/sound-match"
 import { buildPublishedDoctorWhere } from "../doctors/doctors.repository"
 import type { SearchQuery } from "./search.validation"
 
@@ -26,6 +27,7 @@ export async function queryFacilitySearch(
       "hospital" | "clinic_diagnostic" | "blood_bank" | "pharmacy"
     )[]
     pattern: string
+    text: string
     upazila?: string
     limit: number
   },
@@ -35,6 +37,7 @@ export async function queryFacilitySearch(
     isNull(healthcareFacilities.deletedAt),
     or(
       ilike(healthcareFacilities.name, options.pattern),
+      soundsLike(healthcareFacilities.name, options.text),
       ilike(sql`coalesce(${locations.address}, '')`, options.pattern),
       ilike(healthcareFacilities.slug, options.pattern),
       exists(
@@ -44,7 +47,10 @@ export async function queryFacilitySearch(
           .where(
             and(
               eq(hospitalDepartments.facilityId, healthcareFacilities.id),
-              ilike(hospitalDepartments.name, options.pattern),
+              or(
+                ilike(hospitalDepartments.name, options.pattern),
+                soundsLike(hospitalDepartments.name, options.text),
+              ),
             ),
           ),
       ),
@@ -55,7 +61,10 @@ export async function queryFacilitySearch(
           .where(
             and(
               eq(facilityServices.facilityId, healthcareFacilities.id),
-              ilike(facilityServices.label, options.pattern),
+              or(
+                ilike(facilityServices.label, options.pattern),
+                soundsLike(facilityServices.label, options.text),
+              ),
             ),
           ),
       ),
@@ -101,12 +110,18 @@ export async function queryFacilitySearch(
 
 export async function queryDoctorSearch(
   db: Database,
-  options: { pattern: string; upazila?: SearchQuery["upazila"]; limit: number },
+  options: {
+    pattern: string
+    text: string
+    upazila?: SearchQuery["upazila"]
+    limit: number
+  },
 ): Promise<SearchResultItem[]> {
   const where = and(
     buildPublishedDoctorWhere(db, { upazila: options.upazila }),
     or(
       ilike(doctors.fullName, options.pattern),
+      soundsLike(doctors.fullName, options.text),
       ilike(doctors.degrees, options.pattern),
       ilike(doctors.slug, options.pattern),
       exists(
@@ -123,6 +138,7 @@ export async function queryDoctorSearch(
               isNull(specialties.archivedAt),
               or(
                 ilike(specialties.name, options.pattern),
+                soundsLike(specialties.name, options.text),
                 ilike(specialties.slug, options.pattern),
               ),
             ),
@@ -155,7 +171,7 @@ export async function queryDoctorSearch(
 
 export async function queryTestSearch(
   db: Database,
-  options: { pattern: string; upazila?: string; limit: number },
+  options: { pattern: string; text: string; upazila?: string; limit: number },
 ): Promise<SearchResultItem[]> {
   const upazila = options.upazila
   const localOffering = upazila
@@ -193,6 +209,7 @@ export async function queryTestSearch(
         isNull(medicalTests.archivedAt),
         or(
           ilike(medicalTests.name, options.pattern),
+          soundsLike(medicalTests.name, options.text),
           ilike(sql`coalesce(${medicalTests.shortName}, '')`, options.pattern),
           ilike(medicalTests.slug, options.pattern),
           ilike(
@@ -217,13 +234,15 @@ export async function queryTestSearch(
 
 export async function queryAmbulanceSearch(
   db: Database,
-  options: { pattern: string; upazila?: string; limit: number },
+  options: { pattern: string; text: string; upazila?: string; limit: number },
 ): Promise<SearchResultItem[]> {
   const conditions = [
     eq(ambulanceServices.publicationStatus, "PUBLISHED"),
     isNull(ambulanceServices.deletedAt),
     or(
       ilike(ambulanceServices.name, options.pattern),
+      soundsLike(ambulanceServices.name, options.text),
+      soundsLike(ambulanceServices.coverageArea, options.text),
       ilike(
         sql`coalesce(${ambulanceServices.coverageArea}, '')`,
         options.pattern,
@@ -259,12 +278,13 @@ export async function queryAmbulanceSearch(
 
 export async function queryEmergencySearch(
   db: Database,
-  options: { pattern: string; upazila?: string; limit: number },
+  options: { pattern: string; text: string; upazila?: string; limit: number },
 ): Promise<SearchResultItem[]> {
   const conditions = [
     isNull(emergencyContacts.deletedAt),
     or(
       ilike(emergencyContacts.title, options.pattern),
+      soundsLike(emergencyContacts.title, options.text),
       ilike(emergencyContacts.phone, options.pattern),
       ilike(emergencyContacts.category, options.pattern),
     ),

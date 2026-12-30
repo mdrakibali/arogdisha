@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { Check, Share2 } from "lucide-react"
+import { cn } from "cn"
 
 import { Button } from "@arogdisha/ui/components/ui/button"
 
@@ -9,9 +10,15 @@ import { Button } from "@arogdisha/ui/components/ui/button"
 export function ShareButton({
   title,
   path,
+  label = "শেয়ার করুন",
+  variant = "outline",
+  className,
 }: {
   readonly title: string
   readonly path: string
+  readonly label?: string
+  readonly variant?: "outline" | "ghost"
+  readonly className?: string
 }) {
   const [copied, setCopied] = useState(false)
 
@@ -33,17 +40,16 @@ export function ShareButton({
   return (
     <Button
       type="button"
-      variant="outline"
-      size="lg"
+      variant={variant}
       onClick={share}
-      className="min-h-11 gap-2 rounded-lg bg-background text-primary"
+      className={cn("gap-2 text-primary", className)}
     >
       {copied ? (
         <Check className="size-4 text-action" aria-hidden="true" />
       ) : (
         <Share2 className="size-4" aria-hidden="true" />
       )}
-      <span aria-live="polite">{copied ? "লিংক কপি হয়েছে" : "শেয়ার করুন"}</span>
+      <span aria-live="polite">{copied ? "কপি হয়েছে" : label}</span>
     </Button>
   )
 }

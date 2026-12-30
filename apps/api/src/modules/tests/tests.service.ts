@@ -23,6 +23,8 @@ import {
 import { ApiError } from "../../utils/apiError"
 import { buildPaginationMeta, getPaginationParams } from "../../utils/paginate"
 import { normalizeSearchQuery, resolveSortColumn } from "../../utils/query"
+import { soundsLike } from "../../utils/sound-match"
+import { listedTestName } from "../search/test-spelling"
 import { escapeLikePattern } from "../../utils/like"
 import { isRecordStale } from "../facilities/facilities.service"
 import { publicTestPrice } from "../../utils/public-verified-amount"
@@ -55,7 +57,7 @@ export async function listMedicalTests(
     conditions.push(eq(medicalTests.category, query.category))
   }
   if (search) {
-    const pattern = `%${escapeLikePattern(search)}%`
+    const pattern = `%${escapeLikePattern(listedTestName(search))}%`
     conditions.push(
       or(
         ilike(medicalTests.name, pattern),
@@ -64,6 +66,7 @@ export async function listMedicalTests(
           sql`array_to_string(coalesce(${medicalTests.keywords}, '{}'), ' ')`,
           pattern,
         ),
+        soundsLike(medicalTests.name, search),
       )!,
     )
   }

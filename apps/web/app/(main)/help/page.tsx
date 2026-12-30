@@ -3,7 +3,7 @@ import { HelpFaqSection } from "@/components/help/help-faq-section"
 import { HELP_TOPIC_ITEMS } from "@/constants/help.constant"
 
 export const metadata = {
-  title: "সহায়তা কেন্দ্র | আরোগদিশা",
+  title: "হেল্প সেন্টার | আরোগদিশা",
   description:
     "হাসপাতাল গাইড, দালাল থেকে সাবধানতা, তথ্য সংশোধন, জরুরি যোগাযোগ ও সাধারণ প্রশ্নের উত্তর।",
 } as const

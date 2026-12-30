@@ -4,9 +4,9 @@ import { getTests } from "@/services/test-price.service"
 import { getUpazilas } from "@/services/directory-lookups.service"
 
 export const metadata = {
-  title: "পরীক্ষার সরকারি রেট ও ক্লিনিকের দাম | আরোগদিশা",
+  title: "টেস্টের সরকারি রেট ও ক্লিনিকের দাম | আরোগদিশা",
   description:
-    "রক্ত পরীক্ষা, এক্স-রে, আলট্রাসনোগ্রাম, ইসিজি ও সিটি স্ক্যানের সরকারি রেট এবং ঠাকুরগাঁওয়ের ক্লিনিকের প্রকাশিত দাম।",
+    "রক্তের টেস্ট, এক্স-রে, আলট্রাসনোগ্রাম, ইসিজি ও সিটি স্ক্যানের সরকারি রেট এবং ঠাকুরগাঁওয়ের ক্লিনিকের প্রকাশিত দাম।",
 } as const
 
 export default async function DirectoryPage({

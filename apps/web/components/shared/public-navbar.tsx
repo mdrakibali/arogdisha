@@ -74,6 +74,7 @@ export function PublicNavbar({ user }: { user: NavbarUser | null }) {
 
             <Link
               href={UTILITY_BAR_CONFIG.contributeHref}
+              data-tour="contribute"
               className="font-semibold text-action transition-colors hover:text-primary"
             >
               {UTILITY_BAR_CONFIG.contributeLabel}
@@ -94,6 +95,7 @@ export function PublicNavbar({ user }: { user: NavbarUser | null }) {
                 <Link
                   key={item.href}
                   href={item.href}
+                  data-tour={item.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "rounded-md px-2.5 py-2 text-sm font-medium transition-colors",
@@ -118,6 +120,7 @@ export function PublicNavbar({ user }: { user: NavbarUser | null }) {
                       <Button
                         variant="ghost"
                         size="sm"
+                        data-tour={group.id}
                         className={cn(
                           "gap-1 px-2.5 text-sm font-medium",
                           groupActive
@@ -163,13 +166,15 @@ export function PublicNavbar({ user }: { user: NavbarUser | null }) {
               variant="ghost"
               size="icon"
               className="size-11 rounded-full text-primary lg:hidden"
-              aria-label="অনুসন্ধান করুন"
+              aria-label="সার্চ করুন"
               render={<Link href="/search" />}
             >
               <Search className="size-5" aria-hidden="true" />
             </Button>
             {user ? <NotificationBell /> : null}
-            <NavbarUserMenu user={user} onLogout={requestLogout} />
+            <div data-tour="account">
+              <NavbarUserMenu user={user} onLogout={requestLogout} />
+            </div>
             <NavbarMobileDrawer
               open={mobileOpen}
               onOpenChange={setMobileOpen}
@@ -186,8 +191,8 @@ export function PublicNavbar({ user }: { user: NavbarUser | null }) {
                 লগ আউট করতে চান?
               </AlertDialogTitle>
               <AlertDialogDescription className="text-sm text-muted-foreground sm:text-base">
-                এই ডিভাইস থেকে আপনার বর্তমান সেশন শেষ হয়ে যাবে। পুনরায় মন্তব্য বা
-                তথ্য জমা দিতে আবার প্রবেশ করতে হবে।
+                এই ডিভাইস থেকে আপনার বর্তমান সেশন শেষ হয়ে যাবে। পুনরায় কমেন্ট বা
+                তথ্য জমা দিতে আবার লগইন করতে হবে।
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>

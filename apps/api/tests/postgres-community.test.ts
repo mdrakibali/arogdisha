@@ -1,4 +1,5 @@
 import { and, eq } from "drizzle-orm"
+import { Hono } from "hono"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 
 import * as schema from "../src/db/schema"
@@ -6,6 +7,7 @@ import {
   decideCommunityContent,
   listCommunityForReview,
 } from "../src/modules/admin/community/admin-community.service"
+import bloodDonorsRouter from "../src/modules/blood-donors/blood-donors.routes"
 import {
   listBloodDonors,
   openDonorContact,
@@ -22,13 +24,17 @@ import {
   resolvePost,
   setHelpful,
 } from "../src/modules/community/community.service"
-import { listMyNotifications } from "../src/modules/notifications/notifications.service"
+import {
+  countUnreadNotifications,
+  listMyNotifications,
+  markMyNotificationsRead,
+} from "../src/modules/notifications/notifications.service"
 import {
   listMySavedItems,
   removeSavedItem,
   saveItem,
 } from "../src/modules/saved-items/saved-items.service"
-import type { AuthUser } from "../src/types/env"
+import type { AppContext, AuthUser } from "../src/types/env"
 import { getBangladeshDateString } from "../src/utils/date"
 import { pgBin, startMigratedPostgres } from "./helpers/postgres"
 
@@ -43,6 +49,7 @@ const donor = {
   phone: "01712345678",
   lastDonatedOn: null,
   isAvailable: true,
+  showPhoto: true,
 }
 const question = (body = "কোন ডাক্তার দেখালে ভালো হবে?") => ({
   kind: "QUESTION" as const,
@@ -66,7 +73,6 @@ const bloodRequest = {
 describe.skipIf(!pgBin)("donors, posts, saved items and notices", () => {
   let server: TestDatabase
   let db: TestDatabase["db"]
-  let areaId: string
 
   beforeAll(async () => {
     server = await startMigratedPostgres()
@@ -78,11 +84,7 @@ describe.skipIf(!pgBin)("donors, posts, saved items and notices", () => {
           (id) => ({ id, name: `Name ${id}`, email: `${id}@example.test` }),
         ),
       )
-    const [area] = await db
-      .insert(schema.upazilas)
-      .values({ slug: "sadar", name: "Sadar" })
-      .returning()
-    areaId = area!.id
+    await db.insert(schema.upazilas).values({ slug: "sadar", name: "Sadar" })
   }, 30_000)
 
   afterAll(async () => {
@@ -90,7 +92,7 @@ describe.skipIf(!pgBin)("donors, posts, saved items and notices", () => {
   }, 15_000)
 
   const unread = async (userId: string) =>
-    (await listMyNotifications(db, userId)).unread
+    (await countUnreadNotifications(db, userId)).unread
 
   it("tells only donors who can give to the patient now", async () => {
     await saveMyDonorProfile(db, "ready", { ...donor, bloodGroup: "O-" })
@@ -113,42 +115,101 @@ describe.skipIf(!pgBin)("donors, posts, saved items and notices", () => {
     })
   })
 
-  it("lists donors without numbers and limits who opens them", async () => {
-    const { items, meta } = await listBloodDonors(db, page)
-    expect(meta.total).toBe(3)
+  it("filters donors by group and by who can give today", async () => {
+    const groups = async (query: object) =>
+      (await listBloodDonors(db, { ...page, ...query })).items.map(
+        (item) => item.bloodGroup,
+      )
+    expect(await groups({ bloodGroup: "A+" })).toEqual(["A+"])
+    // This donor is still resting.
+    expect(await groups({ bloodGroup: "A+", ready: "yes" })).toEqual([])
+    expect(await groups({ bloodGroup: "O-", ready: "yes" })).toEqual(["O-"])
+  })
+
+  it("keeps a hidden photo off the list", async () => {
+    const image = "https://lh3.googleusercontent.com/a/photo"
+    await db
+      .update(schema.users)
+      .set({ image })
+      .where(eq(schema.users.id, "ready"))
+    const photo = async () =>
+      (await listBloodDonors(db, { ...page, bloodGroup: "O-" })).items[0]
+        ?.imageUrl
+    const own = { ...donor, bloodGroup: "O-" as const }
+    expect(await photo()).toBe(image)
+    await saveMyDonorProfile(db, "ready", { ...own, showPhoto: false })
+    expect(await photo()).toBeNull()
+    await saveMyDonorProfile(db, "ready", own)
+    expect(await photo()).toBe(image)
+  })
+
+  it("lists own posts and posts that still wait", async () => {
+    const waiting = await createPost(db, "r1", {
+      ...bloodRequest,
+      blood: { ...bloodRequest.blood, bloodGroup: "AB-" },
+    })
+    const ids = async (viewer: string | null, query: object) =>
+      (await listPosts(db, viewer, { ...page, ...query })).items.map(
+        (item) => item.id,
+      )
+    expect(await ids("r1", { mine: "yes" })).toEqual([waiting.id])
+    await expect(ids(null, { mine: "yes" })).rejects.toMatchObject({
+      statusCode: 401,
+    })
+    // The settled request of the first test is left out.
+    expect(await ids(null, { kind: "BLOOD", open: "yes" })).toEqual([
+      waiting.id,
+    ])
+    await removePost(db, "r1", waiting.id)
+  })
+
+  it("shows the donor's photo and keeps numbers out of the list", async () => {
+    const photo = "https://lh3.googleusercontent.com/a/photo=s96-c"
+    const setImage = (image: string) =>
+      db.update(schema.users).set({ image }).where(eq(schema.users.id, "wrong"))
+    const list = async () => (await listBloodDonors(db, page)).items
+    await setImage(photo)
+    const items = await list()
+    expect(items).toHaveLength(3)
     expect(JSON.stringify(items)).not.toContain("01712345678")
     expect(items.at(-1)?.readyOn).toBe(inDays(90))
+    const imageOf = (rows: typeof items) =>
+      rows.find((item) => item.bloodGroup === "B+")?.imageUrl
+    expect(imageOf(items)).toBe(photo)
+    await setImage("http://plain.example/photo.png")
+    expect(imageOf(await list())).toBeNull()
+  })
 
+  it("gives a number without a login and tells the donor once a day", async () => {
+    const { items } = await listBloodDonors(db, page)
     const target = items.find((item) => item.bloodGroup === "B+")!
-    await expect(openDonorContact(db, "asker", target.id)).resolves.toEqual({
-      phone: "01712345678",
+    const app = new Hono<AppContext>()
+    app.use("*", async (c, next) => {
+      c.set("db", db)
+      await next()
     })
+    app.route("/donors", bloodDonorsRouter)
+    const response = await app.request(`/donors/${target.id}/contact`, {
+      method: "POST",
+    })
+    expect(response.status).toBe(200)
+    expect(await response.json()).toMatchObject({
+      data: { phone: "01712345678" },
+    })
+    expect(await unread("wrong")).toBe(0)
+
+    await openDonorContact(db, "asker", target.id)
     await openDonorContact(db, "asker", target.id)
     expect(await unread("wrong")).toBe(1)
 
-    const others = Array.from({ length: 10 }, (_, index) => `many-${index}`)
-    await db
-      .insert(schema.users)
-      .values(
-        others.map((id) => ({ id, name: id, email: `${id}@example.test` })),
-      )
-    const extra = await db
-      .insert(schema.bloodDonors)
-      .values(
-        others.map((userId) => ({
-          userId,
-          displayName: userId,
-          bloodGroup: "AB+" as const,
-          upazilaId: areaId,
-          phone: "01912345678",
-        })),
-      )
-      .returning({ id: schema.bloodDonors.id })
-    for (const item of extra.slice(0, 9))
-      await openDonorContact(db, "asker", item.id)
-    await expect(
-      openDonorContact(db, "asker", extra[9]!.id),
-    ).rejects.toMatchObject({ statusCode: 429 })
+    await saveMyDonorProfile(db, "wrong", {
+      ...donor,
+      bloodGroup: "B+",
+      isAvailable: false,
+    })
+    await expect(openDonorContact(db, null, target.id)).rejects.toMatchObject({
+      statusCode: 404,
+    })
   })
 
   it("hides the asker's name everywhere outside moderation", async () => {

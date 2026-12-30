@@ -22,7 +22,7 @@ import { directionsLink } from "@/lib/directions-link"
 export const metadata = {
   title: "হাসপাতালে যাওয়ার গাইড | আরোগদিশা",
   description:
-    "ডাক্তার দেখানো, পরীক্ষা, ওষুধ বা জরুরি অবস্থা—হাসপাতালে কোন ধাপের পর কী করবেন, ছবিসহ সহজ নির্দেশনা।",
+    "ডাক্তার দেখানো, টেস্ট, ওষুধ বা জরুরি অবস্থা—হাসপাতালে কোন ধাপের পর কী করবেন, ছবিসহ সহজ গাইড।",
 } as const
 
 export default async function HospitalGuidePage({

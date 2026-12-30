@@ -4,8 +4,8 @@ import { Illustration } from "@/components/shared/illustration"
 import { LoginCardClient } from "@/components/auth/login-card-client"
 
 export const metadata = {
-  title: "আরোগদিশায় প্রবেশ করুন | আরোগদিশা",
-  description: "মতামত ও তথ্য সংশোধন জমা দিতে Google অ্যাকাউন্ট দিয়ে প্রবেশ করুন।",
+  title: "আরোগদিশায় লগইন করুন | আরোগদিশা",
+  description: "রিভিউ ও তথ্য সংশোধন জমা দিতে Google অ্যাকাউন্ট দিয়ে লগইন করুন।",
 } as const
 
 export default async function LoginPage({
@@ -39,7 +39,7 @@ export default async function LoginPage({
           </p>
           {query.oauthError ? (
             <p role="alert" className="mb-3 text-destructive">
-              Google দিয়ে প্রবেশ সম্পন্ন হয়নি।
+              Google দিয়ে লগইন সম্পন্ন হয়নি।
             </p>
           ) : null}
           {session.status === "forbidden" ? (

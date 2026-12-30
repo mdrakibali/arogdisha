@@ -24,6 +24,7 @@ import {
 import { ApiError } from "../../utils/apiError"
 import { buildPaginationMeta, getPaginationParams } from "../../utils/paginate"
 import { normalizeSearchQuery } from "../../utils/query"
+import { soundsLike } from "../../utils/sound-match"
 import { escapeLikePattern } from "../../utils/like"
 import { publicMediaPath } from "../../utils/public-media"
 import { publicTestPrice } from "../../utils/public-verified-amount"
@@ -67,6 +68,7 @@ export async function listPublishedFacilities(
       or(
         ilike(healthcareFacilities.name, pattern),
         ilike(healthcareFacilities.dghsCode, pattern),
+        soundsLike(healthcareFacilities.name, search),
       )!,
     )
   }

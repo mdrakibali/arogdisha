@@ -2,10 +2,13 @@ import Link from "next/link"
 import { ArrowRight, Phone, Siren } from "lucide-react"
 import type { AssistantGuide } from "@arogdisha/contracts"
 
+import { MatchList } from "@/components/assistant/match-list"
+import { TopicAnswer } from "@/components/assistant/topic-answer"
 import { HomeDoctorCard } from "@/components/home/doctor-card"
 import { LinkButton } from "@/components/shared/link-button"
 
 export function AssistantAnswer({ guide }: { readonly guide: AssistantGuide }) {
+  if (guide.topic !== "doctor") return <TopicAnswer guide={guide} />
   return (
     <div className="space-y-5">
       {guide.isEmergency ? (
@@ -51,7 +54,7 @@ export function AssistantAnswer({ guide }: { readonly guide: AssistantGuide }) {
             {guide.isEmergency ? "যা করবেন" : "যে ডাক্তার দেখাতে পারেন"}
           </h2>
           {guide.isEmergency ? null : (
-            <p className="text-base leading-relaxed text-foreground sm:text-lg">
+            <p className="max-w-3xl text-base leading-relaxed text-foreground sm:text-lg">
               {guide.summary}
             </p>
           )}
@@ -71,6 +74,7 @@ export function AssistantAnswer({ guide }: { readonly guide: AssistantGuide }) {
             </ul>
           )}
         </div>
+        {guide.matches.length ? <MatchList matches={guide.matches} /> : null}
         <Lines
           title={guide.isEmergency ? null : "যাওয়ার আগে"}
           lines={guide.steps}
@@ -80,10 +84,8 @@ export function AssistantAnswer({ guide }: { readonly guide: AssistantGuide }) {
           lines={guide.questionsForDoctor}
         />
         <p className="border-t border-border pt-3 text-sm text-muted-foreground">
-          এটি রোগ নির্ণয় নয়, শুধু কোন বিভাগে যাবেন তার ধারণা।{" "}
-          {guide.source === "ai"
-            ? "উত্তরটি কম্পিউটারের (AI) তৈরি, ভুল হতে পারে। "
-            : ""}
+          এটি রোগ নির্ণয় নয়, শুধু কোথায় যাবেন তার ধারণা।{" "}
+          {guide.source === "ai" ? "উত্তরটি AI লিখেছে, ভুল হতে পারে। " : ""}
           চিকিৎসার সিদ্ধান্ত ডাক্তারের সঙ্গে কথা বলে নিন।
         </p>
       </section>
@@ -94,9 +96,9 @@ export function AssistantAnswer({ guide }: { readonly guide: AssistantGuide }) {
             id="assistant-doctors"
             className="text-xl font-bold text-primary sm:text-2xl"
           >
-            এই বিভাগের ডাক্তার
+            {guide.specialties.length ? "এই বিভাগের ডাক্তার" : "ডাক্তার"}
           </h2>
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {guide.doctors.map((doctor) => (
               <li key={doctor.id} className="flex">
                 <HomeDoctorCard doctor={doctor} />
@@ -104,9 +106,9 @@ export function AssistantAnswer({ guide }: { readonly guide: AssistantGuide }) {
             ))}
           </ul>
         </section>
-      ) : guide.isEmergency ? null : (
+      ) : guide.isEmergency || guide.matches.length ? null : (
         <p className="text-base text-muted-foreground">
-          এই বিভাগের কোনো ডাক্তার এখনো তালিকায় নেই। সদর হাসপাতালের বহির্বিভাগে খোঁজ
+          এই বিভাগের কোনো ডাক্তার এখনো তালিকায় নেই। সদর হাসপাতালের আউটডোরে খোঁজ
           নিন।
         </p>
       )}

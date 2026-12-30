@@ -60,7 +60,7 @@ async function publishedChamberFacilities(
     )
     .for("share", { of: healthcareFacilities })
   if (rows.length !== distinctIds.length)
-    throw ApiError.badRequest("প্রকাশিত চেম্বার প্রতিষ্ঠান নির্বাচন করুন।")
+    throw ApiError.badRequest("প্রকাশিত চেম্বার প্রতিষ্ঠান বেছে নিন।")
   return rows
 }
 
@@ -72,7 +72,7 @@ async function activeCatalogTests(db: Pick<Database, "select">, ids: string[]) {
     .where(and(inArray(medicalTests.id, ids), isNull(medicalTests.archivedAt)))
     .for("share")
   if (rows.length !== ids.length)
-    throw ApiError.badRequest("সক্রিয় তালিকা থেকে পরীক্ষা নির্বাচন করুন।")
+    throw ApiError.badRequest("সক্রিয় তালিকা থেকে টেস্ট বেছে নিন।")
 }
 
 export async function validateNewContribution(

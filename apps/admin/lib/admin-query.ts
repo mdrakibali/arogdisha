@@ -1,4 +1,7 @@
-import { ThakurgaonUpazilaSlugSchema } from "@arogdisha/contracts"
+import {
+  DEFAULT_PAGE_SIZE,
+  ThakurgaonUpazilaSlugSchema,
+} from "@arogdisha/contracts"
 
 export type AdminSearchParams = Promise<
   Record<string, string | string[] | undefined>
@@ -18,7 +21,7 @@ export async function adminQuery(searchParams: AdminSearchParams) {
   return {
     get,
     page: positive(get("page"), 1),
-    limit: Math.min(positive(get("limit"), 20), 50),
+    limit: Math.min(positive(get("limit"), DEFAULT_PAGE_SIZE), 50),
     q: get("q").slice(0, 120) || undefined,
     upazila: upazila.success ? upazila.data : undefined,
   }

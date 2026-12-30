@@ -42,7 +42,7 @@ export const getTestPrices = catchAsyncWithDb<typeof listTestPricesRoute>(
     const result = await listTestPricesByTestId(c.get("db")!, id, query)
     return sendPaginatedResponse(c, {
       statusCode: 200,
-      message: "পরীক্ষার মূল্য তালিকা পাওয়া গেছে।",
+      message: "টেস্টের দামের তালিকা পাওয়া গেছে।",
       data: result.items,
       meta: result.meta,
     })

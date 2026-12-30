@@ -41,7 +41,7 @@ export const submitContributionRoute = createRoute({
   },
   responses: {
     429: createErrorResponseSchema("অতিরিক্ত অনুরোধ পাঠানো হয়েছে।"),
-    201: createApiResponseSchema(ContributionDetailSchema, "অবদান জমা হয়েছে"),
+    201: createApiResponseSchema(ContributionDetailSchema, "তথ্য জমা হয়েছে"),
     400: createErrorResponseSchema("ভুল বা অননুমোদিত তথ্য প্রদান করা হয়েছে।"),
     401: createErrorResponseSchema("লগইন প্রয়োজন।"),
     404: createErrorResponseSchema("প্রকাশিত সংশ্লিষ্ট রেকর্ড খুঁজে পাওয়া যায়নি।"),
@@ -61,7 +61,7 @@ export const listMyContributionsRoute = createRoute({
   responses: {
     200: createPaginatedApiResponseSchema(
       ContributionSummarySchema,
-      "আমার অবদান তালিকা",
+      "আমার দেওয়া তথ্যের তালিকা",
     ),
     401: createErrorResponseSchema("লগইন প্রয়োজন।"),
   },
@@ -77,10 +77,10 @@ export const getMyContributionByIdRoute = createRoute({
   middleware: [requireAuth] as const,
   request: { params: uuidParamSchema },
   responses: {
-    200: createApiResponseSchema(ContributionDetailSchema, "অবদানের তথ্য"),
+    200: createApiResponseSchema(ContributionDetailSchema, "জমা দেওয়া তথ্য"),
     401: createErrorResponseSchema("লগইন প্রয়োজন।"),
     403: createErrorResponseSchema("অনুমতি নেই।"),
-    404: createErrorResponseSchema("অবদান খুঁজে পাওয়া যায়নি।"),
+    404: createErrorResponseSchema("জমা দেওয়া তথ্য খুঁজে পাওয়া যায়নি।"),
   },
 })
 
@@ -103,13 +103,13 @@ export const updateMyContributionRoute = createRoute({
     429: createErrorResponseSchema("অতিরিক্ত অনুরোধ পাঠানো হয়েছে।"),
     200: createApiResponseSchema(
       ContributionDetailSchema,
-      "অবদান হালনাগাদ হয়েছে",
+      "জমা দেওয়া তথ্য আপডেট হয়েছে",
     ),
     400: createErrorResponseSchema("ভুল বা অননুমোদিত তথ্য প্রদান করা হয়েছে।"),
     401: createErrorResponseSchema("লগইন প্রয়োজন।"),
     403: createErrorResponseSchema("অনুমতি নেই।"),
-    404: createErrorResponseSchema("অবদান খুঁজে পাওয়া যায়নি।"),
-    409: createErrorResponseSchema("এই অবস্থায় সম্পাদনা করা যাবে না।"),
+    404: createErrorResponseSchema("জমা দেওয়া তথ্য খুঁজে পাওয়া যায়নি।"),
+    409: createErrorResponseSchema("এই অবস্থায় এডিট করা যাবে না।"),
   },
 })
 
@@ -126,11 +126,11 @@ export const withdrawMyContributionRoute = createRoute({
     429: createErrorResponseSchema("অতিরিক্ত অনুরোধ পাঠানো হয়েছে।"),
     200: createApiResponseSchema(
       ContributionSummarySchema,
-      "অবদান প্রত্যাহার হয়েছে",
+      "তথ্যটি তুলে নেওয়া হয়েছে",
     ),
     401: createErrorResponseSchema("লগইন প্রয়োজন।"),
     403: createErrorResponseSchema("অনুমতি নেই।"),
-    409: createErrorResponseSchema("এই অবস্থায় প্রত্যাহার করা যাবে না।"),
+    409: createErrorResponseSchema("এই অবস্থায় তুলে নেওয়া যাবে না।"),
   },
 })
 

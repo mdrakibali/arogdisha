@@ -1,3 +1,5 @@
+import { DEFAULT_PAGE_SIZE } from "@arogdisha/contracts"
+
 export interface PaginationOptions {
   page?: number
   limit?: number
@@ -15,7 +17,7 @@ export function getPaginationParams(options: PaginationOptions) {
   const page = Math.max(1, Math.trunc(Number(options.page) || 1))
   const limit = Math.max(
     1,
-    Math.min(100, Math.trunc(Number(options.limit) || 20)),
+    Math.min(100, Math.trunc(Number(options.limit) || DEFAULT_PAGE_SIZE)),
   )
   const offset = (page - 1) * limit
   return { page, limit, offset }

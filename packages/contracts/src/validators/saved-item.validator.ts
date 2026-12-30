@@ -1,5 +1,7 @@
 import { z } from "zod"
 
+import { DEFAULT_PAGE_SIZE } from "../constants/pagination.constant"
+
 export const SavedEntityTypeSchema = z.enum([
   "doctor",
   "hospital",
@@ -29,9 +31,12 @@ export const NotificationItemSchema = z
   })
   .strict()
 
-export const NotificationListSchema = z
-  .object({
-    unread: z.number().int().nonnegative(),
-    items: z.array(NotificationItemSchema),
-  })
+/** All the bell needs until someone opens it. */
+export const NotificationCountSchema = z
+  .object({ unread: z.number().int().nonnegative() })
   .strict()
+
+export const NotificationQuerySchema = z.object({
+  page: z.coerce.number().int().positive().default(1),
+  limit: z.coerce.number().int().min(1).max(30).default(DEFAULT_PAGE_SIZE),
+})

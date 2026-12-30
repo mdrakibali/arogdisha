@@ -10,14 +10,7 @@ import type { Database } from "../../db"
 import { roleDelegations, upazilas, users } from "../../db/schema"
 import type { AuthUser } from "../../types/env"
 import { ApiError } from "../../utils/apiError"
-
-function safeProfileImage(value: string | null | undefined): string | null {
-  if (!value) return null
-  const url = URL.parse(value)
-  return url?.protocol === "https:" && !url.username && !url.password
-    ? url.href
-    : null
-}
+import { safeProfileImage } from "../../utils/profile-image"
 
 /** Active, unexpired scoped delegations granted to the user. */
 export async function listMyActiveDelegations(

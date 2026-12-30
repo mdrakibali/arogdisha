@@ -1,50 +1,39 @@
-import type { PublicFacilityListItem } from "@arogdisha/contracts"
-import { straightLineKm, type GeoPoint } from "@arogdisha/utils"
-
 import { FacilityIcon } from "@/components/map/facility-icon"
-import { distanceLabel } from "@/lib/nearby"
+import { distanceLabel, type MapPlace } from "@/lib/nearby"
 
-export type MapPlace = {
-  readonly facility: PublicFacilityListItem
-  readonly point: GeoPoint
+type PlaceListProps = {
+  readonly rows: readonly (MapPlace & { readonly km: number | null })[]
+  readonly onChoose: (slug: string) => void
 }
 
-/** The same places as the pins, nearest first once the position is known. */
-export function PlaceList({
-  places,
-  from,
-  onChoose,
-}: {
-  readonly places: readonly MapPlace[]
-  readonly from: GeoPoint | null
-  readonly onChoose: (slug: string) => void
-}) {
-  const rows = places
-    .map((place) => ({
-      ...place,
-      km: from ? straightLineKm(from, place.point) : null,
-    }))
-    .sort((a, b) => (a.km ?? 0) - (b.km ?? 0))
+/** A row to swipe on a phone, so the map stays in view. A list on a computer. */
+export function PlaceList({ rows, onChoose }: PlaceListProps) {
+  if (!rows.length)
+    return (
+      <p className="px-4 pb-4 text-base text-muted-foreground">
+        এই নামে ম্যাপে কোনো জায়গা নেই।
+      </p>
+    )
   return (
-    <ul className="divide-y divide-border">
+    <ul className="flex snap-x gap-2 overflow-x-auto px-3 pb-3 [scrollbar-width:none] lg:block lg:divide-y lg:divide-border lg:overflow-visible lg:border-t lg:border-border lg:p-0">
       {rows.map(({ facility, km }) => (
-        <li key={facility.id}>
+        <li key={facility.id} className="w-60 shrink-0 snap-start lg:w-auto">
           <button
             type="button"
             onClick={() => onChoose(facility.slug)}
-            className="flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
+            className="flex h-full w-full items-start gap-3 rounded-lg border border-border px-3 py-2.5 text-left transition-colors hover:bg-muted focus-visible:bg-accent focus-visible:outline-none lg:rounded-none lg:border-0 lg:px-4"
           >
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-accent text-action">
-              <FacilityIcon type={facility.facilityType} className="size-5" />
-            </span>
+            <FacilityIcon
+              type={facility.facilityType}
+              className="mt-0.5 size-5 shrink-0 text-action"
+            />
             <span className="min-w-0">
-              <span className="block text-base leading-snug font-semibold text-primary">
+              <span className="line-clamp-2 text-base leading-snug font-semibold text-foreground">
                 {facility.name}
               </span>
               <span className="block text-sm text-muted-foreground">
-                {km === null
-                  ? facility.upazilaName
-                  : `সোজা দূরত্ব ${distanceLabel(km)}`}
+                {facility.upazilaName}
+                {km === null ? "" : `, সোজা পথে ${distanceLabel(km)}`}
               </span>
             </span>
           </button>

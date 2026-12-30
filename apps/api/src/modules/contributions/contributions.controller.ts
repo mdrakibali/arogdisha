@@ -29,7 +29,7 @@ export const postContribution = catchAsyncWithDb<
   const data = await createContribution(c.get("db")!, user.id, body)
   return sendResponse(c, {
     statusCode: 201,
-    message: "আপনার প্রস্তাবিত তথ্য পর্যালোচনার জন্য জমা হয়েছে।",
+    message: "আপনার প্রস্তাবিত তথ্য যাচাইয়ের জন্য জমা হয়েছে।",
     data,
   })
 })
@@ -42,7 +42,7 @@ export const getMyContributions = catchAsyncWithDb<
   const result = await listMyContributions(c.get("db")!, user.id, query)
   return sendPaginatedResponse(c, {
     statusCode: 200,
-    message: "আপনার অবদানের তালিকা পাওয়া গেছে।",
+    message: "আপনার জমা দেওয়া তথ্যের তালিকা পাওয়া গেছে।",
     data: result.items,
     meta: result.meta,
   })
@@ -56,7 +56,7 @@ export const getMyContributionDetail = catchAsyncWithDb<
   const data = await getMyContributionById(c.get("db")!, id, user.id, user.role)
   return sendResponse(c, {
     statusCode: 200,
-    message: "অবদানের তথ্য পাওয়া গেছে।",
+    message: "জমা দেওয়া তথ্য পাওয়া গেছে।",
     data,
   })
 })
@@ -76,7 +76,7 @@ export const patchMyContribution = catchAsyncWithDb<
   )
   return sendResponse(c, {
     statusCode: 200,
-    message: "অবদানের তথ্য হালনাগাদ হয়েছে।",
+    message: "জমা দেওয়া তথ্য আপডেট হয়েছে।",
     data,
   })
 })
@@ -94,7 +94,7 @@ export const postWithdrawContribution = catchAsyncWithDb<
   )
   return sendResponse(c, {
     statusCode: 200,
-    message: "অবদান প্রত্যাহার করা হয়েছে।",
+    message: "তথ্যটি তুলে নেওয়া হয়েছে।",
     data,
   })
 })
@@ -121,7 +121,7 @@ export const postProposalVote = catchAsyncWithDb<typeof voteOnProposalRoute>(
     return sendResponse(c, {
       statusCode: 200,
       message: data.published
-        ? "সবার মতামতে সময়টি হালনাগাদ হয়েছে।"
+        ? "সবার মতামতে সময়টি আপডেট হয়েছে।"
         : "আপনার মতামত জমা হয়েছে।",
       data,
     })

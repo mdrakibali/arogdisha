@@ -24,17 +24,16 @@ export function TestDirectoryIntro({
     <DirectorySearch
       illustration="banner-tests"
       headingId="tests-directory-heading"
-      breadcrumb="পরীক্ষার মূল্য"
-      title="কোন পরীক্ষার খরচ কত"
-      description="বেশির ভাগ পরীক্ষার সরকারি রেট এখানে আছে। ক্লিনিকের দাম তার সঙ্গে মিলিয়ে নিন।"
-      searchLabel="পরীক্ষার নাম লিখুন — CBC, X-ray"
+      breadcrumb="টেস্টের দাম"
+      title="কোন টেস্টের খরচ কত"
+      description="বেশির ভাগ টেস্টের সরকারি রেট এখানে আছে। ক্লিনিকের দাম তার সঙ্গে মিলিয়ে নিন।"
+      searchLabel="টেস্টের নাম লিখুন — CBC, X-ray"
       searchQuery={searchQuery}
       selectedArea={selectedArea}
       areaOptions={areaOptions}
       onSearchQueryChange={onSearchQueryChange}
       onAreaChange={onAreaChange}
       onSearchSubmit={onSearchSubmit}
-      showContributeButton={false}
     />
   )
 }

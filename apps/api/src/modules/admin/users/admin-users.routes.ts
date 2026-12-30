@@ -3,6 +3,7 @@ import {
   AdminUserRoleUpdateSchema,
   AdminUserStatusUpdateSchema,
   AdminUserSummarySchema,
+  DEFAULT_PAGE_SIZE,
   USER_ROLES,
 } from "@arogdisha/contracts"
 import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi"
@@ -25,7 +26,7 @@ const ListUsersQuerySchema = z.object({
   role: z.enum(USER_ROLES).optional(),
   status: z.enum(ACCOUNT_STATUSES).optional(),
   page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(100).default(20),
+  limit: z.coerce.number().int().min(1).max(100).default(DEFAULT_PAGE_SIZE),
 })
 
 export const listAdminUsersRoute = createRoute({

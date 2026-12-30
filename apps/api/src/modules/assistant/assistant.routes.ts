@@ -20,9 +20,9 @@ const guideRoute = createRoute({
   path: "/guide",
   operationId: "guidePatient",
   tags: ["Assistant"],
-  summary: "Suggest a kind of doctor for a described problem",
+  summary: "Find the service a person describes in their own words",
   description:
-    "Suggests specialties and listed doctors. It never diagnoses, never names a medicine, and does not store the question.",
+    "Reads what the person needs, then suggests specialties and listed doctors, tests or places. It never diagnoses, never names a medicine, and does not store the text.",
   middleware: [rateLimit("assistant")] as const,
   request: {
     body: {
@@ -46,7 +46,7 @@ assistantRouter.openapi(
     const ai = (await isWithinSharedLimit(c.env)) ? c.env.AI : undefined
     return sendResponse(c, {
       statusCode: 200,
-      message: "কোথায় যাবেন, তার পরামর্শ।",
+      message: "যা খুঁজছেন, তার তথ্য।",
       data: await guidePatient(c.get("db")!, ai, c.req.valid("json")),
     })
   }),

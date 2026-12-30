@@ -4,7 +4,7 @@ import { PRIVACY_SECTIONS } from "@/constants/pages.constant"
 import { PolicyDocumentPage } from "@/components/shared/policy-document-page"
 
 export const metadata: Metadata = {
-  title: "গোপনীয়তা নীতি | আরোগদিশা",
+  title: "প্রাইভেসি পলিসি | আরোগদিশা",
   description: "আরোগদিশা প্ল্যাটফর্মে আপনার তথ্য ব্যবহারের নীতি।",
 }
 
@@ -12,8 +12,8 @@ export default function PrivacyPage() {
   return (
     <PolicyDocumentPage
       headingId="privacy-policy-heading"
-      breadcrumbLabel="গোপনীয়তা নীতি"
-      title="গোপনীয়তা নীতি"
+      breadcrumbLabel="প্রাইভেসি পলিসি"
+      title="প্রাইভেসি পলিসি"
       description="আপনার তথ্য ব্যবহারের নীতি।"
       sections={PRIVACY_SECTIONS}
     />

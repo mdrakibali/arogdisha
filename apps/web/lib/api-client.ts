@@ -125,7 +125,7 @@ export async function authenticatedClients() {
     throw new ApiClientError({
       statusCode: 503,
       code: "SESSION_TRANSPORT_UNAVAILABLE",
-      message: "এই পরিবেশে অ্যাকাউন্ট সেবা উপলব্ধ নয়।",
+      message: "এই সাইটে এখন লগইন চালু নেই।",
     })
   }
 

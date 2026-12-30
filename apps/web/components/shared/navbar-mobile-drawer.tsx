@@ -25,6 +25,7 @@ import {
 
 import { cn } from "cn"
 
+import { PersonPhoto } from "@/components/shared/person-photo"
 import {
   MOBILE_DRAWER_CATEGORIES,
   UTILITY_BAR_CONFIG,
@@ -52,7 +53,7 @@ const CATEGORY_ICONS: Record<string, LucideIcon> = {
   "/emergency": PhoneCall,
   "/assistant": MessageCircleQuestion,
   "/community": MessagesSquare,
-  "/blood-donors": HeartHandshake,
+  "/blood-donation": HeartHandshake,
   "/nearby": MapPin,
   "/map": MapIcon,
   "/saved": Bookmark,
@@ -167,12 +168,17 @@ export function NavbarMobileDrawer({
               <>
                 <Button
                   variant="action"
-                  className="min-h-11 w-full rounded-xl"
+                  className="min-h-11 w-full gap-2 rounded-xl"
                   render={
                     <Link href="/account" onClick={() => onOpenChange(false)} />
                   }
                 >
-                  আমার অ্যাকাউন্ট ({user.name})
+                  <PersonPhoto
+                    name={user.name}
+                    image={user.image}
+                    className="size-7 text-xs"
+                  />
+                  <span className="truncate">{user.name}</span>
                 </Button>
                 <Button
                   type="button"

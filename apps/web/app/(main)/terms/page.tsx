@@ -4,7 +4,7 @@ import { TERMS_SECTIONS } from "@/constants/pages.constant"
 import { PolicyDocumentPage } from "@/components/shared/policy-document-page"
 
 export const metadata: Metadata = {
-  title: "ব্যবহারের শর্তাবলি | আরোগদিশা",
+  title: "ব্যবহারের শর্ত | আরোগদিশা",
   description: "আরোগদিশা স্বাস্থ্যতথ্য প্ল্যাটফর্ম ব্যবহারের মূল নিয়ম।",
 }
 
@@ -12,8 +12,8 @@ export default function TermsPage() {
   return (
     <PolicyDocumentPage
       headingId="terms-of-service-heading"
-      breadcrumbLabel="ব্যবহারের শর্তাবলি"
-      title="ব্যবহারের শর্তাবলি"
+      breadcrumbLabel="ব্যবহারের শর্ত"
+      title="ব্যবহারের শর্ত"
       description="স্বাস্থ্যতথ্য প্ল্যাটফর্ম ব্যবহারের মূল নিয়ম।"
       sections={TERMS_SECTIONS}
     />

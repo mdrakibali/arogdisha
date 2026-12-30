@@ -1,11 +1,13 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 
+import { CommunitySide } from "@/components/community/community-side"
 import { PostThread } from "@/components/community/post-thread"
 import { bloodGroupLabel, POST_KIND_LABEL } from "@/lib/community"
 import {
   getCommunityComments,
   getCommunityPost,
+  getOpenBloodNeeds,
 } from "@/services/community.service"
 import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
 
@@ -27,17 +29,15 @@ export async function generateMetadata({
 
 export default async function PostPage({ params }: PostPageProps) {
   const { id } = await params
-  const [post, comments] = await Promise.all([
+  const [post, comments, bloodNeeds] = await Promise.all([
     getCommunityPost(id),
     getCommunityComments(id),
+    getOpenBloodNeeds(),
   ])
   return (
-    <section
-      aria-labelledby="post-heading"
-      className="bg-muted/50 py-6 sm:py-10"
-    >
-      <div className="container space-y-4">
-        <div className="mx-auto max-w-3xl space-y-2">
+    <section aria-labelledby="post-heading" className="py-5 sm:py-8">
+      <div className="container grid gap-x-8 xl:grid-cols-[minmax(0,1fr)_19rem]">
+        <div className="min-w-0 space-y-4">
           <PageBreadcrumb
             LinkComponent={Link}
             items={[
@@ -49,8 +49,9 @@ export default async function PostPage({ params }: PostPageProps) {
           <h1 id="post-heading" className="sr-only">
             {POST_KIND_LABEL[post.kind]}
           </h1>
+          <PostThread initialPost={post} initialComments={comments} />
         </div>
-        <PostThread initialPost={post} initialComments={comments} />
+        <CommunitySide bloodNeeds={bloodNeeds} />
       </div>
     </section>
   )

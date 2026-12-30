@@ -55,7 +55,7 @@ export function NearbyClient({
         className="w-full gap-2 text-primary sm:w-auto"
       >
         <Map className="size-5" aria-hidden="true" />
-        মানচিত্রে দেখুন
+        ম্যাপে দেখুন
       </LinkButton>
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -125,8 +125,8 @@ export function NearbyClient({
             </h2>
             {point ? (
               <p className="text-base text-muted-foreground">
-                আমাদের মানচিত্রে এদের জায়গা এখনো বসানো হয়নি। “পথ দেখুন” চাপলে
-                Google Maps নাম দিয়ে খুঁজবে।
+                আমাদের ম্যাপে এদের জায়গা এখনো বসানো হয়নি। “পথ দেখুন” চাপলে Google
+                Maps নাম দিয়ে খুঁজবে।
               </p>
             ) : null}
           </div>
@@ -143,7 +143,7 @@ export function NearbyClient({
       ) : null}
 
       <p className="text-sm text-muted-foreground">
-        মানচিত্রের অবস্থান: DGHS Facility Registry এবং{" "}
+        ম্যাপের লোকেশন: DGHS Facility Registry এবং{" "}
         <a
           href="https://www.openstreetmap.org/copyright"
           target="_blank"

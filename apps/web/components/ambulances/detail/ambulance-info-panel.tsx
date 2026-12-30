@@ -88,7 +88,7 @@ export function AmbulanceInfoPanel({ profile }: AmbulanceInfoPanelProps) {
               id="ambulance-contact-heading"
               className="text-xl font-semibold text-primary sm:text-2xl"
             >
-              যোগাযোগ ও অবস্থান
+              যোগাযোগ ও লোকেশন
             </h2>
             <p className="text-base text-muted-foreground sm:text-lg">
               সেবা গ্রহণের আগে সরাসরি যোগাযোগ করে নিশ্চিত করুন।
@@ -134,12 +134,12 @@ export function AmbulanceInfoPanel({ profile }: AmbulanceInfoPanelProps) {
               সেবা সম্পর্কিত তথ্য
             </h2>
             <p className="text-base text-muted-foreground sm:text-lg">
-              অ্যাম্বুলেন্সের প্রাপ্যতা, ভাড়া ও সুবিধা ফোনে নিশ্চিত করুন। জরুরি পরিস্থিতিতে
-              ৯৯৯।
+              অ্যাম্বুলেন্স এখন আছে কি না, ভাড়া কত আর কী সুবিধা আছে, ফোনে জেনে নিন।
+              জরুরি পরিস্থিতিতে ৯৯৯।
             </p>
           </div>
           <p className="text-base text-muted-foreground sm:text-lg">
-            যাচাই না হওয়া তথ্যকে বর্তমান প্রাপ্যতা হিসেবে দেখানো হয় না।
+            যাওয়ার আগে ফোন করে জেনে নিন।
           </p>
         </div>
       </section>

@@ -2,7 +2,9 @@ import type { z } from "zod"
 
 import type {
   AssistantGuideSchema,
+  AssistantMatchSchema,
   AssistantQuestionSchema,
+  AssistantTopicSchema,
 } from "../validators/assistant.validator"
 import type {
   BloodDonorInputSchema,
@@ -24,8 +26,9 @@ import type {
   PostKindSchema,
 } from "../validators/community-post.validator"
 import type {
+  NotificationCountSchema,
   NotificationItemSchema,
-  NotificationListSchema,
+  NotificationQuerySchema,
   SavedEntityTypeSchema,
   SavedItemInputSchema,
   SavedItemSchema,
@@ -54,7 +57,10 @@ export type SavedEntityType = z.infer<typeof SavedEntityTypeSchema>
 export type SavedItem = z.infer<typeof SavedItemSchema>
 export type SavedItemInput = z.infer<typeof SavedItemInputSchema>
 export type NotificationItem = z.infer<typeof NotificationItemSchema>
-export type NotificationList = z.infer<typeof NotificationListSchema>
+export type NotificationCount = z.infer<typeof NotificationCountSchema>
+export type NotificationQuery = z.infer<typeof NotificationQuerySchema>
 
 export type AssistantGuide = z.infer<typeof AssistantGuideSchema>
+export type AssistantMatch = z.infer<typeof AssistantMatchSchema>
+export type AssistantTopic = z.infer<typeof AssistantTopicSchema>
 export type AssistantQuestion = z.infer<typeof AssistantQuestionSchema>

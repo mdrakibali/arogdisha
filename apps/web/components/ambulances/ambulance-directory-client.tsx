@@ -89,8 +89,8 @@ export function AmbulanceDirectoryResults({
                   onValueChange={(value) => filters.setFilter("order", value)}
                   options={[
                     { value: "", label: "সাধারণ ক্রম" },
-                    { value: "asc", label: "ঊর্ধ্বক্রম" },
-                    { value: "desc", label: "নিম্নক্রম" },
+                    { value: "asc", label: "কম থেকে বেশি" },
+                    { value: "desc", label: "বেশি থেকে কম" },
                   ]}
                 />
               </div>

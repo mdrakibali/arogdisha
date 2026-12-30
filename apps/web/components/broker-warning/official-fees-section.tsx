@@ -49,7 +49,7 @@ export function OfficialFeesSection({
             কাউন্টারের তালিকা দেখে নিন।
           </p>
           <LinkButton href="/test-prices" variant="outline" size="lg">
-            পরীক্ষার সরকারি রেট দেখুন
+            টেস্টের সরকারি রেট দেখুন
           </LinkButton>
         </div>
       </div>

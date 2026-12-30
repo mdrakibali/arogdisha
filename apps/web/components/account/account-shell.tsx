@@ -95,12 +95,6 @@ export function AccountShell({
                 </Link>
               )
             })}
-            <Link
-              href="/contribute"
-              className="inline-flex min-h-10 shrink-0 items-center rounded-full border border-dashed border-action/60 bg-background px-4 text-sm font-semibold whitespace-nowrap text-action"
-            >
-              + তথ্য যোগ
-            </Link>
           </nav>
 
           <aside
@@ -110,13 +104,6 @@ export function AccountShell({
             <h2 className="text-lg font-bold text-primary">আমার অ্যাকাউন্ট</h2>
 
             <nav className="flex flex-col gap-1">
-              <Link
-                href="/contribute"
-                className="rounded-lg bg-muted/70 px-3 py-2 text-sm font-semibold text-action hover:bg-accent"
-              >
-                + নতুন তথ্য যোগ করুন
-              </Link>
-
               {ACCOUNT_NAV_ITEMS.map((item) => {
                 const isActive = item.id === activeId
                 return (
@@ -150,7 +137,7 @@ export function AccountShell({
                   </Button>
                 }
                 title="লগ আউট করতে চান?"
-                description="এই ডিভাইস থেকে আপনার বর্তমান সেশন শেষ হয়ে যাবে। পুনরায় মন্তব্য বা তথ্য জমা দিতে আবার প্রবেশ করতে হবে।"
+                description="এই ডিভাইস থেকে আপনার বর্তমান সেশন শেষ হয়ে যাবে। পুনরায় কমেন্ট বা তথ্য জমা দিতে আবার লগইন করতে হবে।"
                 confirmLabel="হ্যাঁ, লগ আউট করুন"
                 variant="action"
                 onConfirm={handleLogout}

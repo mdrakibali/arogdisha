@@ -29,7 +29,7 @@ const errors = {
   429: createErrorResponseSchema("অতিরিক্ত অনুরোধ পাঠানো হয়েছে।"),
 }
 const post = createApiResponseSchema(CommunityPostSchema, "পোস্ট")
-const comments = createApiResponseSchema(z.array(PostCommentSchema), "মন্তব্য")
+const comments = createApiResponseSchema(z.array(PostCommentSchema), "কমেন্ট")
 const done = createApiResponseSchema(
   z.object({ done: z.literal(true) }),
   "সম্পন্ন হয়েছে",

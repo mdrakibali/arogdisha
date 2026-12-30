@@ -23,9 +23,9 @@ export const searchDirectoryRoute = createRoute({
   responses: {
     200: createApiResponseSchema(
       z.array(SearchResultItemSchema),
-      "অনুসন্ধানের ফলাফল",
+      "সার্চ রেজাল্ট",
     ),
-    400: createErrorResponseSchema("অবৈধ অনুসন্ধান প্যারামিটার"),
+    400: createErrorResponseSchema("অবৈধ সার্চ প্যারামিটার"),
   },
 })
 

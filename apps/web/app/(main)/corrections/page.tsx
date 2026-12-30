@@ -21,7 +21,7 @@ import { AdminChamberInputSchema } from "@arogdisha/contracts"
 export const metadata: Metadata = {
   title: "তথ্য সংশোধন | আরোগদিশা",
   description:
-    "ভুল বা পুরোনো স্বাস্থ্যসেবার তথ্য, পরীক্ষার মূল্য, সময়সূচি বা যোগাযোগ সংশোধনের অনুরোধ পাঠান।",
+    "ভুল বা পুরোনো স্বাস্থ্যসেবার তথ্য, টেস্টের দাম, সময়সূচি বা যোগাযোগ সংশোধনের অনুরোধ পাঠান।",
 }
 
 type CorrectionsPageProps = {
@@ -76,7 +76,7 @@ export default async function CorrectionsPage({
       <PageBanner
         headingId="corrections-heading"
         title="তথ্য সংশোধনের অনুরোধ"
-        description="ভুল বা পুরোনো তথ্য, পরীক্ষার মূল্য, ডাক্তারের চেম্বার বা যোগাযোগের সংশোধন উৎসসহ পাঠান।"
+        description="ভুল বা পুরোনো তথ্য, টেস্টের দাম, ডাক্তারের চেম্বার বা যোগাযোগের সংশোধন উৎসসহ পাঠান।"
         breadcrumbs={[{ label: "হোম", href: "/" }, { label: "তথ্য সংশোধন" }]}
         illustration="banner-corrections"
         compact
@@ -94,7 +94,7 @@ export default async function CorrectionsPage({
                 ১. চেম্বারের সময় আরও ২ জন নিশ্চিত করলে প্রকাশ হয়। বাকি সব সংশোধন
                 অনুমোদনের পর।
               </li>
-              <li>২. ফি বা মূল্য হলে কোথায় ও কবে দেখেছেন, তা লিখুন।</li>
+              <li>২. ফি বা দাম হলে কোথায় ও কবে দেখেছেন, তা লিখুন।</li>
               <li>
                 ৩. নতুন প্রতিষ্ঠান বা ডাক্তার যোগ করতে চাইলে{" "}
                 <Link
@@ -118,11 +118,11 @@ export default async function CorrectionsPage({
               >
                 <TabsList aria-label="সংশোধনের ধরন" className="min-h-11">
                   {fields.length > 1 ? (
-                    <TabsTrigger value="full" className="min-h-9 px-4">
-                      সকল তথ্য সম্পাদনা
+                    <TabsTrigger value="full" className="min-h-11 px-4">
+                      সব তথ্য এডিট করুন
                     </TabsTrigger>
                   ) : null}
-                  <TabsTrigger value="quick" className="min-h-9 px-4">
+                  <TabsTrigger value="quick" className="min-h-11 px-4">
                     দ্রুত সংশোধন
                   </TabsTrigger>
                 </TabsList>

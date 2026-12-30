@@ -57,7 +57,7 @@ Public directory reads are anonymous. Account, contribution and review mutations
 | `/broker-warning` | Published hospital fees | Primary hospital read | Static text when no fee is published. | Fees come from the hospital record. |
 | `/saved` | Places saved to the account | `/me/saved` | Empty and populated. | Signed-in people only. |
 | `/community`, `/community/[id]` | Feed, composer and thread | `/community/posts`, `/community/reports` | `kind`, page and limit. | Refreshed from the browser while open. |
-| `/blood-donors` | Donor list and donor form | `/blood-donors`, `/blood-donors/me`, `/blood-donors/:id/contact` | `group`, `upazila`, page. | Number needs a login. |
+| `/blood-donation`, `/blood-donation/join` | Donor list and donor form | `/blood-donors`, `/blood-donors/me`, `/blood-donors/:id/contact` | `group`, `upazila`, `ready`, page. | Joining needs a login, calling does not. |
 | `/assistant` | Department finder | `POST /assistant/guide` | Problem text and patient type. | Text is not stored. |
 | `/about`, `/privacy`, `/terms`, `/medical-disclaimer` | Static editorial, policy, and educational content | No API required | Static state behavior. | Local content maintained independently of API integration. |
 

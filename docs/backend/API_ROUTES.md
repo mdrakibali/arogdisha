@@ -51,7 +51,7 @@ Protected application routes accept one cookie session, signed bearer session cr
 | `GET /api/v1/tests/{slug}` | `getMedicalTestBySlug` | getTestDetail → getMedicalTestBySlug | slug | 200 id, slug, category, name, shortName (404) | Public | medical_tests, test_prices, healthcare_facilities, upazilas, information_sources | phase06, directory | I |
 | `GET /api/v1/tests/{id}/prices` | `listTestPrices` | getTestPrices → listTestPricesByTestId | id, upazila, facilityId, sort, order, page, limit | 200 [id, testId, testName, facilityId, facilitySlug, facilityName, upazila …] | Public | medical_tests, test_prices, healthcare_facilities, upazilas, information_sources | phase06, directory | I |
 | `GET /api/v1/tests/{id}/facilities` | `listTestFacilities` | getTestFacilities → listTestPricesByTestId | id, upazila, facilityId, sort, order, page, limit | 200 [id, testId, testName, facilityId, facilitySlug, facilityName, upazila …] | Public | medical_tests, test_prices, healthcare_facilities, upazilas, information_sources | phase06, directory | I |
-| `GET /api/v1/search` | `searchDirectory` | searchAll → searchDirectory | q, type, upazila, limit | 200 [id, entityType, title, subtitle, slug, upazila] (400) | Public | directory tables, upazilas, locations | phase06, phase07, directory | I |
+| `GET /api/v1/search` | `searchDirectory` | searchAll → searchDirectory | q (Bangla or Latin letters), type, upazila, limit | 200 [id, entityType, title, subtitle, slug, upazila] (400) | Public | directory tables, upazilas, locations | phase06, phase07, directory | I |
 | `POST /api/v1/reviews` | `submitReview` | postReview → submitReview | body (targetType, targetId, rating, visitContext, comment) | 201 id, targetType, targetId, rating, visitContext, comment, status … (400, 401, 409) | Active session, author from session | reviews, published target | community | I |
 | `GET /api/v1/reviews` | `listPublicReviews` | getPublicReviews → listPublicReviews | targetType, targetId, rating, sort, page, limit | 200 [id, authorName, rating, visitContext, comment, publishedAt] (404) | Public, approved review and public target | reviews, doctors, healthcare_facilities | community | I |
 | `GET /api/v1/reviews/summary` | `getRatingSummary` | getRatingSummary → getRatingSummary | targetType, targetId | 200 averageRating, totalReviews, distribution (404) | Public, approved review and public target | reviews, doctors, healthcare_facilities | community | I |
@@ -198,10 +198,11 @@ Rules are in [ADR-0006](../adr/ADR-0006-community-posts-and-blood-donors.md) and
 | `POST /api/v1/community/posts`, `DELETE /api/v1/community/posts/{id}`, `POST /api/v1/community/posts/{id}/resolve` | Signed in, owner for the last two | Five posts a day |
 | `PUT /api/v1/community/posts/{id}/helpful`, `POST /api/v1/community/posts/{id}/comments`, `DELETE /api/v1/community/comments/{id}` | Signed in | |
 | `POST /api/v1/community/reports` | Signed in | Three reports hide the text until a moderator decides |
-| `GET /api/v1/blood-donors` | Public | No phone number |
+| `GET /api/v1/blood-donors` | Public | Photo unless hidden, no phone number; `bloodGroup`, `upazila`, `ready=yes` |
 | `GET`, `PUT`, `DELETE /api/v1/blood-donors/me` | Signed in | |
-| `POST /api/v1/blood-donors/{id}/contact` | Signed in | Ten a day; the donor is notified |
+| `POST /api/v1/blood-donors/{id}/contact` | Public | 20 a minute; the donor is notified when a signed-in person asks |
 | `GET`, `PUT /api/v1/me/saved`, `DELETE /api/v1/me/saved/{entityType}/{id}` | Signed in | |
-| `GET /api/v1/me/notifications`, `POST /api/v1/me/notifications/read` | Signed in | |
+| `GET /api/v1/me/notifications/unread-count` | Signed in | The number alone; the bell asks for it every 45 seconds while the page is in view |
+| `GET /api/v1/me/notifications`, `POST /api/v1/me/notifications/read` | Signed in | The list is paginated and asked for only when the bell is opened |
 | `POST /api/v1/assistant/guide` | Public | Nothing is stored |
 | `GET /api/v1/admin/community`, `PATCH /api/v1/admin/community/{targetType}/{id}` | Moderator | Most reported first |

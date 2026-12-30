@@ -38,7 +38,7 @@ export function BloodBankServicesSection({
               id="service-info-heading"
               className="text-2xl font-bold text-primary sm:text-3xl"
             >
-              সেবা সম্পর্কিত তথ্য ও শর্তাবলি
+              সেবা সম্পর্কিত তথ্য ও শর্ত
             </h2>
             <p className="text-base text-muted-foreground sm:text-lg">
               রক্তের গ্রুপ, মজুত এবং গ্রহণের প্রয়োজনীয়তা সরাসরি কেন্দ্র থেকে নিশ্চিত করুন।
@@ -59,7 +59,7 @@ export function BloodBankServicesSection({
           </ul>
 
           <p className="text-base text-muted-foreground sm:text-lg">
-            যাচাই না হওয়া তথ্যকে বর্তমান প্রাপ্যতা হিসেবে দেখানো হয় না।
+            যাওয়ার আগে ফোন করে জেনে নিন।
           </p>
         </div>
       </section>
@@ -70,10 +70,10 @@ export function BloodBankServicesSection({
             id="service-fees-heading"
             className="text-2xl font-bold text-primary sm:text-3xl"
           >
-            সেবা, পরীক্ষা ও প্রকাশিত ফি
+            সেবা, টেস্ট ও প্রকাশিত ফি
           </h2>
           <p className="text-base text-muted-foreground sm:text-lg">
-            রক্তের গ্রুপ পরীক্ষা, ক্রস ম্যাচিং, স্ক্রিনিং ও পরিসঞ্চালন সংক্রান্ত প্রকাশিত
+            রক্তের গ্রুপ টেস্ট, ক্রস ম্যাচিং, স্ক্রিনিং ও পরিসঞ্চালন সংক্রান্ত প্রকাশিত
             সেবার তথ্য।
           </p>
 
@@ -82,13 +82,13 @@ export function BloodBankServicesSection({
               <TableHeader className="bg-muted">
                 <TableRow className="border-border hover:bg-muted">
                   <TableHead className="h-auto px-3 py-3 text-base font-semibold text-primary sm:w-[46%]">
-                    সেবা / পরীক্ষা
+                    সেবা / টেস্ট
                   </TableHead>
                   <TableHead className="h-auto px-3 py-3 text-base font-semibold text-primary sm:w-[24%]">
                     প্রকাশিত ফি
                   </TableHead>
                   <TableHead className="h-auto px-3 py-3 text-base font-semibold text-primary sm:w-[30%]">
-                    উৎস ও যাচাই
+                    তথ্যের উৎস
                   </TableHead>
                 </TableRow>
               </TableHeader>
@@ -124,7 +124,7 @@ export function BloodBankServicesSection({
                   <TableRow>
                     <TableCell colSpan={3} className="px-5 py-5">
                       <p className="text-lg font-medium text-primary sm:text-xl">
-                        এখনো যাচাইকৃত সেবা ও ফি পাওয়া যায়নি
+                        সেবা ও ফি এখনো জানা যায়নি
                       </p>
                       <p className="mt-1 text-base text-muted-foreground">
                         সেবা বা ফি সরাসরি কেন্দ্রে নিশ্চিত করুন।

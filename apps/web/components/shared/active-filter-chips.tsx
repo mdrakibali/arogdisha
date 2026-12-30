@@ -20,7 +20,7 @@ export function ActiveFilterChips({ groups, onReset }: ActiveFilterChipsProps) {
 
   return (
     <div
-      aria-label="নির্বাচিত ফিল্টারসমূহ"
+      aria-label="বেছে নেওয়া ফিল্টার"
       className="flex flex-wrap items-center gap-1.5"
     >
       {chips.map((chip) => (

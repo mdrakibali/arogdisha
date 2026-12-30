@@ -12,7 +12,8 @@ const EMERGENCY_SIGNS = [
   /(সড়ক\s*)?দুর্ঘটনা|এক্সিডেন্ট|আগুনে\s*পু|মাথায়\s*(আঘাত|চোট)/,
   /(গর্ভ|প্রসব|প্রেগন্যা)[^।]{0,40}(রক্ত|তীব্র|খিঁচুনি|পানি ভাঙ)|প্রসব\s*(ব্যথা|বেদনা)/,
   /chest pain|can'?t breathe|unconscious|stroke|seizure|poison|snake\s*bite|suicid/i,
-  /buk(e|er)?\s*(betha|batha|chap)|shash?\s*(koshto|kosto|nite)|oggan|agyan/i,
+  /khi(c|ch)uni|bish\s*kh|sh?ape?r?\s*(kamor|kat)|accident|rokto?\s*bomi|onek\s*rokto|dom\s*(bondho|atke)|gyan\s*(nai|nei|hara)/i,
+  /buk(e|er)?\s*(onek|khub|khoob|prochondo|prochur|tibro)?\s*(betha|batha|bytha|chap)|shash?\s*(koshto|kosto|nite)|oggan|agyan/i,
 ]
 
 const SPECIALTY_WORDS: Record<string, RegExp> = {
@@ -39,12 +40,11 @@ export function hasEmergencySign(text: string) {
   return EMERGENCY_SIGNS.some((pattern) => pattern.test(text))
 }
 
-export function specialtiesFromWords(text: string, isChild: boolean) {
-  const matches = Object.entries(SPECIALTY_WORDS)
+export function specialtiesFromWords(text: string) {
+  const slugs = Object.entries(SPECIALTY_WORDS)
     .filter(([, pattern]) => pattern.test(text))
     .map(([slug]) => slug)
-  const slugs = isChild ? ["pediatrics", ...matches] : matches
-  return slugs.length > 0 ? [...new Set(slugs)].slice(0, 3) : ["medicine"]
+  return slugs.length > 0 ? slugs.slice(0, 3) : ["medicine"]
 }
 
 export const EMERGENCY_STEPS = [
@@ -56,7 +56,7 @@ export const EMERGENCY_STEPS = [
 
 export const GENERAL_STEPS = [
   "সমস্যা কবে শুরু হয়েছে ও কখন বাড়ে, লিখে রাখুন।",
-  "আগের প্রেসক্রিপশন ও পরীক্ষার রিপোর্ট সঙ্গে নিন।",
+  "আগের প্রেসক্রিপশন ও টেস্টের রিপোর্ট সঙ্গে নিন।",
   "যাওয়ার আগে চেম্বারে ফোন করে সময় ও সিরিয়াল জেনে নিন।",
   "হঠাৎ অবস্থা খারাপ হলে অপেক্ষা না করে জরুরি বিভাগে যান।",
 ]

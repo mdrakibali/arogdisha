@@ -9,7 +9,9 @@ import {
   CommunityPostSchema,
   type CommunityReportInput,
   MyBloodDonorSchema,
-  NotificationListSchema,
+  NotificationCountSchema,
+  NotificationItemSchema,
+  type NotificationQuery,
   PostCommentSchema,
   PublicBloodDonorSchema,
   type SavedEntityType,
@@ -26,7 +28,7 @@ const comments = envelopeOf(z.array(PostCommentSchema))
 const done = envelopeOf(z.object({ done: z.literal(true) }))
 const donor = envelopeOf(MyBloodDonorSchema.nullable())
 const saved = envelopeOf(z.array(SavedItemSchema))
-const notifications = envelopeOf(NotificationListSchema)
+const notificationCount = envelopeOf(NotificationCountSchema)
 
 function withQuery(
   path: string,
@@ -43,6 +45,7 @@ export function createSocialClient(config: ApiClientConfig) {
   const { request } = createApiClient(config)
   const posts = "/api/v1/community/posts"
   const donors = "/api/v1/blood-donors"
+  const notifications = "/api/v1/me/notifications"
 
   return {
     listPosts: (query: Partial<CommunityPostQuery> = {}) =>
@@ -97,9 +100,15 @@ export function createSocialClient(config: ApiClientConfig) {
         method: "DELETE",
       }),
 
-    listNotifications: () => request("/api/v1/me/notifications", notifications),
+    countNotifications: () =>
+      request(`${notifications}/unread-count`, notificationCount),
+    listNotifications: (query: Partial<NotificationQuery> = {}) =>
+      request(
+        withQuery(notifications, query),
+        paginatedEnvelopeOf(NotificationItemSchema),
+      ),
     markNotificationsRead: () =>
-      request("/api/v1/me/notifications/read", notifications, {
+      request(`${notifications}/read`, notificationCount, {
         method: "POST",
       }),
 

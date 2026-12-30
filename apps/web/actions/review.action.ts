@@ -98,7 +98,7 @@ export async function updateReviewAction(
     await community.updateMyReview(id.data, parsed.data)
     refreshAccountRoute("/account/reviews")
     return createFormActionSuccess({
-      message: "রিভিউয়ের পরিবর্তন পর্যালোচনার জন্য জমা হয়েছে।",
+      message: "রিভিউয়ের পরিবর্তন যাচাইয়ের জন্য জমা হয়েছে।",
     })
   } catch (error) {
     return apiActionError(error, inputs)

@@ -4,12 +4,11 @@ import { Navigation, MapPin, Phone } from "lucide-react"
 import type { ClinicDetailWithServices } from "@arogdisha/contracts"
 import { LinkButton } from "@/components/shared/link-button"
 import { EntityActions } from "@/components/shared/entity-actions"
-import { VerificationIcon } from "@/components/shared/verification-icon"
+import { VerifiedMark } from "@/components/shared/verified-mark"
 import { directionsLink } from "@/lib/directions-link"
 import { publicMediaUrl } from "@/lib/api-configuration"
-import { phoneHref, unavailable, verificationLabel } from "@/lib/public-display"
+import { phoneHref, unavailable } from "@/lib/public-display"
 import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
-import { Badge } from "@arogdisha/ui/components/ui/badge"
 
 interface ClinicProfileHeaderProps {
   clinic: ClinicDetailWithServices
@@ -56,13 +55,7 @@ export function ClinicProfileHeader({ clinic }: ClinicProfileHeaderProps) {
           ) : null}
 
           <div className="flex flex-col items-start gap-2.5 sm:gap-3">
-            <Badge
-              variant="secondary"
-              className="inline-flex items-center gap-1 rounded-md px-2.5 py-0.5 text-xs font-medium"
-            >
-              <VerificationIcon status={clinic.verificationStatus} />
-              {verificationLabel(clinic.verificationStatus)}
-            </Badge>
+            <VerifiedMark status={clinic.verificationStatus} />
 
             <h1 className="text-2xl font-bold leading-snug text-primary sm:text-4xl">
               {clinic.name}
@@ -77,7 +70,7 @@ export function ClinicProfileHeader({ clinic }: ClinicProfileHeaderProps) {
             </p>
 
             <p className="text-sm text-foreground sm:text-base">
-              DGHS নিবন্ধন কোড: {clinic.dghsCode ?? "প্রকাশিত হয়নি"}
+              DGHS রেজিস্ট্রেশন কোড: {clinic.dghsCode ?? "প্রকাশিত হয়নি"}
             </p>
 
             <div className="flex w-full flex-col gap-2.5 pt-1 sm:w-auto sm:flex-row sm:flex-wrap sm:gap-3">

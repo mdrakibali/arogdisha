@@ -10,6 +10,10 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/* The site is light only. Without this, a device in dark mode gets the grey
+   `dark:` styles of the shadcn fields on our white pages. */
+@custom-variant dark (&:is(.dark *));
+
 /* Layer 1: Approved Arogdisha brand & supporting palette */
 :root {
   --brand-emerald: #064e3b;

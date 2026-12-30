@@ -11,11 +11,11 @@ export function TestPriceIntro({
   return (
     <PageBanner
       headingId="test-price-heading"
-      title={`${shortName} পরীক্ষার খরচ`}
+      title={`${shortName} টেস্টের খরচ`}
       description={`${test.name}: আগে সরকারি রেট, তারপর প্রতিষ্ঠানের প্রকাশিত দাম দেখুন।`}
       breadcrumbs={[
         { label: "হোম", href: "/" },
-        { label: "পরীক্ষার মূল্য", href: "/test-prices" },
+        { label: "টেস্টের দাম", href: "/test-prices" },
         { label: shortName },
       ]}
       illustration="banner-tests"

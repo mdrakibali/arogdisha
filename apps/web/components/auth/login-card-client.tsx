@@ -39,9 +39,7 @@ export function LoginCardClient({
     } catch {
       // The browser stays on the login route when OAuth initiation fails.
     }
-    setErrorMessage(
-      "Google দিয়ে প্রবেশ করা যায়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।",
-    )
+    setErrorMessage("Google দিয়ে লগইন করা যায়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।")
     setIsLoading(false)
   }
 
@@ -65,19 +63,16 @@ export function LoginCardClient({
           id="login-heading"
           className="text-xl font-bold text-primary sm:text-3xl"
         >
-          আরোগদিশায় প্রবেশ করুন
+          আরোগদিশায় লগইন করুন
         </h1>
         <p className="text-sm text-muted-foreground sm:text-base">
-          মতামত ও তথ্য সংশোধন জমা দিতে Google অ্যাকাউন্ট ব্যবহার করুন।
+          রিভিউ ও তথ্য সংশোধন জমা দিতে Google অ্যাকাউন্ট ব্যবহার করুন।
         </p>
       </div>
 
       <div className="mt-6 space-y-4">
         {unavailable ? (
-          <FormAlert
-            variant="error"
-            message="এই পরিবেশে অ্যাকাউন্ট সেবা উপলব্ধ নয়।"
-          />
+          <FormAlert variant="error" message="এই সাইটে এখন লগইন চালু নেই।" />
         ) : null}
         {errorMessage ? (
           <FormAlert variant="error" message={errorMessage} />
@@ -86,7 +81,7 @@ export function LoginCardClient({
         {name ? (
           <div className="space-y-3 rounded-xl border border-action/30 bg-accent/60 p-4">
             <p className="text-sm font-semibold text-primary">
-              আপনি {name} হিসেবে প্রবেশ করেছেন।
+              আপনি {name} হিসেবে লগইন করেছেন।
             </p>
             <div className="flex flex-wrap gap-2">
               <Button
@@ -119,12 +114,12 @@ export function LoginCardClient({
             onClick={handleGoogleLogin}
             className="w-full text-base font-semibold text-primary"
           >
-            {isLoading ? "প্রবেশ করা হচ্ছে..." : "Google দিয়ে প্রবেশ করুন"}
+            {isLoading ? "লগইন করা হচ্ছে..." : "Google দিয়ে লগইন করুন"}
           </Button>
         )}
 
         <p className="text-sm text-muted-foreground">
-          সাধারণ তথ্য দেখতে প্রবেশের প্রয়োজন নেই।
+          সাধারণ তথ্য দেখতে লগইনের প্রয়োজন নেই।
         </p>
 
         <div className="border-t border-border pt-4">
@@ -132,7 +127,7 @@ export function LoginCardClient({
             href="/help"
             className="text-sm font-medium text-action hover:underline"
           >
-            গোপনীয়তা নীতি ও ব্যবহারের শর্তাবলি
+            প্রাইভেসি পলিসি ও ব্যবহারের শর্ত
           </Link>
         </div>
       </div>

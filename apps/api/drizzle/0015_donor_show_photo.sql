@@ -1,0 +1,1 @@
+ALTER TABLE "blood_donors" ADD COLUMN "show_photo" boolean DEFAULT true NOT NULL;

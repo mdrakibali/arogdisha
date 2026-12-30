@@ -56,7 +56,7 @@ export function NearbyPlaceCard({
               href={`/corrections?type=${CORRECTION_TYPES[facility.facilityType]}&slug=${encodeURIComponent(facility.slug)}&field=googleMapsUrl`}
               className="inline-flex min-h-9 items-center text-sm text-action underline"
             >
-              জায়গাটি চেনেন? মানচিত্রে বসিয়ে দিন
+              জায়গাটি চেনেন? ম্যাপে বসিয়ে দিন
             </Link>
           ) : null}
         </div>

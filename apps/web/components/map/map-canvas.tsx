@@ -70,6 +70,10 @@ export default function MapCanvas({
         zoom: 13,
         attributionControl: false,
       })
+      // The town starts in the middle of the part the card leaves free.
+      instance.panBy(isNarrow() ? [0, 90] : [-PANEL_WIDTH / 2, 0], {
+        duration: 0,
+      })
     } catch {
       failed.current()
       return
@@ -137,7 +141,7 @@ export default function MapCanvas({
       map.easeTo({
         center: [focus.longitude, focus.latitude],
         zoom: Math.max(map.getZoom(), 15),
-        offset: isNarrow() ? [0, -110] : [0, 0],
+        offset: isNarrow() ? [0, -110] : [PANEL_WIDTH / 2, 0],
       })
     }
   }, [map, route, focus, travelling])
@@ -150,7 +154,7 @@ export default function MapCanvas({
       pitch: 45,
       zoom: 17,
       duration: 900,
-      offset: isNarrow() ? [0, -40] : [0, 80],
+      offset: isNarrow() ? [0, -40] : [PANEL_WIDTH / 2, 80],
     })
   }, [map, follow])
 
@@ -158,7 +162,7 @@ export default function MapCanvas({
     <div
       ref={holder}
       role="region"
-      aria-label="ঠাকুরগাঁওয়ের মানচিত্র"
+      aria-label="ঠাকুরগাঁওয়ের ম্যাপ"
       // The library sets its own `position`, so the size must not depend on it.
       className="size-full [&_.maplibregl-ctrl-top-right]:top-18! [&_.maplibregl-ctrl-attrib]:text-[10px]!"
     >
@@ -169,15 +173,18 @@ export default function MapCanvas({
   )
 }
 
-/** Below this width the card lies on the map instead of beside it. */
+/** The card on the left edge covers this much of the map on a computer. */
+const PANEL_WIDTH = 384
+
+/** Below this width the card lies along the bottom edge. */
 const isNarrow = () => window.innerWidth < 1024
 
-/** Keeps the route clear of the card on a phone. */
+/** Keeps the route clear of the card. */
 function freeArea(map: MapLibreMap) {
   const height = map.getContainer().clientHeight
   return isNarrow()
     ? { top: 130, right: 48, bottom: Math.min(370, height - 230), left: 48 }
-    : { top: 100, right: 60, bottom: 60, left: 60 }
+    : { top: 100, right: 60, bottom: 60, left: PANEL_WIDTH + 60 }
 }
 
 function PinMarker({ map, pin }: { map: MapLibreMap; pin: MapPin }) {

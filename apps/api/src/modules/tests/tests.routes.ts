@@ -57,7 +57,7 @@ export const listTestPricesRoute = createRoute({
   responses: {
     200: createPaginatedApiResponseSchema(
       TestPriceComparisonRowSchema,
-      "পরীক্ষার মূল্য তুলনা",
+      "টেস্টের দাম তুলনা",
     ),
   },
 })

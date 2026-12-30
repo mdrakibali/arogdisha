@@ -94,7 +94,7 @@ export const listClinicServicesRoute = createRoute({
   responses: {
     200: createApiResponseSchema(
       z.array(FacilityServiceItemSchema),
-      "প্রতিষ্ঠানের সেবাসমূহ",
+      "প্রতিষ্ঠানের সেবা",
     ),
   },
 })
@@ -109,7 +109,7 @@ export const listClinicTestsRoute = createRoute({
   responses: {
     200: createApiResponseSchema(
       z.array(ClinicTestPriceItemSchema),
-      "প্রতিষ্ঠানের পরীক্ষার মূল্য",
+      "প্রতিষ্ঠানের টেস্টের দাম",
     ),
   },
 })

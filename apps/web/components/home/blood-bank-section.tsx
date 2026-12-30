@@ -25,7 +25,7 @@ export function BloodBankSection({
               ব্লাড ব্যাংক খুঁজুন
             </h2>
             <p className="text-base text-muted-foreground sm:text-lg">
-              রক্ত পরিসঞ্চালন কেন্দ্রের ঠিকানা, যোগাযোগ, সেবা ও প্রকাশিত পরীক্ষার ফি
+              রক্ত পরিসঞ্চালন কেন্দ্রের ঠিকানা, যোগাযোগ, সেবা ও প্রকাশিত টেস্টের ফি
               খুঁজুন।
             </p>
           </div>

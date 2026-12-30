@@ -60,10 +60,10 @@ export function HospitalContactSection({
             id="hospital-contacts-heading"
             className="text-2xl font-bold text-primary sm:text-3xl"
           >
-            অবস্থান ও যোগাযোগ
+            লোকেশন ও যোগাযোগ
           </h2>
           <p className="text-base text-muted-foreground">
-            প্রকাশিত যোগাযোগ ও মানচিত্রের মাধ্যমে হাসপাতাল খুঁজুন।
+            প্রকাশিত যোগাযোগ ও ম্যাপের মাধ্যমে হাসপাতাল খুঁজুন।
           </p>
         </div>
 
@@ -111,15 +111,14 @@ export function HospitalContactSection({
                 হাসপাতালে যাওয়ার পথ
               </h3>
               <p className="text-base text-muted-foreground">
-                আপনার জায়গা থেকে কত দূর, কোন মোড়ে কোন দিকে ঘুরবেন, মানচিত্রে দেখে
-                যান।
+                আপনার জায়গা থেকে কত দূর, কোন মোড়ে কোন দিকে ঘুরবেন, ম্যাপে দেখে যান।
               </p>
               <div className="pt-1">
                 <Link
                   {...directions}
                   className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-action px-6 text-base font-semibold text-action-foreground transition-colors hover:bg-action/90 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring sm:text-lg"
                 >
-                  <span>মানচিত্রে পথ দেখুন</span>
+                  <span>ম্যাপে পথ দেখুন</span>
                   <Navigation className="size-4" aria-hidden="true" />
                 </Link>
               </div>

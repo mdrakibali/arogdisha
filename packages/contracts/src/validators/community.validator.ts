@@ -1,5 +1,6 @@
 import { z } from "zod"
 
+import { DEFAULT_PAGE_SIZE } from "../constants/pagination.constant"
 import { ContributeCategorySchema } from "./common.validator"
 import {
   CorrectionPayloadSchemas,
@@ -54,8 +55,8 @@ export const ReviewSubmissionSchema = z
     comment: z
       .string()
       .trim()
-      .min(10, "মতামত অন্তত ১০ অক্ষরের হতে হবে।")
-      .max(1000, "মতামত ১০০০ অক্ষরের মধ্যে হতে হবে।"),
+      .min(10, "রিভিউ অন্তত ১০ অক্ষরের হতে হবে।")
+      .max(1000, "রিভিউ ১০০০ অক্ষরের মধ্যে হতে হবে।"),
   })
   .strict()
 
@@ -66,13 +67,13 @@ export const ReviewUpdateSchema = z
     comment: z
       .string()
       .trim()
-      .min(10, "মতামত অন্তত ১০ অক্ষরের হতে হবে।")
-      .max(1000, "মতামত ১০০০ অক্ষরের মধ্যে হতে হবে।")
+      .min(10, "রিভিউ অন্তত ১০ অক্ষরের হতে হবে।")
+      .max(1000, "রিভিউ ১০০০ অক্ষরের মধ্যে হতে হবে।")
       .optional(),
   })
   .strict()
   .refine((input) => Object.keys(input).length > 0, {
-    message: "অন্তত একটি রিভিউ ফিল্ড হালনাগাদ করুন।",
+    message: "রিভিউয়ের অন্তত একটি কিছু বদলান।",
   })
 
 export const MyReviewItemSchema = z
@@ -221,7 +222,7 @@ export const ContributionUpdateSchema = z
     (input) =>
       input.sourceNote !== undefined || input.proposedPayload !== undefined,
     {
-      message: "অন্তত একটি অবদান ফিল্ড হালনাগাদ করুন।",
+      message: "অন্তত একটি তথ্য বদলান।",
     },
   )
   .refine(
@@ -283,7 +284,7 @@ export const ContributionApprovalInputSchema =
     markVerified: z.boolean().optional(),
   }).refine((input) => !input.markVerified || input.sourceId !== undefined, {
     path: ["sourceId"],
-    message: "যাচাইকৃত হিসেবে প্রকাশ করতে তথ্যসূত্র নির্বাচন করুন।",
+    message: "যাচাইকৃত হিসেবে প্রকাশ করতে তথ্যসূত্র বেছে নিন।",
   })
 
 export const ReviewDecisionResultSchema = MyReviewItemSchema.pick({
@@ -296,7 +297,7 @@ const moderationQueueFilters = z.strictObject({
   q: z.string().trim().max(120).optional(),
   upazila: ThakurgaonUpazilaSlugSchema.optional(),
   page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(50).default(20),
+  limit: z.coerce.number().int().min(1).max(50).default(DEFAULT_PAGE_SIZE),
 })
 
 export const AdminReviewQueueQuerySchema = moderationQueueFilters.extend({

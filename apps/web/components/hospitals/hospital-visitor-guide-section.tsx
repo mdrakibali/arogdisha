@@ -32,7 +32,7 @@ export function HospitalVisitorGuideSection({
             হাসপাতালে যাওয়ার প্রস্তুতি
           </h2>
           <p className="text-base text-muted-foreground">
-            রোগী ও স্বজনদের জন্য সহজ নির্দেশনা।
+            রোগী ও স্বজনদের জন্য সহজ গাইড।
           </p>
         </div>
 
@@ -93,8 +93,7 @@ export function HospitalVisitorGuideSection({
               </dl>
             ) : (
               <p className="text-base text-muted-foreground">
-                কোন বিভাগ কোন তলায়, সেই তথ্য এখনো যাচাই হয়নি। পৌঁছে তথ্যকেন্দ্র বা
-                টিকিট কাউন্টারে জিজ্ঞেস করুন।
+                কোন বিভাগ কোন তলায়, পৌঁছে তথ্যকেন্দ্র বা টিকিট কাউন্টারে জিজ্ঞেস করুন।
               </p>
             )}
 

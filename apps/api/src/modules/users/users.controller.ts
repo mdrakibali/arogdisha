@@ -33,7 +33,7 @@ export const patchMe = catchAsyncWithDb<typeof patchMeRoute>(async (c) => {
   )
   return sendResponse(c, {
     statusCode: 200,
-    message: "প্রোফাইল সফলভাবে হালনাগাদ হয়েছে।",
+    message: "প্রোফাইল সফলভাবে আপডেট হয়েছে।",
     data: updated,
   })
 })

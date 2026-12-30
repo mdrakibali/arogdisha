@@ -55,7 +55,7 @@ export async function CorrectionTargetPicker({
           label="সংশোধনের বিভাগ"
           value={option?.value}
           options={[
-            { value: "", label: "বিভাগ নির্বাচন করুন" },
+            { value: "", label: "বিভাগ বেছে নিন" },
             ...correctionTargetOptions,
           ]}
         />

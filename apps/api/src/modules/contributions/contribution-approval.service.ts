@@ -288,7 +288,7 @@ function isFacilityTarget(
 
 function unsupportedRevision() {
   return ApiError.conflict(
-    "এই প্রস্তাব সরাসরি প্রকাশযোগ্য নয়। পর্যালোচনা ও তথ্য যাচাই প্রয়োজন।",
+    "এই প্রস্তাব সরাসরি প্রকাশযোগ্য নয়। আগে তথ্য যাচাই করতে হবে।",
   )
 }
 

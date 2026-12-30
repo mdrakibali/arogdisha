@@ -20,7 +20,7 @@ export default function GlobalErrorPage() {
               className="mx-auto h-auto w-64"
             />
             <h1 className="text-2xl font-bold text-primary">
-              পাতাটি এখন খুলছে না
+              পেজটি এখন খুলছে না
             </h1>
             <p className="text-base text-muted-foreground">
               আবার চেষ্টা করুন। জরুরি হলে অপেক্ষা না করে ৯৯৯ নম্বরে কল করুন।
