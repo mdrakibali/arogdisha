@@ -159,7 +159,7 @@ export function DoctorChamberListFields({
         onClick={() =>
           setChambers((rows) => [...rows, newChamber(crypto.randomUUID())])
         }
-        className="w-full text-base font-semibold text-primary"
+        className="w-full text-base font-semibold text-primary sm:w-fit"
       >
         + আরও চেম্বার যোগ করুন
       </Button>

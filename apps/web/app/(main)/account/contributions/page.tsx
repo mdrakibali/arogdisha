@@ -63,18 +63,20 @@ export default async function AccountContributionsPage({
           {status.data ? (
             <input name="status" type="hidden" value={status.data} />
           ) : null}
-          <DirectoryFilterSelect
-            name="category"
-            label="বিভাগ"
-            value={category.data}
-            options={[
-              { value: "", label: "সব" },
-              ...Object.entries(CONTRIBUTION_CATEGORY_LABELS).map(
-                ([value, label]) => ({ value, label }),
-              ),
-            ]}
-          />
-          <Button type="submit" variant="outline">
+          <div className="min-w-0 flex-1 sm:max-w-60">
+            <DirectoryFilterSelect
+              name="category"
+              label="বিভাগ"
+              value={category.data}
+              options={[
+                { value: "", label: "সব" },
+                ...Object.entries(CONTRIBUTION_CATEGORY_LABELS).map(
+                  ([value, label]) => ({ value, label }),
+                ),
+              ]}
+            />
+          </div>
+          <Button type="submit" variant="outline" size="lg">
             ফিল্টার করুন
           </Button>
         </Form>

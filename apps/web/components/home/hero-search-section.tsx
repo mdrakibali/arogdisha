@@ -71,7 +71,7 @@ export function HeroSearchSection() {
 
         <Illustration
           name="home-hero"
-          alt="দিশা এক দাদি ও নাতিকে হাসপাতালের পথ দেখাচ্ছে"
+          alt="দিশা এক দাদি ও নাতিকে ফোনে ডাক্তার ও হাসপাতালের পথ দেখাচ্ছে"
           priority
           className="h-auto w-full lg:-mr-10 lg:w-[calc(100%+2.5rem)] lg:max-w-none"
         />

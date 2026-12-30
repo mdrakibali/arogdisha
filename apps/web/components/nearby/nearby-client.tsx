@@ -64,17 +64,22 @@ export function NearbyClient({
           onChange={setType}
           className="flex-wrap"
         />
-        <FormSelect
-          id="nearby-upazila"
-          name="upazila"
-          label="উপজেলা"
-          value={upazila}
-          options={[
-            { value: "all", label: "সব উপজেলা" },
-            ...upazilas.map((item) => ({ value: item.slug, label: item.name })),
-          ]}
-          onValueChange={setUpazila}
-        />
+        <div className="w-full shrink-0 sm:w-56">
+          <FormSelect
+            id="nearby-upazila"
+            name="upazila"
+            label="উপজেলা"
+            value={upazila}
+            options={[
+              { value: "all", label: "সব উপজেলা" },
+              ...upazilas.map((item) => ({
+                value: item.slug,
+                label: item.name,
+              })),
+            ]}
+            onValueChange={setUpazila}
+          />
+        </div>
       </div>
 
       {!places.length ? (
