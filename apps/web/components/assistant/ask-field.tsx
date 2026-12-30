@@ -1,7 +1,7 @@
 "use client"
 
 import type { KeyboardEvent, Ref } from "react"
-import { ArrowRight } from "lucide-react"
+import { ArrowRight, Sparkles } from "lucide-react"
 
 import { Button } from "@arogdisha/ui/components/ui/button"
 import { Textarea } from "@arogdisha/ui/components/ui/textarea"
@@ -27,7 +27,7 @@ export function AskField({
 }) {
   const noteId = `${id}-note`
   return (
-    <div className="rounded-2xl border border-action/30 bg-background p-3 shadow-sm transition-shadow focus-within:border-action focus-within:shadow-md sm:p-4">
+    <div className="relative rounded-2xl border border-action/30 bg-background p-3 shadow-sm transition-shadow focus-within:border-action focus-within:shadow-md sm:p-4">
       <Textarea
         ref={ref}
         id={id}
@@ -41,7 +41,11 @@ export function AskField({
         aria-invalid={error ? true : undefined}
         placeholder="কী জানতে চান লিখুন। যেমন: দাঁতে ব্যথা, কোন ডাক্তার দেখাব?"
         onKeyDown={sendOnEnter}
-        className="max-h-48 min-h-14 border-0 bg-transparent px-1 py-0.5 text-base leading-relaxed shadow-none focus-visible:ring-0 aria-invalid:ring-0 sm:text-lg md:text-lg"
+        className="max-h-48 min-h-14 border-0 bg-transparent px-1 py-0.5 text-base sm:pr-10 leading-relaxed shadow-none focus-visible:ring-0 aria-invalid:ring-0 sm:text-lg md:text-lg"
+      />
+      <Sparkles
+        aria-hidden="true"
+        className="pointer-events-none absolute top-5 right-5 hidden size-6 fill-current text-action sm:block"
       />
       <div className="mt-2 flex items-center justify-between gap-3">
         <p

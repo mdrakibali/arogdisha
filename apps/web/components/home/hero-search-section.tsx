@@ -1,5 +1,6 @@
 import Link from "next/link"
 
+import { HeroDecoration } from "@/components/home/hero-decoration"
 import { HeroSearchBox } from "@/components/home/hero-search-box"
 import { Illustration } from "@/components/shared/illustration"
 import { HERO_QUICK_LINKS } from "@/constants/home.constant"
@@ -45,12 +46,15 @@ export function HeroSearchSection() {
           </ul>
         </div>
 
-        <Illustration
-          name="home-hero"
-          alt="দিশা এক দাদি ও নাতিকে ফোনে ডাক্তার ও হাসপাতালের পথ দেখাচ্ছে"
-          priority
-          className="h-auto w-full lg:-mr-10 lg:w-[calc(100%+2.5rem)] lg:max-w-none 2xl:-mr-40 2xl:w-[calc(100%+10rem)]"
-        />
+        <div className="relative lg:-mr-10 lg:w-[calc(100%+2.5rem)] 2xl:-mr-40 2xl:w-[calc(100%+10rem)]">
+          <HeroDecoration />
+          <Illustration
+            name="home-hero"
+            alt="দিশা এক দাদি ও নাতিকে ফোনে ডাক্তার ও হাসপাতালের পথ দেখাচ্ছে"
+            priority
+            className="relative h-auto w-full"
+          />
+        </div>
       </div>
     </section>
   )
