@@ -70,3 +70,5 @@ Set each returned namespace ID under `kv_namespaces` with binding `CACHE`, each 
 
 - Frontends **never** receive `DATABASE_URL`, `HYPERDRIVE`, or auth secrets.
 - Only public variables (e.g., `NEXT_PUBLIC_API_URL`) are permitted in later integration phases.
+- `npm run deploy` in each app carries its public production values, so nothing has to be typed. It goes live at once, and so does `deploy:preview`.
+- `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (Web only) and the API's `TURNSTILE_SECRET_KEY` belong together: with only the secret set, the contribution, correction and review forms are refused. Admin has no public form and needs neither. Leave both unset locally.

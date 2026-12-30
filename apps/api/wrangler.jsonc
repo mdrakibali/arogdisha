@@ -251,6 +251,7 @@
         "BETTER_AUTH_URL": "https://api.arogdisha.app",
         "WEB_APP_URL": "https://arogdisha.app",
         "ADMIN_APP_URL": "https://admin.arogdisha.app",
+        "TURNSTILE_HOSTNAMES": "arogdisha.app",
         "APP_NAME": "arogdisha-api",
         "API_VERSION": "v1",
         "LOG_LEVEL": "warn",

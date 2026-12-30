@@ -61,7 +61,8 @@ export const limitCommunityWrites = createMiddleware<AppContext>(
     if (
       credential?.type === "cookie" &&
       (c.req.method === "POST" || correction) &&
-      !c.req.path.endsWith("/withdraw")
+      // One tap on the person's own or a waiting entry, with no form around it.
+      !/\/(withdraw|votes)$/.test(c.req.path)
     ) {
       await verifyTurnstile(
         c,

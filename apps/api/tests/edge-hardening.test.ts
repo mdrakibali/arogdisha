@@ -522,6 +522,9 @@ describe("browser and request hardening", () => {
     router.post("/api/v1/reviews", limitCommunityWrites, (c) =>
       c.text("accepted"),
     )
+    router.post("/api/v1/contributions/:id/votes", limitCommunityWrites, (c) =>
+      c.text("accepted"),
+    )
     const env = {
       TURNSTILE_SECRET_KEY: "synthetic",
       TURNSTILE_HOSTNAMES: "arogdisha.app",
@@ -535,6 +538,16 @@ describe("browser and request hardening", () => {
       env,
     )
     expect(cookieWrite.status).toBe(400)
+
+    const vote = await router.request(
+      "/api/v1/contributions/fixture/votes",
+      {
+        method: "POST",
+        headers: { Cookie: "better-auth.session_token=fixture" },
+      },
+      env,
+    )
+    expect(vote.status).toBe(200)
 
     const headerOnly = await router.request(
       "/api/v1/reviews",

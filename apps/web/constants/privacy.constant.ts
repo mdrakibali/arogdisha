@@ -87,7 +87,7 @@ export const PRIVACY_POLICY: PolicyDocument = {
       body: "সাইট চালাতে কয়েকটি প্রতিষ্ঠানের সেবা লাগে। তারা শুধু নিজের কাজের জন্য দরকারি অংশটুকু পায়।",
       points: [
         "Google: লগইন।",
-        "Cloudflare: সাইট চালানো, AI সার্চ ও কার্ডের ছবি কাটা।",
+        "Cloudflare: সাইট চালানো, AI সার্চ, কার্ডের ছবি কাটা ও ফর্মে রোবট ঠেকানো (Turnstile)। রোবট কি না বুঝতে Turnstile আপনার ব্রাউজারের কিছু কারিগরি তথ্য দেখে।",
         "Neon: ডেটাবেস।",
         "Cloudflare Web Analytics: কতজন এলেন আর কোন পেজ দেখলেন, তার হিসাব। এতে কুকি লাগে না, আপনার নামও থাকে না।",
         "OpenFreeMap, Photon ও routing.openstreetmap.de: ম্যাপ, জায়গা খোঁজা ও পথ।",

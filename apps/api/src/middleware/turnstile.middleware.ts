@@ -21,7 +21,9 @@ export async function verifyTurnstile(c: Context<AppContext>, action: string) {
 
   const token = c.req.header("X-Turnstile-Token")
   if (!token || token.length > 2048 || /[,\s]/.test(token))
-    throw ApiError.badRequest("একটি বৈধ অ্যান্টি-বট টোকেন প্রয়োজন।")
+    throw ApiError.badRequest(
+      "নিরাপত্তা যাচাই এখনো শেষ হয়নি। কয়েক সেকেন্ড পর আবার জমা দিন।",
+    )
 
   let result: z.ZodSafeParseResult<z.infer<typeof siteverifyResponse>>
   try {

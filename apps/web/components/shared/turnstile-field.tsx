@@ -10,6 +10,7 @@ type Turnstile = {
       sitekey: string
       action: "review" | "contribution" | "correction"
       size: "compact"
+      appearance: "interaction-only"
       "error-callback": () => void
     },
   ) => string
@@ -74,6 +75,8 @@ export function TurnstileField({
           sitekey,
           action,
           size: "compact",
+          // Stays out of sight unless Cloudflare wants the person to tap it.
+          appearance: "interaction-only",
           "error-callback": () => setError(true),
         })
         removeWidget = () => api.remove(widgetId)
