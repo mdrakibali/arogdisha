@@ -116,8 +116,8 @@ export async function moderateContribution(
       .where(and(eq(contributions.id, options.id)))
       .for("update")
     if (!existing) throw ApiError.notFound("অবদানের তথ্য খুঁজে পাওয়া যায়নি।")
-    if (existing.submittedByUserId === actor.id)
-      throw ApiError.forbidden("নিজের অবদান মডারেট করা যাবে না।")
+    // An admin may decide on their own entry: they can edit the same record
+    // directly, and the audit log names them either way. Reviews stay closed.
     if (
       existing.status !== "PENDING" ||
       existing.version !== options.expectedVersion

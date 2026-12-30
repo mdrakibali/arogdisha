@@ -32,6 +32,8 @@ Two people who agree still publish a chamber time at once ([ADR-0005](./ADR-0005
 
 **What the visitor sees.** The new value appears without a label about who gave it, as the owner asked. The record stays `NEEDS_REVERIFICATION`. This replaces the source line in ADR-0005.
 
+**Own entries.** An admin may approve or reject what they sent in themselves, because there is only one admin and they can edit the same record directly. Their own reviews stay closed to them.
+
 **Undo.** The audit log keeps the old value. Admin lists these records under "নিজে থেকে প্রকাশিত". `POST /api/v1/admin/contributions/{id}/undo` puts the old value back and answers 409 when the record has changed since. A review is taken down with the existing reject action.
 
 ## Alternatives Considered

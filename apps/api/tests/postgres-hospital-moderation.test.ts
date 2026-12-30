@@ -193,8 +193,8 @@ describe.skipIf(!pgBin)("hospital focus and one-step approval", () => {
       .insert(schema.testPrices)
       .values({ facilityId: clinicId, testId: test!.id, priceBdt: "400" })
       .returning()
-    const propose = () =>
-      createContribution(db, authorId, {
+    const propose = (userId = authorId) =>
+      createContribution(db, userId, {
         category: "correction",
         targetEntityType: "test_price",
         targetEntityId: price!.id,
@@ -225,6 +225,17 @@ describe.skipIf(!pgBin)("hospital focus and one-step approval", () => {
       verificationStatus: "VERIFIED",
       lastVerifiedAt: expect.any(Date),
     })
+
+    // The only admin can also decide on what they sent in themselves.
+    const own = await propose(moderator.id)
+    await expect(
+      moderateContribution(db, moderator, {
+        id: own.id,
+        expectedVersion: own.version,
+        decision: "REJECTED",
+        reason: "Sent in as a trial",
+      }),
+    ).resolves.toMatchObject({ status: "REJECTED" })
   })
 
   it("verifies a new doctor together with the chamber it brings", async () => {
