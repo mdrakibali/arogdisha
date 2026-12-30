@@ -1,18 +1,12 @@
 "use server"
 
 import { refresh } from "next/cache"
-import {
-  AdminMedicalTestInputSchema,
-  AdminSpecialtyInputSchema,
-} from "@arogdisha/contracts"
+import { redirect } from "next/navigation"
 import { z } from "zod"
 
-import {
-  adminActionError,
-  formText,
-  type AdminActionState,
-} from "@/lib/admin-action"
+import { adminActionError, type AdminActionState } from "@/lib/admin-action"
 import { adminClients } from "@/lib/api-client"
+import { parseCatalogForm } from "@/validators/admin.validator"
 
 export async function saveCatalogItem(
   kind: "specialty" | "medical-test",
@@ -22,30 +16,20 @@ export async function saveCatalogItem(
 ): Promise<AdminActionState> {
   try {
     const itemId = z.uuid().optional().parse(id)
-    const name = formText(form, "name")
-    const detail = formText(form, "sourceNote") || null
-    const option = formText(form, "area")
+    const item = parseCatalogForm(kind, form)
     const { admin } = await adminClients()
-    if (kind === "specialty") {
-      const body = AdminSpecialtyInputSchema.parse({
-        name,
-        iconName: option,
-        description: detail,
-      })
-      if (itemId) await admin.updateSpecialty(itemId, body)
-      else await admin.createSpecialty(body)
+    if (item.kind === "specialty") {
+      if (itemId) await admin.updateSpecialty(itemId, item.body)
+      else await admin.createSpecialty(item.body)
     } else {
-      const body = AdminMedicalTestInputSchema.parse({
-        name,
-        category: option,
-        shortName: detail,
-      })
-      if (itemId) await admin.updateMedicalTest(itemId, body)
-      else await admin.createMedicalTest(body)
+      if (itemId) await admin.updateMedicalTest(itemId, item.body)
+      else await admin.createMedicalTest(item.body)
     }
-    refresh()
-    return { status: "success", message: "ক্যাটালগের তথ্য সংরক্ষিত হয়েছে।" }
   } catch (error) {
     return adminActionError(error)
   }
+  // A new item opens the list, so a second press cannot add it twice.
+  if (!id) redirect(kind === "specialty" ? "/specialties" : "/medical-tests")
+  refresh()
+  return { status: "success", message: "ক্যাটালগের তথ্য সংরক্ষিত হয়েছে।" }
 }

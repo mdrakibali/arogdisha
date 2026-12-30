@@ -46,6 +46,7 @@ export const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = [
         href: "/submissions",
       },
       { id: "reviews", label: "রেটিং ও রিভিউ", href: "/reviews" },
+      { id: "community", label: "পোস্ট ও মন্তব্য", href: "/community" },
     ],
   },
   {
@@ -80,6 +81,11 @@ export const ADMIN_AREA_FILTER_OPTIONS = [
   { value: "baliadangi", label: "বালিয়াডাঙ্গী" },
   { value: "haripur", label: "হরিপুর" },
 ] as const
+
+/** The upazilas a record can belong to. */
+export const ADMIN_AREA_OPTIONS = ADMIN_AREA_FILTER_OPTIONS.filter(
+  ({ value }) => value !== "all",
+)
 
 export const ADMIN_SPECIALTY_ICON_OPTIONS = [
   { value: "stethoscope", label: "স্টেথোস্কোপ (মেডিসিন)" },

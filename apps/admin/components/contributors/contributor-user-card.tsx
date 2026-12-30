@@ -3,6 +3,7 @@
 import { CheckCircle2, Eye, PauseCircle } from "lucide-react"
 
 import { AdminStatusBadge } from "@/components/shared/admin-status-badge"
+import { ROLE_GUIDE } from "@/constants/role.constant"
 import { statusBadge } from "@/lib/admin-display"
 import type { AccountStatus, AdminUserSummary } from "@arogdisha/contracts"
 import { Button } from "@arogdisha/ui/components/ui/button"
@@ -33,7 +34,9 @@ export function ContributorUserCard({
 
         <p className="text-xs text-muted-foreground">
           মোট অবদান: {user.contributionsCount ?? "—"} · ভূমিকা:{" "}
-          <span className="font-semibold text-primary">{user.role}</span>
+          <span className="font-semibold text-primary">
+            {ROLE_GUIDE[user.role].label}
+          </span>
         </p>
       </div>
 

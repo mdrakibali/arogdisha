@@ -7,11 +7,8 @@ import {
   AdminUserStatusUpdateSchema,
 } from "@arogdisha/contracts"
 import { adminClients } from "@/lib/api-client"
-import {
-  adminActionError,
-  formText,
-  type AdminActionState,
-} from "@/lib/admin-action"
+import { adminActionError, type AdminActionState } from "@/lib/admin-action"
+import { formText } from "@/lib/form-values"
 
 export async function changeUserStatus(
   id: string,

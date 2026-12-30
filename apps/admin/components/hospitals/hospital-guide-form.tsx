@@ -1,9 +1,9 @@
 "use client"
 
-import { useActionState, useState } from "react"
+import { useState } from "react"
 import { Plus, Trash2 } from "lucide-react"
 import { saveHospitalSection } from "@/actions/hospital.action"
-import type { AdminActionState } from "@/lib/admin-action"
+import { useAdminForm } from "@/lib/use-admin-form"
 import type { AdminHospitalSectionsSchema } from "@arogdisha/contracts"
 import type { z } from "zod"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
@@ -31,21 +31,19 @@ export function HospitalGuideForm({ sections }: { sections?: Sections }) {
     setVersion(sections?.version)
     setSteps(stepDrafts(sections))
   }
-  const [guideState, guideAction] = useActionState(
+  const { state, pending, formProps } = useAdminForm(
     saveHospitalSection.bind(null, sections?.facilityId, "visitorSteps"),
-    { status: "idle" } satisfies AdminActionState,
   )
   return (
     <form
-      action={guideAction}
+      {...formProps}
       className="space-y-5 rounded-xl border border-border bg-card p-6"
     >
       <input type="hidden" name="version" value={sections?.version ?? ""} />
-      <input type="hidden" name="count" value={steps.length} />
-      {guideState.message && (
+      {state.message && (
         <FormAlert
-          variant={guideState.status === "error" ? "error" : "success"}
-          message={guideState.message}
+          variant={state.status === "error" ? "error" : "success"}
+          message={state.message}
         />
       )}
       <div className="flex items-center justify-between gap-3">
@@ -68,7 +66,10 @@ export function HospitalGuideForm({ sections }: { sections?: Sections }) {
               ...prev,
               {
                 id: `step-${Date.now()}`,
-                stepNumber: String(prev.length + 1),
+                stepNumber: String(
+                  Math.max(0, ...prev.map((step) => Number(step.stepNumber))) +
+                    1,
+                ),
                 title: "",
                 description: "",
               },
@@ -80,61 +81,69 @@ export function HospitalGuideForm({ sections }: { sections?: Sections }) {
         </Button>
       </div>
 
-      {steps.map((step, index) => (
+      {steps.map((step) => (
         <div
           key={step.id}
           className="space-y-4 rounded-lg border border-border p-4"
         >
-          <input type="hidden" name={`stepId-${index}`} value={step.id} />
+          <input type="hidden" name="rowId" value={step.id} />
           <div className="grid gap-4 sm:grid-cols-4">
             <FormInput
               id={`step-num-${step.id}`}
-              name={`stepNum-${index}`}
+              name={`${step.id}.stepNumber`}
               label="ধাপ নম্বর"
+              required
+              inputMode="numeric"
+              placeholder="যেমন: ১"
+              error={state.errors?.[`${step.id}.stepNumber`]}
               defaultValue={step.stepNumber}
             />
-            <div className="flex items-end gap-2 sm:col-span-3">
+            <div className="flex items-start gap-2 sm:col-span-3">
               <div className="flex-1">
                 <FormInput
                   id={`step-title-${step.id}`}
-                  name={`stepTitle-${index}`}
+                  name={`${step.id}.title`}
                   label="ধাপের শিরোনাম"
+                  required
+                  error={state.errors?.[`${step.id}.title`]}
                   defaultValue={step.title}
                   placeholder="যেমন: টিকিট সংগ্রহ"
                 />
               </div>
-              {steps.length > 0 ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label="ধাপ মুছুন"
-                  onClick={() =>
-                    setSteps((prev) => prev.filter((s) => s.id !== step.id))
-                  }
-                >
-                  <Trash2 className="size-4 text-destructive" />
-                </Button>
-              ) : null}
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="mt-7"
+                aria-label="ধাপ মুছুন"
+                onClick={() =>
+                  setSteps((prev) => prev.filter((s) => s.id !== step.id))
+                }
+              >
+                <Trash2 className="size-4 text-destructive" />
+              </Button>
             </div>
           </div>
 
           <FormTextarea
             id={`step-desc-${step.id}`}
-            name={`stepDesc-${index}`}
+            name={`${step.id}.description`}
             label="বিস্তারিত নির্দেশনা"
+            required
+            error={state.errors?.[`${step.id}.description`]}
             defaultValue={step.description}
-            placeholder="রোগী বা স্বজনদের করণীয় লিখুন..."
+            placeholder="যেমন: নিচতলার কাউন্টার থেকে টিকিট নিন। দালালকে টাকা দেবেন না।"
           />
 
           <ImageUploadDropzone
             id={`step-svg-${step.id}`}
-            name={`stepMedia-${index}`}
-            label="এই ধাপের নির্দেশনা বা দালাল-সতর্কতা ছবি (JPG, PNG বা WebP)"
+            name={`${step.id}.photo`}
+            label="এই ধাপের ছবি (ঐচ্ছিক)"
           />
         </div>
       ))}
       <SubmitButton
+        pending={pending}
         disabled={!sections}
         label="সংরক্ষণ করুন"
         pendingLabel="সংরক্ষণ হচ্ছে..."

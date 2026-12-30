@@ -2,21 +2,16 @@
 
 import { refresh } from "next/cache"
 import { redirect } from "next/navigation"
-import {
-  AdminAmbulanceInputSchema,
-  AdminFacilityInputSchema,
-  AdminSourceInputSchema,
-  PublicationStatusSchema,
-} from "@arogdisha/contracts"
-import { toLatinDigits } from "@arogdisha/utils"
 import { z } from "zod"
 
 import {
   adminActionError,
-  formText,
+  formVersion,
   type AdminActionState,
 } from "@/lib/admin-action"
 import { adminClients } from "@/lib/api-client"
+import { createFieldSource } from "@/lib/field-source"
+import { parseFacilityForm } from "@/validators/facility-form.validator"
 
 const entity = z.enum([
   "hospital",
@@ -32,6 +27,7 @@ const route = {
   pharmacy: "/pharmacies-ambulances",
   ambulance: "/pharmacies-ambulances",
 }
+
 export async function saveFacility(
   kind: z.output<typeof entity>,
   id: string | undefined,
@@ -42,21 +38,8 @@ export async function saveFacility(
   try {
     const itemId = z.uuid().optional().parse(id)
     const type = entity.parse(kind)
-    const name = formText(form, "name")
-    const registryCode = formText(form, "registryCode") || null
-    const googleMapsUrl = formText(form, "mapsUrl") || null
-    const sourceNote = formText(form, "sourceNote")
-    const publicationStatus = PublicationStatusSchema.parse(
-      formText(form, "publicationStatus") || "DRAFT",
-    )
-    const common = {
-      name,
-      upazilaSlug: formText(form, "area"),
-      address: formText(form, "address") || null,
-      phonePrimary: formText(form, "phone") || null,
-      phoneSecondary: formText(form, "phoneSecondary") || null,
-      publicationStatus,
-    }
+    const { notes, ...input } = parseFacilityForm(type, form)
+    const { name, publicationStatus } = input
     const { admin, media } = await adminClients()
     const photo = form
       .getAll("facilityImage")
@@ -67,11 +50,8 @@ export async function saveFacility(
         message: "একটি প্রতিষ্ঠানে একটি মূল ছবি রাখা যায়।",
       }
     }
-    const version = formText(form, "version")
     const expectedVersion =
-      itemId && type !== "ambulance"
-        ? z.coerce.number().int().positive().parse(version)
-        : undefined
+      itemId && type !== "ambulance" ? formVersion(form) : undefined
     if (publicationStatus === "PUBLISHED" && !itemId) {
       return { status: "error", message: "আগে রেকর্ড সংরক্ষণ ও যাচাই করুন।" }
     }
@@ -98,43 +78,7 @@ export async function saveFacility(
         return { status: "error", message: "প্রকাশের আগে রেকর্ডটি যাচাই করুন।" }
       }
     }
-    const input =
-      type === "ambulance"
-        ? AdminAmbulanceInputSchema.parse({
-            ...common,
-            vehicleType: registryCode,
-            coverageArea: formText(form, "coverageArea") || null,
-            publishedFareBdt:
-              toLatinDigits(formText(form, "publishedFare")) || null,
-          })
-        : AdminFacilityInputSchema.parse({
-            ...common,
-            facilityType: type,
-            googleMapsUrl,
-            email: formText(form, "email") || null,
-            overview: formText(form, "overview") || null,
-            openingHours: formText(form, "openingHours") || null,
-            ...(type === "pharmacy"
-              ? { licenseNo: registryCode }
-              : { dghsCode: registryCode }),
-          })
-    if (type === "ambulance" && googleMapsUrl) {
-      return {
-        status: "error",
-        message: "অ্যাম্বুলেন্স রেকর্ডে Google Maps লিঙ্ক সংরক্ষণ করা যায় না।",
-      }
-    }
-    const sourceId = sourceNote
-      ? (
-          await admin.createSource(
-            AdminSourceInputSchema.parse({
-              sourceType: "FIELD_VERIFICATION",
-              name: name.slice(0, 160),
-              notes: sourceNote,
-            }),
-          )
-        ).data.id
-      : undefined
+    const sourceId = await createFieldSource(admin, name, notes)
     if ("facilityType" in input) {
       const uploaded = photo[0]
         ? await media.uploadAdminFile(photo[0], "FACILITY_PHOTO")
@@ -142,7 +86,7 @@ export async function saveFacility(
       const { facilityType, ...update } = {
         ...input,
         photoFileId: uploaded?.id,
-        imageAlt: uploaded ? name : undefined,
+        imageAlt: uploaded ? name.slice(0, 160) : undefined,
       }
       const result = itemId
         ? await admin.updateFacility(itemId, {

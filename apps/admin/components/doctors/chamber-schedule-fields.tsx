@@ -11,7 +11,11 @@ import {
 import { FormTimePicker } from "@arogdisha/ui/components/common/form-time-picker"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import { Checkbox } from "@arogdisha/ui/components/ui/checkbox"
-import { FieldLegend, FieldSet } from "@arogdisha/ui/components/ui/field"
+import {
+  FieldError,
+  FieldLegend,
+  FieldSet,
+} from "@arogdisha/ui/components/ui/field"
 
 type TimeWindow = { id: string; days: Weekday[]; start: string; end: string }
 
@@ -33,7 +37,9 @@ export function ChamberScheduleFields({
   slots = [],
   name,
   idPrefix,
+  error,
 }: {
+  error?: string
   slots?: AdminChamberItem["slots"]
   name: string
   idPrefix: string
@@ -116,6 +122,7 @@ export function ChamberScheduleFields({
               id={`${idPrefix}-start-${window.id}`}
               name={`${idPrefix}-start-${window.id}`}
               label="শুরু"
+              placeholder="যেমন: বিকাল ৪:০০"
               value={window.start}
               onValueChange={(start) => patch(window.id, { start })}
             />
@@ -123,12 +130,14 @@ export function ChamberScheduleFields({
               id={`${idPrefix}-end-${window.id}`}
               name={`${idPrefix}-end-${window.id}`}
               label="শেষ"
+              placeholder="যেমন: রাত ৮:০০"
               value={window.end}
               onValueChange={(end) => patch(window.id, { end })}
             />
           </div>
         </FieldSet>
       ))}
+      {error ? <FieldError aria-live="polite">{error}</FieldError> : null}
       <Button
         type="button"
         variant="outline"

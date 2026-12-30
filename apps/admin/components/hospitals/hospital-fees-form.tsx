@@ -1,6 +1,6 @@
 "use client"
 
-import { useActionState, useState } from "react"
+import { useState } from "react"
 import type {
   AdminHospitalSectionsSchema,
   AdminSourceItemSchema,
@@ -13,7 +13,7 @@ import { FormInput } from "@arogdisha/ui/components/common/form-input"
 import { FormSelect } from "@arogdisha/ui/components/common/form-select"
 import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
 import { saveHospitalFees } from "@/actions/hospital.action"
-import type { AdminActionState } from "@/lib/admin-action"
+import { useAdminForm } from "@/lib/use-admin-form"
 
 export function HospitalFeesForm({
   sections,
@@ -29,16 +29,14 @@ export function HospitalFeesForm({
     setVersion(sections.version)
     setRows(sections.fees)
   }
-  const [state, action] = useActionState(
+  const { state, pending, formProps } = useAdminForm(
     saveHospitalFees.bind(null, sections.facilityId, sections.version),
-    { status: "idle" } satisfies AdminActionState,
   )
   return (
     <form
-      action={action}
+      {...formProps}
       className="space-y-4 rounded-xl border border-border bg-card p-6"
     >
-      <input type="hidden" name="count" value={rows.length} />
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-lg font-bold text-primary">টিকিট ও সরকারি ফি</h2>
         <Button
@@ -67,40 +65,50 @@ export function HospitalFeesForm({
           message={state.message}
         />
       )}
-      {rows.map((row, index) => (
+      {rows.map((row) => (
         <div
           key={row.id}
           className="grid gap-3 rounded-lg border border-border p-4 sm:grid-cols-2"
         >
-          <input type="hidden" name={`feeId-${index}`} value={row.id} />
+          <input type="hidden" name="rowId" value={row.id} />
           <FormInput
             id={`fee-name-${row.id}`}
-            name={`feeName-${index}`}
+            name={`${row.id}.serviceName`}
             label="সেবা বা টিকিটের নাম"
             defaultValue={row.serviceName}
             required
+            placeholder="যেমন: বহির্বিভাগের টিকিট"
+            error={state.errors?.[`${row.id}.serviceName`]}
           />
           <FormInput
             id={`fee-amount-${row.id}`}
-            name={`feeAmount-${index}`}
-            label="নির্ধারিত ফি (টাকা)"
+            name={`${row.id}.feeBdt`}
+            label="নির্ধারিত ফি, টাকা (ঐচ্ছিক)"
+            inputMode="decimal"
             defaultValue={row.feeBdt ?? ""}
+            placeholder="যেমন: ১০"
+            hint="নিশ্চিত না হলে খালি রাখুন।"
+            error={state.errors?.[`${row.id}.feeBdt`]}
           />
           <FormInput
             id={`fee-counter-${row.id}`}
-            name={`feeCounter-${index}`}
-            label="কাউন্টারের অবস্থান"
+            name={`${row.id}.counterLocation`}
+            label="কাউন্টারের অবস্থান (ঐচ্ছিক)"
             defaultValue={row.counterLocation ?? ""}
+            placeholder="যেমন: নিচতলা, ২ নম্বর কাউন্টার"
+            error={state.errors?.[`${row.id}.counterLocation`]}
           />
           <FormSelect
             id={`fee-source-${row.id}`}
-            name={`feeSource-${index}`}
-            label="উৎস"
+            name={`${row.id}.sourceId`}
+            label="উৎস (ঐচ্ছিক)"
             defaultValue={row.sourceId ?? ""}
-            options={sources.map(({ id, name }) => ({
-              value: id,
-              label: name,
-            }))}
+            placeholder="যেমন: হাসপাতালের ফি তালিকা"
+            options={[
+              { value: "", label: "উৎস নেই" },
+              ...sources.map(({ id, name }) => ({ value: id, label: name })),
+            ]}
+            error={state.errors?.[`${row.id}.sourceId`]}
           />
           <Button
             type="button"
@@ -118,7 +126,11 @@ export function HospitalFeesForm({
       {!rows.length && (
         <p className="text-sm text-muted-foreground">ফি রেকর্ড পাওয়া যায়নি।</p>
       )}
-      <SubmitButton label="ফি সংরক্ষণ করুন" pendingLabel="সংরক্ষণ হচ্ছে..." />
+      <SubmitButton
+        pending={pending}
+        label="ফি সংরক্ষণ করুন"
+        pendingLabel="সংরক্ষণ হচ্ছে..."
+      />
     </form>
   )
 }

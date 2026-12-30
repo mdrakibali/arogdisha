@@ -7,13 +7,14 @@ import {
   AdminBloodBankServicesUpdateSchema,
 } from "@arogdisha/contracts"
 import { adminClients } from "@/lib/api-client"
-import { adminActionError } from "@/lib/admin-action"
+import { adminActionError, type AdminActionState } from "@/lib/admin-action"
+import { parseAmount } from "@/lib/form-values"
 
 const serviceRows = z
   .array(
     z.object({
       id: z.string(),
-      name: z.string().trim().min(2).max(160),
+      name: z.string(),
       fee: z.string(),
       sourceId: z.uuid().nullable().optional(),
     }),
@@ -24,7 +25,7 @@ export async function saveFacilityServices(
   id: string,
   version: number,
   rows: z.input<typeof serviceRows>,
-) {
+): Promise<AdminActionState> {
   try {
     const { admin } = await adminClients()
     const { data: facility } = await admin.getFacility(z.uuid().parse(id))
@@ -36,11 +37,7 @@ export async function saveFacilityServices(
           expectedVersion: version,
           services: entries.map(({ name, fee, sourceId }) => ({
             serviceName: name,
-            serviceFeeBdt:
-              fee
-                .trim()
-                .replace(/[০-৯]/g, (n) => String("০১২৩৪৫৬৭৮৯".indexOf(n))) ||
-              null,
+            serviceFeeBdt: parseAmount(fee),
             sourceId: sourceId ?? facility.sourceId,
           })),
         }),

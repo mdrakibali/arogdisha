@@ -20,6 +20,7 @@ export type AdminNavIconId =
   | "test-prices"
   | "submissions"
   | "reviews"
+  | "community"
   | "verification"
   | "audit-log"
   | "contributors"

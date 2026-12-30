@@ -15,7 +15,7 @@ export function PrimaryHospitalCard({
 }: {
   record: AdminFacilityDetail
 }) {
-  const [state, action] = useActionState(
+  const [state, action, pending] = useActionState(
     makePrimaryHospital.bind(null, record.id),
     { status: "idle" } satisfies AdminActionState,
   )
@@ -51,6 +51,7 @@ export function PrimaryHospitalCard({
           <form action={action}>
             <SubmitButton
               variant="outline"
+              pending={pending}
               disabled={!published}
               label="প্রধান হাসপাতাল করুন"
               pendingLabel="সংরক্ষণ হচ্ছে..."

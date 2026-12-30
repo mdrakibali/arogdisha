@@ -1,6 +1,6 @@
 "use client"
 
-import { useActionState, useState } from "react"
+import { useState } from "react"
 import Link from "next/link"
 import {
   Activity,
@@ -16,7 +16,7 @@ import {
 } from "lucide-react"
 
 import { saveCatalogItem } from "@/actions/catalog.action"
-import type { AdminActionState } from "@/lib/admin-action"
+import { useAdminForm } from "@/lib/use-admin-form"
 import type {
   AdminMedicalTestItem,
   AdminSpecialtyItem,
@@ -54,17 +54,14 @@ export function CatalogItemForm({
 }: CatalogItemFormProps & {
   item?: AdminMedicalTestItem | AdminSpecialtyItem
 }) {
-  const [state, formAction] = useActionState(
+  const { state, pending, formProps } = useAdminForm(
     saveCatalogItem.bind(null, kind, item?.id),
-    {
-      status: "idle",
-    } satisfies AdminActionState,
   )
   const [category, setCategory] = useState<string>(
     item && "category" in item ? item.category : "blood",
   )
   const [iconName, setIconName] = useState<string>(
-    (item && "iconName" in item ? item.iconName : null) ?? "stethoscope",
+    (item && "iconName" in item ? item.iconName : null) ?? "",
   )
 
   const PreviewIcon =
@@ -102,9 +99,8 @@ export function CatalogItemForm({
       </div>
 
       <form
-        action={formAction}
+        {...formProps}
         className="space-y-5 rounded-xl border border-border bg-card p-6"
-        noValidate
       >
         {state.status !== "idle" && state.message ? (
           <FormAlert
@@ -133,12 +129,16 @@ export function CatalogItemForm({
               <div className="flex-1">
                 <FormSelect
                   id="cat-icon"
-                  name="area"
-                  label="আইকন নির্বাচন করুন"
-                  required
+                  name="iconName"
+                  label="আইকন (ঐচ্ছিক)"
                   value={iconName}
                   onValueChange={setIconName}
-                  options={ADMIN_SPECIALTY_ICON_OPTIONS}
+                  placeholder="যেমন: স্টেথোস্কোপ"
+                  options={[
+                    { value: "", label: "আইকন নেই" },
+                    ...ADMIN_SPECIALTY_ICON_OPTIONS,
+                  ]}
+                  error={state.errors?.iconName}
                 />
               </div>
               <div
@@ -151,40 +151,45 @@ export function CatalogItemForm({
 
             <FormInput
               id="cat-desc"
-              name="sourceNote"
+              name="description"
               label="সংক্ষিপ্ত বিবরণ (ঐচ্ছিক)"
               defaultValue={
                 item && "description" in item ? (item.description ?? "") : ""
               }
               placeholder="যেমন: জ্বর, ডায়াবেটিস ও সাধারণ রোগের চিকিৎসা"
+              error={state.errors?.description}
             />
           </div>
         ) : (
           <div className="grid gap-5 sm:grid-cols-2">
             <FormSelect
               id="cat-category"
-              name="area"
+              name="category"
               label="টেস্টের ধরন (ক্যাটাগরি)"
               required
               value={category}
               onValueChange={setCategory}
+              placeholder="যেমন: রক্ত ও প্যাথলজি"
               options={ADMIN_TEST_CATEGORY_OPTIONS}
+              error={state.errors?.category}
             />
 
             <FormInput
               id="cat-short"
-              name="sourceNote"
+              name="shortName"
               label="সংক্ষিপ্ত নাম (ঐচ্ছিক)"
               defaultValue={
                 item && "shortName" in item ? (item.shortName ?? "") : ""
               }
               placeholder="যেমন: CBC"
+              error={state.errors?.shortName}
             />
           </div>
         )}
 
         <div className="flex justify-end">
           <SubmitButton
+            pending={pending}
             label={item ? "আপডেট সংরক্ষণ করুন" : "তালিকায় যোগ করুন"}
             pendingLabel="সংরক্ষণ হচ্ছে..."
           />

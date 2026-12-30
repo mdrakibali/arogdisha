@@ -4,11 +4,9 @@ import { refresh } from "next/cache"
 import { AdminVerificationInputSchema } from "@arogdisha/contracts"
 import { z } from "zod"
 import { adminClients } from "@/lib/api-client"
-import {
-  adminActionError,
-  formText,
-  type AdminActionState,
-} from "@/lib/admin-action"
+import { adminActionError, type AdminActionState } from "@/lib/admin-action"
+import { formText } from "@/lib/form-values"
+import { parseVerificationForm } from "@/validators/admin.validator"
 
 export async function submitVerification(
   record: Pick<
@@ -22,14 +20,13 @@ export async function submitVerification(
     const intent = z
       .enum(["approve", "pending"])
       .parse(formText(form, "intent"))
-    const decision = formText(form, "decisionReason")
-    const evidence = formText(form, "evidenceNotes")
+    const reason = parseVerificationForm(form)
     const { admin } = await adminClients()
     await admin.verifyRecord(
       AdminVerificationInputSchema.parse({
         ...record,
         sourceId: formText(form, "sourceId") || record.sourceId || undefined,
-        reason: evidence ? `${decision}\n${evidence}` : decision,
+        reason,
         verificationStatus: intent === "approve" ? "VERIFIED" : "PENDING",
       }),
     )

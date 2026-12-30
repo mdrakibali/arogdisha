@@ -1,16 +1,19 @@
 "use server"
 
 import { refresh } from "next/cache"
-import { AdminHospitalSectionsUpdateSchema } from "@arogdisha/contracts"
-import { toLatinDigits } from "@arogdisha/utils"
 import { z } from "zod"
 
 import {
   adminActionError,
-  formText,
+  formVersion,
   type AdminActionState,
 } from "@/lib/admin-action"
 import { adminClients } from "@/lib/api-client"
+import {
+  parseDepartmentsForm,
+  parseFeesForm,
+  parseVisitorStepsForm,
+} from "@/validators/hospital-form.validator"
 
 export async function saveHospitalSection(
   id: string | undefined,
@@ -22,31 +25,12 @@ export async function saveHospitalSection(
     return { status: "error", message: "আগে হাসপাতালের মূল রেকর্ড সংরক্ষণ করুন।" }
   try {
     const facilityId = z.uuid().parse(id)
-    const expectedVersion = z.coerce
-      .number()
-      .int()
-      .positive()
-      .parse(formText(form, "version"))
-    const count = z.coerce
-      .number()
-      .int()
-      .min(0)
-      .max(100)
-      .parse(formText(form, "count"))
-    const indices = Array.from({ length: count }, (_, index) => index)
+    const expectedVersion = formVersion(form)
     const { admin, media } = await adminClients()
     if (section === "departments") {
       await admin.updateHospitalSections(
         facilityId,
-        AdminHospitalSectionsUpdateSchema.parse({
-          expectedVersion,
-          departments: indices.map((index) => ({
-            name: formText(form, `deptName-${index}`),
-            floorOrBuilding: formText(form, `deptFloor-${index}`) || null,
-            opdHours: formText(form, `deptHours-${index}`) || null,
-            sortOrder: index,
-          })),
-        }),
+        parseDepartmentsForm(form, expectedVersion),
       )
     } else {
       const hospital = (await admin.getHospitalSections(facilityId)).data
@@ -55,27 +39,13 @@ export async function saveHospitalSection(
           status: "error",
           message: "হাসপাতালের রেকর্ড পরিবর্তিত হয়েছে। আবার খুলুন।",
         }
-      const draft = AdminHospitalSectionsUpdateSchema.parse({
+      const drafts = parseVisitorStepsForm(
+        form,
         expectedVersion,
-        visitorSteps: indices.map((index) => {
-          const existing = hospital.visitorSteps.find(
-            ({ id }) => id === formText(form, `stepId-${index}`),
-          )
-          return {
-            stepNumber: Number(
-              toLatinDigits(formText(form, `stepNum-${index}`)),
-            ),
-            title: formText(form, `stepTitle-${index}`),
-            description: formText(form, `stepDesc-${index}`),
-            photoFileId: existing?.photoFileId ?? null,
-            imageAlt: existing?.imageAlt ?? null,
-            sortOrder: index,
-          }
-        }),
-      })
+        hospital.visitorSteps,
+      )
       const visitorSteps = []
-      for (const [index, step] of (draft.visitorSteps ?? []).entries()) {
-        const photo = form.get(`stepMedia-${index}`)
+      for (const { step, photo } of drafts) {
         const uploaded =
           photo instanceof File && photo.size
             ? await media.uploadAdminFile(photo, "HOSPITAL_GUIDE_MEDIA")
@@ -114,28 +84,9 @@ export async function saveHospitalFees(
         message: "হাসপাতালের রেকর্ড পরিবর্তিত হয়েছে। আবার খুলুন।",
       }
     }
-    const count = z.coerce
-      .number()
-      .int()
-      .min(0)
-      .max(100)
-      .parse(formText(form, "count"))
-    const fees = Array.from({ length: count }, (_, index) => {
-      const fee = existing.fees.find(
-        ({ id }) => id === formText(form, `feeId-${index}`),
-      )
-      return {
-        // The id keeps the fee's verification when its amount is unchanged.
-        ...(fee ? { id: fee.id } : {}),
-        serviceName: formText(form, `feeName-${index}`),
-        feeBdt: toLatinDigits(formText(form, `feeAmount-${index}`)) || null,
-        counterLocation: formText(form, `feeCounter-${index}`) || null,
-        sourceId: formText(form, `feeSource-${index}`) || fee?.sourceId || null,
-      }
-    })
     await admin.updateHospitalSections(
       facilityId,
-      AdminHospitalSectionsUpdateSchema.parse({ expectedVersion, fees }),
+      parseFeesForm(form, expectedVersion, existing.fees),
     )
     refresh()
     return { status: "success", message: "টিকিট ও সেবার ফি হালনাগাদ হয়েছে।" }

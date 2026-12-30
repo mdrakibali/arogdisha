@@ -335,7 +335,9 @@ export function AdminDirectoryTableClient({
         onConfirm={archive}
         pending={pending}
         error={
-          target && feedback?.status === "error" ? feedback.message : undefined
+          target && feedback?.status === "error"
+            ? (feedback.errors?.reason ?? feedback.message)
+            : undefined
         }
       />
     </div>

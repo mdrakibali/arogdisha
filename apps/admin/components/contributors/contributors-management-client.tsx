@@ -6,26 +6,15 @@ import { Search } from "lucide-react"
 import { AdminEmptyState } from "@/components/shared/admin-empty-state"
 import { ContributorUserCard } from "@/components/contributors/contributor-user-card"
 import { UserDetailDrawer } from "@/components/contributors/user-detail-drawer"
+import { UserStatusDialog } from "@/components/contributors/user-status-dialog"
 import {
-  USER_ROLES,
   type AccountStatus,
   type AdminUserSummary,
   type PaginationMeta,
 } from "@arogdisha/contracts"
-import { changeUserStatus } from "@/actions/users.action"
 import { AdminPagination } from "@/components/shared/admin-pagination"
-import { statusBadge } from "@/lib/admin-display"
+import { ROLE_OPTIONS } from "@/constants/role.constant"
 import { useAdminFilters } from "@/lib/use-admin-filters"
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@arogdisha/ui/components/ui/alert-dialog"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import { Input } from "@arogdisha/ui/components/ui/input"
 import {
@@ -35,11 +24,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@arogdisha/ui/components/ui/select"
-import { Textarea } from "@arogdisha/ui/components/ui/textarea"
 
 const ACCOUNT_TYPE_OPTIONS = [
   { value: "all", label: "সব ভূমিকা" },
-  ...USER_ROLES.map((value) => ({ value, label: value })),
+  ...ROLE_OPTIONS,
 ]
 const ACCOUNT_STATUS_OPTIONS = [
   { value: "all", label: "সব অবস্থা" },
@@ -59,26 +47,9 @@ export function ContributorsManagementClient({
     user: AdminUserSummary
     nextStatus: AccountStatus
   } | null>(null)
-  const [actionReason, setActionReason] = useState("")
   const [feedback, setFeedback] = useState<string | null>(null)
-  const [inProgress, setInProgress] = useState(false)
   const [activeId, setActiveId] = useState<string | null>(null)
   const activeUser = users.find(({ id }) => id === activeId) ?? null
-
-  async function confirmStatusChange() {
-    if (!pendingAction || inProgress) return
-    setInProgress(true)
-    const result = await changeUserStatus(pendingAction.user.id, {
-      status: pendingAction.nextStatus,
-      reason: actionReason,
-    })
-    setFeedback(result.message ?? null)
-    if (result.status === "success") {
-      setPendingAction(null)
-      setActionReason("")
-    }
-    setInProgress(false)
-  }
 
   return (
     <div className="space-y-5">
@@ -107,7 +78,7 @@ export function ContributorsManagementClient({
           >
             <SelectTrigger
               aria-label="অ্যাকাউন্টের ধরন ফিল্টার"
-              className="min-h-10 w-full rounded-lg bg-background sm:w-[160px]"
+              className="min-h-10 w-full rounded-lg bg-background sm:w-[200px]"
             >
               <SelectValue placeholder="সব ধরন" />
             </SelectTrigger>
@@ -144,7 +115,7 @@ export function ContributorsManagementClient({
         </div>
       </div>
 
-      {feedback && !pendingAction ? (
+      {feedback ? (
         <p
           role="status"
           className="rounded-lg border border-action/30 bg-accent px-4 py-2.5 text-sm font-medium text-primary"
@@ -196,61 +167,16 @@ export function ContributorsManagementClient({
         )}
       />
 
-      <AlertDialog
-        open={Boolean(pendingAction)}
-        onOpenChange={(open) => {
-          if (!open && !inProgress) {
+      {pendingAction ? (
+        <UserStatusDialog
+          user={pendingAction.user}
+          nextStatus={pendingAction.nextStatus}
+          onClose={(message) => {
             setPendingAction(null)
-            setFeedback(null)
-            setActionReason("")
-          }
-        }}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle className="text-lg font-bold text-primary">
-              {pendingAction
-                ? `${pendingAction.user.name}-কে "${statusBadge(pendingAction.nextStatus).label}" করতে চান?`
-                : ""}
-            </AlertDialogTitle>
-            <AlertDialogDescription className="text-sm text-muted-foreground">
-              এই পরিবর্তনটি অডিট লগে সংরক্ষিত হবে। প্রয়োজনে কারণ উল্লেখ করুন।
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-
-          <Textarea
-            value={actionReason}
-            onChange={(e) => setActionReason(e.target.value)}
-            rows={2}
-            placeholder="কারণ লিখুন (আবশ্যক)"
-          />
-
-          {feedback && (
-            <p role="alert" className="text-sm text-destructive">
-              {feedback}
-            </p>
-          )}
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={inProgress}>
-              বাতিল করুন
-            </AlertDialogCancel>
-            <AlertDialogAction
-              variant={
-                pendingAction?.nextStatus === "ACTIVE"
-                  ? "action"
-                  : "destructive"
-              }
-              disabled={inProgress || actionReason.trim().length < 3}
-              onClick={(event) => {
-                event.preventDefault()
-                void confirmStatusChange()
-              }}
-            >
-              নিশ্চিত করুন
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+            setFeedback(message ?? null)
+          }}
+        />
+      ) : null}
     </div>
   )
 }

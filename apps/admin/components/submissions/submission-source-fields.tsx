@@ -14,7 +14,9 @@ const NEW_SOURCE = "new"
 export function SubmissionSourceFields({
   sources,
   sourceNote,
+  errors,
 }: {
+  errors?: Record<string, string>
   sources: z.output<typeof AdminSourceItemSchema>[]
   sourceNote?: string | null
 }) {
@@ -27,6 +29,8 @@ export function SubmissionSourceFields({
         label="তথ্যসূত্র"
         value={sourceId}
         onValueChange={setSourceId}
+        placeholder="যেমন: DGHS ওয়েবসাইট"
+        error={errors?.sourceId}
         options={[
           { value: NEW_SOURCE, label: "নতুন উৎস লিখব" },
           ...sources.map(({ id, name }) => ({ value: id, label: name })),
@@ -35,7 +39,8 @@ export function SubmissionSourceFields({
       {sourceId === NEW_SOURCE ? (
         <FormInput
           id="sub-source-note"
-          name="sourceNote"
+          name="notes"
+          error={errors?.notes}
           label="উৎসের বিবরণ"
           defaultValue={sourceNote ?? ""}
           placeholder="যেমন: ক্লিনিকে ফোন করে জানা, ২৫ ডিসেম্বর ২০২৬"

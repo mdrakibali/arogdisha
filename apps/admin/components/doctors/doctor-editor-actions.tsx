@@ -7,7 +7,10 @@ import { Button } from "@arogdisha/ui/components/ui/button"
 /** Only the steps that can succeed for this record: save, verify, publish. */
 export function DoctorEditorActions({
   doctor,
+  pendingValue,
 }: {
+  /** The intent that is being saved, if any. */
+  pendingValue?: string
   doctor?: Pick<
     AdminDoctorDetail,
     "fullName" | "publicationStatus" | "verificationStatus"
@@ -17,6 +20,15 @@ export function DoctorEditorActions({
   const verified = doctor?.verificationStatus === "VERIFIED"
   return (
     <>
+      {/* First, because the Enter key presses the first submit button. */}
+      <SubmitButton
+        name="intent"
+        value="submit"
+        pending={pendingValue === "submit"}
+        disabled={pendingValue !== undefined}
+        label={published ? "সংরক্ষণ করুন" : "খসড়া সংরক্ষণ"}
+        pendingLabel="সংরক্ষণ হচ্ছে..."
+      />
       {doctor && !verified ? (
         <Button
           variant="outline"
@@ -35,6 +47,8 @@ export function DoctorEditorActions({
         <SubmitButton
           name="intent"
           value="draft"
+          pending={pendingValue === "draft"}
+          disabled={pendingValue !== undefined}
           variant="outline"
           label="ওয়েবসাইট থেকে সরান"
           pendingLabel="সরানো হচ্ছে..."
@@ -44,17 +58,13 @@ export function DoctorEditorActions({
         <SubmitButton
           name="intent"
           value="publish"
+          pending={pendingValue === "publish"}
+          disabled={pendingValue !== undefined}
           variant="outline"
           label="প্রকাশ করুন"
           pendingLabel="প্রকাশ হচ্ছে..."
         />
       ) : null}
-      <SubmitButton
-        name="intent"
-        value="submit"
-        label={published ? "সংরক্ষণ করুন" : "খসড়া সংরক্ষণ"}
-        pendingLabel="সংরক্ষণ হচ্ছে..."
-      />
     </>
   )
 }

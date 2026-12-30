@@ -1,6 +1,9 @@
 import "server-only"
 
-import { ContributeCategorySchema } from "@arogdisha/contracts"
+import {
+  CommunityStatusSchema,
+  ContributeCategorySchema,
+} from "@arogdisha/contracts"
 import { ContributionStatusSchema } from "@arogdisha/contracts/validators/contribution"
 import {
   ReviewStatusSchema,
@@ -36,5 +39,14 @@ export async function getSubmissions(searchParams: AdminSearchParams) {
         category: category.data,
       }),
     "/submissions",
+  )
+}
+
+export async function getCommunityItems(searchParams: AdminSearchParams) {
+  const { get, page, limit } = await adminQuery(searchParams)
+  const status = CommunityStatusSchema.safeParse(get("status")).data
+  return getAdminData(
+    (api) => api.getCommunityItems(page, limit, status),
+    "/community",
   )
 }

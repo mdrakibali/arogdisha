@@ -6,17 +6,18 @@ import { Button } from "@arogdisha/ui/components/ui/button"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 import type { ChamberFacilityOption } from "@/types/admin.type"
 import { toBengaliNumber } from "@arogdisha/utils"
-import { DoctorChamberFields } from "@/components/doctors/doctor-chamber-editor-card"
+import { DoctorChamberFields } from "@/components/doctors/doctor-chamber-fields"
 
 export function DoctorNewChambers({
   facilities,
+  errors,
 }: {
+  errors?: Record<string, string>
   facilities: readonly ChamberFacilityOption[]
 }) {
   const [newChambers, setNewChambers] = useState(["initial"])
   return (
     <section aria-labelledby="new-chambers-heading" className="space-y-4">
-      <input type="hidden" name="chamberCount" value={newChambers.length} />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2
@@ -47,6 +48,7 @@ export function DoctorNewChambers({
           key={id}
           className="space-y-4 rounded-xl border border-border bg-card p-6"
         >
+          <input type="hidden" name="rowId" value={id} />
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <h3 className="text-lg font-bold text-primary">
@@ -72,7 +74,8 @@ export function DoctorNewChambers({
           </div>
           <DoctorChamberFields
             index={index}
-            fieldPrefix={`chamber-${index}-`}
+            fieldPrefix={`${id}.`}
+            errors={errors}
             facilities={facilities}
           />
         </div>

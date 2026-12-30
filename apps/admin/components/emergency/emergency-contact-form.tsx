@@ -1,6 +1,6 @@
 "use client"
 
-import { useActionState, useState } from "react"
+import { useState } from "react"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 import type { AdminEmergencyContactItemSchema } from "@arogdisha/contracts"
@@ -11,7 +11,7 @@ import {
   ADMIN_AREA_FILTER_OPTIONS,
   EMERGENCY_CATEGORY_OPTIONS,
 } from "@/constants/navigation.constant"
-import type { AdminActionState } from "@/lib/admin-action"
+import { useAdminForm } from "@/lib/use-admin-form"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { FormCheckbox } from "@arogdisha/ui/components/common/form-checkbox"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
@@ -25,9 +25,8 @@ type EmergencyContactFormProps = {
 }
 
 export function EmergencyContactForm({ contact }: EmergencyContactFormProps) {
-  const [state, action] = useActionState(
+  const { state, pending, pendingValue, formProps } = useAdminForm(
     saveEmergencyContact.bind(null, contact?.id, contact?.version),
-    { status: "idle" } satisfies AdminActionState,
   )
   const [category, setCategory] = useState(
     contact?.category ?? "national_helpline",
@@ -62,9 +61,8 @@ export function EmergencyContactForm({ contact }: EmergencyContactFormProps) {
       </div>
 
       <form
-        action={action}
+        {...formProps}
         className="space-y-5 rounded-xl border border-border bg-card p-6"
-        noValidate
       >
         {state.message ? (
           <FormAlert
@@ -89,6 +87,7 @@ export function EmergencyContactForm({ contact }: EmergencyContactFormProps) {
             label="ফোন নম্বর"
             required
             defaultValue={contact?.phone ?? ""}
+            placeholder="যেমন: ০১৭১২-৩৪৫৬৭৮"
             hint="প্রকাশের আগে নম্বরে একবার ফোন করে দেখুন।"
             error={state.errors?.phone}
           />
@@ -99,6 +98,8 @@ export function EmergencyContactForm({ contact }: EmergencyContactFormProps) {
             required
             value={category}
             onValueChange={setCategory}
+            placeholder="যেমন: ফায়ার সার্ভিস"
+            error={state.errors?.category}
             options={
               known
                 ? EMERGENCY_CATEGORY_OPTIONS
@@ -111,8 +112,10 @@ export function EmergencyContactForm({ contact }: EmergencyContactFormProps) {
           {contact ? null : (
             <FormSelect
               id="emergency-area"
-              name="area"
+              name="upazilaSlug"
               label="এলাকা"
+              placeholder="যেমন: ঠাকুরগাঁও সদর"
+              error={state.errors?.upazilaSlug}
               value={area}
               onValueChange={setArea}
               options={ADMIN_AREA_FILTER_OPTIONS.map((option) =>
@@ -130,9 +133,11 @@ export function EmergencyContactForm({ contact }: EmergencyContactFormProps) {
           defaultChecked={contact?.is247 ?? true}
         />
         <FormInput
+          key={contact?.version}
           id="emergency-source"
-          name="sourceNote"
-          label="তথ্যের উৎস"
+          name="notes"
+          label="তথ্যের উৎস (ঐচ্ছিক)"
+          error={state.errors?.notes}
           placeholder="যেমন: জেলা পুলিশের ওয়েবসাইট, ২৫ ডিসেম্বর ২০২৬"
           hint={
             contact?.sourceId
@@ -141,7 +146,12 @@ export function EmergencyContactForm({ contact }: EmergencyContactFormProps) {
           }
         />
         <div className="flex flex-wrap items-center gap-3">
-          <SubmitButton label="সংরক্ষণ করুন" pendingLabel="সংরক্ষণ হচ্ছে..." />
+          <SubmitButton
+            pending={pendingValue === ""}
+            disabled={pending}
+            label="সংরক্ষণ করুন"
+            pendingLabel="সংরক্ষণ হচ্ছে..."
+          />
           {contact && !confirming ? (
             <Button
               type="button"
@@ -157,6 +167,8 @@ export function EmergencyContactForm({ contact }: EmergencyContactFormProps) {
               <SubmitButton
                 name="intent"
                 value="archive"
+                pending={pendingValue === "archive"}
+                disabled={pending}
                 variant="destructive"
                 label="হ্যাঁ, সরিয়ে দিন"
                 pendingLabel="সরানো হচ্ছে..."

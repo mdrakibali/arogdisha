@@ -8,13 +8,14 @@ import {
   ReviewApprovalInputSchema,
   ReviewDecisionInputSchema,
 } from "@arogdisha/contracts/validators/community"
-import { AdminSourceInputSchema } from "@arogdisha/contracts"
 import { adminClients } from "@/lib/api-client"
+import { adminActionError, type AdminActionState } from "@/lib/admin-action"
+import { createFieldSource } from "@/lib/field-source"
+import { formText } from "@/lib/form-values"
 import {
-  adminActionError,
-  formText,
-  type AdminActionState,
-} from "@/lib/admin-action"
+  parseContributionForm,
+  parseReviewForm,
+} from "@/validators/admin.validator"
 
 export async function moderateReview(
   id: string,
@@ -27,11 +28,9 @@ export async function moderateReview(
     const decision = z
       .enum(["approve", "reject", "changes"])
       .parse(formText(form, "decision"))
+    const { reason, redactedComment } = parseReviewForm(form, decision)
     const input = ReviewDecisionInputSchema.parse({
-      reason:
-        decision === "changes"
-          ? `সংশোধন করে আবার জমা দিন। ${formText(form, "moderationReason")}`
-          : formText(form, "moderationReason"),
+      reason,
       expectedUpdatedAt: updatedAt,
     })
     const { admin } = await adminClients()
@@ -40,7 +39,7 @@ export async function moderateReview(
         reviewId,
         ReviewApprovalInputSchema.parse({
           ...input,
-          redactedComment: formText(form, "redactedText") || undefined,
+          redactedComment,
           removeVisitContext: form.get("removeVisitContext") === "on",
         }),
       )
@@ -73,28 +72,18 @@ export async function moderateContribution(
     const decision = z
       .enum(["approve", "reject", "changes"])
       .parse(formText(form, "decision"))
+    const { reason, notes } = parseContributionForm(form)
     const input = ContributionDecisionInputSchema.parse({
-      reason: formText(form, "moderationReason"),
+      reason,
       expectedVersion: version,
     })
     const { admin } = await adminClients()
     if (decision === "approve") {
       const selected = formText(form, "sourceId")
-      const note = formText(form, "sourceNote")
       const sourceId =
         selected && selected !== "new"
           ? selected
-          : note
-            ? (
-                await admin.createSource(
-                  AdminSourceInputSchema.parse({
-                    sourceType: "FIELD_VERIFICATION",
-                    name: note.slice(0, 160),
-                    notes: note.slice(0, 500),
-                  }),
-                )
-              ).data.id
-            : undefined
+          : await createFieldSource(admin, notes, notes)
       await admin.approveContribution(
         contributionId,
         ContributionApprovalInputSchema.parse({

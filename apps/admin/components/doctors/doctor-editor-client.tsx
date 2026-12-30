@@ -1,6 +1,6 @@
 "use client"
 
-import { useActionState, useState } from "react"
+import { useState } from "react"
 import Link from "next/link"
 import { ArrowLeft, Plus } from "lucide-react"
 
@@ -9,7 +9,7 @@ import { DoctorChamberEditorCard } from "@/components/doctors/doctor-chamber-edi
 import { DoctorEditorActions } from "@/components/doctors/doctor-editor-actions"
 import { DoctorNewChambers } from "@/components/doctors/doctor-new-chambers"
 import type { ChamberFacilityOption } from "@/types/admin.type"
-import type { AdminActionState } from "@/lib/admin-action"
+import { useAdminForm } from "@/lib/use-admin-form"
 import type {
   AdminDoctorDetail,
   AdminSpecialtyItem,
@@ -30,20 +30,19 @@ export function DoctorEditorClient({
   facilities: readonly ChamberFacilityOption[]
   specialties: AdminSpecialtyItem[]
 }) {
-  const [state, formAction] = useActionState(
+  const { state, pendingValue, formProps } = useAdminForm(
     saveDoctor.bind(null, initialData?.id),
-    {
-      status: "idle",
-    } satisfies AdminActionState,
   )
-  const [adding, setAdding] = useState(false)
+  // Remembers the chamber count, so the blank card closes once it is saved.
+  const [addingAfter, setAddingAfter] = useState<number>()
+  const adding = initialData && addingAfter === initialData.chambers.length
   const [specialty, setSpecialty] = useState(
     initialData?.specialties[0]?.id ?? "",
   )
 
   return (
     <div className="space-y-6">
-      <form action={formAction} className="space-y-6" noValidate>
+      <form {...formProps} className="space-y-6">
         {initialData && (
           <input type="hidden" name="version" value={initialData.version} />
         )}
@@ -76,7 +75,10 @@ export function DoctorEditorClient({
               <ArrowLeft className="size-4" aria-hidden="true" />
               <span>সব ডাক্তার</span>
             </Button>
-            <DoctorEditorActions doctor={initialData} />
+            <DoctorEditorActions
+              doctor={initialData}
+              pendingValue={pendingValue}
+            />
           </div>
         </div>
 
@@ -88,6 +90,7 @@ export function DoctorEditorClient({
         ) : null}
 
         <section
+          key={initialData?.version}
           aria-labelledby="prof-profile-heading"
           className="space-y-5 rounded-xl border border-border bg-card p-6"
         >
@@ -105,53 +108,56 @@ export function DoctorEditorClient({
               label="পূর্ণ নাম"
               required
               defaultValue={initialData?.fullName ?? ""}
-              placeholder="ডাক্তারের নাম"
+              placeholder="যেমন: ডা. মো. আব্দুল করিম"
               error={state.errors?.fullName}
             />
             <FormInput
               id="doc-bmdc"
               name="bmdcRegistration"
-              label="BMDC নিবন্ধন"
+              label="BMDC নিবন্ধন নম্বর (ঐচ্ছিক)"
               defaultValue={initialData?.bmdcRegistration ?? ""}
-              placeholder="প্রকাশিত নিবন্ধন নম্বর"
+              placeholder="যেমন: A-12345"
               error={state.errors?.bmdcRegistration}
             />
             <FormSelect
               id="doc-specialty"
-              name="specialty"
-              label="বিশেষজ্ঞতা"
-              required
+              name="specialtyId"
+              label="বিশেষজ্ঞতা (ঐচ্ছিক)"
+              placeholder="যেমন: মেডিসিন"
               value={specialty}
               onValueChange={setSpecialty}
-              options={specialties.map(({ id, name }) => ({
-                value: id,
-                label: name,
-              }))}
-              error={state.errors?.specialty}
+              options={[
+                { value: "", label: "জানা নেই" },
+                ...specialties.map(({ id, name }) => ({
+                  value: id,
+                  label: name,
+                })),
+              ]}
+              error={state.errors?.specialtyId}
             />
             <FormInput
               id="doc-qualifications"
-              name="qualifications"
+              name="degrees"
               label="যোগ্যতা ও ডিগ্রি"
               required
               defaultValue={initialData?.degrees ?? ""}
-              placeholder="এমবিবিএস, এফসিপিএস..."
-              error={state.errors?.qualifications}
+              placeholder="যেমন: এমবিবিএস, এফসিপিএস (মেডিসিন)"
+              error={state.errors?.degrees}
             />
             <FormInput
               id="doc-workplace"
               name="workplace"
-              label="কর্মস্থল"
+              label="কর্মস্থল (ঐচ্ছিক)"
               defaultValue={initialData?.workplace ?? ""}
-              placeholder="প্রকাশিত কর্মস্থল"
+              placeholder="যেমন: জেনারেল হাসপাতাল, ঠাকুরগাঁও"
               error={state.errors?.workplace}
             />
             <FormInput
               id="doc-source-url"
               name="sourceUrl"
-              label="তথ্যের উৎস"
-              defaultValue={""}
-              placeholder="পাবলিক উৎস লিঙ্ক"
+              type="url"
+              label="তথ্যের উৎসের লিংক (ঐচ্ছিক)"
+              placeholder="যেমন: https://dghs.gov.bd"
               error={state.errors?.sourceUrl}
             />
           </div>
@@ -164,7 +170,9 @@ export function DoctorEditorClient({
           />
         </section>
 
-        {!initialData && <DoctorNewChambers facilities={facilities} />}
+        {!initialData && (
+          <DoctorNewChambers facilities={facilities} errors={state.errors} />
+        )}
       </form>
       {initialData && (
         <section aria-labelledby="chambers-heading" className="space-y-4">
@@ -185,15 +193,15 @@ export function DoctorEditorClient({
               variant="outline"
               size="sm"
               className="gap-1.5 text-primary"
-              disabled={!initialData || adding}
-              onClick={() => setAdding(true)}
+              disabled={adding}
+              onClick={() => setAddingAfter(initialData.chambers.length)}
             >
               <Plus className="size-4" aria-hidden="true" />
               <span>আরেকটি চেম্বার যোগ করুন</span>
             </Button>
           </div>
 
-          {initialData?.chambers.map((chamber, index) => (
+          {initialData.chambers.map((chamber, index) => (
             <DoctorChamberEditorCard
               key={chamber.id}
               chamber={chamber}
@@ -202,12 +210,12 @@ export function DoctorEditorClient({
               facilities={facilities}
             />
           ))}
-          {initialData && adding && (
+          {adding && (
             <DoctorChamberEditorCard
               index={initialData.chambers.length}
               doctorId={initialData.id}
               facilities={facilities}
-              onRemove={() => setAdding(false)}
+              onRemove={() => setAddingAfter(undefined)}
             />
           )}
         </section>

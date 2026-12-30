@@ -1,12 +1,12 @@
 "use client"
 
-import { useActionState, useState } from "react"
+import { useState } from "react"
 import Link from "next/link"
 import { ArrowLeft, ExternalLink } from "lucide-react"
 
 import { moderateReview } from "@/actions/moderation.action"
-import type { AdminActionState } from "@/lib/admin-action"
 import { statusBadge } from "@/lib/admin-display"
+import { useAdminForm } from "@/lib/use-admin-form"
 import { reviewTarget } from "@/lib/moderation-display"
 import type { AdminReviewQueueItemSchema } from "@arogdisha/contracts/validators/community"
 import type { z } from "zod"
@@ -34,11 +34,10 @@ const MODERATION_CHECKS = [
 export function ReviewModerationDetailClient({
   review,
 }: ReviewModerationDetailClientProps) {
-  const initialState: AdminActionState = { status: "idle" }
-  const [state, formAction] = useActionState(
+  const { state, pending, pendingValue, formProps } = useAdminForm(
     moderateReview.bind(null, review.id, review.updatedAt),
-    initialState,
   )
+  const closed = pending || review.status !== "PENDING"
   const [checkedIds, setCheckedIds] = useState<string[]>([])
 
   const target = reviewTarget(review)
@@ -80,11 +79,7 @@ export function ReviewModerationDetailClient({
         </Button>
       </div>
 
-      <form
-        action={formAction}
-        className="grid items-start gap-6 lg:grid-cols-12"
-        noValidate
-      >
+      <form {...formProps} className="grid items-start gap-6 lg:grid-cols-12">
         <div className="space-y-5 rounded-xl border border-border bg-card p-6 lg:col-span-7">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="space-y-1">
@@ -127,13 +122,13 @@ export function ReviewModerationDetailClient({
 
           <FormTextarea
             id="redacted-text"
-            name="redactedText"
+            name="redactedComment"
             label="ব্যক্তিগত তথ্য বাদ দিয়ে প্রকাশিতব্য টেক্সট"
             required
             rows={3}
             defaultValue={review.redactedComment ?? review.comment}
-            placeholder="ব্যক্তিগত শনাক্তকারী তথ্য ছাড়া রিভিউ টেক্সট"
-            error={state.errors?.redactedText}
+            placeholder="যেমন: সেবা ভালো ছিল, তবে অপেক্ষা একটু বেশি করতে হয়েছে।"
+            error={state.errors?.redactedComment}
           />
 
           <label className="flex items-center gap-2 text-sm">
@@ -184,41 +179,41 @@ export function ReviewModerationDetailClient({
 
           <FormTextarea
             id="moderation-reason"
-            name="moderationReason"
-            label="মডারেশনের কারণ (আবশ্যক)"
+            name="reason"
+            label="মডারেশনের কারণ"
             required
             rows={3}
-            placeholder="সিদ্ধান্তের কারণ লিখুন"
-            error={state.errors?.moderationReason}
+            placeholder="যেমন: লেখায় ব্যক্তিগত তথ্য নেই, নীতিমালা মেনে লেখা"
+            error={state.errors?.reason}
           />
 
-          <div className="flex flex-col gap-2.5">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
             <SubmitButton
               name="decision"
               value="approve"
+              pending={pendingValue === "approve"}
               disabled={
-                review.status !== "PENDING" ||
-                checkedIds.length !== MODERATION_CHECKS.length
+                closed || checkedIds.length !== MODERATION_CHECKS.length
               }
-              className="w-full"
               label="অনুমোদন ও প্রকাশ করুন"
               pendingLabel="প্রকাশ হচ্ছে..."
             />
             <SubmitButton
               name="decision"
               value="changes"
-              disabled={review.status !== "PENDING"}
+              pending={pendingValue === "changes"}
+              disabled={closed}
               variant="outline"
-              className="w-full text-primary"
+              className="text-primary"
               label="সংশোধন চান"
               pendingLabel="পাঠানো হচ্ছে..."
             />
             <SubmitButton
               name="decision"
               value="reject"
-              disabled={review.status !== "PENDING"}
+              pending={pendingValue === "reject"}
+              disabled={closed}
               variant="destructive"
-              className="w-full"
               label="বাতিল / ব্যক্তিগত রাখুন"
               pendingLabel="সংরক্ষণ হচ্ছে..."
             />

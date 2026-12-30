@@ -1,10 +1,11 @@
 "use client"
 
-import { Ban, CheckCircle2, PauseCircle } from "lucide-react"
+import { CheckCircle2, PauseCircle } from "lucide-react"
 
 import type { AccountStatus, AdminUserSummary } from "@arogdisha/contracts"
 import { UserRoleForm } from "@/components/contributors/user-role-form"
 import { AdminStatusBadge } from "@/components/shared/admin-status-badge"
+import { ROLE_GUIDE } from "@/constants/role.constant"
 import { statusBadge } from "@/lib/admin-display"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
 import { Button } from "@arogdisha/ui/components/ui/button"
@@ -36,7 +37,7 @@ export function UserDetailDrawer({
         <DialogHeader className="border-b border-border pb-3">
           <div className="flex flex-wrap items-center gap-2">
             <AdminStatusBadge {...statusBadge(user.status)} />
-            <Badge variant="secondary">{user.role}</Badge>
+            <Badge variant="secondary">{ROLE_GUIDE[user.role].label}</Badge>
           </div>
           <DialogTitle className="text-xl font-bold text-primary">
             {user.name}
@@ -45,20 +46,16 @@ export function UserDetailDrawer({
         </DialogHeader>
 
         <dl className="grid gap-3 py-2 sm:grid-cols-2">
-          <div className="rounded-lg border border-border bg-muted/40 p-3">
-            <dt className="text-xs text-muted-foreground">এলাকা / উপজেলা</dt>
-            <dd className="mt-0.5 text-sm font-semibold text-foreground">—</dd>
-          </div>
-          <div className="rounded-lg border border-border bg-muted/40 p-3">
+          <div className="rounded-lg border border-border bg-muted/40 p-3 sm:col-span-2">
             <dt className="text-xs text-muted-foreground">মোট অবদান</dt>
             <dd className="mt-0.5 text-sm font-semibold text-foreground">
               {user.contributionsCount ?? "—"} তথ্য / সংশোধন প্রস্তাব
             </dd>
           </div>
           <div className="rounded-lg border border-border bg-muted/40 p-3 sm:col-span-2">
-            <dt className="text-xs text-muted-foreground">অ্যাকাউন্টের ধরন</dt>
-            <dd className="mt-0.5 text-sm font-semibold text-foreground">
-              {user.role}
+            <dt className="text-xs text-muted-foreground">যা করতে পারেন</dt>
+            <dd className="mt-0.5 text-sm text-foreground">
+              {ROLE_GUIDE[user.role].can}
             </dd>
           </div>
         </dl>
@@ -95,15 +92,6 @@ export function UserDetailDrawer({
               <span>সাময়িক স্থগিত</span>
             </Button>
           ) : null}
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled
-            title="অ্যাকাউন্টের পৃথক ব্লক অবস্থা উপলব্ধ নয়"
-          >
-            <Ban className="size-3.5" aria-hidden="true" /> ব্লক করুন
-          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

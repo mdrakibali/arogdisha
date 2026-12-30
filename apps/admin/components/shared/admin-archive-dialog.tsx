@@ -13,8 +13,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@arogdisha/ui/components/ui/alert-dialog"
-import { Label } from "@arogdisha/ui/components/ui/label"
-import { Textarea } from "@arogdisha/ui/components/ui/textarea"
+import { FormTextarea } from "@arogdisha/ui/components/common/form-textarea"
 
 export function AdminArchiveDialog({
   open,
@@ -44,22 +43,15 @@ export function AdminArchiveDialog({
           </AlertDialogDescription>
         </AlertDialogHeader>
 
-        <div className="space-y-1.5">
-          <Label htmlFor="archive-reason">কারণ (ঐচ্ছিক)</Label>
-          <Textarea
-            id="archive-reason"
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            rows={2}
-            placeholder="যেমন: ডুপ্লিকেট এন্ট্রি বা প্রতিষ্ঠানটি বন্ধ হয়েছে"
-          />
-        </div>
-
-        {error && (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-        )}
+        <FormTextarea
+          id="archive-reason"
+          label="কারণ (ঐচ্ছিক)"
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+          rows={2}
+          placeholder="যেমন: ডুপ্লিকেট এন্ট্রি বা প্রতিষ্ঠানটি বন্ধ হয়েছে"
+          error={error}
+        />
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending}>বাতিল</AlertDialogCancel>
           <AlertDialogAction

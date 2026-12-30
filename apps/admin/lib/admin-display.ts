@@ -17,6 +17,10 @@ export function statusBadge(status: string): {
       return { status: "needs-verification", label: "পুনরায় যাচাই প্রয়োজন" }
     case "NEEDS_REVISION":
       return { status: "needs-verification", label: "সংশোধন প্রয়োজন" }
+    case "VISIBLE":
+      return { status: "approved", label: "দেখা যাচ্ছে" }
+    case "HIDDEN":
+      return { status: "rejected", label: "লুকানো" }
     case "REJECTED":
       return { status: "rejected", label: "প্রত্যাখ্যাত" }
     case "SUSPENDED":

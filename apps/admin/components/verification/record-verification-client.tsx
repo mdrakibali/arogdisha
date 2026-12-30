@@ -1,12 +1,12 @@
 "use client"
 
-import { useActionState, useState } from "react"
+import { useState } from "react"
 import Link from "next/link"
 
 import { submitVerification } from "@/actions/verification.action"
-import type { AdminActionState } from "@/lib/admin-action"
 import { formatAdminDate } from "@/lib/admin-display"
 import { auditEntityLabel, auditEventHref } from "@/lib/audit-display"
+import { useAdminForm } from "@/lib/use-admin-form"
 import { verificationChecks } from "@/lib/verification-display"
 import type {
   AdminVerificationQueueItemSchema,
@@ -29,15 +29,13 @@ export function RecordVerificationClient({
 }) {
   const [source, setSource] = useState(record.sourceId ?? "")
 
-  const initialState: AdminActionState = { status: "idle" }
-  const [state, formAction] = useActionState(
+  const { state, pending, pendingValue, formProps } = useAdminForm(
     submitVerification.bind(null, {
       entityType: record.entityType,
       entityId: record.entityId,
       expectedVersion: record.version,
       sourceId: record.sourceId,
     }),
-    initialState,
   )
   const [checkedIds, setCheckedIds] = useState<string[]>([])
   const checks = verificationChecks(record.entityType)
@@ -50,11 +48,7 @@ export function RecordVerificationClient({
   }
 
   return (
-    <form
-      action={formAction}
-      className="grid items-start gap-6 lg:grid-cols-12"
-      noValidate
-    >
+    <form {...formProps} className="grid items-start gap-6 lg:grid-cols-12">
       <div className="space-y-5 rounded-xl border border-border bg-card p-6 lg:col-span-7">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">
@@ -106,14 +100,18 @@ export function RecordVerificationClient({
           label="তথ্যসূত্র"
           value={source}
           onValueChange={setSource}
+          placeholder="যেমন: DGHS ওয়েবসাইট"
+          hint="অনুমোদন করতে উৎস বেছে নিন।"
+          error={state.errors?.sourceId}
           options={sources.map(({ id, name }) => ({ value: id, label: name }))}
         />
         <FormTextarea
           id="verification-evidence"
           name="evidenceNotes"
-          label="প্রমাণ ও পর্যবেক্ষণ নোট"
+          label="প্রমাণ ও পর্যবেক্ষণ নোট (ঐচ্ছিক)"
+          error={state.errors?.evidenceNotes}
           rows={3}
-          placeholder="প্রমাণ ও পর্যালোচনাকারীর পর্যবেক্ষণ লিখুন"
+          placeholder="যেমন: রেজিস্ট্রির নাম ও ঠিকানা মিলেছে"
         />
       </div>
 
@@ -155,28 +153,30 @@ export function RecordVerificationClient({
 
         <FormTextarea
           id="verification-reason"
-          name="decisionReason"
-          label="সিদ্ধান্তের কারণ (অডিটের জন্য আবশ্যক)"
+          name="reason"
+          label="সিদ্ধান্তের কারণ"
           required
           rows={3}
-          placeholder="অডিট লগের জন্য সিদ্ধান্তের কারণ লিখুন"
-          error={state.errors?.decisionReason}
+          placeholder="যেমন: ফোন করে নম্বর ও ঠিকানা নিশ্চিত করেছি"
+          error={state.errors?.reason}
         />
 
-        <div className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
           <SubmitButton
             name="intent"
             value="pending"
+            pending={pendingValue === "pending"}
             variant="outline"
-            className="w-full text-primary"
+            disabled={pending}
+            className="text-primary"
             label="অপেক্ষমাণ হিসেবে সংরক্ষণ"
             pendingLabel="সংরক্ষণ হচ্ছে..."
           />
           <SubmitButton
             name="intent"
             value="approve"
-            disabled={!source || checkedIds.length !== checks.length}
-            className="w-full"
+            pending={pendingValue === "approve"}
+            disabled={pending || !source || checkedIds.length !== checks.length}
             label="যাচাইকৃত হিসেবে অনুমোদন করুন"
             pendingLabel="অনুমোদন হচ্ছে..."
           />

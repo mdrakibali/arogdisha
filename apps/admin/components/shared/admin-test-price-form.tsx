@@ -1,26 +1,23 @@
 "use client"
 
-import { useActionState, useState } from "react"
+import { useState } from "react"
 import Form from "next/form"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 
 import { saveTestPrice } from "@/actions/price.action"
-import type { AdminActionState } from "@/lib/admin-action"
 import { formatAdminDate } from "@/lib/admin-display"
-import { ADMIN_AREA_FILTER_OPTIONS } from "@/constants/navigation.constant"
+import { ADMIN_AREA_OPTIONS } from "@/constants/navigation.constant"
+import { useAdminForm } from "@/lib/use-admin-form"
 import type { getPriceEditor } from "@/services/price.service"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
+import { FormDatePicker } from "@arogdisha/ui/components/common/form-date-picker"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
 import { FormSelect } from "@arogdisha/ui/components/common/form-select"
 import { FormTextarea } from "@arogdisha/ui/components/common/form-textarea"
 import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
 import { SubmitButton } from "@arogdisha/ui/components/common/submit-button"
 import { Button } from "@arogdisha/ui/components/ui/button"
-
-const AREA_OPTIONS = ADMIN_AREA_FILTER_OPTIONS.filter(
-  (opt) => opt.value !== "all",
-)
 
 export function AdminTestPriceForm({
   title,
@@ -33,13 +30,11 @@ export function AdminTestPriceForm({
   title: string
   description: string
 }) {
-  const initialState: AdminActionState = { status: "idle" }
-  const [state, formAction] = useActionState(
+  const { state, pending, formProps } = useAdminForm(
     saveTestPrice.bind(null, price?.id),
-    initialState,
   )
-  const [area, setArea] = useState(price?.upazila ?? "sadar")
-  const [testSlug, setTestSlug] = useState<string>(price?.testId ?? "")
+  const [area, setArea] = useState(price?.upazila ?? "")
+  const [testId, setTestId] = useState<string>(price?.testId ?? "")
   const [facilityId, setFacilityId] = useState<string>(price?.facilityId ?? "")
 
   return (
@@ -82,6 +77,7 @@ export function AdminTestPriceForm({
             id="price-facility-search"
             name="facility"
             label="প্রতিষ্ঠান খুঁজুন"
+            placeholder="যেমন: আলফা ডায়াগনস্টিক"
           />
           <Button type="submit" variant="outline">
             খুঁজুন
@@ -89,14 +85,13 @@ export function AdminTestPriceForm({
         </Form>
       )}
       <form
-        action={formAction}
+        {...formProps}
         className="space-y-5 rounded-xl border border-border bg-card p-6"
-        noValidate
       >
         {price && (
           <>
             <input type="hidden" name="version" value={price.version} />
-            <input type="hidden" name="name" value={price.testId} />
+            <input type="hidden" name="testId" value={price.testId} />
             <input type="hidden" name="facilityId" value={price.facilityId} />
           </>
         )}
@@ -110,23 +105,26 @@ export function AdminTestPriceForm({
         <div className="grid gap-5 sm:grid-cols-2">
           <FormSelect
             id="tp-test"
-            name="name"
+            name="testId"
             label="মেডিকেল টেস্ট"
+            placeholder="যেমন: সম্পূর্ণ রক্ত পরীক্ষা (CBC)"
             required
-            value={testSlug}
-            onValueChange={setTestSlug}
+            value={testId}
+            onValueChange={setTestId}
             options={tests.map((test) => ({
               value: test.id,
               label: test.name,
             }))}
             disabled={!!price}
-            error={state.errors?.name}
+            error={state.errors?.testId}
           />
 
           <FormSelect
             id="tp-facility"
             name="facilityId"
             label="প্রতিষ্ঠান"
+            placeholder="যেমন: আলফা ডায়াগনস্টিক সেন্টার"
+            error={state.errors?.facilityId}
             required
             value={facilityId}
             onValueChange={(id) => {
@@ -148,45 +146,51 @@ export function AdminTestPriceForm({
           id="tp-area"
           name="area"
           label="এলাকা / উপজেলা"
-          required
+          placeholder="প্রতিষ্ঠান বাছলে এলাকা দেখা যাবে"
           value={area}
-          onValueChange={setArea}
-          options={AREA_OPTIONS}
-          error={state.errors?.area}
+          options={ADMIN_AREA_OPTIONS}
         />
 
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div key={price?.version} className="grid gap-5 sm:grid-cols-2">
           <FormInput
-            id="tp-address"
-            name="address"
-            label="প্রকাশিত মূল্য (টাকা — না থাকলে 'তথ্য পাওয়া যায়নি')"
+            id="tp-price"
+            name="priceBdt"
+            label="প্রকাশিত মূল্য, টাকা (ঐচ্ছিক)"
+            inputMode="decimal"
+            hint="জানা না থাকলে খালি রাখুন। ওয়েবসাইটে 'তথ্য পাওয়া যায়নি' দেখাবে।"
             defaultValue={price?.priceBdt ?? ""}
             placeholder="যেমন: ৪৫০"
-            error={state.errors?.address}
+            error={state.errors?.priceBdt}
           />
 
-          <FormInput
+          <FormDatePicker
             id="tp-date"
-            name="registryCode"
+            name="effectiveDate"
             label="কার্যকর তারিখ (ঐচ্ছিক)"
-            defaultValue={""}
-            placeholder="যেমন: ২০২৬-১২-০১"
+            placeholder="যেমন: ১ ডিসেম্বর ২০২৬"
+            error={state.errors?.effectiveDate}
           />
+          <div className="sm:col-span-2">
+            <FormTextarea
+              id="tp-source"
+              name="notes"
+              label="তথ্যের উৎস"
+              required={!price?.sourceId}
+              rows={3}
+              placeholder="যেমন: প্রতিষ্ঠানের দেয়ালে টাঙানো মূল্য তালিকা"
+              hint={
+                price?.sourceId
+                  ? "উৎস সংরক্ষিত আছে। নতুন উৎস দিলে এখানে লিখুন।"
+                  : undefined
+              }
+              error={state.errors?.notes}
+            />
+          </div>
         </div>
 
-        <FormTextarea
-          id="tp-source"
-          name="sourceNote"
-          label="তথ্যের উৎস ও যাচাই নোট"
-          required={!price?.sourceId}
-          rows={3}
-          defaultValue={""}
-          placeholder="প্রতিষ্ঠানের মূল্য তালিকা বা রসিদের বিবরণ লিখুন"
-          error={state.errors?.sourceNote}
-        />
-
         <SubmitButton
-          label="মূল্য সংরক্ষণ ও যাচাই কিউতে পাঠান"
+          pending={pending}
+          label="মূল্য সংরক্ষণ করুন"
           pendingLabel="সংরক্ষণ হচ্ছে..."
         />
       </form>

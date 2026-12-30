@@ -1,13 +1,13 @@
 "use client"
 
-import { useActionState, useState } from "react"
+import { useState } from "react"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 
 import { moderateContribution } from "@/actions/moderation.action"
-import type { AdminActionState } from "@/lib/admin-action"
 import { formatAdminDate, statusBadge } from "@/lib/admin-display"
 import { contributionTitle } from "@/lib/moderation-display"
+import { useAdminForm } from "@/lib/use-admin-form"
 import type { AdminContributionDetailSchema } from "@arogdisha/contracts/validators/community"
 import type { z } from "zod"
 import {
@@ -55,11 +55,10 @@ export function SubmissionReviewClient({
   sources,
   recordNames,
 }: SubmissionReviewClientProps) {
-  const initialState: AdminActionState = { status: "idle" }
-  const [state, formAction] = useActionState(
+  const { state, pending, pendingValue, formProps } = useAdminForm(
     moderateContribution.bind(null, submission.id, submission.version),
-    initialState,
   )
+  const closed = pending || submission.status !== "PENDING"
   const [checkedIds, setCheckedIds] = useState<string[]>([])
   const editorPath = editorPaths.get(submission.targetEntityType ?? "")
   const editorHref =
@@ -105,11 +104,7 @@ export function SubmissionReviewClient({
         </Button>
       </div>
 
-      <form
-        action={formAction}
-        className="grid items-start gap-6 lg:grid-cols-12"
-        noValidate
-      >
+      <form {...formProps} className="grid items-start gap-6 lg:grid-cols-12">
         <div className="space-y-5 rounded-xl border border-border bg-card p-6 lg:col-span-7">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
@@ -161,23 +156,24 @@ export function SubmissionReviewClient({
             <SubmissionSourceFields
               sources={sources}
               sourceNote={submission.sourceNote}
+              errors={state.errors}
             />
           ) : null}
 
           <FormTextarea
             id="sub-reason"
-            name="moderationReason"
-            label="সিদ্ধান্তের কারণ (আবশ্যক)"
+            name="reason"
+            label="সিদ্ধান্তের কারণ"
             required
             rows={3}
-            placeholder="অডিটের জন্য কারণ লিখুন"
-            error={state.errors?.moderationReason}
+            placeholder="যেমন: ক্লিনিকে ফোন করে তথ্য মিলিয়ে দেখেছি"
+            error={state.errors?.reason}
           />
 
-          <div className="flex flex-col gap-2.5">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
             <Button
               variant="outline"
-              className="w-full text-primary"
+              className="text-primary"
               render={editorHref ? <Link href={editorHref} /> : undefined}
               disabled={!editorHref}
             >
@@ -186,29 +182,31 @@ export function SubmissionReviewClient({
             <SubmitButton
               name="decision"
               value="approve"
+              pending={pendingValue === "approve"}
               disabled={
-                submission.status !== "PENDING" ||
+                closed ||
                 submission.conflict ||
                 checkedIds.length !== REVIEW_CHECKS.length
               }
-              className="w-full"
               label="অনুমোদন ও প্রকাশ করুন"
               pendingLabel="প্রকাশ হচ্ছে..."
             />
             <SubmitButton
               name="decision"
               value="changes"
-              disabled={submission.status !== "PENDING"}
+              pending={pendingValue === "changes"}
+              disabled={closed}
               variant="outline"
-              className="w-full text-primary"
+              className="text-primary"
               label="সংশোধন চান"
               pendingLabel="পাঠানো হচ্ছে..."
             />
             <SubmitButton
               name="decision"
               value="reject"
+              pending={pendingValue === "reject"}
               variant="destructive"
-              disabled={submission.status !== "PENDING"}
+              disabled={closed}
               label="বাতিল করুন"
               pendingLabel="সংরক্ষণ হচ্ছে..."
             />

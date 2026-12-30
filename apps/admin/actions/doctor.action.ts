@@ -9,13 +9,18 @@ import {
 } from "@arogdisha/contracts"
 import { z } from "zod"
 
-import { parseChamberForm } from "@/validators/doctor-form.validator"
-import { adminClients } from "@/lib/api-client"
 import {
   adminActionError,
-  formText,
+  formVersion,
   type AdminActionState,
 } from "@/lib/admin-action"
+import { adminClients } from "@/lib/api-client"
+import { createFieldSource } from "@/lib/field-source"
+import { formText } from "@/lib/form-values"
+import {
+  parseChamberForm,
+  parseDoctorForm,
+} from "@/validators/doctor-form.validator"
 
 export async function saveDoctor(
   id: string | undefined,
@@ -28,11 +33,11 @@ export async function saveDoctor(
     const intent = z
       .enum(["draft", "submit", "publish"])
       .parse(formText(form, "intent") || "submit")
+    const { specialtyId, sourceUrl, chambers, ...profile } =
+      parseDoctorForm(form)
     const { admin, media } = await adminClients()
     const current = itemId ? (await admin.getDoctor(itemId)).data : undefined
-    const expectedVersion = current
-      ? z.coerce.number().int().positive().parse(formText(form, "version"))
-      : undefined
+    const expectedVersion = current ? formVersion(form) : undefined
     if (current && current.version !== expectedVersion)
       return { status: "error", message: "রেকর্ডটি পরিবর্তিত হয়েছে। আবার খুলুন।" }
     if (
@@ -42,20 +47,16 @@ export async function saveDoctor(
     ) {
       return { status: "error", message: "প্রকাশের আগে রেকর্ডটি যাচাই করুন।" }
     }
-    const specialtyId = formText(form, "specialty")
+    // The form edits the first specialty. The others stay as they are.
+    const selected = current?.specialties.map(({ id }) => id) ?? []
     const body = AdminDoctorInputSchema.parse({
-      fullName: formText(form, "fullName"),
-      degrees: formText(form, "qualifications"),
-      bmdcRegistration: formText(form, "bmdcRegistration") || null,
-      workplace: formText(form, "workplace") || null,
-      specialtyIds: specialtyId
-        ? [
-            ...new Set([
-              specialtyId,
-              ...(current?.specialties.slice(1).map(({ id }) => id) ?? []),
-            ]),
-          ]
-        : (current?.specialties.map(({ id }) => id) ?? []),
+      ...profile,
+      specialtyIds: [
+        ...new Set([
+          ...(specialtyId ? [specialtyId] : []),
+          ...selected.slice(1),
+        ]),
+      ],
       publicationStatus:
         intent === "publish"
           ? "PUBLISHED"
@@ -63,43 +64,21 @@ export async function saveDoctor(
             ? "DRAFT"
             : (current?.publicationStatus ?? "DRAFT"),
     })
-    const totalChambers = itemId
-      ? 0
-      : z.coerce
-          .number()
-          .int()
-          .min(0)
-          .max(12)
-          .parse(formText(form, "chamberCount"))
-    const prefixes = Array.from(
-      { length: totalChambers },
-      (_, index) => `chamber-${index}-`,
-    )
-    const chambers = prefixes.flatMap((prefix) => {
-      if (
-        !["facility", "slots", "fee", "phone", "source"].some((field) =>
-          formText(form, prefix + field),
-        )
-      )
-        return []
-      const sourceNote = formText(form, prefix + "source")
-      return [{ input: parseChamberForm(form, prefix), sourceNote }]
-    })
-    const sourceUrl = formText(form, "sourceUrl")
-    const source = sourceUrl
-      ? AdminSourceInputSchema.parse({
-          sourceType: "OFFICIAL_WEBSITE",
-          name: body.fullName,
-          sourceUrl,
-        })
-      : undefined
     const photo = form.get("portrait")
     const uploaded =
       photo instanceof File && photo.size
         ? await media.uploadAdminFile(photo, "DOCTOR_PHOTO")
         : undefined
-    const sourceId = source
-      ? (await admin.createSource(source)).data.id
+    const sourceId = sourceUrl
+      ? (
+          await admin.createSource(
+            AdminSourceInputSchema.parse({
+              sourceType: "OFFICIAL_WEBSITE",
+              name: body.fullName,
+              sourceUrl,
+            }),
+          )
+        ).data.id
       : undefined
     const input = {
       ...body,
@@ -107,7 +86,6 @@ export async function saveDoctor(
       photoFileId: uploaded?.id,
       imageAlt: uploaded ? body.fullName : undefined,
     }
-    const selected = current?.specialties.map(({ id }) => id) ?? []
     const sameSpecialties =
       input.specialtyIds.length === selected.length &&
       input.specialtyIds.every((id) => selected.includes(id))
@@ -121,19 +99,14 @@ export async function saveDoctor(
           AdminDoctorCreateSchema.parse({
             ...input,
             chambers: await Promise.all(
-              chambers.map(async ({ input, sourceNote }) => ({
-                ...input,
-                sourceId: sourceNote
-                  ? (
-                      await admin.createSource(
-                        AdminSourceInputSchema.parse({
-                          sourceType: "FIELD_VERIFICATION",
-                          name: input.chamberName,
-                          notes: sourceNote,
-                        }),
-                      )
-                    ).data.id
-                  : sourceId,
+              chambers.map(async ({ notes, ...chamber }) => ({
+                ...chamber,
+                sourceId:
+                  (await createFieldSource(
+                    admin,
+                    chamber.chamberName,
+                    notes,
+                  )) ?? sourceId,
               })),
             ),
           }),
@@ -173,23 +146,8 @@ export async function saveChamber(
       refresh()
       return { status: "success", message: "চেম্বার নিষ্ক্রিয় করা হয়েছে।" }
     }
-    const { slots, ...input } = parseChamberForm(
-      form,
-      "",
-      current?.isActive ?? true,
-    )
-    const sourceNote = formText(form, "source")
-    const sourceId = sourceNote
-      ? (
-          await admin.createSource(
-            AdminSourceInputSchema.parse({
-              sourceType: "FIELD_VERIFICATION",
-              name: input.chamberName,
-              notes: sourceNote,
-            }),
-          )
-        ).data.id
-      : undefined
+    const { slots, notes, ...input } = parseChamberForm(form, current?.isActive)
+    const sourceId = await createFieldSource(admin, input.chamberName, notes)
     if (id) {
       await admin.updateChamber(id, {
         ...input,
