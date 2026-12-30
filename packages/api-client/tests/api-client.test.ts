@@ -1,5 +1,6 @@
 import { HealthResponseSchema } from "@arogdisha/contracts"
 import { describe, expect, it, vi } from "vitest"
+import { z } from "zod"
 
 import { ApiClientError, createApiClient } from "../src/index"
 
@@ -55,5 +56,19 @@ describe("@arogdisha/api-client", () => {
       code: "NOT_FOUND",
       message: "অনুরোধকৃত রুটটি পাওয়া যায়নি।",
     } satisfies Partial<ApiClientError>)
+  })
+
+  it("marks every write as JSON, also one without a body", async () => {
+    const mockFetch = vi.fn().mockResolvedValue(new Response("null"))
+    const client = createApiClient({
+      baseUrl: "http://127.0.0.1:8787",
+      fetcher: mockFetch,
+    })
+    await client.request("/write", z.null(), { method: "POST" })
+    await client.request("/read", z.null())
+    const types = mockFetch.mock.calls.map(([, init]) =>
+      init.headers.get("Content-Type"),
+    )
+    expect(types).toEqual(["application/json", null])
   })
 })

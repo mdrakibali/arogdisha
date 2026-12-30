@@ -205,4 +205,26 @@ describe.skipIf(!pgBin)("chamber times confirmed by other people", () => {
       }),
     ).resolves.toEqual({ published: true, agreed: 1 })
   })
+
+  it("trusts a contributor whose role an admin raised", async () => {
+    await db.insert(schema.users).values({
+      id: "raised",
+      name: "raised",
+      email: "raised@example.test",
+      role: "TRUSTED_CONTRIBUTOR",
+    })
+    const proposal = await createContribution(db, "raised", {
+      category: "correction",
+      targetEntityType: "doctor_chamber",
+      targetEntityId: chamberId,
+      sourceNote: "Notice at the chamber",
+      proposedPayload: { slots },
+    })
+    await expect(
+      voteOnProposal(db, "first", proposal.id, {
+        agrees: true,
+        expectedVersion: 1,
+      }),
+    ).resolves.toEqual({ published: true, agreed: 1 })
+  })
 })

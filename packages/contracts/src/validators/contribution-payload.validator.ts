@@ -55,7 +55,7 @@ export const ContributionChamberSchema = AdminChamberInputSchema.pick({
 })
   .extend({
     facilityId: z.uuid("চেম্বারটি কোন প্রতিষ্ঠানে, তা বাছুন।"),
-    visitFeeBdt: fee,
+    visitFeeBdt: fee.default(null),
     evidence,
   })
   .strict()
@@ -66,7 +66,7 @@ export const ContributionChamberSchema = AdminChamberInputSchema.pick({
 
 export const ContributionServiceSchema = z.strictObject({
   serviceName: z.string().trim().min(2).max(160),
-  serviceFeeBdt: fee,
+  serviceFeeBdt: fee.default(null),
   unit: z.string().trim().max(60).optional(),
   evidence,
 })

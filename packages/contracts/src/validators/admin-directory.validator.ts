@@ -2,11 +2,16 @@ import { z } from "zod"
 
 import { WeekdaySchema } from "../constants/weekday.constant"
 import {
+  bdtAmountSchema,
+  optionalText,
+  requiredText,
+  upazilaSlugSchema,
+} from "./admin-text.validator"
+import {
   GoogleMapsUrlSchema,
   PublicationStatusSchema,
   VerificationStatusSchema,
 } from "./common.validator"
-import { ThakurgaonUpazilaSlugSchema } from "./facility.validator"
 
 const AdminFacilityTypeSchema = z.enum([
   "hospital",
@@ -15,17 +20,18 @@ const AdminFacilityTypeSchema = z.enum([
   "pharmacy",
 ])
 
-const bdtNumericStringSchema = z
+const mapsUrlSchema = z
   .string()
-  .regex(/^0*\d{1,10}(\.\d{1,2})?$/, "সঠিক টাকা পরিমাণ দিন (ঋণাত্মক নয়)।")
-  .nullable()
-  .optional()
+  .refine(
+    (value) => GoogleMapsUrlSchema.safeParse(value).success,
+    "Google Maps থেকে কপি করা পুরো লিংক দিন (https দিয়ে শুরু)।",
+  )
 
 export const AdminSpecialtyInputSchema = z
   .object({
-    name: z.string().trim().min(2).max(120),
-    iconName: z.string().trim().max(60).nullable().optional(),
-    description: z.string().trim().max(300).nullable().optional(),
+    name: requiredText(120, "বিশেষজ্ঞতার নাম লিখুন।"),
+    iconName: optionalText(60).optional(),
+    description: optionalText(300).optional(),
   })
   .strict()
 
@@ -33,15 +39,15 @@ const specialtyIdsSchema = z.array(z.uuid()).max(10)
 
 export const AdminDoctorInputSchema = z
   .object({
-    fullName: z.string().trim().min(2).max(160),
-    degrees: z.string().trim().min(2).max(200),
-    bmdcRegistration: z.string().trim().max(60).nullable().optional(),
-    workplace: z.string().trim().max(200).nullable().optional(),
+    fullName: requiredText(160, "ডাক্তারের পূর্ণ নাম লিখুন।"),
+    degrees: requiredText(200, "ডিগ্রি লিখুন, যেমন: এমবিবিএস।"),
+    bmdcRegistration: optionalText(60).optional(),
+    workplace: optionalText(200).optional(),
     sourceId: z.uuid().nullable().optional(),
     specialtyIds: specialtyIdsSchema.default([]),
     publicationStatus: PublicationStatusSchema.default("DRAFT"),
     photoFileId: z.uuid().nullable().optional(),
-    imageAlt: z.string().trim().max(160).nullable().optional(),
+    imageAlt: optionalText(160).optional(),
   })
   .strict()
 
@@ -97,11 +103,11 @@ export const AdminChamberInputSchema = z
   .object({
     doctorId: z.uuid(),
     facilityId: z.uuid().nullable().optional(),
-    chamberName: z.string().trim().min(2).max(160),
-    upazilaSlug: ThakurgaonUpazilaSlugSchema,
-    address: z.string().trim().max(250).nullable().optional(),
-    serialPhone: z.string().trim().max(30).nullable().optional(),
-    visitFeeBdt: bdtNumericStringSchema,
+    chamberName: requiredText(160, "চেম্বারের নাম লিখুন।"),
+    upazilaSlug: upazilaSlugSchema,
+    address: optionalText(250).optional(),
+    serialPhone: optionalText(30).optional(),
+    visitFeeBdt: bdtAmountSchema.optional(),
     isPrimary: z.boolean().default(false),
     isActive: z.boolean().default(true),
     sourceId: z.uuid().nullable().optional(),
@@ -119,19 +125,22 @@ export const AdminDoctorCreateSchema = AdminDoctorInputSchema.extend({
 export const AdminFacilityInputSchema = z
   .object({
     facilityType: AdminFacilityTypeSchema,
-    name: z.string().trim().min(2).max(180),
-    upazilaSlug: ThakurgaonUpazilaSlugSchema,
-    address: z.string().trim().max(250).nullable().optional(),
-    googleMapsUrl: GoogleMapsUrlSchema.nullable().optional(),
-    phonePrimary: z.string().trim().max(30).nullable().optional(),
-    phoneSecondary: z.string().trim().max(30).nullable().optional(),
-    email: z.email().nullable().optional(),
-    overview: z.string().trim().max(2000).nullable().optional(),
-    openingHours: z.string().trim().max(200).nullable().optional(),
-    dghsCode: z.string().trim().max(60).nullable().optional(),
-    licenseNo: z.string().trim().max(80).nullable().optional(),
+    name: requiredText(180, "প্রতিষ্ঠানের নাম লিখুন।"),
+    upazilaSlug: upazilaSlugSchema,
+    address: optionalText(250).optional(),
+    googleMapsUrl: mapsUrlSchema.nullable().optional(),
+    phonePrimary: optionalText(30).optional(),
+    phoneSecondary: optionalText(30).optional(),
+    email: z
+      .email("ইমেইল ঠিকভাবে লিখুন, যেমন: info@example.com")
+      .nullable()
+      .optional(),
+    overview: optionalText(2000).optional(),
+    openingHours: optionalText(200).optional(),
+    dghsCode: optionalText(60).optional(),
+    licenseNo: optionalText(80).optional(),
     photoFileId: z.uuid().nullable().optional(),
-    imageAlt: z.string().trim().max(160).nullable().optional(),
+    imageAlt: optionalText(160).optional(),
     publicationStatus: PublicationStatusSchema.default("DRAFT"),
     sourceId: z.uuid().nullable().optional(),
   })
@@ -149,9 +158,9 @@ export const AdminFacilityUpdateSchema = AdminFacilityInputSchema.omit({
 
 export const AdminMedicalTestInputSchema = z
   .object({
-    category: z.enum(["blood", "imaging", "other"]),
-    name: z.string().trim().min(2).max(160),
-    shortName: z.string().trim().max(60).nullable().optional(),
+    category: z.enum(["blood", "imaging", "other"], "পরীক্ষার ধরন বেছে নিন।"),
+    name: requiredText(160, "পরীক্ষার নাম লিখুন।"),
+    shortName: optionalText(60).optional(),
     keywords: z.array(z.string().trim().max(60)).max(20).optional(),
   })
   .strict()
@@ -160,9 +169,9 @@ export const AdminTestPriceUpsertSchema = z
   .object({
     facilityId: z.uuid(),
     testId: z.uuid(),
-    priceBdt: bdtNumericStringSchema,
-    method: z.string().trim().max(120).nullable().optional(),
-    unit: z.string().trim().max(60).nullable().optional(),
+    priceBdt: bdtAmountSchema.optional(),
+    method: optionalText(120).optional(),
+    unit: optionalText(60).optional(),
     sourceId: z.uuid(),
     expectedVersion: z.coerce.number().int().positive().optional(),
   })
@@ -193,14 +202,14 @@ export const AdminTestPriceItemSchema = AdminTestPriceRecordSchema.extend({
 
 export const AdminAmbulanceInputSchema = z
   .object({
-    name: z.string().trim().min(2).max(160),
-    upazilaSlug: ThakurgaonUpazilaSlugSchema,
-    address: z.string().trim().max(250).nullable().optional(),
-    phonePrimary: z.string().trim().max(30).nullable().optional(),
-    phoneSecondary: z.string().trim().max(30).nullable().optional(),
-    vehicleType: z.string().trim().max(80).nullable().optional(),
-    coverageArea: z.string().trim().max(160).nullable().optional(),
-    publishedFareBdt: bdtNumericStringSchema,
+    name: requiredText(160, "অ্যাম্বুলেন্স সেবার নাম লিখুন।"),
+    upazilaSlug: upazilaSlugSchema,
+    address: optionalText(250).optional(),
+    phonePrimary: optionalText(30).optional(),
+    phoneSecondary: optionalText(30).optional(),
+    vehicleType: optionalText(80).optional(),
+    coverageArea: optionalText(160).optional(),
+    publishedFareBdt: bdtAmountSchema.optional(),
     publicationStatus: PublicationStatusSchema.default("DRAFT"),
     sourceId: z.uuid().nullable().optional(),
   })
@@ -208,10 +217,10 @@ export const AdminAmbulanceInputSchema = z
 
 export const AdminEmergencyContactInputSchema = z
   .object({
-    upazilaSlug: ThakurgaonUpazilaSlugSchema.nullable().optional(),
-    title: z.string().trim().min(2).max(160),
-    phone: z.string().trim().min(3).max(30),
-    category: z.string().trim().min(2).max(60),
+    upazilaSlug: upazilaSlugSchema.nullable().optional(),
+    title: requiredText(160, "সেবার নাম লিখুন।"),
+    phone: requiredText(30, "ফোন নম্বর লিখুন।", 3),
+    category: requiredText(60, "সেবার ধরন বেছে নিন।"),
     is247: z.boolean().default(true),
     sourceId: z.uuid().nullable().optional(),
   })

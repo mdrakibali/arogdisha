@@ -45,7 +45,9 @@ export function createApiClient(config: ApiClientConfig) {
     options: ApiRequestOptions = {},
   ): Promise<T> {
     const headers = new Headers(options.headers)
-    if (options.body !== undefined && !headers.has("Content-Type")) {
+    // The API refuses a write without this type, also when there is no body.
+    const writes = options.method !== undefined && options.method !== "GET"
+    if (writes && !headers.has("Content-Type")) {
       headers.set("Content-Type", "application/json")
     }
     const bearer = await config.getBearerCredential?.()

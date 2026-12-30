@@ -1,6 +1,7 @@
 import { z } from "zod"
 
 import { ACCOUNT_STATUSES, USER_ROLES } from "../constants/auth.constant"
+import { optionalText, requiredText } from "./admin-text.validator"
 import {
   ContributeCategorySchema,
   VerificationStatusSchema,
@@ -59,6 +60,8 @@ export const AdminDashboardSummarySchema = z
   })
   .strict()
 
+const sourceUrlMessage = "https দিয়ে শুরু হওয়া পুরো লিংক দিন। না থাকলে খালি রাখুন।"
+
 export const AdminSourceInputSchema = z
   .object({
     sourceType: z.enum([
@@ -68,13 +71,13 @@ export const AdminSourceInputSchema = z
       "FIELD_VERIFICATION",
       "OFFICIAL_WEBSITE",
     ]),
-    name: z.string().trim().min(2).max(160),
+    name: requiredText(160, "উৎসের নাম লিখুন।"),
     sourceUrl: z
-      .url()
-      .refine((v) => /^https?:\/\//i.test(v))
+      .url(sourceUrlMessage)
+      .refine((v) => /^https?:\/\//i.test(v), sourceUrlMessage)
       .nullable()
       .optional(),
-    notes: z.string().trim().max(500).nullable().optional(),
+    notes: optionalText(500).optional(),
   })
   .strict()
 
@@ -93,7 +96,7 @@ export const AdminVerificationInputSchema = z
     entityId: z.uuid(),
     verificationStatus: VerificationStatusSchema,
     sourceId: z.uuid().nullable().optional(),
-    reason: z.string().trim().min(3).max(400),
+    reason: requiredText(400, "সিদ্ধান্তের কারণ লিখুন।", 3),
     expectedVersion: z.number().int().positive().optional(),
   })
   .strict()
@@ -146,7 +149,7 @@ export const AdminSourceItemSchema = AdminSourceInputSchema.pick({
 
 export const AdminModerationReasonSchema = z
   .object({
-    reason: z.string().trim().min(3, "সিদ্ধান্তের কারণ লিখুন।").max(400),
+    reason: requiredText(400, "সিদ্ধান্তের কারণ লিখুন।", 3),
     expectedVersion: z.coerce.number().int().positive().optional(),
   })
   .strict()
@@ -167,14 +170,14 @@ export const AdminUserSummarySchema = z
 export const AdminUserStatusUpdateSchema = z
   .object({
     status: z.enum(ACCOUNT_STATUSES),
-    reason: z.string().trim().min(3).max(300),
+    reason: requiredText(300, "পরিবর্তনের কারণ লিখুন।", 3),
   })
   .strict()
 
 export const AdminUserRoleUpdateSchema = z
   .object({
     role: z.enum(USER_ROLES),
-    reason: z.string().trim().min(3).max(300),
+    reason: requiredText(300, "পরিবর্তনের কারণ লিখুন।", 3),
   })
   .strict()
 

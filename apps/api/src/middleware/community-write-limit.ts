@@ -71,3 +71,18 @@ export const limitCommunityWrites = createMiddleware<AppContext>(
     await next()
   },
 )
+
+/** For small signed-in writes: posts, comments, saved items, donor contacts. */
+export const limitSocialWrites = createMiddleware<AppContext>(
+  async (c, next) => {
+    const user = c.get("user")
+    const db = c.get("db")
+    if (!user || !db) throw ApiError.unauthorized()
+    await enforceRateLimit(c, "contribution")
+    if (!(await consumeCommunityWrite(db, user.id))) {
+      c.header("Retry-After", "60")
+      throw ApiError.tooManyRequests()
+    }
+    await next()
+  },
+)

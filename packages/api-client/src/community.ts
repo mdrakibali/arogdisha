@@ -9,7 +9,6 @@ import {
   type ProposalVoteInput,
   ProposalVoteResultSchema,
   MyReviewItemSchema,
-  PaginationMetaSchema,
   PublishedReviewItemSchema,
   RatingSummarySchema,
   type ReviewSubmission,
@@ -20,24 +19,7 @@ import {
 import { z } from "zod"
 
 import { createApiClient, type ApiClientConfig } from "./client"
-
-function envelopeOf<T extends z.ZodTypeAny>(dataSchema: T) {
-  return z.object({
-    success: z.literal(true),
-    message: z.string(),
-    data: dataSchema,
-    meta: z.object({ requestId: z.string().optional() }).optional(),
-  })
-}
-
-function paginatedEnvelopeOf<T extends z.ZodTypeAny>(itemSchema: T) {
-  return z.object({
-    success: z.literal(true),
-    message: z.string(),
-    data: z.array(itemSchema),
-    meta: PaginationMetaSchema.extend({ requestId: z.string().optional() }),
-  })
-}
+import { envelopeOf, paginatedEnvelopeOf } from "./envelope"
 
 function activityPath(
   path: string,

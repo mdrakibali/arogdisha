@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest"
 
 import { app } from "../src/app"
 import { assertDirectoryScope } from "../src/modules/admin/directory/directory-scope"
-import { findActiveChambersByDoctorId } from "../src/modules/doctors/chambers.repository"
+import { findActiveChambersByDoctorIds } from "../src/modules/doctors/chambers.repository"
 import { searchDirectory } from "../src/modules/search/search.service"
 import { SearchQuerySchema } from "../src/modules/search/search.validation"
 import { updateTestPriceWithHistory } from "../src/modules/tests/price-history.service"
@@ -21,7 +21,7 @@ const id = "12345678-1234-4abc-abcd-123456789abc"
 describe("healthcare directory regression", () => {
   it("requires a public facility or a standalone chamber on doctor detail", async () => {
     const { db, queries } = databaseFixture([])
-    await findActiveChambersByDoctorId(db, id)
+    await findActiveChambersByDoctorIds(db, [id])
 
     expect(queries[0]?.query).toContain(
       '"healthcare_facilities"."publication_status"',

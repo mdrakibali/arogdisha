@@ -8,6 +8,7 @@ import {
   AdminMedicalTestInputSchema,
   AdminSpecialtyInputSchema,
 } from "./admin-directory.validator"
+import { requiredText } from "./admin-text.validator"
 import {
   PublicationStatusSchema,
   VerificationStatusSchema,
@@ -63,7 +64,11 @@ export const AdminAmbulanceListQuerySchema = z.object({
 })
 
 export const AdminArchiveInputSchema = z.strictObject({
-  reason: z.string().trim().min(3).max(400).optional(),
+  reason: requiredText(
+    400,
+    "কারণ অন্তত ৩ অক্ষরে লিখুন, অথবা খালি রাখুন।",
+    3,
+  ).optional(),
 })
 
 export const AdminArchiveResultSchema = z

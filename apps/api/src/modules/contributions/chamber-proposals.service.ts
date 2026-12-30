@@ -18,12 +18,13 @@ import {
   users,
 } from "../../db/schema"
 import { ApiError } from "../../utils/apiError"
+import { notifyUsers } from "../notifications/notifications.service"
 import { getContributionCurrentValues } from "../admin/moderation/contribution-current-values"
 import { applyContributionRevision } from "./contribution-approval.service"
 
 /** Other people who must agree before a new time shows without a moderator. */
 const VOTES_NEEDED = 2
-/** A contributor with this many moderator approvals needs one person less. */
+/** This many moderator approvals, or a role an admin gave, needs one less. */
 const TRUSTED_APPROVALS = 5
 /** A new account cannot vote, so one person cannot open three in an evening. */
 const VOTER_MIN_AGE_DAYS = 3
@@ -77,9 +78,14 @@ async function votesNeeded(
 ) {
   if (!submitterIds.length) return () => VOTES_NEEDED
   const rows = await db
-    .select({ userId: contributions.submittedByUserId, approvals: count() })
-    .from(contributions)
-    .innerJoin(
+    .select({
+      userId: users.id,
+      role: users.role,
+      approvals: count(moderationDecisions.id),
+    })
+    .from(users)
+    .leftJoin(contributions, eq(contributions.submittedByUserId, users.id))
+    .leftJoin(
       moderationDecisions,
       and(
         eq(moderationDecisions.entityType, "contribution"),
@@ -87,11 +93,13 @@ async function votesNeeded(
         eq(moderationDecisions.decision, "APPROVED"),
       ),
     )
-    .where(inArray(contributions.submittedByUserId, [...submitterIds]))
-    .groupBy(contributions.submittedByUserId)
+    .where(inArray(users.id, [...submitterIds]))
+    .groupBy(users.id)
   const trusted = new Set(
     rows
-      .filter((row) => row.approvals >= TRUSTED_APPROVALS)
+      .filter(
+        (row) => row.role !== "USER" || row.approvals >= TRUSTED_APPROVALS,
+      )
       .map((row) => row.userId),
   )
   return (userId: string) =>
@@ -262,6 +270,10 @@ export async function voteOnProposal(
         votes: agreed,
         previousSlots: before?.slots ?? null,
       },
+    })
+    await notifyUsers(tx, [proposal.submittedByUserId], {
+      title: "স্থানীয়রা নিশ্চিত করেছেন। আপনার জানানো সময় এখন প্রকাশিত।",
+      href: "/account/contributions",
     })
     return { published: true, agreed }
   })

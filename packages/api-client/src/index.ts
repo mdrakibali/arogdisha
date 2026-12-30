@@ -8,6 +8,7 @@ export {
 export { createAdminClient } from "./admin"
 export { createCommunityClient } from "./community"
 export { createDirectoryClient } from "./directory"
+export { createSocialClient } from "./social"
 export type {
   DirectoryListParams,
   DoctorListParams,

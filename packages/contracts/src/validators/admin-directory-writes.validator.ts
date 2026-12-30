@@ -4,6 +4,7 @@ import {
   AdminEmergencyContactInputSchema,
   AdminFacilityInputSchema,
 } from "./admin-directory.validator"
+import { bdtAmountSchema, requiredText } from "./admin-text.validator"
 import {
   PublicationStatusSchema,
   VerificationStatusSchema,
@@ -37,11 +38,8 @@ export const AdminEmergencyContactUpdateSchema =
     )
 
 const bloodBankService = z.strictObject({
-  serviceName: z.string().trim().min(2).max(160),
-  serviceFeeBdt: z
-    .string()
-    .regex(/^\d{1,10}(\.\d{1,2})?$/)
-    .nullable(),
+  serviceName: requiredText(160, "সেবার নাম লিখুন।"),
+  serviceFeeBdt: bdtAmountSchema,
   sourceId: z.uuid().nullable(),
 })
 
@@ -174,7 +172,7 @@ const serviceInput = z.strictObject({
     .string()
     .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
     .max(80),
-  label: z.string().trim().min(1).max(160),
+  label: requiredText(160, "সেবার নাম লিখুন।", 1),
 })
 
 export const AdminFacilityServiceUpdateSchema = z.strictObject({

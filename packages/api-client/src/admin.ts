@@ -14,6 +14,10 @@ import {
   AdminAuditEventItemSchema,
   type AdminAuditEventsQuerySchema,
   type AdminChamberInput,
+  AdminCommunityDecisionSchema,
+  AdminCommunityItemSchema,
+  type AdminCommunityDecision,
+  type AdminCommunityItem,
   AdminDashboardSummarySchema,
   type AdminReviewQueueQuerySchema,
   type AdminContributionQueueQuerySchema,
@@ -71,11 +75,7 @@ import {
 import { z } from "zod"
 
 import { createAdminDirectoryEndpoints } from "./admin-directory"
-import {
-  envelopeOf,
-  paginatedEnvelopeOf,
-  paginatedQuery,
-} from "./admin-envelope"
+import { envelopeOf, paginatedEnvelopeOf, paginatedQuery } from "./envelope"
 import { createApiClient, type ApiClientConfig } from "./client"
 
 export function createAdminClient(config: ApiClientConfig) {
@@ -426,6 +426,27 @@ export function createAdminClient(config: ApiClientConfig) {
       request(
         `/api/v1/admin/reviews?${paginatedQuery(page, limit, { status, ...filters })}`,
         paginatedEnvelopeOf(AdminReviewQueueItemSchema),
+      ),
+
+    getCommunityItems: (
+      page = 1,
+      limit = 20,
+      status?: AdminCommunityItem["status"],
+    ) =>
+      request(
+        `/api/v1/admin/community?${paginatedQuery(page, limit, { status })}`,
+        paginatedEnvelopeOf(AdminCommunityItemSchema),
+      ),
+
+    decideCommunityItem: (
+      targetType: AdminCommunityItem["targetType"],
+      id: string,
+      body: AdminCommunityDecision,
+    ) =>
+      request(
+        `/api/v1/admin/community/${targetType}/${encodeURIComponent(id)}`,
+        envelopeOf(AdminCommunityDecisionSchema),
+        { method: "PATCH", body },
       ),
 
     getContributions: (

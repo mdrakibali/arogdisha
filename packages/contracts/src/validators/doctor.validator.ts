@@ -68,6 +68,18 @@ export const DoctorSummarySchema = z
     verificationStatus: VerificationStatusSchema,
     imageUrl: z.string().nullable().optional(),
     imageAlt: z.string().nullable().optional(),
+    /** The chamber to show on a card, and how many more there are. */
+    mainChamber: z
+      .object({
+        name: z.string().min(1),
+        serialPhone: z.string().nullable(),
+        visitFeeBdt: z.string().nullable(),
+        slots: z.array(DoctorChamberSlotSchema),
+        otherChambers: z.number().int().nonnegative(),
+      })
+      .strict()
+      .nullable()
+      .optional(),
   })
   .strict()
 

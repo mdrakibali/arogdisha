@@ -43,6 +43,9 @@ export interface Bindings {
   LIMIT_ADMIN_WRITE?: RateLimit
   LIMIT_MOBILE_START?: RateLimit
   LIMIT_MOBILE_EXCHANGE?: RateLimit
+  LIMIT_ASSISTANT?: RateLimit
+  LIMIT_ASSISTANT_TOTAL?: RateLimit
+  AI?: Ai
   TURNSTILE_SECRET_KEY?: string
   TURNSTILE_HOSTNAMES?: string
   BETTER_AUTH_SECRET?: string

@@ -61,6 +61,7 @@ describe("moderation revision and scope checks", () => {
       'update "contributions" set',
       'insert into "moderation_decisions"',
       'insert into "audit_events"',
+      'insert into "notifications"',
       "commit",
     ])
   })

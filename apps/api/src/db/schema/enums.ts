@@ -86,3 +86,42 @@ export const reviewStatusEnum = pgEnum("review_status", [
   "APPROVED",
   "REJECTED",
 ])
+
+export const bloodGroupEnum = pgEnum("blood_group", [
+  "A+",
+  "A-",
+  "B+",
+  "B-",
+  "AB+",
+  "AB-",
+  "O+",
+  "O-",
+])
+
+export const savedEntityEnum = pgEnum("saved_entity", [
+  "doctor",
+  "hospital",
+  "clinic_diagnostic",
+  "blood_bank",
+  "pharmacy",
+])
+
+export const postKindEnum = pgEnum("post_kind", ["QUESTION", "BLOOD", "NOTICE"])
+
+export const communityStatusEnum = pgEnum("community_status", [
+  "VISIBLE",
+  "PENDING",
+  "HIDDEN",
+])
+
+export const communityTargetEnum = pgEnum("community_target", [
+  "post",
+  "comment",
+])
+
+export const reportReasonEnum = pgEnum("report_reason", [
+  "BROKER",
+  "WRONG",
+  "ABUSE",
+  "PRIVATE",
+])

@@ -1,7 +1,7 @@
 import { AdminFileUploadResponseSchema } from "@arogdisha/contracts"
 import { z } from "zod"
 
-import { envelopeOf } from "./admin-envelope"
+import { envelopeOf } from "./envelope"
 import { ApiClientError, createApiClient, type ApiClientConfig } from "./client"
 
 const deleteResultSchema = envelopeOf(

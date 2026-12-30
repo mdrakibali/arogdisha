@@ -12,10 +12,13 @@ import {
 
 import type { Database } from "../../db"
 import {
+  doctorChambers,
+  doctors,
   facilityServices,
   healthcareFacilities,
   informationSources,
   locations,
+  testPrices,
   upazilas,
 } from "../../db/schema"
 import { ApiError } from "../../utils/apiError"
@@ -23,6 +26,7 @@ import { buildPaginationMeta, getPaginationParams } from "../../utils/paginate"
 import { normalizeSearchQuery } from "../../utils/query"
 import { escapeLikePattern } from "../../utils/like"
 import { publicMediaPath } from "../../utils/public-media"
+import { publicTestPrice } from "../../utils/public-verified-amount"
 
 const STALE_THRESHOLD_DAYS = 90
 
@@ -94,6 +98,24 @@ export async function listPublishedFacilities(
       dghsCode: healthcareFacilities.dghsCode,
       phonePrimary: healthcareFacilities.phonePrimary,
       photoFileId: healthcareFacilities.photoFileId,
+      address: locations.address,
+      openingHours: healthcareFacilities.openingHours,
+      doctorCount: sql<number>`(
+        select cast(count(distinct ${doctors.id}) as int)
+        from ${doctorChambers}
+        inner join ${doctors} on ${doctors.id} = ${doctorChambers.doctorId}
+        where ${doctorChambers.facilityId} = ${healthcareFacilities.id}
+          and ${doctorChambers.isActive}
+          and ${doctors.publicationStatus} = 'PUBLISHED'
+          and ${doctors.deletedAt} is null
+      )`,
+      testCount: sql<number>`(
+        select cast(count(distinct ${testPrices.testId}) as int)
+        from ${testPrices}
+        where ${testPrices.facilityId} = ${healthcareFacilities.id}
+          and ${testPrices.archivedAt} is null
+          and ${publicTestPrice} is not null
+      )`,
     })
     .from(healthcareFacilities)
     .innerJoin(upazilas, eq(healthcareFacilities.upazilaId, upazilas.id))
@@ -129,6 +151,10 @@ export async function listPublishedFacilities(
       lastVerifiedAt: row.lastVerifiedAt?.toISOString() ?? null,
       isStale: isRecordStale(row.lastVerifiedAt),
       imageUrl: publicMediaPath(row.photoFileId),
+      address: row.address ?? null,
+      openingHours: row.openingHours ?? null,
+      doctorCount: row.doctorCount,
+      testCount: row.testCount,
     })),
     meta: buildPaginationMeta(total, page, limit),
   }

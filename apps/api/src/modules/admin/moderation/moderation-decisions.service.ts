@@ -12,6 +12,7 @@ import type { AuthUser } from "../../../types/env"
 import { ApiError } from "../../../utils/apiError"
 import { applyContributionRevision } from "../../contributions/contribution-approval.service"
 import { toContributionSummary } from "../../contributions/contributions.dto"
+import { notifyUsers } from "../../notifications/notifications.service"
 import { executeVerificationDecision } from "../verification/admin-verification.service"
 import { assertReviewTargetPublished } from "../../reviews/reviews.service"
 import {
@@ -19,6 +20,12 @@ import {
   contributionScope,
   reviewScope,
 } from "./moderation-scope"
+
+const DECISION_NOTICE = {
+  APPROVED: "ধন্যবাদ! আপনার দেওয়া তথ্য প্রকাশিত হয়েছে।",
+  REJECTED: "আপনার দেওয়া একটি তথ্য প্রকাশ করা যায়নি। কারণ দেখে নিন।",
+  NEEDS_REVISION: "আপনার দেওয়া একটি তথ্যে সংশোধন দরকার।",
+}
 
 export async function moderateReview(
   db: Database,
@@ -182,6 +189,10 @@ export async function moderateContribution(
       options.decision,
       options.reason,
     )
+    await notifyUsers(tx, [existing.submittedByUserId], {
+      title: DECISION_NOTICE[options.decision],
+      href: "/account/contributions",
+    })
     return toContributionSummary(updated)
   })
 }

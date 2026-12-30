@@ -99,6 +99,13 @@
       "when": 1798198865956,
       "tag": "0013_contribution_votes",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798201084517,
+      "tag": "0014_community_services",
+      "breakpoints": true
     }
   ]
 }

@@ -13,6 +13,10 @@
       "invocation_logs": false
     }
   },
+  "ai": {
+    "binding": "AI",
+    "remote": true
+  },
   "hyperdrive": [{"binding": "HYPERDRIVE", "id": "43a3e43f73a74fd7a4854838314d4fc7"}],
   "r2_buckets": [
     {

@@ -18,6 +18,7 @@ const policies = {
   adminWrite: "LIMIT_ADMIN_WRITE",
   mobileStart: "LIMIT_MOBILE_START",
   mobileExchange: "LIMIT_MOBILE_EXCHANGE",
+  assistant: "LIMIT_ASSISTANT",
 } as const satisfies Record<string, keyof Bindings>
 
 type Policy = keyof typeof policies
@@ -76,6 +77,16 @@ export const rateLimit = (policy: Policy) =>
     await enforceRateLimit(c, policy)
     await next()
   })
+
+/** Keeps the cost of the model bounded however many visitors ask at once. */
+export async function isWithinSharedLimit(env: Bindings) {
+  const deployed = env.APP_ENV === "production" || env.APP_ENV === "staging"
+  if (!env.LIMIT_ASSISTANT_TOTAL) return !deployed
+  return env.LIMIT_ASSISTANT_TOTAL.limit({ key: "all" }).then(
+    (outcome) => outcome.success,
+    () => false,
+  )
+}
 
 function adminPolicy(c: Context<AppContext>): Policy {
   if (c.req.method === "GET" || c.req.method === "HEAD") return "adminRead"

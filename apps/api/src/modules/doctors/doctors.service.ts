@@ -1,4 +1,8 @@
-import { WEEKDAY_LABEL_BN, type DoctorListQuery } from "@arogdisha/contracts"
+import {
+  WEEKDAY_LABEL_BN,
+  type DoctorListQuery,
+  type DoctorSummary,
+} from "@arogdisha/contracts"
 
 import type { Database } from "../../db"
 import { ApiError } from "../../utils/apiError"
@@ -6,7 +10,7 @@ import { buildPaginationMeta, getPaginationParams } from "../../utils/paginate"
 import { publicMediaPath } from "../../utils/public-media"
 import { isRecordStale } from "../facilities/facilities.service"
 import {
-  findActiveChambersByDoctorId,
+  findActiveChambersByDoctorIds,
   findActiveSlotsByChamberIds,
 } from "./chambers.repository"
 import {
@@ -28,7 +32,7 @@ export async function listPublishedDoctorChambers(
 }
 
 export async function listDoctorChambers(db: Database, doctorId: string) {
-  const chambers = await findActiveChambersByDoctorId(db, doctorId)
+  const chambers = await findActiveChambersByDoctorIds(db, [doctorId])
   if (chambers.length === 0) return []
 
   const slots = await findActiveSlotsByChamberIds(
@@ -78,6 +82,33 @@ export async function listDoctorChambers(db: Database, doctorId: string) {
   }))
 }
 
+/** The first chamber of each doctor, with its times, for list cards. */
+async function findMainChambers(db: Database, doctorIds: string[]) {
+  const chambers = await findActiveChambersByDoctorIds(db, doctorIds)
+  const main = new Map<string, NonNullable<DoctorSummary["mainChamber"]>>()
+  if (chambers.length === 0) return main
+
+  const slots = await findActiveSlotsByChamberIds(
+    db,
+    chambers.map((chamber) => chamber.id),
+  )
+  for (const chamber of chambers) {
+    const known = main.get(chamber.doctorId)
+    if (known) {
+      known.otherChambers += 1
+      continue
+    }
+    main.set(chamber.doctorId, {
+      name: chamber.facilityName ?? chamber.chamberName,
+      serialPhone: chamber.serialPhone,
+      visitFeeBdt: chamber.visitFeeBdt,
+      slots: slots.filter((slot) => slot.chamberId === chamber.id),
+      otherChambers: 0,
+    })
+  }
+  return main
+}
+
 export async function listPublishedDoctors(
   db: Database,
   query: Partial<DoctorListQuery>,
@@ -94,10 +125,11 @@ export async function listPublishedDoctors(
     return { items: [], meta: buildPaginationMeta(total, page, limit) }
   }
 
-  const specLinks = await findSpecialtiesByDoctorIds(
-    db,
-    rows.map((r) => r.id),
-  )
+  const ids = rows.map((row) => row.id)
+  const [specLinks, mainChambers] = await Promise.all([
+    findSpecialtiesByDoctorIds(db, ids),
+    findMainChambers(db, ids),
+  ])
 
   const specsByDoctor = new Map<
     string,
@@ -119,6 +151,7 @@ export async function listPublishedDoctors(
       ...doc,
       imageUrl: publicMediaPath(photoFileId),
       specialties: specsByDoctor.get(doc.id) ?? [],
+      mainChamber: mainChambers.get(doc.id) ?? null,
     })),
     meta: buildPaginationMeta(total, page, limit),
   }

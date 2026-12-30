@@ -5,6 +5,7 @@ import { defaultHook } from "../../middleware/defaultHook"
 import { limitAdmin, limitAdminPreAuth } from "../../middleware/rate-limit"
 import type { AppContext } from "../../types/env"
 import adminAuditRouter from "./audit/admin-audit.routes"
+import adminCommunityRouter from "./community/admin-community.routes"
 import adminDashboardRouter from "./dashboard/admin-dashboard.routes"
 import adminAmbulancesRouter from "./directory/admin-ambulances.routes"
 import adminCatalogSearchRouter from "./directory/admin-catalog-search.routes"
@@ -26,6 +27,7 @@ adminRouter.use("*", limitAdminPreAuth, requireAuth, limitAdmin)
 
 adminRouter.route("/dashboard", adminDashboardRouter)
 adminRouter.route("/audit-events", adminAuditRouter)
+adminRouter.route("/community", adminCommunityRouter)
 adminRouter.route("/users", adminUsersRouter)
 adminRouter.route("/role-delegations", adminRolesRouter)
 adminRouter.route("/files", adminFilesRouter)

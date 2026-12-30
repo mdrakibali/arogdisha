@@ -40,13 +40,14 @@ export function publicChamberFacility(db: Database) {
   )!
 }
 
-export async function findActiveChambersByDoctorId(
+export async function findActiveChambersByDoctorIds(
   db: Database,
-  doctorId: string,
+  doctorIds: string[],
 ) {
   return db
     .select({
       id: doctorChambers.id,
+      doctorId: doctorChambers.doctorId,
       chamberName: doctorChambers.chamberName,
       facilityId: doctorChambers.facilityId,
       facilitySlug: healthcareFacilities.slug,
@@ -91,7 +92,7 @@ export async function findActiveChambersByDoctorId(
     )
     .where(
       and(
-        eq(doctorChambers.doctorId, doctorId),
+        inArray(doctorChambers.doctorId, doctorIds),
         eq(doctorChambers.isActive, true),
         or(
           isNull(doctorChambers.facilityId),

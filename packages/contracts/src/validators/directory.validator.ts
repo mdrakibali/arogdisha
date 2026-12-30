@@ -79,6 +79,10 @@ export const PublicFacilityListItemSchema = z
     lastVerifiedAt: z.iso.datetime().nullable(),
     isStale: z.boolean(),
     imageUrl: z.string().nullable().optional(),
+    address: z.string().nullable().optional(),
+    openingHours: z.string().nullable().optional(),
+    doctorCount: z.number().int().nonnegative().optional(),
+    testCount: z.number().int().nonnegative().optional(),
   })
   .strict()
 

@@ -23,6 +23,7 @@ interface PreviewEntry {
   readonly id: string
   readonly name: string
   readonly url: string
+  readonly file: File
 }
 
 const MAX_SIZE_BYTES = 5 * 1024 * 1024
@@ -56,6 +57,14 @@ export function ImageUploadDropzone({
     localError ?? (Array.isArray(error) ? error[0] : error) ?? undefined
   const limit = multiple ? maxFiles : 1
 
+  // The input is what the form sends. Dropped and removed files must reach it.
+  function show(entries: readonly PreviewEntry[]) {
+    const transfer = new DataTransfer()
+    for (const { file } of entries) transfer.items.add(file)
+    if (inputRef.current) inputRef.current.files = transfer.files
+    setPreviews(entries)
+  }
+
   function handleFiles(fileList: FileList | null) {
     if (!fileList || fileList.length === 0) return
 
@@ -67,43 +76,35 @@ export function ImageUploadDropzone({
             ? "শুধুমাত্র JPG, PNG, WebP বা SVG ছবি আপলোড করা যাবে।"
             : "শুধুমাত্র JPG, PNG বা WebP ছবি আপলোড করা যাবে।",
         )
+        show(previews)
         return
       }
       if (file.size > MAX_SIZE_BYTES) {
         setLocalError("প্রতিটি ছবির আকার সর্বোচ্চ ৫ MB হতে পারবে।")
+        show(previews)
         return
       }
-      nextEntries.push({
-        id: `${file.name}-${file.size}-${Math.random().toString(36).slice(2)}`,
-        name: file.name,
-        url: URL.createObjectURL(file),
-      })
+      const url = URL.createObjectURL(file)
+      nextEntries.push({ id: url, name: file.name, url, file })
     }
 
-    setLocalError(null)
-    setPreviews((prev) => {
-      if (!multiple) {
-        for (const old of prev) URL.revokeObjectURL(old.url)
-        return nextEntries.slice(0, 1)
-      }
-      const combined = [...prev, ...nextEntries]
-      if (combined.length > limit) {
-        setLocalError(`সর্বোচ্চ ${limit}টি ছবি সংযুক্ত করা যাবে।`)
-      }
-      return combined.slice(0, limit)
-    })
+    const combined = multiple ? [...previews, ...nextEntries] : nextEntries
+    const shown = combined.slice(0, limit)
+    for (const { id, url } of [...previews, ...nextEntries])
+      if (!shown.some((entry) => entry.id === id)) URL.revokeObjectURL(url)
+    setLocalError(
+      multiple && combined.length > limit
+        ? `সর্বোচ্চ ${limit}টি ছবি সংযুক্ত করা যাবে।`
+        : null,
+    )
+    show(shown)
   }
 
   function removeItem(targetId: string) {
     setLocalError(null)
-    setPreviews((prev) => {
-      const target = prev.find((item) => item.id === targetId)
-      if (target) URL.revokeObjectURL(target.url)
-      return prev.filter((item) => item.id !== targetId)
-    })
-    if (inputRef.current && previews.length <= 1) {
-      inputRef.current.value = ""
-    }
+    const target = previews.find((item) => item.id === targetId)
+    if (target) URL.revokeObjectURL(target.url)
+    show(previews.filter((item) => item.id !== targetId))
   }
 
   function handleDrop(event: DragEvent<HTMLDivElement>) {

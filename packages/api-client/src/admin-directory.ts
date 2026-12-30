@@ -17,11 +17,7 @@ import {
   type AdminMedicalTestUpdate,
   type AdminSpecialtyUpdate,
 } from "@arogdisha/contracts"
-import {
-  envelopeOf,
-  paginatedEnvelopeOf,
-  paginatedQuery,
-} from "./admin-envelope"
+import { envelopeOf, paginatedEnvelopeOf, paginatedQuery } from "./envelope"
 import type { createApiClient } from "./client"
 
 type Request = ReturnType<typeof createApiClient>["request"]
