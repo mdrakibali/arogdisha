@@ -51,6 +51,7 @@
 4. **Doctors & Normalized Schedules (6):** `specialties`, `doctors`, `doctor_specialties`, `doctor_chambers`, `doctor_chamber_slots`, `doctor_chamber_exceptions`
 5. **Diagnostics (3):** `medical_tests`, `test_prices`, `test_price_history`
 6. **Community, Moderation, Audit & Assistance (8):** `contributions`, `staged_revisions`, `contribution_votes`, `reviews`, `moderation_decisions`, `audit_events`, `emergency_contacts`, `files`
+7. **Community Services (8):** `blood_donors`, `donor_contact_views`, `community_posts`, `post_comments`, `post_helpful_marks`, `community_reports`, `notifications`, `saved_items`
 
 **Deferred to R1.5:** `medicines`, `medicine_prices`.
 
@@ -72,6 +73,7 @@
 - Migration 0011 adds `healthcare_facilities.is_primary` with a partial unique index (one live primary) and a check that only a hospital can be primary. It marks `thakurgaon-250-bed-general-hospital` when that row exists. The change is additive.
 - Migration 0012 adds `government_rate_bdt`, `government_rate_source_name` and `government_rate_source_url` to `medical_tests`. The rate is the national fee list for government hospitals issued on 2 March 2010. It is a reference, never a facility price, and it is not stored in `test_prices`. No rate means `null`, never `0`.
 - Migration 0013 adds `contribution_votes`, one row per person and proposal, with the proposal version that was voted on. It also indexes `contributions` by target and status. Rules are in [ADR-0005](../adr/ADR-0005-community-confirmed-times.md).
+- Migration 0014 adds the eight community tables: `blood_donors`, `donor_contact_views`, `community_posts`, `post_comments`, `post_helpful_marks`, `community_reports`, `notifications` and `saved_items`. The change is additive. Rules are in [ADR-0006](../adr/ADR-0006-community-posts-and-blood-donors.md).
 
 Before applying migration 0004 to an existing database, check for duplicate groups over `author_user_id, target_type, target_id` where `deleted_at IS NULL`. Resolve any duplicates through an owner-approved data decision. PostgreSQL refuses the index if duplicates remain. Apply migrations before deploying application code that reads the new version columns. Drizzle connections and `drizzle-kit migrate` now append `search_path=public` to the connection options, so a role with an empty default search path can still apply unqualified migration SQL.
 

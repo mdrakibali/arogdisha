@@ -48,6 +48,15 @@ The final backend refinement pass is on `fix/final-backend-refinement` at `d8ccc
 - **Third pass** Web gained `/map` with routes and turn-by-turn directions ([ADR-0004](./docs/adr/ADR-0004-in-app-map-and-routing.md)), card sliders on the home page, and links, searches and pagination that open without a reload. Changed chamber times can go public after two local people confirm them ([ADR-0005](./docs/adr/ADR-0005-community-confirmed-times.md), migration 0013). Someone standing at a place can propose its map point with one tap.
 - **Open** Doctor and clinic records come from published directories and nobody has phoned them yet. No private clinic in Thakurgaon publishes a test price list online, so clinic prices must be collected on site. The sitemap stays empty until `NEXT_PUBLIC_WEB_URL` is an HTTPS address. Only 12 places have a map point. Everything except chamber times still waits for a moderator.
 
+## Community services pass (2026-12-30)
+
+- **Status** `IN_REVIEW` on `develop`.
+- **Web** gained `/community`, `/blood-donors`, `/assistant`, a notification bell, account-based saved places, new home sections and a new hero picture. Forms show Bengali messages next to each field.
+- **Admin** gained `/community` for posts and comments, plain-language roles, and the same form validation. Fields that the database allows to be empty are no longer required.
+- **API** gained the routes in [API_ROUTES.md](./docs/backend/API_ROUTES.md#community-services-2026-12-30) and migration 0014. Migrations 0013 and 0014 were applied to the shared Neon database on 2026-12-30.
+- **Roles** An admin can make someone a trusted contributor. Their chamber times need one confirmation instead of two.
+- **Open** A doctor has not reviewed the AI answers or the emergency word list. Correcting only the address of a place still removes its map point.
+
 ## Historical Snapshot (2026-12-18, pre-integration audit)
 
 > The phase table and narrative below were last maintained at Phase 04B and are **historical**. The verified state of the repository is:

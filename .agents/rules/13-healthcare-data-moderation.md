@@ -19,7 +19,7 @@ Enforce Arogdisha's non-negotiable civic healthcare accuracy, transparency, and 
 
 ## Prohibited Practices
 - Fabricating doctor schedules, prices, availability, reviews, registration numbers, or verification timestamps.
-- Publishing unmoderated submissions outside `BR-038`, unverified personal allegations against identifiable individuals (applies to reviews and contributions), AI placeholder photos as real facilities (`18:138`), or medical diagnosis/prescriptions.
+- Publishing unmoderated directory submissions outside `BR-038` (community posts follow [ADR-0006](../../docs/adr/ADR-0006-community-posts-and-blood-donors.md)), unverified personal allegations against identifiable individuals (applies to reviews and contributions), AI placeholder photos as real facilities (`18:138`), or medical diagnosis/prescriptions.
 
 ## Verification & Related Docs
 - **Check:** `healthcare-data-verifier` audit + `.agents/skills/healthcare-data-verification/SKILL.md` and `content-moderation/SKILL.md`.

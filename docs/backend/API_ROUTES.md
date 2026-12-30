@@ -187,3 +187,21 @@ The optional native handoff uses `GET/POST /api/v1/mobile-auth/authorize`, the b
 
 - Hospital, clinic, blood bank and pharmacy list items carry `latitude` and `longitude`. Both are `null` when no checked map point exists.
 - Medical test list and detail responses carry `governmentRateBdt`, `governmentRateSourceName` and `governmentRateSourceUrl`. Admin screens do not edit them yet; the seed sets them.
+
+## Community services (2026-12-30)
+
+Rules are in [ADR-0006](../adr/ADR-0006-community-posts-and-blood-donors.md) and [ADR-0007](../adr/ADR-0007-ai-doctor-finder.md).
+
+| Route | Access | Notes |
+| --- | --- | --- |
+| `GET /api/v1/community/posts`, `GET /api/v1/community/posts/{id}`, `GET /api/v1/community/posts/{id}/comments` | Public | Hidden names are never returned |
+| `POST /api/v1/community/posts`, `DELETE /api/v1/community/posts/{id}`, `POST /api/v1/community/posts/{id}/resolve` | Signed in, owner for the last two | Five posts a day |
+| `PUT /api/v1/community/posts/{id}/helpful`, `POST /api/v1/community/posts/{id}/comments`, `DELETE /api/v1/community/comments/{id}` | Signed in | |
+| `POST /api/v1/community/reports` | Signed in | Three reports hide the text until a moderator decides |
+| `GET /api/v1/blood-donors` | Public | No phone number |
+| `GET`, `PUT`, `DELETE /api/v1/blood-donors/me` | Signed in | |
+| `POST /api/v1/blood-donors/{id}/contact` | Signed in | Ten a day; the donor is notified |
+| `GET`, `PUT /api/v1/me/saved`, `DELETE /api/v1/me/saved/{entityType}/{id}` | Signed in | |
+| `GET /api/v1/me/notifications`, `POST /api/v1/me/notifications/read` | Signed in | |
+| `POST /api/v1/assistant/guide` | Public | Nothing is stored |
+| `GET /api/v1/admin/community`, `PATCH /api/v1/admin/community/{targetType}/{id}` | Moderator | Most reported first |

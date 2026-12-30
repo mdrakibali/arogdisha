@@ -55,26 +55,25 @@ Arogdisha keeps host-only cookies, OAuth state checks, Google-only sign-in, and 
 
 ---
 
-## 5. Deployed session topology (proposal — not implemented, needs owner approval)
+## 5. Deployed session topology
 
-**Blocker.** The API session cookie is host-only on `api.arogdisha.app`. The browser never sends it to `arogdisha.app`, so Web Server Actions and server-rendered account pages cannot forward it. `authenticatedClients()` in `apps/web/lib/api-client.ts` therefore fails closed with `SESSION_TRANSPORT_UNAVAILABLE` whenever the Web and API hostnames differ. This guard stays in place.
+The API Worker answers on three hosts in production, set by `routes` in `apps/api/wrangler.jsonc`:
 
-**Recommended: same-origin gateway on the Web origin.**
-
-1. The Web Worker routes `/api/auth/*` (Better Auth protocol) and the minimum required `/api/v1/*` paths to the API Worker through a Cloudflare service binding. Browser requests stay on `https://arogdisha.app`, so the cookie is first-party and host-only to `arogdisha.app`.
-2. Set `BETTER_AUTH_URL=https://arogdisha.app` for the Web-facing API instance, and register `https://arogdisha.app/api/auth/callback/google` in Google Cloud. `trustedOrigins` stays an exact list. The `Origin` check, state cookie, `SameSite=Lax`, `HttpOnly` and `Secure` stay unchanged.
-3. Server Actions read the cookie from the incoming request and forward it over the service binding, which is not publicly addressable. `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_WEB_URL` then share a hostname, so the existing guard passes without being edited.
-4. Admin keeps its own origin and its own gateway. Mobile keeps the bearer flow in [MOBILE_AUTHENTICATION.md](./MOBILE_AUTHENTICATION.md).
-
-| Option | Trade-off |
+| Host | Used by |
 | --- | --- |
-| Same-origin gateway (recommended) | Cookie isolation preserved, no parent-domain cookie. Needs a service binding, route rules and a second `BETTER_AUTH_URL` per surface. |
-| Parent-domain cookie (`Domain=arogdisha.app`) | Smallest change, but every subdomain (including Admin) receives user sessions. Weakens isolation. Needs an ADR. Not recommended. |
-| Bearer token in Web storage | Exposes session credentials to browser JavaScript. Rejected. |
+| `arogdisha.app/api/*` | Web, in the browser and on the server |
+| `admin.arogdisha.app/api/*` | Admin |
+| `api.arogdisha.app` | Mobile |
 
-**Affected configuration.** Web `wrangler` config (service binding and routes), API `BETTER_AUTH_URL`, `WEB_APP_URL`, `CORS_ALLOWED_ORIGINS`, Turnstile hostnames, Google redirect URIs, and `NEXT_PUBLIC_API_URL`.
+`resolveSessionOrigin` takes the request's origin only when it equals `WEB_APP_URL` or `ADMIN_APP_URL`. Every other host falls back to `BETTER_AUTH_URL`. The session cookie therefore stays host-only: a Web login does not sign anyone in to Admin. JWTs keep `BETTER_AUTH_URL` as issuer on all hosts.
 
-**Staging verification before any production use.** Confirm in a real browser: the state cookie is set on the Web host and survives the Google round trip; the session cookie is `HttpOnly; Secure; SameSite=Lax` with no `Domain`; `/account` renders for a signed-in user and redirects when signed out; logout and `revoke-other-sessions` take effect on the next request; the API host is unreachable for session routes from the browser; Turnstile accepts the Web hostname; and the cross-origin write guard still rejects a forged `Origin`.
+- `NEXT_PUBLIC_API_URL` is `https://arogdisha.app` for Web and `https://admin.arogdisha.app` for Admin.
+- Web and Admin use the `global_fetch_strictly_public` flag, because a Worker that fetches its own zone otherwise skips the route.
+- Google Cloud needs both `https://arogdisha.app/api/auth/callback/google` and `https://admin.arogdisha.app/api/auth/callback/google`.
+
+Rejected: a cookie on the parent domain (Admin would receive every user's session) and a token in browser storage (readable by scripts).
+
+**To confirm on the live hosts:** the Google round trip, a `Secure; HttpOnly; SameSite=Lax` cookie without `Domain`, `/account` signed in and signed out, logout, and refusal of a forged `Origin`.
 
 ### Local Admin browser hostname
 

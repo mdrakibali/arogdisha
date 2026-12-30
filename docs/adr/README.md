@@ -25,6 +25,8 @@ Records significant architectural and technical decisions made throughout the li
 | [ADR-0003](./ADR-0003-on-device-distance.md) | Show Straight-Line Distance on the Device | `PROPOSED` *(partly replaced by ADR-0004)* | 2026-12-25 |
 | [ADR-0004](./ADR-0004-in-app-map-and-routing.md) | Show the Map and the Way Inside Arogdisha | `ACCEPTED` *(implemented locally)* | 2026-12-25 |
 | [ADR-0005](./ADR-0005-community-confirmed-times.md) | Publish Chamber Times That Local People Confirm | `ACCEPTED` *(implemented locally)* | 2026-12-25 |
+| [ADR-0006](./ADR-0006-community-posts-and-blood-donors.md) | Community Posts and Volunteer Blood Donors | `ACCEPTED` *(implemented locally)* | 2026-12-30 |
+| [ADR-0007](./ADR-0007-ai-doctor-finder.md) | Suggest a Medical Department with Workers AI | `ACCEPTED` *(implemented locally)* | 2026-12-30 |
 
 ## Responsible Development Phase
 

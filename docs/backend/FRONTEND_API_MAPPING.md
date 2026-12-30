@@ -55,7 +55,10 @@ Public directory reads are anonymous. Account, contribution and review mutations
 | `/nearby` | Hospitals, clinics, blood banks and pharmacies | List operations of each directory, all pages | Sorted by distance in the browser. The position is never sent. | Uses `latitude` and `longitude` from the list items. |
 | `/map` | Places on a map, route and directions | List operations of each directory, all pages | `to` holds the slug of the chosen place. | Tiles come from OpenFreeMap and routes from routing.openstreetmap.de, straight from the browser. |
 | `/broker-warning` | Published hospital fees | Primary hospital read | Static text when no fee is published. | Fees come from the hospital record. |
-| `/saved` | Places saved on the device | No API required | Empty and populated. | `localStorage` key `arogdisha.saved`. |
+| `/saved` | Places saved to the account | `/me/saved` | Empty and populated. | Signed-in people only. |
+| `/community`, `/community/[id]` | Feed, composer and thread | `/community/posts`, `/community/reports` | `kind`, page and limit. | Refreshed from the browser while open. |
+| `/blood-donors` | Donor list and donor form | `/blood-donors`, `/blood-donors/me`, `/blood-donors/:id/contact` | `group`, `upazila`, page. | Number needs a login. |
+| `/assistant` | Department finder | `POST /assistant/guide` | Problem text and patient type. | Text is not stored. |
 | `/about`, `/privacy`, `/terms`, `/medical-disclaimer` | Static editorial, policy, and educational content | No API required | Static state behavior. | Local content maintained independently of API integration. |
 
 ## Admin

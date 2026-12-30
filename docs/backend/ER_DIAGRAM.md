@@ -55,4 +55,13 @@ erDiagram
     users ||--o{ moderation_decisions : decides
     users ||--o{ audit_events : triggers
     users ||--o{ files : uploads
+
+    users ||--o| blood_donors : volunteers
+    blood_donors ||--o{ donor_contact_views : opened_by
+    users ||--o{ community_posts : writes
+    community_posts ||--o{ post_comments : has
+    community_posts ||--o{ post_helpful_marks : marked_by
+    users ||--o{ community_reports : files
+    users ||--o{ notifications : receives
+    users ||--o{ saved_items : saves
 ```

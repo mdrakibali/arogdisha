@@ -28,7 +28,10 @@
 | `/nearby` | Hospitals, clinics, blood banks and pharmacies in one list, nearest first after the visitor shares a position | *None (2026-12-25)* | *None* | `FR-012`, `FEAT-MAP-002` | Guest | Position not shared, refused, unavailable, no coordinates |
 | `/map` | Places on an OpenStreetMap map, the route to one of them and turn-by-turn directions; `?to=<slug>` opens a place | *None (2026-12-25)* | *None* | `FR-012`, `FEAT-MAP-002` | Guest | Map loading, map unavailable, place without a map point, position refused, route failed, arrived |
 | `/broker-warning` | What brokers say, the published hospital fees, and whom to call | *None (2026-12-25)* | *None* | `FR-015`, `FEAT-ASSIST-002` | Guest | Static text with published fees |
-| `/saved` | Places and doctors the visitor saved on this device | *None (2026-12-25)* | *None* | `FR-013` | Guest | Empty, populated |
+| `/saved` | Places and doctors the visitor saved to their account | *None (2026-12-25)* | *None* | `FR-013` | Guest | Empty, populated |
+| `/community` & `/community/[id]` | Questions, blood requests and local notices with comments | *None (2026-12-30)* | *None* | ADR-0006 | Guest (read) / User (write) | Empty, populated, hidden, resolved |
+| `/blood-donors` | Find volunteer donors, join or leave the list | *None (2026-12-30)* | *None* | ADR-0006 | Guest (read) / User (join, open a number) | Empty, populated, joined, paused |
+| `/assistant` | Suggests which department and doctor to visit | *None (2026-12-30)* | *None* | ADR-0007 | Guest | Answer, emergency, unavailable |
 
 ---
 
@@ -61,6 +64,7 @@
 | `/admin/test-prices` & `/admin/test-prices/[id]` | Standardized test prices & editor | `57:2274` (`D14`), `57:2688` (`D18`) | `FR-009`, `FR-020` | Moderator / Admin |
 | `/admin/submissions` & `/admin/submissions/[id]` | New contribution & edit review queue | `57:1716` (`D11`), `57:2576` (`D17`) | `FR-021`, `FEAT-ADMIN-003` | Verifier / Moderator / Admin |
 | `/admin/reviews` & `/admin/reviews/[id]` | Public ratings & reviews moderation | `52:710` (`D04`), `52:752` (`D05`) | `FR-031`, `FEAT-ADMIN-006` | Moderator / Admin |
+| `/admin/community` | Show or hide community posts and comments | *None (2026-12-30)* | ADR-0006 | Moderator / Admin |
 | `/admin/complaints` | Separate restricted complaint queue | `57:2426` (`D15`) | `FR-018`, `FR-031` | Moderator (Assigned) / Admin |
 | `/admin/verification` | Record freshness & source verification | `52:671` (`D03`) | `FR-020`, `FR-021` | Verifier / Moderator / Admin |
 | `/admin/audit-log` | Immutable moderation & role audit log | `52:792` (`D06`) | `BR-028`, `FR-020` | Admin (Moderator limited) |
