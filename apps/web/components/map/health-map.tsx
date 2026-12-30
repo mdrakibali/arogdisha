@@ -1,8 +1,8 @@
 "use client"
 
-import { lazy, Suspense, useMemo, useState } from "react"
+import { lazy, Suspense, useCallback, useMemo, useRef, useState } from "react"
 import type { PublicFacilityListItem } from "@arogdisha/contracts"
-import { geoPointOf } from "@arogdisha/utils"
+import { geoPointOf, straightLineKm, type GeoPoint } from "@arogdisha/utils"
 
 import { mapPins } from "@/components/map/map-pins"
 import { PlaceFinder } from "@/components/map/place-finder"
@@ -15,9 +15,23 @@ import {
 } from "@/components/shared/facility-type-chips"
 import { LinkButton } from "@/components/shared/link-button"
 import { useTrip } from "@/hooks/use-trip"
+import type { MapPlace } from "@/lib/nearby"
 
 // The map library is large, so only this page loads it, and only in a browser.
 const MapCanvas = lazy(() => import("@/components/map/map-canvas"))
+
+/** Farther away than this, the map stays on the town instead of the visitor. */
+const NEAR_KM = 60
+
+/** The visitor with the three nearest places. Nothing when all are far away. */
+function nearestView(from: GeoPoint, places: readonly MapPlace[]) {
+  const near = places
+    .map(({ point }) => ({ point, km: straightLineKm(from, point) }))
+    .filter(({ km }) => km < NEAR_KM)
+    .sort((a, b) => a.km - b.km)
+    .slice(0, 3)
+  return near.length ? [from, ...near.map(({ point }) => point)] : []
+}
 
 export function HealthMap({
   facilities,
@@ -85,6 +99,14 @@ export function HealthMap({
     [travelling, progress, point],
   )
 
+  const focus = useMemo(
+    () =>
+      selected ? [selected.point] : point ? nearestView(point, places) : [],
+    [selected, point, places],
+  )
+  const card = useRef<HTMLElement>(null)
+  const coveredBelow = useCallback(() => card.current?.offsetHeight ?? 0, [])
+
   if (failed)
     return (
       <div className="py-6">
@@ -105,13 +127,45 @@ export function HealthMap({
   }
 
   return (
-    <div className="flex h-[calc(100dvh-7.5rem)] min-h-[34rem] flex-col-reverse overflow-hidden bg-background sm:h-[calc(100dvh-8.5rem)] sm:rounded-xl sm:border sm:border-border">
-      <aside
-        aria-label="যাওয়ার জায়গা"
-        className="max-h-[48%] shrink-0 overflow-y-auto border-t border-border lg:max-h-[42%]"
-      >
-        {selected ? (
-          <div className="p-4 lg:px-6">
+    <div className="flex h-[calc(100dvh-7.5rem)] min-h-[34rem] flex-col overflow-hidden bg-background sm:h-[calc(100dvh-8.5rem)] sm:rounded-xl sm:border sm:border-border">
+      {travelling ? (
+        <TripBanner trip={trip} />
+      ) : (
+        <div className="shrink-0 overflow-x-auto border-b border-border px-3 py-2 [scrollbar-width:none]">
+          <FacilityTypeChips
+            value={type}
+            onChange={(value) => {
+              clear()
+              setSelectedSlug(null)
+              setType(value)
+            }}
+            className="w-max"
+          />
+        </div>
+      )}
+      <div className="relative isolate min-h-0 flex-1 bg-muted">
+        <Suspense
+          fallback={
+            <p className="flex h-full items-center justify-center text-base text-muted-foreground">
+              ম্যাপ আসছে
+            </p>
+          }
+        >
+          <MapCanvas
+            pins={pins}
+            route={route}
+            follow={follow}
+            focus={focus}
+            coveredBelow={coveredBelow}
+            onFailed={() => setFailed(true)}
+          />
+        </Suspense>
+        <aside
+          ref={card}
+          aria-label="যাওয়ার জায়গা"
+          className="absolute inset-x-3 bottom-3 z-10 mx-auto max-h-[75%] max-w-md overflow-y-auto rounded-2xl border border-border bg-background shadow-[0_6px_28px_rgb(23_43_35/0.2)]"
+        >
+          {selected ? (
             <TripPanel
               place={selected.facility}
               trip={trip}
@@ -120,52 +174,18 @@ export function HealthMap({
                 setSelectedSlug(null)
               }}
             />
-          </div>
-        ) : null}
-        {selected ? null : (
-          <PlaceFinder
-            places={shownPlaces}
-            from={point}
-            locating={trip.location.status === "asking"}
-            notice={unplaced ? `${unplaced.name} ম্যাপে এখনো বসানো হয়নি।` : null}
-            onChoose={choose}
-          />
-        )}
-      </aside>
-
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        {travelling ? (
-          <TripBanner trip={trip} />
-        ) : (
-          <div className="shrink-0 overflow-x-auto border-b border-border px-3 py-2 [scrollbar-width:none]">
-            <FacilityTypeChips
-              value={type}
-              onChange={(value) => {
-                clear()
-                setSelectedSlug(null)
-                setType(value)
-              }}
-              className="w-max"
+          ) : (
+            <PlaceFinder
+              places={shownPlaces}
+              from={point}
+              locating={trip.location.status === "asking"}
+              notice={
+                unplaced ? `${unplaced.name} ম্যাপে এখনো বসানো হয়নি।` : null
+              }
+              onChoose={choose}
             />
-          </div>
-        )}
-        <div className="min-h-0 flex-1 bg-muted">
-          <Suspense
-            fallback={
-              <p className="flex h-full items-center justify-center text-base text-muted-foreground">
-                ম্যাপ আসছে
-              </p>
-            }
-          >
-            <MapCanvas
-              pins={pins}
-              route={route}
-              follow={follow}
-              focus={selected?.point ?? point}
-              onFailed={() => setFailed(true)}
-            />
-          </Suspense>
-        </div>
+          )}
+        </aside>
       </div>
     </div>
   )

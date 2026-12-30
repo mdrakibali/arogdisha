@@ -4,7 +4,8 @@ import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url"
 
 /** Free OpenStreetMap tiles without a key or a visitor limit. */
 const STYLE_URL = "https://tiles.openfreemap.org/styles/liberty"
-const THAKURGAON: [number, number] = [88.474, 26.033]
+/** The view a map opens with: Thakurgaon town. */
+export const TOWN = { center: [88.474, 26.033] as [number, number], zoom: 13 }
 
 setWorkerUrl(workerUrl)
 
@@ -16,8 +17,7 @@ export const createTownMap = (
   new MapLibreMap({
     container,
     style: STYLE_URL,
-    center: THAKURGAON,
-    zoom: 13,
+    ...TOWN,
     attributionControl: false,
     ...options,
   })

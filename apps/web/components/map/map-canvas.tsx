@@ -13,11 +13,15 @@ import {
 import type { GeoPoint } from "@arogdisha/utils"
 
 import type { TravelRoute } from "@/lib/route-directions"
-import { createTownMap, showBengaliNames } from "@arogdisha/ui/lib/map-library"
+import {
+  createTownMap,
+  showBengaliNames,
+  TOWN,
+} from "@arogdisha/ui/lib/map-library"
 
 const ROUTE_SOURCE = "route"
-/** Room between the route and the edge of the map. */
-const ROUTE_MARGIN = 56
+/** Room between what is shown and the edge of the map. */
+const EDGE_MARGIN = 56
 
 export type MapPin = {
   readonly id: string
@@ -33,8 +37,10 @@ type MapCanvasProps = {
   readonly route: TravelRoute | null
   /** Set during a trip: the camera stays here and turns with the road. */
   readonly follow: { point: GeoPoint; bearing: number } | null
-  /** The place to bring into view when no route is drawn. */
-  readonly focus: GeoPoint | null
+  /** The points to bring into view when no route is drawn. */
+  readonly focus: readonly GeoPoint[]
+  /** Height of the card that lies over the lower part of the map. */
+  readonly coveredBelow: () => number
   readonly onFailed: () => void
 }
 
@@ -43,6 +49,7 @@ export default function MapCanvas({
   route,
   follow,
   focus,
+  coveredBelow,
   onFailed,
 }: MapCanvasProps) {
   const holder = useRef<HTMLDivElement>(null)
@@ -63,11 +70,12 @@ export default function MapCanvas({
       failed.current()
       return
     }
-    instance.addControl(new AttributionControl({ compact: true }))
-    instance.addControl(
-      new NavigationControl({ showCompass: false }),
-      "bottom-right",
-    )
+    // The card leaves the lower corners free on a wide screen only.
+    const corner = window.matchMedia("(min-width: 64rem)").matches
+      ? "bottom-right"
+      : "top-right"
+    instance.addControl(new AttributionControl({ compact: true }), corner)
+    instance.addControl(new NavigationControl({ showCompass: false }), corner)
     let loaded = false
     // The pins need no tiles, so they show at once on a slow connection.
     setMap(instance)
@@ -110,22 +118,35 @@ export default function MapCanvas({
   const travelling = follow !== null
   useEffect(() => {
     if (!map || travelling) return
-    if (route) {
+    const line = route
+      ? route.line
+      : focus.map(({ longitude, latitude }) => [longitude, latitude] as const)
+    const only = line.length === 1 ? line[0] : undefined
+    if (only) {
+      map.easeTo({
+        center: [only[0], only[1]],
+        zoom: Math.max(map.getZoom(), 15),
+        offset: [0, -coveredBelow() / 2],
+      })
+    } else if (line.length) {
       const bounds = new LngLatBounds()
-      for (const [lng, lat] of route.line) bounds.extend([lng, lat])
+      for (const [lng, lat] of line) bounds.extend([lng, lat])
       map.fitBounds(bounds, {
-        padding: ROUTE_MARGIN,
+        padding: {
+          top: EDGE_MARGIN,
+          right: EDGE_MARGIN,
+          bottom: coveredBelow() + EDGE_MARGIN / 2,
+          left: EDGE_MARGIN,
+        },
         bearing: 0,
         pitch: 0,
         maxZoom: 16,
       })
-    } else if (focus) {
-      map.easeTo({
-        center: [focus.longitude, focus.latitude],
-        zoom: Math.max(map.getZoom(), 15),
-      })
+    } else if (map.getZoom() < TOWN.zoom - 3) {
+      // Back from a long route.
+      map.easeTo({ ...TOWN, bearing: 0, pitch: 0 })
     }
-  }, [map, route, focus, travelling])
+  }, [map, route, focus, travelling, coveredBelow])
 
   useEffect(() => {
     if (!map || !follow) return
@@ -136,9 +157,12 @@ export default function MapCanvas({
       zoom: 17,
       duration: 900,
       // More of the road ahead than of the road behind.
-      offset: [0, map.getContainer().clientHeight / 6],
+      offset: [
+        0,
+        map.getContainer().clientHeight / 6 - (coveredBelow() * 2) / 3,
+      ],
     })
-  }, [map, follow])
+  }, [map, follow, coveredBelow])
 
   return (
     <div

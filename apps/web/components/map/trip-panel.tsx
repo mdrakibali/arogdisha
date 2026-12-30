@@ -57,10 +57,10 @@ export function TripPanel({
       : LOCATION_PROBLEMS[location.status]
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2.5 p-4 pb-3">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="line-clamp-2 pt-1 text-lg font-bold leading-snug text-primary sm:text-xl">
+          <h2 className="line-clamp-2 pt-1 text-lg font-bold leading-snug text-primary">
             <Link
               href={`${FACILITY_PATHS[place.facilityType]}/${encodeURIComponent(place.slug)}`}
               className="hover:underline"
@@ -81,138 +81,132 @@ export function TripPanel({
           <X className="size-5" aria-hidden="true" />
         </Button>
       </div>
-
-      <div className="space-y-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-6 lg:gap-y-3 lg:space-y-0">
-        {travelling ? null : (
-          <div
-            role="group"
-            aria-label="কীভাবে যাবেন"
-            className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1"
-          >
-            {TRAVEL_MODES.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                aria-pressed={mode === option.value}
-                disabled={busy}
-                onClick={() => void trip.show(option.value)}
-                className={cn(
-                  "min-h-11 cursor-pointer rounded-lg px-1 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:cursor-default sm:text-base",
-                  mode === option.value
-                    ? "bg-background text-primary shadow-xs"
-                    : "text-muted-foreground hover:text-primary",
-                )}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-        )}
-
-        {route ? (
-          <p>
-            <span className="text-2xl font-bold text-action">
-              {distanceLabel(
-                (progress?.remainingMeters ?? route.meters) / 1000,
-              )}
-            </span>{" "}
-            <span className="text-base text-foreground">
-              রাস্তা ধরে, প্রায়{" "}
-              {minutesLabel(progress?.remainingSeconds ?? route.seconds)}
-            </span>
-            <span className="block text-sm text-muted-foreground">
-              {`পৌঁছাতে আনুমানিক ${arrivalLabel(progress?.remainingSeconds ?? route.seconds)} বাজবে। যানজট ধরা নেই।`}
-            </span>
-          </p>
-        ) : null}
-
-        {problem && !busy ? (
-          <p role="alert" className="text-base text-destructive lg:col-span-2">
-            {problem}
-          </p>
-        ) : null}
-
-        <div className="flex gap-2">
-          {travelling ? (
-            <Button
+      {travelling ? null : (
+        <div
+          role="group"
+          aria-label="কীভাবে যাবেন"
+          className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1"
+        >
+          {TRAVEL_MODES.map((option) => (
+            <button
+              key={option.value}
               type="button"
-              variant={arrived ? "action" : "outline"}
-              size="lg"
-              onClick={trip.stop}
-              className="min-h-12 flex-1 text-base"
-            >
-              {arrived ? "শেষ করুন" : "চলা থামান"}
-            </Button>
-          ) : (
-            <Button
-              type="button"
-              variant="action"
-              size="lg"
+              aria-pressed={mode === option.value}
               disabled={busy}
-              onClick={() => (route ? trip.start() : void trip.show())}
-              className="min-h-12 flex-1 gap-2 text-base"
-            >
-              {busy ? (
-                <LoaderCircle
-                  className="size-5 motion-safe:animate-spin"
-                  aria-hidden="true"
-                />
-              ) : (
-                <Navigation className="size-5" aria-hidden="true" />
+              onClick={() => void trip.show(option.value)}
+              className={cn(
+                "min-h-11 cursor-pointer rounded-lg px-1 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:cursor-default sm:text-base",
+                mode === option.value
+                  ? "bg-background text-primary shadow-xs"
+                  : "text-muted-foreground hover:text-primary",
               )}
-              {busy ? "পথ খোঁজা হচ্ছে" : route ? "চলা শুরু" : "পথ দেখান"}
-            </Button>
-          )}
-          {dial ? (
-            <LinkButton
-              href={dial}
-              variant="outline"
-              size="lg"
-              aria-label={`${place.name}: কল করুন`}
-              className="min-h-12 gap-2 px-5 text-base text-primary"
             >
-              <Phone className="size-5" aria-hidden="true" />
-              কল
-            </LinkButton>
-          ) : null}
+              {option.label}
+            </button>
+          ))}
         </div>
+      )}
 
-        {route && !travelling ? (
-          <details className="rounded-xl border border-border">
-            <summary className="cursor-pointer px-4 py-3 text-base font-semibold text-primary">
-              কোথায় কোন দিকে ঘুরবেন
-            </summary>
-            <ol className="max-h-56 space-y-3 overflow-y-auto border-t border-border px-4 py-3">
-              {route.steps.map((step, index) => (
-                <li key={index} className="flex gap-3">
-                  <TurnIcon
-                    turn={step.turn}
-                    className="mt-0.5 size-5 shrink-0 text-action"
-                  />
-                  <p className="text-base text-foreground">
-                    {step.text}
-                    {step.meters > 0
-                      ? `, তারপর ${distanceLabel(step.meters / 1000)}`
-                      : ""}
-                    {step.road ? (
-                      <span className="block text-sm text-muted-foreground">
-                        {step.road}
-                      </span>
-                    ) : null}
-                  </p>
-                </li>
-              ))}
-            </ol>
-          </details>
-        ) : null}
+      {route ? (
+        <p>
+          <span className="text-2xl font-bold text-action">
+            {distanceLabel((progress?.remainingMeters ?? route.meters) / 1000)}
+          </span>{" "}
+          <span className="text-base text-foreground">
+            রাস্তা ধরে, প্রায়{" "}
+            {minutesLabel(progress?.remainingSeconds ?? route.seconds)}
+          </span>
+          <span className="block text-sm text-muted-foreground">
+            {`পৌঁছাতে আনুমানিক ${arrivalLabel(progress?.remainingSeconds ?? route.seconds)} বাজবে। যানজট ধরা নেই।`}
+          </span>
+        </p>
+      ) : null}
 
-        {route ? null : (
-          <p className="text-sm text-muted-foreground lg:col-span-2">
-            পথ বের করতে আপনার লোকেশন OpenStreetMap-এর পথ খোঁজার সেবায় পাঠানো হয়।
-            আমরা তা জমা রাখি না।
-          </p>
+      {problem && !busy ? (
+        <p role="alert" className="text-base text-destructive">
+          {problem}
+        </p>
+      ) : null}
+
+      <div className="flex gap-2">
+        {travelling ? (
+          <Button
+            type="button"
+            variant={arrived ? "action" : "outline"}
+            size="lg"
+            onClick={trip.stop}
+            className="min-h-12 flex-1 text-base"
+          >
+            {arrived ? "শেষ করুন" : "চলা থামান"}
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            variant="action"
+            size="lg"
+            disabled={busy}
+            onClick={() => (route ? trip.start() : void trip.show())}
+            className="min-h-11 flex-1 gap-2 text-base"
+          >
+            {busy ? (
+              <LoaderCircle
+                className="size-5 motion-safe:animate-spin"
+                aria-hidden="true"
+              />
+            ) : (
+              <Navigation className="size-5" aria-hidden="true" />
+            )}
+            {busy ? "পথ খোঁজা হচ্ছে" : route ? "চলা শুরু" : "পথ দেখান"}
+          </Button>
         )}
+        {dial ? (
+          <LinkButton
+            href={dial}
+            variant="outline"
+            size="lg"
+            aria-label={`${place.name}: কল করুন`}
+            className="min-h-12 gap-2 px-5 text-base text-primary"
+          >
+            <Phone className="size-5" aria-hidden="true" />
+            কল
+          </LinkButton>
+        ) : null}
       </div>
+
+      {route && !travelling ? (
+        <details>
+          <summary className="min-h-11 cursor-pointer content-center px-1 text-base font-semibold text-action focus-visible:rounded-lg focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring">
+            কোথায় কোন দিকে ঘুরবেন
+          </summary>
+          <ol className="max-h-44 space-y-3 overflow-y-auto border-t border-border px-1 pt-3">
+            {route.steps.map((step, index) => (
+              <li key={index} className="flex gap-3">
+                <TurnIcon
+                  turn={step.turn}
+                  className="mt-0.5 size-5 shrink-0 text-action"
+                />
+                <p className="text-base text-foreground">
+                  {step.text}
+                  {step.meters > 0
+                    ? `, তারপর ${distanceLabel(step.meters / 1000)}`
+                    : ""}
+                  {step.road ? (
+                    <span className="block text-sm text-muted-foreground">
+                      {step.road}
+                    </span>
+                  ) : null}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </details>
+      ) : null}
+
+      {route ? null : (
+        <p className="text-sm text-muted-foreground">
+          পথ খুঁজতে আপনার লোকেশন OpenStreetMap-এ যায়। আমরা জমা রাখি না।
+        </p>
+      )}
     </div>
   )
 }
