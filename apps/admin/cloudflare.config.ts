@@ -5,6 +5,8 @@ export default defineConfig({
     name: "arogdisha-admin",
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-18",
+    // The API answers on this same host, so server requests must use its route.
+    compatibilityFlags: ["global_fetch_strictly_public"],
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",

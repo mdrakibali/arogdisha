@@ -20,10 +20,15 @@ export const AUTH_BASE_PATH = "/api/auth"
 export const JWT_LIFETIME_SECONDS = 300
 export const JWKS_GRACE_SECONDS = 600
 
-export function createAuth(env: Bindings, db: Database) {
+export function createAuth(
+  env: Bindings,
+  db: Database,
+  sessionOrigin?: string,
+) {
   const deployed = isDeployedAuth(env)
   const secret = env.BETTER_AUTH_SECRET
-  const baseURL = resolveAuthOrigin(env)
+  const apiOrigin = resolveAuthOrigin(env)
+  const baseURL = sessionOrigin ?? apiOrigin
   const trustedOrigins = resolveTrustedOrigins(env)
 
   if ((deployed || secret) && (!secret || secret.length < 32)) {
@@ -109,8 +114,9 @@ export function createAuth(env: Bindings, db: Database) {
           gracePeriod: JWKS_GRACE_SECONDS,
         },
         jwt: {
-          issuer: baseURL,
-          audience: `${baseURL}/api/v1`,
+          // One issuer for every host, so a mobile token stays valid.
+          issuer: apiOrigin,
+          audience: `${apiOrigin}/api/v1`,
           expirationTime: `${JWT_LIFETIME_SECONDS}s`,
           definePayload: ({ session }) => ({ sid: session.id }),
           getSubject: ({ user }) => {

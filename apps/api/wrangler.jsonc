@@ -17,7 +17,12 @@
     "binding": "AI",
     "remote": true
   },
-  "hyperdrive": [{"binding": "HYPERDRIVE", "id": "43a3e43f73a74fd7a4854838314d4fc7"}],
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "43a3e43f73a74fd7a4854838314d4fc7"
+    }
+  ],
   "r2_buckets": [
     {
       "binding": "R2_BUCKET",
@@ -158,10 +163,62 @@
             "limit": 600,
             "period": 60
           }
+        },
+        {
+          "name": "LIMIT_ASSISTANT",
+          "namespace_id": "78322",
+          "simple": {
+            "limit": 6,
+            "period": 60
+          }
+        },
+        {
+          "name": "LIMIT_ASSISTANT_TOTAL",
+          "namespace_id": "78323",
+          "simple": {
+            "limit": 20,
+            "period": 60
+          }
         }
       ]
     },
     "production": {
+      "routes": [
+        {
+          "pattern": "api.arogdisha.app",
+          "custom_domain": true
+        },
+        {
+          "pattern": "arogdisha.app/api/*",
+          "zone_name": "arogdisha.app"
+        },
+        {
+          "pattern": "admin.arogdisha.app/api/*",
+          "zone_name": "arogdisha.app"
+        }
+      ],
+      "workers_dev": false,
+      "ai": {
+        "binding": "AI"
+      },
+      "hyperdrive": [
+        {
+          "binding": "HYPERDRIVE",
+          "id": "43a3e43f73a74fd7a4854838314d4fc7"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "R2_BUCKET",
+          "bucket_name": "arogdisha-media"
+        }
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "CACHE",
+          "id": "de7ec20f647e42b399cfc622bd2120a0"
+        }
+      ],
       "secrets": {
         "required": [
           "BETTER_AUTH_SECRET",
@@ -282,6 +339,22 @@
             "limit": 600,
             "period": 60
           }
+        },
+        {
+          "name": "LIMIT_ASSISTANT",
+          "namespace_id": "78422",
+          "simple": {
+            "limit": 6,
+            "period": 60
+          }
+        },
+        {
+          "name": "LIMIT_ASSISTANT_TOTAL",
+          "namespace_id": "78423",
+          "simple": {
+            "limit": 20,
+            "period": 60
+          }
         }
       ]
     }
@@ -386,6 +459,22 @@
       "namespace_id": "78221",
       "simple": {
         "limit": 600,
+        "period": 60
+      }
+    },
+    {
+      "name": "LIMIT_ASSISTANT",
+      "namespace_id": "78222",
+      "simple": {
+        "limit": 6,
+        "period": 60
+      }
+    },
+    {
+      "name": "LIMIT_ASSISTANT_TOTAL",
+      "namespace_id": "78223",
+      "simple": {
+        "limit": 20,
         "period": 60
       }
     }

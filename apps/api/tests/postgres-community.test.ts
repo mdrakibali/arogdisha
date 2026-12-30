@@ -268,4 +268,18 @@ describe.skipIf(!pgBin)("donors, posts, saved items and notices", () => {
       .where(and(eq(schema.savedItems.userId, "r1")))
     expect(rows).toEqual([])
   })
+
+  it("shows a moderator where the blood is needed", async () => {
+    const post = await createPost(db, "r1", bloodRequest)
+    const queue = await listCommunityForReview(
+      db,
+      { id: "mod", role: "MODERATOR" } as AuthUser,
+      { page: 1, limit: 50 },
+    )
+    const body = (id: string) =>
+      queue.items.find((item) => item.id === id)?.body
+    expect(body(post.id)).toBe("A+, সদর হাসপাতাল, 01812345678")
+    const plain = queue.items.find((item) => item.kind === "QUESTION")
+    expect(plain?.body).toBe(question().body)
+  })
 })

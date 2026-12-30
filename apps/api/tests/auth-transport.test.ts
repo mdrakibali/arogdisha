@@ -432,4 +432,42 @@ describe("ES256 access JWTs", () => {
       expect((await jwtRequest(token)).status).toBe(401)
     expect(queries).toHaveLength(0)
   })
+
+  it("signs in on the Web and Admin hosts and on no other host", async () => {
+    const deployed: Bindings = {
+      ...env,
+      APP_ENV: "production",
+      BETTER_AUTH_URL: "https://api.example.test",
+      WEB_APP_URL: "https://example.test",
+      ADMIN_APP_URL: "https://admin.example.test",
+      LIMIT_AUTH: { limit: async () => ({ success: true }) },
+    }
+    const callbackHost = async (host: string) => {
+      connect()
+      const response = await app.request(
+        `${host}/api/auth/sign-in/social`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Origin: "https://example.test",
+          },
+          body: JSON.stringify({ provider: "google", callbackURL: "/" }),
+        },
+        deployed,
+      )
+      const { url } = (await response.json()) as { url: string }
+      return new URL(new URL(url).searchParams.get("redirect_uri")!).origin
+    }
+    await expect(callbackHost("https://example.test")).resolves.toBe(
+      "https://example.test",
+    )
+    await expect(callbackHost("https://admin.example.test")).resolves.toBe(
+      "https://admin.example.test",
+    )
+    for (const other of ["https://evil.test", "https://x.example.test"])
+      await expect(callbackHost(other)).resolves.toBe(
+        "https://api.example.test",
+      )
+  })
 })

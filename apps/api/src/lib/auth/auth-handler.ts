@@ -4,6 +4,7 @@ import { createDatabaseConnection } from "../../db"
 import { enforceRateLimit } from "../../middleware/rate-limit"
 import type { AppContext } from "../../types/env"
 import { AUTH_BASE_PATH, createAuth } from "./auth"
+import { resolveSessionOrigin } from "./auth.config"
 import { resolveBetterAuthSession } from "./authenticated-session"
 import { getCredential, requireCookieWriteOrigin } from "./credentials"
 
@@ -31,7 +32,11 @@ export async function handleAuth(c: Context<AppContext>) {
   await enforceRateLimit(c, "auth")
   const conn = await createDatabaseConnection(c.env)
   try {
-    const auth = createAuth(c.env, conn.db)
+    const auth = createAuth(
+      c.env,
+      conn.db,
+      resolveSessionOrigin(c.env, c.req.url),
+    )
     if (credential && sessionPaths.has(path)) {
       const result = await resolveBetterAuthSession(auth, c.req.raw.headers)
       if (result?.user.status === "SUSPENDED") {

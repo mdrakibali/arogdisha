@@ -70,6 +70,19 @@ export function resolveAuthOrigin(env: Bindings): string {
   return url.origin
 }
 
+/**
+ * Web and Admin reach the API on their own hosts, so the session cookie stays
+ * on the host that signed in and never reaches the other one. Only those two
+ * exact origins count; any other host gets the API origin.
+ */
+export function resolveSessionOrigin(env: Bindings, requestUrl: string) {
+  const { origin } = new URL(requestUrl)
+  const own = [env.WEB_APP_URL, env.ADMIN_APP_URL].some(
+    (url) => url?.trim() === origin,
+  )
+  return own && origin.startsWith("https://") ? origin : resolveAuthOrigin(env)
+}
+
 export function isSafeInternalRedirect(
   target: string | null | undefined,
   fallback = "/",

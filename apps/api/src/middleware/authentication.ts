@@ -3,6 +3,7 @@ import type { Context, Next } from "hono"
 
 import { createDatabaseConnection } from "../db"
 import { createAuth } from "../lib/auth/auth"
+import { resolveSessionOrigin } from "../lib/auth/auth.config"
 import {
   resolveBetterAuthSession,
   resolveJwtSession,
@@ -32,7 +33,7 @@ async function authenticate(
   const db = existing ?? conn?.db
   if (!db) throw ApiError.internal()
   try {
-    const auth = createAuth(c.env, db)
+    const auth = createAuth(c.env, db, resolveSessionOrigin(c.env, c.req.url))
     const resolved =
       credential.type === "jwt"
         ? await resolveJwtSession(auth, db, credential.value)

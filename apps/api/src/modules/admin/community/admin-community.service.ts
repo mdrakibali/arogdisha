@@ -35,7 +35,11 @@ function communityItems(db: Database, status?: AdminCommunityItem["status"]) {
         ? sql<AdminCommunityItem["kind"]>`${communityPosts.kind}::text`
         : sql<AdminCommunityItem["kind"]>`null::text`
       ).as("kind"),
-      body: table.body,
+      // A blood request may have no text, only its group, place and phone.
+      body: (target === "post"
+        ? sql<string>`concat_ws(E'\\n', nullif(concat_ws(', ', ${communityPosts.bloodGroup}::text, ${communityPosts.place}, ${communityPosts.contactPhone}), ''), nullif(${communityPosts.body}, ''))`
+        : sql<string>`${postComments.body}`
+      ).as("body"),
       authorName: users.name,
       status: table.status,
       createdAt: table.createdAt,
