@@ -14,10 +14,11 @@ export default async function LoginPage({
   searchParams: Promise<{ oauthError?: string }>
 }) {
   const [session, query] = await Promise.all([
-    getCurrentProfile(),
+    // A person must reach the sign-in button even when the API has trouble.
+    getCurrentProfile().catch(() => null),
     searchParams,
   ])
-  const name = session.status === "active" ? session.profile.name : undefined
+  const name = session?.status === "active" ? session.profile.name : undefined
   return (
     <section
       aria-labelledby="login-heading"
@@ -42,14 +43,14 @@ export default async function LoginPage({
               Google দিয়ে লগইন সম্পন্ন হয়নি।
             </p>
           ) : null}
-          {session.status === "forbidden" ? (
+          {session?.status === "forbidden" ? (
             <p role="alert" className="mb-3 text-destructive">
               অ্যাকাউন্ট ব্যবহারের অনুমতি নেই।
             </p>
           ) : null}
           <LoginCardClient
             name={name}
-            unavailable={session.status === "unavailable"}
+            unavailable={session?.status === "unavailable"}
           />
         </div>
       </div>
