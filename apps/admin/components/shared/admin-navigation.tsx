@@ -76,11 +76,12 @@ export function AdminNavigation({ pathname }: { readonly pathname: string }) {
         >
           <span className="inline-flex items-center rounded-lg bg-background px-2.5 py-1 shadow-xs">
             <Image
-              src="/images/brand/arogdisha-logo.png"
+              src="/images/brand/arogdisha-logo.webp"
               alt="আরোগদিশা"
               width={144}
               height={48}
               priority
+              unoptimized
               className="h-8 w-auto object-contain"
             />
           </span>
@@ -99,11 +100,12 @@ export function AdminNavigation({ pathname }: { readonly pathname: string }) {
           {isCollapsed ? (
             <span className="inline-flex size-9 items-center justify-center rounded-lg bg-background p-1 shadow-xs">
               <Image
-                src="/images/brand/arogdisha-favicon.png"
+                src="/images/brand/arogdisha-favicon.webp"
                 alt="আরোগদিশা"
                 width={32}
                 height={32}
                 priority
+                unoptimized
                 className="size-7 object-contain"
               />
             </span>

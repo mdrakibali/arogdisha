@@ -30,7 +30,10 @@ const visibleMark = (target: string) =>
 
 /** Points at the main controls one by one. Returns a function that ends it. */
 export async function startTour(onEnd: () => void) {
-  const { driver } = await import("driver.js")
+  const [{ driver }] = await Promise.all([
+    import("driver.js"),
+    import("driver.js/dist/driver.css"),
+  ])
   const steps = TOUR_STEPS.filter(({ target }) => visibleMark(target))
   const total = toBengaliNumber(steps.length)
   const tour = driver({

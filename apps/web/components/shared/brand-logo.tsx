@@ -26,11 +26,12 @@ export function BrandLogo({
       aria-label="আরোগদিশা হোমপেজ"
     >
       <Image
-        src="/images/brand/arogdisha-logo.png"
+        src="/images/brand/arogdisha-logo.webp"
         alt="আরোগদিশা"
         width={144}
         height={48}
         priority
+        unoptimized
         className={cn(
           "w-auto object-contain",
           isDarkSurface ? "h-9" : "h-10 sm:h-11",

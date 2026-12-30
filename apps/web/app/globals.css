@@ -3,6 +3,13 @@
 @source "../../../packages/ui/src";
 @source "../";
 
+/* Sections far below the screen wait with their layout until the reader comes
+   near, so a slow phone shows the top of a long page sooner. */
+.draw-when-near > * {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
+}
+
 /* The driver.js popover in our own colours and type. */
 .site-tour.driver-popover {
   max-width: min(22rem, calc(100vw - 1.5rem));

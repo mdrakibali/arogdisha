@@ -1,6 +1,6 @@
 "use client"
 
-import "./globals.css"
+import { useEffect } from "react"
 import { PhoneCall, RotateCcw } from "lucide-react"
 
 import { LinkButton } from "@/components/shared/link-button"
@@ -9,6 +9,12 @@ import { Button } from "@arogdisha/ui/components/ui/button"
 
 /** Shown when the root layout itself fails, so it carries its own document. */
 export default function GlobalErrorPage() {
+  // The layout already carries these styles. Importing them at the top would
+  // send every page a second copy of the whole stylesheet.
+  useEffect(() => {
+    void import("./globals.css")
+  }, [])
+
   return (
     <html lang="bn">
       <body>

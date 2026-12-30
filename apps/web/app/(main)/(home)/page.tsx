@@ -27,12 +27,14 @@ export default function HomePage() {
       </Suspense>
       <SavedStrip />
       <DonorCardSection />
-      <ServiceCategoriesSection />
-      <Suspense fallback={<HomeSkeleton />}>
-        <HomeDirectorySections />
-      </Suspense>
-      <TrustTransparencySection />
-      <ContributionCtaSection />
+      <div className="draw-when-near">
+        <ServiceCategoriesSection />
+        <Suspense fallback={<HomeSkeleton />}>
+          <HomeDirectorySections />
+        </Suspense>
+        <TrustTransparencySection />
+        <ContributionCtaSection />
+      </div>
     </>
   )
 }

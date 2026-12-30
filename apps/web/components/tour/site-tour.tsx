@@ -1,6 +1,5 @@
 "use client"
 
-import "driver.js/dist/driver.css"
 import { useEffect } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 

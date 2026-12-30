@@ -63,7 +63,7 @@ export function AdminLoginCard({
   return (
     <div className="space-y-5 p-6 sm:space-y-6 sm:p-10">
       <Image
-        src="/images/brand/arogdisha-logo.png"
+        src="/images/brand/arogdisha-logo.webp"
         alt="আরোগদিশা"
         width={180}
         height={60}
