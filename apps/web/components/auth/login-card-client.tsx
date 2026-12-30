@@ -1,10 +1,13 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { ArrowLeft } from "lucide-react"
 
-import { authClient, signOutWeb } from "@/lib/auth-client"
+import { useAccountName } from "@/components/shared/account-provider"
+import { useSignOut } from "@/hooks/use-sign-out"
+import { authClient } from "@/lib/auth-client"
 import { getSafeRedirectPath } from "@arogdisha/api-client"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { Button } from "@arogdisha/ui/components/ui/button"
@@ -17,6 +20,13 @@ export function LoginCardClient({
   name?: string
   unavailable: boolean
 }) {
+  const signOut = useSignOut()
+  const router = useRouter()
+  // Right after a sign-out the menu above still shows the old account.
+  const staleMenu = useAccountName() !== null && !name
+  useEffect(() => {
+    if (staleMenu) router.refresh()
+  }, [staleMenu, router])
   const [isLoading, setIsLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
@@ -44,8 +54,7 @@ export function LoginCardClient({
   }
 
   async function handleLogout() {
-    if (!(await signOutWeb("/login")))
-      setErrorMessage("লগ আউট করা যায়নি। আবার চেষ্টা করুন।")
+    if (!(await signOut())) setErrorMessage("লগ আউট করা যায়নি। আবার চেষ্টা করুন।")
   }
 
   return (

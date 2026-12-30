@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { CARD_PALETTES, CARD_TEMPLATES } from "@/constants/donor-card.constant"
+import { solidBox } from "@/lib/donor-card/person"
 
 function luminance(hex: string) {
   const [red = 0, green = 0, blue = 0] = [1, 3, 5].map((at) => {
@@ -27,5 +28,24 @@ describe("donor card", () => {
   it("names every design once", () => {
     const ids = CARD_TEMPLATES.map(({ id }) => id)
     expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it("finds the person in a cut photo, and refuses an empty one", () => {
+    const [width, height] = [10, 10]
+    const data = new Uint8ClampedArray(width * height * 4)
+    expect(solidBox({ data, width, height })).toBeNull()
+    for (const [x, y] of [
+      [3, 2],
+      [4, 5],
+      [6, 9],
+      [5, 6],
+    ] as const)
+      data[(y * width + x) * 4 + 3] = 255
+    expect(solidBox({ data, width, height })).toEqual({
+      x: 3,
+      y: 2,
+      width: 4,
+      height: 8,
+    })
   })
 })

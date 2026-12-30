@@ -5,8 +5,8 @@ import {
   REQUIRED_FIELDS,
   type GuidedField,
 } from "@/components/contribute/field-guide"
-import { MapLinkField } from "@/components/corrections/map-link-field"
 import type { SelectOption } from "@/types/contribute.type"
+import { MapPointField } from "@arogdisha/ui/components/common/map-point-field"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
 import { FormSelect } from "@arogdisha/ui/components/common/form-select"
 import { FormTextarea } from "@arogdisha/ui/components/common/form-textarea"
@@ -52,7 +52,7 @@ export function RecordField({
     placeholder: FIELD_GUIDE[field].placeholder,
   }
   if (options) return <FormSelect {...shared} options={options} />
-  if (field === "googleMapsUrl") return <MapLinkField {...shared} />
+  if (field === "googleMapsUrl") return <MapPointField {...shared} />
   if (field === "overview")
     return <FormTextarea {...shared} rows={4} maxLength={1000} />
   return <FormInput {...shared} inputMode={INPUT_MODES[field]} />

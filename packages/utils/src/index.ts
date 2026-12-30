@@ -2,6 +2,8 @@ export { toBengaliNumber, toLatinDigits } from "./format-bn"
 export {
   geoPointFromMapsUrl,
   geoPointOf,
+  mapsUrlOfPoint,
+  storedMapsUrl,
   straightLineKm,
   type GeoPoint,
 } from "./geo"

@@ -1,5 +1,6 @@
 import { CARD_SITE } from "@/constants/donor-card.constant"
 import type { CardArea, CardPaint, CardPalette } from "@/types/donor-card.type"
+import { mark } from "./figure"
 import {
   CARD_HEIGHT,
   CARD_WIDTH,
@@ -188,16 +189,9 @@ export function pictureIn(
   pen.restore()
 }
 
-/** Our logo. Dark cards carry it on a white plate, so its green stays. */
-export function brand(
-  { pen, logo }: CardPaint,
-  x: number,
-  y: number,
-  plate = false,
-) {
-  if (plate) fillBox(pen, WHITE, { x, y, width: 336, height: 122 }, 28)
-  pen.drawImage(logo, x + 12, y + 9, 312, 104)
-}
+/** Our logo in the colour of the letters around it. */
+export const brand = (paint: CardPaint, x: number, y: number, color: string) =>
+  mark(paint, x + 12, y + 9, 312, color)
 
 export const site = (
   pen: Pen,

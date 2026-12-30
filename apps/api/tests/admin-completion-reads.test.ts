@@ -179,7 +179,16 @@ describe("GET /api/v1/admin/facilities/{id}", () => {
   it("returns facility, location and services without soft-delete bookkeeping", async () => {
     mount(
       "MODERATOR",
-      [[...facilityRow, otherId, "Main road", "https://maps.example.test/x"]],
+      [
+        [
+          ...facilityRow,
+          otherId,
+          "Main road",
+          "26.030500",
+          "88.475800",
+          "https://maps.example.test/x",
+        ],
+      ],
       [[otherId, "icu", "আইসিইউ"]],
     )
     const res = await get(`/api/v1/admin/facilities/${sampleId}`)
@@ -191,6 +200,8 @@ describe("GET /api/v1/admin/facilities/{id}", () => {
       publicationStatus: "DRAFT",
       location: {
         address: "Main road",
+        latitude: "26.030500",
+        longitude: "88.475800",
         googleMapsUrl: "https://maps.example.test/x",
       },
       services: [{ serviceKey: "icu", label: "আইসিইউ" }],
@@ -199,7 +210,7 @@ describe("GET /api/v1/admin/facilities/{id}", () => {
   })
 
   it("returns a null location when the facility has none", async () => {
-    mount("ADMIN", [[...facilityRow, null, null, null]], [])
+    mount("ADMIN", [[...facilityRow, null, null, null, null, null]], [])
     const res = await get(`/api/v1/admin/facilities/${sampleId}`)
     const { data } = (await res.json()) as { data: Record<string, unknown> }
     expect(data.location).toBeNull()

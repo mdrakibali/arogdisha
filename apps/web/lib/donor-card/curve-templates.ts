@@ -1,3 +1,4 @@
+import { CARD_TITLES } from "@/constants/donor-card.constant"
 import type { CardPaint } from "@/types/donor-card.type"
 import {
   CREAM,
@@ -52,16 +53,20 @@ export function heroCard(paint: CardPaint) {
   )
   pen.fillRect(0, 860, CARD_WIDTH, 490)
 
-  brand(paint, EDGE, 72, true)
+  brand(paint, EDGE, 72, CREAM)
   write(pen, groupText(details), EDGE - 6, 470, {
     size: 290,
     color: CREAM,
     fit: 430,
   })
   fillBox(pen, CREAM, { x: EDGE, y: 528, width: 300, height: 7 }, 4)
-  const title = { size: 100, color: CREAM, fit: 370 }
-  write(pen, "গর্বিত", EDGE, 664, title)
-  write(pen, "রক্তদাতা", EDGE, 794, title)
+  const title = {
+    size: 112,
+    color: CREAM,
+    fit: 390,
+  } as const
+  write(pen, CARD_TITLES.hero[0], EDGE, 664, title)
+  write(pen, CARD_TITLES.hero[1], EDGE, 794, title)
   write(pen, details.name, EDGE, 1140, {
     size: 96,
     color: WHITE,
@@ -102,17 +107,30 @@ export function freshCard(paint: CardPaint) {
     linear(pen, [0, 1200], [1080, 1350], [0, bright], [1, palette.base]),
   )
 
-  brand(paint, 688, 60)
+  brand(paint, 688, 60, palette.ink)
   const left = 704
   const fit = CARD_WIDTH - EDGE - left + 24
   pen.strokeStyle = palette.base
   pen.lineWidth = 9
   pen.stroke(drop(left + 38, 226, 36))
   fillBox(pen, palette.base, { x: 668, y: 370, width: 6, height: 590 }, 3)
-  const title = { size: 96, color: palette.ink, fit }
-  write(pen, "গর্বিত", left, 440, title)
-  write(pen, "রক্তদাতা", left, 546, title)
-  write(pen, details.name, left, 646, { size: 60, color: palette.ink, fit })
+  const title = { size: 104, color: palette.ink, fit } as const
+  write(pen, CARD_TITLES.fresh[0], left, 440, title)
+  write(pen, CARD_TITLES.fresh[1], left, 546, title)
+  // The column is narrow, so a long name takes two lines.
+  const words = details.name.trim().split(/\s+/)
+  const half = Math.ceil(words.length / 2)
+  const lines =
+    words.length > 2
+      ? [words.slice(0, half).join(" "), words.slice(half).join(" ")]
+      : [details.name]
+  lines.forEach((line, index) =>
+    write(pen, line, left, (lines.length > 1 ? 622 : 646) + index * 56, {
+      size: lines.length > 1 ? 50 : 60,
+      color: palette.ink,
+      fit,
+    }),
+  )
   write(pen, groupText(details), left - 4, 818, {
     size: 180,
     color: palette.base,

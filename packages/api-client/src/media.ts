@@ -36,6 +36,15 @@ export function createMediaClient(config: ApiClientConfig) {
   return {
     getPublicMedia: (id: string) =>
       authorizedFetch(`/api/v1/media/${encodeURIComponent(id)}`),
+    /** A JPEG goes in, the person on a transparent ground comes back. */
+    cutOutPerson: async (photo: Blob) => {
+      const response = await authorizedFetch("/api/v1/donor-card/cutout", {
+        method: "POST",
+        headers: { "Content-Type": "image/jpeg" },
+        body: photo,
+      })
+      return response.blob()
+    },
     getAdminFile: (id: string) =>
       authorizedFetch(`/api/v1/admin/files/${encodeURIComponent(id)}`),
     uploadAdminFile: async (file: Blob, purpose: string) => {

@@ -8,7 +8,7 @@ import { CARD_HEIGHT, CARD_WIDTH } from "@/lib/donor-card/pen"
 import type { DonorCardDetails } from "@/types/donor-card.type"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
-const FILE_NAME = "ami-roktodata-arogdisha.png"
+const FILE_NAME = "ami-roktodata-arogdisha.jpg"
 const REDRAW_MS = 120
 
 type Picture = { readonly url: string; readonly file: File }
@@ -122,7 +122,9 @@ export function CardPreview({
       >
         {failed
           ? "কার্ড তৈরি করা যায়নি। পেজটি আবার খুলে চেষ্টা করুন।"
-          : (notReady ?? "ডাউনলোড না হলে ছবিটি চেপে ধরে সেভ করুন।")}
+          : (notReady ??
+            (details.photo ? "" : "ছবি দিলে নমুনার মতো কার্ডে আপনার ছবি বসবে। ") +
+              "কার্ডটি Facebook পোস্টের মাপে (১০৮০×১৩৫০)। ডাউনলোড না হলে চেপে ধরে সেভ করুন।")}
       </p>
     </section>
   )

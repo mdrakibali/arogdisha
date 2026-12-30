@@ -1,5 +1,6 @@
 import { ApiClientError } from "@arogdisha/api-client"
 import type { ContributionSubmission } from "@arogdisha/contracts"
+import { storedMapsUrl } from "@arogdisha/utils"
 
 import { getPublicData, publicDirectoryClient } from "@/lib/api-client"
 import { getAmbulance } from "@/services/ambulance.service"
@@ -26,6 +27,15 @@ async function getFacilityTests(slug: string) {
   }
 }
 
+/** The form shows the stored point, even when the older link has none. */
+const locationValues = (
+  location: (Parameters<typeof storedMapsUrl>[0] & { address: string }) | null,
+) =>
+  location && {
+    address: location.address,
+    googleMapsUrl: storedMapsUrl(location),
+  }
+
 type TargetType = NonNullable<ContributionSubmission["targetEntityType"]>
 
 export async function getCorrectionTarget(
@@ -44,7 +54,7 @@ export async function getCorrectionTarget(
       type,
       id: hospital.id,
       name: hospital.name,
-      values: { ...hospital, ...hospital.location },
+      values: { ...hospital, ...locationValues(hospital.location) },
     }
   }
   if (type === "hospital_fee" && item) {
@@ -81,7 +91,7 @@ export async function getCorrectionTarget(
         type: "clinic_diagnostic",
         id: record.id,
         name: record.name,
-        values: { ...record, ...record.location },
+        values: { ...record, ...locationValues(record.location) },
       }
     }
     case "test_price": {
@@ -97,7 +107,7 @@ export async function getCorrectionTarget(
         type: "blood_bank",
         id: record.id,
         name: record.name,
-        values: { ...record, ...record.location },
+        values: { ...record, ...locationValues(record.location) },
       }
     }
     case "blood_bank_service": {
@@ -114,7 +124,7 @@ export async function getCorrectionTarget(
         type,
         id: record.id,
         name: record.name,
-        values: { ...record, ...record.location },
+        values: { ...record, ...locationValues(record.location) },
       }
     }
     case "ambulance": {

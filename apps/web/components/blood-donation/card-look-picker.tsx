@@ -11,19 +11,23 @@ import {
   paintCard,
   type CardLook,
 } from "@/lib/donor-card/draw"
-import type { DonorCardDetails } from "@/types/donor-card.type"
+import { withDemo } from "@/lib/donor-card/demo"
+import type { CardPhoto, DonorCardDetails } from "@/types/donor-card.type"
 
 const [SMALL_WIDTH, SMALL_HEIGHT] = [288, 360]
 const REDRAW_MS = 200
 
-/** Every design in small, already filled in, and the colours below. */
+/** The colours, and every design in small, already filled in. */
 export function CardLookPicker({
   look,
   details,
+  people,
   onChange,
 }: {
   readonly look: CardLook
   readonly details: DonorCardDetails
+  /** Stand in the small pictures until the donor gives a photo. */
+  readonly people: readonly CardPhoto[]
   readonly onChange: (look: CardLook) => void
 }) {
   const canvases = useRef(new Map<string, HTMLCanvasElement>())
@@ -36,18 +40,58 @@ export function CardLookPicker({
       if (old || !logo) return
       for (const { id } of CARD_TEMPLATES) {
         const canvas = canvases.current.get(id)
-        if (canvas) paintCard(canvas, { template: id, palette }, details, logo)
+        if (canvas)
+          paintCard(
+            canvas,
+            { template: id, palette },
+            withDemo(details, id, people),
+            logo,
+          )
+        // Typing and scrolling go first on a slow phone.
+        await new Promise((resolve) => window.setTimeout(resolve))
+        if (old) return
       }
     }, REDRAW_MS)
     return () => {
       old = true
       window.clearTimeout(timer)
     }
-  }, [details, palette])
+  }, [details, palette, people])
 
   const shownPalette = lookPalette(look)
   return (
     <div className="min-w-0 space-y-5">
+      <h2 className="text-xl font-bold text-primary sm:text-2xl">
+        রং আর ডিজাইন বেছে নিন
+      </h2>
+      <div
+        role="group"
+        aria-label="রং বেছে নিন"
+        className="flex flex-wrap gap-2"
+      >
+        {CARD_PALETTES.map(({ id, name, base }) => (
+          <button
+            key={id}
+            type="button"
+            title={name}
+            aria-label={name}
+            aria-pressed={shownPalette.id === id}
+            onClick={() => onChange({ ...look, palette: id })}
+            style={{ backgroundColor: base }}
+            className={cn(
+              "flex size-11 cursor-pointer items-center justify-center rounded-full ring-offset-2 ring-offset-background outline-none hover:ring-2 hover:ring-action/40 focus-visible:ring-3 focus-visible:ring-ring",
+              shownPalette.id === id && "ring-3 ring-action",
+            )}
+          >
+            {shownPalette.id === id ? (
+              <Check
+                className="size-5 text-primary-foreground"
+                aria-hidden="true"
+              />
+            ) : null}
+          </button>
+        ))}
+      </div>
       <div
         role="group"
         aria-label="ডিজাইন বেছে নিন"
@@ -82,34 +126,6 @@ export function CardLookPicker({
             >
               {name}
             </span>
-          </button>
-        ))}
-      </div>
-      <div
-        role="group"
-        aria-label="রং বেছে নিন"
-        className="flex flex-wrap gap-2"
-      >
-        {CARD_PALETTES.map(({ id, name, base }) => (
-          <button
-            key={id}
-            type="button"
-            title={name}
-            aria-label={name}
-            aria-pressed={shownPalette.id === id}
-            onClick={() => onChange({ ...look, palette: id })}
-            style={{ backgroundColor: base }}
-            className={cn(
-              "flex size-11 cursor-pointer items-center justify-center rounded-full ring-offset-2 ring-offset-background outline-none hover:ring-2 hover:ring-action/40 focus-visible:ring-3 focus-visible:ring-ring",
-              shownPalette.id === id && "ring-3 ring-action",
-            )}
-          >
-            {shownPalette.id === id ? (
-              <Check
-                className="size-5 text-primary-foreground"
-                aria-hidden="true"
-              />
-            ) : null}
           </button>
         ))}
       </div>

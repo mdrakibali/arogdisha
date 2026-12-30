@@ -205,4 +205,5 @@ Rules are in [ADR-0006](../adr/ADR-0006-community-posts-and-blood-donors.md) and
 | `GET /api/v1/me/notifications/unread-count` | Signed in | The number alone; the bell asks for it every 45 seconds while the page is in view |
 | `GET /api/v1/me/notifications`, `POST /api/v1/me/notifications/read` | Signed in | The list is paginated and asked for only when the bell is opened |
 | `POST /api/v1/assistant/guide` | Public | Nothing is stored |
+| `POST /api/v1/donor-card/cutout` | Public | JPEG up to 1 MB in, WebP of the person out; six a minute; nothing is stored; 503 when the service is not available |
 | `GET /api/v1/admin/community`, `PATCH /api/v1/admin/community/{targetType}/{id}` | Moderator | Most reported first |

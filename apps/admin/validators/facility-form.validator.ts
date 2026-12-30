@@ -22,7 +22,7 @@ const facilityFormSchema = AdminFacilityInputSchema.extend({
   notes: sourceNoteSchema,
 }).refine(({ address, googleMapsUrl }) => address || !googleMapsUrl, {
   path: ["address"],
-  message: "Google Maps লিংক দিলে ঠিকানাও লিখুন।",
+  message: "ম্যাপে জায়গা দিলে ঠিকানাও লিখুন।",
 })
 
 /** Only the name and upazila are needed. Every other empty field becomes null. */

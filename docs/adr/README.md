@@ -28,6 +28,8 @@ Records significant architectural and technical decisions made throughout the li
 | [ADR-0006](./ADR-0006-community-posts-and-blood-donors.md) | Community Posts and Volunteer Blood Donors | `ACCEPTED` *(implemented locally)* | 2026-12-30 |
 | [ADR-0007](./ADR-0007-ai-doctor-finder.md) | Suggest a Medical Department with Workers AI | `ACCEPTED` *(implemented locally)* | 2026-12-30 |
 | [ADR-0008](./ADR-0008-guided-tour-package.md) | Guide Newcomers with driver.js | `ACCEPTED` *(implemented locally)* | 2026-12-30 |
+| [ADR-0009](./ADR-0009-donor-card-photo-cutout.md) | Cut the Donor Out of the Photo with Cloudflare Images | `ACCEPTED` *(implemented locally)* | 2026-12-30 |
+| [ADR-0010](./ADR-0010-map-point-picker.md) | Pick a Place by Name or on the Map | `ACCEPTED` *(implemented locally)* | 2026-12-30 |
 
 ## Responsible Development Phase
 

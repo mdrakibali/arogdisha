@@ -10,7 +10,7 @@ import { requestLocation } from "@/lib/user-location"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import { SearchInput } from "@arogdisha/ui/components/common/search-input"
 
-/** Lies on the map: a search box, and the places with the nearest first. */
+/** Beside the map: a search box, and the places with the nearest first. */
 export function PlaceFinder({
   places,
   from,

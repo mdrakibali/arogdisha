@@ -5,7 +5,7 @@ import Link from "next/link"
 import { ChevronRight, Laptop, LogOut, Shield, Trash2 } from "lucide-react"
 
 import { revokeOtherSessionsAction } from "@/actions/account.action"
-import { signOutWeb } from "@/lib/auth-client"
+import { useSignOut } from "@/hooks/use-sign-out"
 import { ConfirmActionDialog } from "@arogdisha/ui/components/common/confirm-action-dialog"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { createInitialFormState } from "@arogdisha/ui/lib/form-data"
@@ -20,6 +20,7 @@ export function AccountSettingsClient({
     dateStyle: "medium",
     timeZone: "Asia/Dhaka",
   })
+  const signOut = useSignOut()
   const [message, setMessage] = useState("")
   const [state, revoke, pending] = useActionState(
     revokeOtherSessionsAction,
@@ -27,8 +28,7 @@ export function AccountSettingsClient({
   )
 
   async function handleLogout() {
-    if (!(await signOutWeb("/login")))
-      setMessage("লগ আউট করা যায়নি। আবার চেষ্টা করুন।")
+    if (!(await signOut())) setMessage("লগ আউট করা যায়নি। আবার চেষ্টা করুন।")
   }
 
   return (

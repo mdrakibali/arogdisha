@@ -30,7 +30,9 @@ export const validateApiRequest = createMiddleware<AppContext>(
         (c.req.path.startsWith("/api/auth/") ||
           c.req.path === "/api/v1/mobile-auth/authorize") &&
         type === "application/x-www-form-urlencoded"
-      if (!upload && type !== "application/json" && !authForm) {
+      const photo =
+        c.req.path === "/api/v1/donor-card/cutout" && type === "image/jpeg"
+      if (!upload && !photo && type !== "application/json" && !authForm) {
         throw new ApiError({
           statusCode: 415,
           code: "UNSUPPORTED_MEDIA_TYPE",

@@ -19,6 +19,7 @@ The owner wants visitors to stay inside Arogdisha and to follow the way on a map
 - The travel time is labelled as approximate and without traffic.
 - The browser asks for the position only after a tap. It is kept in memory. It is sent only to the routing service, and only after the visitor asks for a route. The page says so next to the button, and `/privacy` repeats it. The Arogdisha API never receives it.
 - A place without a map point keeps its Google Maps link, and visitors are asked to add the point.
+- The list and the route sit in a panel beside the map, and under it on a phone. Nothing floats over the map (changed on 2026-12-30 at the owner's request). How a point is chosen is in [ADR-0010](./ADR-0010-map-point-picker.md).
 - The map library loads only on `/map`.
 
 This replaces the "never sent" and the Google Maps parts of ADR-0003. The straight-line list on `/nearby` stays as it was.

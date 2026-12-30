@@ -1,4 +1,10 @@
 export type CardTemplateId =
+  | "stage"
+  | "news"
+  | "cinema"
+  | "droplet"
+  | "giant"
+  | "kantha"
   | "hero"
   | "fresh"
   | "arch"
@@ -38,6 +44,12 @@ export type CardPhoto = {
   readonly source: ImageBitmap
   /** The part the donor chose, in pixels of `source`. */
   readonly area: CardArea
+  /** The person without the background, trimmed. Null while we have none. */
+  readonly person: ImageBitmap | null
+  /** A sample person, cut out of its background. */
+  readonly demo?: boolean
+  /** Colour behind a sample person, set for the palette of the card. */
+  readonly ground?: string
 }
 
 export type DonorCardDetails = {

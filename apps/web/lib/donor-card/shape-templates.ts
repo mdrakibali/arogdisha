@@ -1,4 +1,4 @@
-import { CARD_TITLE } from "@/constants/donor-card.constant"
+import { CARD_TITLES } from "@/constants/donor-card.constant"
 import type { CardPaint } from "@/types/donor-card.type"
 import {
   CARD_HEIGHT,
@@ -69,9 +69,13 @@ export function dropCard({ pen, details, palette }: CardPaint) {
       : { size: 250, color: palette.base, align: "center", fit: 370 },
   )
   const titleTop = photo ? 200 : 380
-  const title = { size: 112, color: WHITE }
-  write(pen, CARD_TITLE[0], EDGE, titleTop, title)
-  write(pen, CARD_TITLE[1], EDGE, titleTop + 128, title)
+  const title = {
+    size: 112,
+    color: WHITE,
+    fit: photo ? 430 : 420,
+  } as const
+  write(pen, CARD_TITLES.drop[0], EDGE, titleTop, title)
+  write(pen, CARD_TITLES.drop[1], EDGE, titleTop + 128, title)
   pen.restore()
 }
 
@@ -80,8 +84,9 @@ export function heartCard({ pen, details, palette }: CardPaint) {
   const middle = CARD_WIDTH / 2
   const line = factLine(details)
   fillBox(pen, palette.soft, PAGE)
-  write(pen, CARD_TITLE.join(" "), middle, 168, {
-    size: 116,
+  write(pen, CARD_TITLES.heart, middle, 168, {
+    size: 126,
+    fit: INNER_WIDTH,
     color: palette.ink,
     align: "center",
   })
@@ -175,9 +180,13 @@ export function bagCard({ pen, details, palette }: CardPaint) {
     fit: 340,
   })
 
-  const title = { size: 100, color: palette.ink }
-  write(pen, CARD_TITLE[0], 640, 244, title)
-  write(pen, CARD_TITLE[1], 640, 358, title)
+  const title = {
+    size: 118,
+    color: palette.ink,
+    fit: 370,
+  } as const
+  write(pen, CARD_TITLES.bag[0], 640, 244, title)
+  write(pen, CARD_TITLES.bag[1], 640, 358, title)
   const { photo } = details
   if (photo) {
     pen.fillStyle = palette.base
@@ -195,7 +204,7 @@ export function bagCard({ pen, details, palette }: CardPaint) {
 
   const line = factLine(details)
   write(pen, details.name, EDGE, line ? 1026 : 1080, {
-    size: 96,
+    size: 92,
     color: palette.ink,
     fit: INNER_WIDTH,
   })

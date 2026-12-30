@@ -20,14 +20,29 @@ type Pen = CanvasRenderingContext2D
 type TextStyle = {
   readonly size: number
   readonly color: string | CanvasGradient
-  readonly weight?: 500 | 700
+  readonly weight?: 500 | 700 | 800
   readonly align?: CanvasTextAlign
   /** The text shrinks until it fits this width. */
   readonly fit?: number
 }
 
-export const cardFont = (size: number, weight = 700) =>
+/** Every card is written in the font of the site. */
+export const cardFont = (size: number, weight = 800) =>
   `${weight} ${size}px "Baloo Da 2", "Manrope", sans-serif`
+
+/** Sets the letters so the line fits, and says how wide it is. */
+export function setLetters(
+  pen: Pen,
+  text: string,
+  { size, weight = 800, align = "left", fit }: Omit<TextStyle, "color">,
+) {
+  pen.font = cardFont(size, weight)
+  const width = pen.measureText(text).width
+  const shrink = fit && width > fit ? fit / width : 1
+  if (shrink < 1) pen.font = cardFont(Math.floor(size * shrink), weight)
+  pen.textAlign = align
+  return width * shrink
+}
 
 /** Writes one line on its baseline and says how wide it became. */
 export function write(
@@ -35,16 +50,12 @@ export function write(
   text: string,
   x: number,
   y: number,
-  { size, color, weight = 700, align = "left", fit }: TextStyle,
+  { color, ...letters }: TextStyle,
 ) {
-  pen.font = cardFont(size, weight)
-  const width = pen.measureText(text).width
-  const shrink = fit && width > fit ? fit / width : 1
-  if (shrink < 1) pen.font = cardFont(Math.floor(size * shrink), weight)
-  pen.textAlign = align
+  const width = setLetters(pen, text, letters)
   pen.fillStyle = color
   pen.fillText(text, x, y)
-  return width * shrink
+  return width
 }
 
 export function fillBox(pen: Pen, color: string, box: CardArea, radius = 0) {
@@ -103,7 +114,7 @@ export function heart(x: number, top: number, size: number) {
 /** Fills the box with the chosen part. Faces sit high, so the top stays. */
 export function photoIn(
   pen: Pen,
-  { source, area }: CardPhoto,
+  { source, area, ground }: CardPhoto,
   box: CardArea,
   clip?: Path2D,
 ) {
@@ -112,6 +123,7 @@ export function photoIn(
   const height = box.height / scale
   pen.save()
   if (clip) pen.clip(clip)
+  if (ground) fillBox(pen, ground, box)
   pen.drawImage(
     source,
     area.x + (area.width - width) / 2,
@@ -149,13 +161,18 @@ export function facts(details: DonorCardDetails) {
   ].filter(({ value }) => value)
 }
 
-/** "৫ বার রক্ত দিয়েছি, শেষবার ১৫ ডিসেম্বর ২০২৬" */
-export function factLine(details: DonorCardDetails) {
+/**
+ * "৫ বার রক্ত দিয়েছি, শেষবার ১৫ ডিসেম্বর ২০২৬". Without either, `empty` still
+ * says what the card is about.
+ */
+export function factLine(details: DonorCardDetails, empty = "আমি রক্তদাতা") {
   const times = timesText(details)
   const date = dateText(details)
-  return [times && `${times} রক্ত দিয়েছি`, date && `শেষবার ${date}`]
-    .filter(Boolean)
-    .join(", ")
+  return (
+    [times && `${times} রক্ত দিয়েছি`, date && `শেষবার ${date}`]
+      .filter(Boolean)
+      .join(", ") || empty
+  )
 }
 
 /** Value over label, side by side from the left. */

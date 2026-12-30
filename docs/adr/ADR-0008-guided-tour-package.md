@@ -15,10 +15,12 @@ Many visitors use a health website for the first time and do not know where to p
 
 Use `driver.js` 1.14 (MIT, no dependencies) in `apps/web`.
 
-- The tour runs once on the home page and points at every main control the screen shows: the question box, the quick links, the menu entries, adding information, and the account.
+- The tour opens on the home page for a newcomer and points only at what they need first: the question box, the quick links, doctors, blood, the donor card, help or the menu, and the account. Seven steps show on a computer and five on a phone.
 - Steps are plain data in `constants/tour.constant.ts`. A step whose `data-tour` mark is not visible is left out, so phones and computers share one list.
 - The help menu starts it again through `/?tour=1`.
-- `localStorage` holds one flag, `arogdisha:tour-seen`. A browser that refuses storage never sees the tour by itself.
+- `localStorage` holds one flag, `arogdisha:tour-closed`. The X, the Esc key and the last step set it to `true`, and the tour never opens by itself again. A browser that refuses storage never sees the tour by itself.
+- A server cookie with an account column was built first and removed before release: it needed the API for a small thing, and a failed call showed the tour again.
+- A tap beside the box does nothing, because it is most often a mistake.
 
 ## Alternatives Considered
 

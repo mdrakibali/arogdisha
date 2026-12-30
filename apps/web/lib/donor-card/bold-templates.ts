@@ -1,4 +1,4 @@
-import { CARD_TITLE } from "@/constants/donor-card.constant"
+import { CARD_TITLES } from "@/constants/donor-card.constant"
 import type { CardPaint } from "@/types/donor-card.type"
 import {
   CARD_HEIGHT,
@@ -45,8 +45,8 @@ export function posterCard({ pen, details, palette }: CardPaint) {
   pen.save()
   pen.translate(196, 904)
   pen.rotate(-Math.PI / 2)
-  write(pen, CARD_TITLE.join(" "), 0, 0, {
-    size: 136,
+  write(pen, CARD_TITLES.poster, 0, 0, {
+    size: 150,
     color: WHITE,
     fit: photo ? 660 : 840,
   })
@@ -89,8 +89,8 @@ export function lettersCard({ pen, details, palette }: CardPaint) {
     ink.fill()
     pen.drawImage(letters, 0, 0)
   }
-  write(pen, CARD_TITLE.join(" "), CARD_WIDTH / 2, 790, {
-    size: 148,
+  write(pen, CARD_TITLES.letters, CARD_WIDTH / 2, 790, {
+    size: 118,
     color: palette.ink,
     align: "center",
     fit: INNER_WIDTH,
@@ -109,7 +109,7 @@ export function lettersCard({ pen, details, palette }: CardPaint) {
       circle(186, 1018, 114),
     )
   write(pen, details.name, left, line ? 996 : 1046, {
-    size: 88,
+    size: 84,
     color: palette.ink,
     fit: width,
   })
@@ -143,8 +143,8 @@ export function countCard({ pen, details, palette }: CardPaint) {
       circle(badge.x, badge.y, 158),
     )
   } else pen.fill(drop(badge.x, 60, 160))
-  write(pen, CARD_TITLE.join(" "), EDGE, 176, {
-    size: 100,
+  write(pen, CARD_TITLES.count, EDGE, 176, {
+    size: 104,
     color: WHITE,
     fit: 560,
   })
@@ -157,7 +157,7 @@ export function countCard({ pen, details, palette }: CardPaint) {
       fit: 250,
     })
   write(pen, count || groupText(details), EDGE, 432, {
-    size: 260,
+    size: 250,
     color: WHITE,
     fit: 560,
   })

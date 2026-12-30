@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import type { MeUserDto } from "@arogdisha/contracts"
-import { signOutAdmin } from "@/lib/auth-client"
+import { useSignOut } from "@/hooks/use-sign-out"
 import { formatAdminDate, statusBadge } from "@/lib/admin-display"
 import { ShieldCheck, User } from "lucide-react"
 
@@ -24,10 +24,12 @@ export function ProfileClient({ profile }: { profile: MeUserDto }) {
   const [sessionMessage, setSessionMessage] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
 
+  const endSession = useSignOut()
+
   async function signOut() {
     if (pending) return
     setPending(true)
-    if (!(await signOutAdmin()))
+    if (!(await endSession()))
       setSessionMessage("সেশন শেষ করা যায়নি। আবার চেষ্টা করুন।")
     setPending(false)
   }

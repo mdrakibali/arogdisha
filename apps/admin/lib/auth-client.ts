@@ -3,13 +3,11 @@ import { apiUrl } from "@/lib/api-configuration"
 
 export const adminAuthClient = createArogdishaAuthClient(apiUrl)
 
-export async function signOutAdmin() {
+export async function endSession() {
   if (!apiUrl) return false
   try {
     const result = await adminAuthClient.signOut()
-    if (result.error) return false
-    window.location.replace("/login")
-    return true
+    return !result.error
   } catch {
     return false
   }

@@ -60,3 +60,20 @@ export function geoPointFromMapsUrl(url: string): GeoPoint | null {
     new RegExp(`@${PAIR}`).exec(text)
   return match ? toPoint(match[1]!, match[2]!) : null
 }
+
+/** The stored form of a chosen map point. `geoPointFromMapsUrl` reads it back. */
+export const mapsUrlOfPoint = ({ latitude, longitude }: GeoPoint) =>
+  `https://www.google.com/maps?q=${latitude.toFixed(6)},${longitude.toFixed(6)}`
+
+/**
+ * What a form shows as the present map point. The two coordinate columns win,
+ * because an older link may only hold a name to search for.
+ */
+export function storedMapsUrl(place: {
+  readonly latitude: string | null
+  readonly longitude: string | null
+  readonly googleMapsUrl: string | null
+}) {
+  const point = geoPointOf(place)
+  return point ? mapsUrlOfPoint(point) : place.googleMapsUrl
+}

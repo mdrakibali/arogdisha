@@ -1,7 +1,38 @@
+import { mediaClient } from "@/lib/social-client"
+
 const LONGEST_SIDE = 1600
+/** Side and quality of the copy that goes to our server for cutting. */
+const SENT = { side: 1200, quality: 0.86 } as const
 
 /** A photo on this device, ready to crop: pixels to draw and a page address. */
-export type OpenPhoto = { readonly source: ImageBitmap; readonly url: string }
+export type OpenPhoto = {
+  readonly source: ImageBitmap
+  readonly url: string
+  /** The same photo without its background, or null when that failed. */
+  readonly cut: Promise<ImageBitmap | null>
+}
+
+/** Our server cuts the photo and keeps no copy. */
+async function cutOut(source: ImageBitmap) {
+  try {
+    const scale = Math.min(1, SENT.side / Math.max(source.width, source.height))
+    const canvas = document.createElement("canvas")
+    canvas.width = Math.round(source.width * scale)
+    canvas.height = Math.round(source.height * scale)
+    const pen = canvas.getContext("2d")
+    if (!pen) return null
+    pen.imageSmoothingQuality = "high"
+    pen.drawImage(source, 0, 0, canvas.width, canvas.height)
+    const photo = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/jpeg", SENT.quality),
+    )
+    return (
+      photo && (await createImageBitmap(await mediaClient.cutOutPerson(photo)))
+    )
+  } catch {
+    return null
+  }
+}
 
 async function open(photo: Blob): Promise<OpenPhoto> {
   const full = await createImageBitmap(photo)
@@ -19,7 +50,7 @@ async function open(photo: Blob): Promise<OpenPhoto> {
     canvas.toBlob(resolve, "image/jpeg", 0.9),
   )
   if (!small) throw new Error("No picture")
-  return { source, url: URL.createObjectURL(small) }
+  return { source, url: URL.createObjectURL(small), cut: cutOut(source) }
 }
 
 export const openPhotoFile = (file: File) => open(file)

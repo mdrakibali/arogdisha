@@ -16,6 +16,7 @@ import clinicsRouter from "../../modules/clinics/clinics.routes"
 import communityRouter from "../../modules/community/community.routes"
 import contributionsRouter from "../../modules/contributions/contributions.routes"
 import doctorsRouter from "../../modules/doctors/doctors.routes"
+import donorCardRouter from "../../modules/donor-card/donor-card.routes"
 import emergencyRouter from "../../modules/emergency/emergency.routes"
 import geographyRouter from "../../modules/geography/geography.routes"
 import homeRouter from "../../modules/home/home.routes"
@@ -60,6 +61,7 @@ v1Router.route("/contributions", contributionsRouter)
 v1Router.route("/blood-donors", bloodDonorsRouter)
 v1Router.route("/community", communityRouter)
 v1Router.route("/assistant", assistantRouter)
+v1Router.route("/donor-card", donorCardRouter)
 v1Router.route("/admin", adminRouter)
 
 export default v1Router

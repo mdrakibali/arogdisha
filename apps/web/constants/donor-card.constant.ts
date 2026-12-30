@@ -2,8 +2,32 @@ import type { CardPalette, CardTemplateId } from "@/types/donor-card.type"
 
 /** Site that every shared card names. */
 export const CARD_SITE = "arogdisha.app"
-export const CARD_CALL = "আপনিও রক্তদাতা হোন"
-export const CARD_TITLE = ["আমি", "রক্তদাতা"] as const
+
+/** What each design says, so two cards in one feed do not read the same. */
+export const CARD_TITLES = {
+  stage: ["আমি", "রক্তদাতা"],
+  news: "রক্ত দিই, পাশে থাকি",
+  cinema: "রক্তের টান",
+  droplet: "এক ফোঁটা ভালোবাসা",
+  giant: "আমার রক্তের গ্রুপ",
+  kantha: "রক্তের বাঁধন",
+  hero: ["গর্বিত", "রক্তদাতা"],
+  fresh: ["স্বেচ্ছায়", "রক্ত দিই"],
+  arch: "আমি রক্ত দিই",
+  bloom: ["দরকারে", "পাশে আছি"],
+  glow: "মানুষের পাশে আছি",
+  duotone: "আমিও রক্ত দিই",
+  pulse: "প্রতি স্পন্দনে জীবন",
+  cover: "রক্তদাতা",
+  drop: ["রক্ত দিই", "জীবন বাঁচাই"],
+  heart: "ভালোবেসে রক্ত দিই",
+  poster: "রক্তদান আমার গর্ব",
+  bag: ["এক ব্যাগ", "জীবন"],
+  stamp: "রক্তদাতা, বাংলাদেশ",
+  badge: "রক্তদাতা কার্ড",
+  letters: "গ্রুপের রক্তদাতা আমি",
+  count: "আমার রক্তদান",
+} as const satisfies Record<CardTemplateId, string | readonly string[]>
 
 /**
  * Colours of the picture a donor downloads, not of the site. White text on
@@ -60,6 +84,12 @@ type PaletteId = (typeof CARD_PALETTES)[number]["id"]
 
 /** `palette` is the colour a design has until the donor picks one. */
 export const CARD_TEMPLATES = [
+  { id: "stage", name: "মঞ্চ", palette: "red" },
+  { id: "news", name: "খবরের কাগজ", palette: "red" },
+  { id: "cinema", name: "সিনেমার পোস্টার", palette: "red" },
+  { id: "droplet", name: "বড় ফোঁটা", palette: "pink" },
+  { id: "giant", name: "বিশাল গ্রুপ", palette: "red" },
+  { id: "kantha", name: "নকশি কাঁথা", palette: "red" },
   { id: "hero", name: "গর্বিত রক্তদাতা", palette: "red" },
   { id: "fresh", name: "সতেজ", palette: "green" },
   { id: "arch", name: "আমি রক্ত দিই", palette: "maroon" },

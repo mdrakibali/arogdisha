@@ -25,7 +25,7 @@ export async function resolveFacilityLocation(
 ) {
   if (input.address === null) {
     if (input.googleMapsUrl)
-      throw ApiError.badRequest("মানচিত্রের লিংকের সাথে ঠিকানা প্রদান করুন।")
+      throw ApiError.badRequest("ম্যাপে জায়গা দিলে ঠিকানাও লিখুন।")
     return null
   }
   if (
@@ -41,7 +41,7 @@ export async function resolveFacilityLocation(
       : []
     const address = input.address ?? currentLocation?.address
     if (!address && input.googleMapsUrl) {
-      throw ApiError.badRequest("মানচিত্রের লিংকের সাথে ঠিকানা প্রদান করুন।")
+      throw ApiError.badRequest("ম্যাপে জায়গা দিলে ঠিকানাও লিখুন।")
     }
     if (address) {
       const keepCoordinates =

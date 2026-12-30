@@ -37,7 +37,7 @@ export async function createAdminFacility(
     if (!upz) throw ApiError.badRequest("অবৈধ উপজেলা।")
 
     if (input.googleMapsUrl && !input.address) {
-      throw ApiError.badRequest("মানচিত্রের লিংকের সাথে ঠিকানা প্রদান করুন।")
+      throw ApiError.badRequest("ম্যাপে জায়গা দিলে ঠিকানাও লিখুন।")
     }
     await assertSourceExists(tx, input.sourceId)
     await assertDirectoryImage(tx, input.photoFileId, "FACILITY_PHOTO")

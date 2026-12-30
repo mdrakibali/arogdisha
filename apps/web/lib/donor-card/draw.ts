@@ -1,9 +1,8 @@
 import {
-  CARD_CALL,
   CARD_PALETTES,
   CARD_SITE,
   CARD_TEMPLATES,
-  CARD_TITLE,
+  CARD_TITLES,
 } from "@/constants/donor-card.constant"
 import type {
   CardPaint,
@@ -17,10 +16,15 @@ import {
   FOOTER_TOP,
   WHITE,
   cardFont,
-  fillBox,
-  write,
 } from "./pen"
+import { mix, site } from "./art"
+import { mark } from "./figure"
 import { countCard, lettersCard, posterCard } from "./bold-templates"
+import { cinemaCard } from "./cinema-card"
+import { dropletCard } from "./droplet-card"
+import { kanthaCard } from "./kantha-card"
+import { newsCard } from "./news-card"
+import { giantCard, stageCard } from "./poster-cards"
 import { freshCard, heroCard } from "./curve-templates"
 import { archCard, bloomCard } from "./frame-templates"
 import { duotoneCard, glowCard } from "./light-templates"
@@ -30,33 +34,23 @@ import { bagCard, dropCard, heartCard } from "./shape-templates"
 
 type Painter = (paint: CardPaint) => void
 
-/** The logo and the site's name on white, below the drawing. */
+/** The logo and the site's name below the drawing, in its letter colour. */
 const withFooter =
-  (paintCardBody: Painter): Painter =>
+  (paintCardBody: Painter, ground: "dark" | "light"): Painter =>
   (paint) => {
-    const { pen, palette, logo } = paint
+    const color = ground === "dark" ? WHITE : paint.palette.ink
     paintCardBody(paint)
-    fillBox(pen, WHITE, {
-      x: 0,
-      y: FOOTER_TOP,
-      width: CARD_WIDTH,
-      height: CARD_HEIGHT - FOOTER_TOP,
-    })
-    pen.drawImage(logo, EDGE - 24, FOOTER_TOP + 28, 378, 126)
-    const right = CARD_WIDTH - EDGE
-    write(pen, CARD_CALL, right, FOOTER_TOP + 86, {
-      size: 42,
-      color: palette.ink,
-      align: "right",
-    })
-    write(pen, CARD_SITE, right, FOOTER_TOP + 136, {
-      size: 38,
-      color: palette.base,
-      align: "right",
-    })
+    mark(paint, EDGE - 14, FOOTER_TOP + 34, 300, color)
+    site(paint.pen, CARD_WIDTH - EDGE, FOOTER_TOP + 104, color, "right")
   }
 
 const PAINTERS: Record<CardTemplateId, Painter> = {
+  stage: stageCard,
+  news: newsCard,
+  cinema: cinemaCard,
+  droplet: dropletCard,
+  giant: giantCard,
+  kantha: kanthaCard,
   hero: heroCard,
   fresh: freshCard,
   arch: archCard,
@@ -65,14 +59,14 @@ const PAINTERS: Record<CardTemplateId, Painter> = {
   duotone: duotoneCard,
   pulse: pulseCard,
   cover: coverCard,
-  drop: withFooter(dropCard),
-  heart: withFooter(heartCard),
-  poster: withFooter(posterCard),
-  bag: withFooter(bagCard),
-  stamp: withFooter(stampCard),
-  badge: withFooter(badgeCard),
-  letters: withFooter(lettersCard),
-  count: withFooter(countCard),
+  drop: withFooter(dropCard, "dark"),
+  heart: withFooter(heartCard, "light"),
+  poster: withFooter(posterCard, "dark"),
+  bag: withFooter(bagCard, "light"),
+  stamp: withFooter(stampCard, "dark"),
+  badge: withFooter(badgeCard, "light"),
+  letters: withFooter(lettersCard, "light"),
+  count: withFooter(countCard, "dark"),
 }
 
 export type CardLook = {
@@ -96,10 +90,11 @@ export async function loadCardParts(name: string) {
     await image.decode()
     return image
   })()
-  const sample = `${CARD_TITLE.join("")} ০১২৩৪৫৬৭৮৯ ABO+− ${CARD_SITE} ${name}`
+  const sample = `${Object.values(CARD_TITLES).flat().join("")} শ্রেষ্ঠাংশে রক্ত দিয়ে পাশে দাঁড়ালেন ০১২৩৪৫৬৭৮৯ ABO+− ${CARD_SITE} ${name}`
   const [image] = await Promise.all([
     logoFile,
     document.fonts.load(cardFont(60), sample),
+    document.fonts.load(cardFont(60, 700), sample),
     document.fonts.load(cardFont(60, 500), sample),
   ])
   return image
@@ -124,7 +119,16 @@ export function paintCard(
     0,
   )
   pen.imageSmoothingQuality = "high"
-  PAINTERS[look.template]({ pen, details, palette, logo })
+  const { photo } = details
+  const ground = mix(palette.soft, palette.base, 0.14)
+  PAINTERS[look.template]({
+    pen,
+    details: photo?.demo
+      ? { ...details, photo: { ...photo, ground } }
+      : details,
+    palette,
+    logo,
+  })
 }
 
 /** The finished picture. It is made on the device and goes nowhere. */
@@ -140,7 +144,9 @@ export async function makeCardPicture(
   return new Promise<Blob>((resolve, reject) =>
     canvas.toBlob(
       (blob) => (blob ? resolve(blob) : reject(new Error("No picture"))),
-      "image/png",
+      // Quick to make on a phone and small to send. Facebook keeps a JPEG too.
+      "image/jpeg",
+      0.93,
     ),
   )
 }

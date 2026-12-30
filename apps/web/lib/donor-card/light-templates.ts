@@ -1,3 +1,4 @@
+import { CARD_TITLES } from "@/constants/donor-card.constant"
 import type { CardPaint } from "@/types/donor-card.type"
 import {
   CREAM,
@@ -73,9 +74,9 @@ export function glowCard(paint: CardPaint) {
     circle(MIDDLE, 318, 232),
   )
   const centred = { align: "center", fit: 840 } as const
-  write(pen, "আমি রক্তদাতা", MIDDLE, 680, {
+  write(pen, CARD_TITLES.glow, MIDDLE, 680, {
     ...centred,
-    size: 104,
+    size: 122,
     color: WHITE,
   })
   write(pen, groupText(details), MIDDLE, 890, {
@@ -90,7 +91,7 @@ export function glowCard(paint: CardPaint) {
     color: CREAM,
     weight: 500,
   })
-  brand(paint, MIDDLE - 168, 1168, true)
+  brand(paint, MIDDLE - 168, 1168, CREAM)
   site(pen, MIDDLE, 1330, CREAM, "center")
 }
 
@@ -146,21 +147,21 @@ export function duotoneCard(paint: CardPaint) {
   )
   pen.fillRect(0, 560, CARD_WIDTH, 790)
 
-  brand(paint, EDGE, 72, true)
+  brand(paint, EDGE, 72, CREAM)
   write(pen, groupText(details), CARD_WIDTH - EDGE, 206, {
     size: 190,
     color: CREAM,
     align: "right",
     fit: 380,
   })
-  write(pen, "আমি রক্তদাতা", EDGE, 1020, {
-    size: 190,
+  write(pen, CARD_TITLES.duotone, EDGE, 1020, {
+    size: 176,
     color: WHITE,
     fit: INNER_WIDTH,
   })
   fillBox(pen, bright, { x: EDGE, y: 1060, width: 180, height: 10 }, 5)
   write(pen, details.name, EDGE, 1168, {
-    size: 88,
+    size: 84,
     color: CREAM,
     fit: INNER_WIDTH,
   })

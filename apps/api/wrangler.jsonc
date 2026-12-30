@@ -17,6 +17,10 @@
     "binding": "AI",
     "remote": true
   },
+  "images": {
+    "binding": "IMAGES",
+    "remote": true
+  },
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
@@ -165,6 +169,14 @@
           }
         },
         {
+          "name": "LIMIT_CUTOUT",
+          "namespace_id": "78324",
+          "simple": {
+            "limit": 6,
+            "period": 60
+          }
+        },
+        {
           "name": "LIMIT_ASSISTANT",
           "namespace_id": "78322",
           "simple": {
@@ -200,6 +212,9 @@
       "workers_dev": false,
       "ai": {
         "binding": "AI"
+      },
+      "images": {
+        "binding": "IMAGES"
       },
       "hyperdrive": [
         {
@@ -341,6 +356,14 @@
           }
         },
         {
+          "name": "LIMIT_CUTOUT",
+          "namespace_id": "78424",
+          "simple": {
+            "limit": 6,
+            "period": 60
+          }
+        },
+        {
           "name": "LIMIT_ASSISTANT",
           "namespace_id": "78422",
           "simple": {
@@ -459,6 +482,14 @@
       "namespace_id": "78221",
       "simple": {
         "limit": 600,
+        "period": 60
+      }
+    },
+    {
+      "name": "LIMIT_CUTOUT",
+      "namespace_id": "78224",
+      "simple": {
+        "limit": 6,
         "period": 60
       }
     },

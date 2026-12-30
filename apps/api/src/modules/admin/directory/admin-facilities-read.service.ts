@@ -152,6 +152,8 @@ export async function getAdminFacility(
       ...facilityFields,
       locationId: locations.id,
       locationAddress: locations.address,
+      locationLatitude: locations.latitude,
+      locationLongitude: locations.longitude,
       locationMapsUrl: locations.googleMapsUrl,
     })
     .from(healthcareFacilities)
@@ -182,6 +184,8 @@ export async function getAdminFacility(
       row.locationId && row.locationAddress
         ? {
             address: row.locationAddress,
+            latitude: row.locationLatitude,
+            longitude: row.locationLongitude,
             googleMapsUrl: row.locationMapsUrl,
           }
         : null,

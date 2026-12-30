@@ -110,7 +110,7 @@ export function CorrectionForm({
               field="address"
               defaultValue={state.inputs?.address ?? values.address}
               error={state.errors?.address}
-              hint="ম্যাপের লিংকের সঙ্গে ঠিকানাও লাগবে।"
+              hint="ম্যাপের জায়গার সঙ্গে ঠিকানাও লাগবে।"
               required
             />
           ) : null}

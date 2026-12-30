@@ -2,16 +2,17 @@
 
 import { lazy, Suspense, useMemo, useState } from "react"
 import type { PublicFacilityListItem } from "@arogdisha/contracts"
-import { geoPointOf } from "@arogdisha/utils"
+import { geoPointOf, straightLineKm } from "@arogdisha/utils"
 
 import { mapPins } from "@/components/map/map-pins"
 import { PlaceFinder } from "@/components/map/place-finder"
+import { PlaceList } from "@/components/map/place-list"
 import { TripBanner } from "@/components/map/trip-banner"
 import { TripPanel } from "@/components/map/trip-panel"
 import { EmptyState } from "@/components/shared/empty-state"
 import {
   FacilityTypeChips,
-  type FacilityTypeFilter,
+  facilityTypeOf,
 } from "@/components/shared/facility-type-chips"
 import { LinkButton } from "@/components/shared/link-button"
 import { useTrip } from "@/hooks/use-trip"
@@ -22,9 +23,11 @@ const MapCanvas = lazy(() => import("@/components/map/map-canvas"))
 export function HealthMap({
   facilities,
   initialSlug,
+  initialType,
 }: {
   readonly facilities: readonly PublicFacilityListItem[]
   readonly initialSlug: string | null
+  readonly initialType: string | undefined
 }) {
   const places = useMemo(
     () =>
@@ -35,7 +38,7 @@ export function HealthMap({
     [facilities],
   )
   const [selectedSlug, setSelectedSlug] = useState(initialSlug)
-  const [type, setType] = useState<FacilityTypeFilter>("all")
+  const [type, setType] = useState(facilityTypeOf(initialType))
   const [failed, setFailed] = useState(false)
   const selected =
     places.find(({ facility }) => facility.slug === selectedSlug) ?? null
@@ -103,42 +106,10 @@ export function HealthMap({
   }
 
   return (
-    <div className="relative isolate h-[calc(100dvh-7.5rem)] min-h-[30rem] overflow-hidden bg-muted sm:h-[calc(100dvh-8.5rem)] sm:rounded-xl sm:border sm:border-border">
-      <Suspense
-        fallback={
-          <p className="flex h-full items-center justify-center text-base text-muted-foreground">
-            ম্যাপ আসছে
-          </p>
-        }
-      >
-        <MapCanvas
-          pins={pins}
-          route={route}
-          follow={follow}
-          focus={selected?.point ?? point}
-          onFailed={() => setFailed(true)}
-        />
-      </Suspense>
-
-      {travelling ? (
-        <TripBanner trip={trip} />
-      ) : (
-        <div className="absolute inset-x-0 top-0 z-10 overflow-x-auto p-3 [scrollbar-width:none] lg:left-[24rem]">
-          <FacilityTypeChips
-            value={type}
-            onChange={(value) => {
-              clear()
-              setSelectedSlug(null)
-              setType(value)
-            }}
-            className="w-max [&>button]:shadow-sm"
-          />
-        </div>
-      )}
-
+    <div className="flex h-[calc(100dvh-7.5rem)] min-h-[34rem] flex-col-reverse overflow-hidden bg-background sm:h-[calc(100dvh-8.5rem)] sm:rounded-xl sm:border sm:border-border lg:flex-row">
       <aside
         aria-label="যাওয়ার জায়গা"
-        className="absolute inset-x-0 bottom-0 z-10 max-h-[70%] overflow-y-auto rounded-t-2xl bg-background shadow-[0_-4px_24px_rgb(23_43_35/0.16)] lg:inset-x-auto lg:top-3 lg:bottom-auto lg:left-3 lg:max-h-[calc(100%-1.5rem)] lg:w-[22.5rem] lg:rounded-xl lg:shadow-[0_4px_24px_rgb(23_43_35/0.18)]"
+        className="max-h-[48%] shrink-0 overflow-y-auto border-t border-border lg:max-h-none lg:w-96 lg:border-t-0 lg:border-r"
       >
         {selected ? (
           <div className="p-4">
@@ -151,7 +122,24 @@ export function HealthMap({
               }}
             />
           </div>
-        ) : (
+        ) : null}
+        {selected && !route ? (
+          <div className="hidden border-t border-border lg:block">
+            <h2 className="px-4 pt-4 pb-2 text-base font-bold text-primary">
+              অন্য জায়গা
+            </h2>
+            <PlaceList
+              rows={shownPlaces
+                .filter(({ facility }) => facility.slug !== selectedSlug)
+                .map((place) => ({
+                  ...place,
+                  km: point ? straightLineKm(point, place.point) : null,
+                }))}
+              onChoose={choose}
+            />
+          </div>
+        ) : null}
+        {selected ? null : (
           <PlaceFinder
             places={shownPlaces}
             from={point}
@@ -161,6 +149,41 @@ export function HealthMap({
           />
         )}
       </aside>
+
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        {travelling ? (
+          <TripBanner trip={trip} />
+        ) : (
+          <div className="shrink-0 overflow-x-auto border-b border-border px-3 py-2 [scrollbar-width:none]">
+            <FacilityTypeChips
+              value={type}
+              onChange={(value) => {
+                clear()
+                setSelectedSlug(null)
+                setType(value)
+              }}
+              className="w-max"
+            />
+          </div>
+        )}
+        <div className="min-h-0 flex-1 bg-muted">
+          <Suspense
+            fallback={
+              <p className="flex h-full items-center justify-center text-base text-muted-foreground">
+                ম্যাপ আসছে
+              </p>
+            }
+          >
+            <MapCanvas
+              pins={pins}
+              route={route}
+              follow={follow}
+              focus={selected?.point ?? point}
+              onFailed={() => setFailed(true)}
+            />
+          </Suspense>
+        </div>
+      </div>
     </div>
   )
 }

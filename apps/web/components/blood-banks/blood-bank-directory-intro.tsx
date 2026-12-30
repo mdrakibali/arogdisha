@@ -35,9 +35,8 @@ export function BloodBankDirectoryIntro({
       onAreaChange={onAreaChange}
       onSearchSubmit={onSearchSubmit}
       extraAction={{
-        label: "Google Maps-এ ব্লাড ব্যাংক খুঁজুন",
-        href: "https://www.google.com/maps/search/?api=1&query=Blood%20bank%20Thakurgaon%20Bangladesh",
-        external: true,
+        label: "ম্যাপে ব্লাড ব্যাংক দেখুন",
+        href: "/map?type=blood_bank",
       }}
     />
   )

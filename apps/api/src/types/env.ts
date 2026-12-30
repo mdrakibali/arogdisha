@@ -45,7 +45,9 @@ export interface Bindings {
   LIMIT_MOBILE_EXCHANGE?: RateLimit
   LIMIT_ASSISTANT?: RateLimit
   LIMIT_ASSISTANT_TOTAL?: RateLimit
+  LIMIT_CUTOUT?: RateLimit
   AI?: Ai
+  IMAGES?: ImagesBinding
   TURNSTILE_SECRET_KEY?: string
   TURNSTILE_HOSTNAMES?: string
   BETTER_AUTH_SECRET?: string

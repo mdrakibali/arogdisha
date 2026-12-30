@@ -10,7 +10,7 @@ export function TripBanner({ trip }: { readonly trip: Trip }) {
   if (!progress) return null
   const { nextStep, metersToNext } = progress
   return (
-    <div className="absolute inset-x-3 top-3 z-10 flex items-center gap-3.5 rounded-2xl bg-primary px-4 py-3 text-primary-foreground shadow-lg lg:left-[24.75rem]">
+    <div className="flex shrink-0 items-center gap-3.5 bg-primary px-4 py-3 text-primary-foreground">
       <div role="status" className="flex min-w-0 flex-1 items-center gap-3.5">
         {lost && !arrived ? (
           <>

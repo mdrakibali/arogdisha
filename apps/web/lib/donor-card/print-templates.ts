@@ -1,4 +1,4 @@
-import { CARD_TITLE } from "@/constants/donor-card.constant"
+import { CARD_TITLES } from "@/constants/donor-card.constant"
 import type { CardPaint } from "@/types/donor-card.type"
 import {
   CARD_HEIGHT,
@@ -41,8 +41,8 @@ export function stampCard({ pen, details, palette }: CardPaint) {
     pen.fill(drop(0, top + 104, 188))
   }
   const text = left + 54
-  write(pen, CARD_TITLE.join(" "), text, top + 758, {
-    size: 88,
+  write(pen, CARD_TITLES.stamp, text, top + 758, {
+    size: 80,
     color: palette.ink,
     fit: 440,
   })
@@ -98,8 +98,8 @@ export function badgeCard({ pen, details, palette }: CardPaint) {
   pen.roundRect(card.x, card.y, card.width, 250, [48, 48, 0, 0])
   pen.fill()
   fillBox(pen, palette.soft, { x: 460, y: 134, width: 160, height: 34 }, 17)
-  write(pen, CARD_TITLE.join(" "), CARD_WIDTH / 2, 300, {
-    size: 108,
+  write(pen, CARD_TITLES.badge, CARD_WIDTH / 2, 300, {
+    size: 118,
     color: WHITE,
     align: "center",
   })

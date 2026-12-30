@@ -4,9 +4,11 @@ import {
   WeekdaySchema,
 } from "@arogdisha/contracts"
 import type { AdminContributionDetailSchema } from "@arogdisha/contracts/validators/community"
+import { geoPointFromMapsUrl } from "@arogdisha/utils"
 import type { z } from "zod"
 
 import { ADMIN_AREA_FILTER_OPTIONS } from "@/constants/navigation.constant"
+import { MapPointPreview } from "@/components/submissions/map-point-preview"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 
 const extraLabels = {
@@ -64,6 +66,8 @@ function FieldValue({ field, value, names }: FieldValueProps) {
       </dl>
     )
   const text = String(value)
+  if (field === "googleMapsUrl" && geoPointFromMapsUrl(text))
+    return <MapPointPreview url={text} />
   if (names[text]) return names[text]
   if (field === "upazilaSlug")
     return (

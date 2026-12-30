@@ -49,11 +49,11 @@ export const FIELD_GUIDE: Record<
   },
   address: {
     placeholder: "যেমন: বাসস্ট্যান্ডের পাশে, পীরগঞ্জ",
-    error: "ঠিকানা ২৫০ অক্ষরের মধ্যে লিখুন। ম্যাপের লিংক দিলে ঠিকানাও লাগবে।",
+    error: "ঠিকানা ২৫০ অক্ষরের মধ্যে লিখুন। ম্যাপে জায়গা দিলে ঠিকানাও লাগবে।",
   },
   googleMapsUrl: {
-    placeholder: "যেমন: https://maps.app.goo.gl/...",
-    error: "Google Maps থেকে কপি করা লিংক দিন। না থাকলে খালি রাখুন।",
+    placeholder: "জায়গার নাম লিখুন",
+    error: "নাম লিখে খুঁজে বা ম্যাপে চেপে জায়গা বাছুন। না জানলে খালি রাখুন।",
   },
   phonePrimary: {
     placeholder: "যেমন: ০১৭১২-৩৪৫৬৭৮",

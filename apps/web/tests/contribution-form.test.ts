@@ -68,6 +68,14 @@ describe("full correction", () => {
     expect(payloadErrors(clinic, noAddress, {})).toHaveProperty("address")
   })
 
+  it("keeps the map point when only the address is corrected", () => {
+    const googleMapsUrl = "https://www.google.com/maps?q=26.030500,88.475800"
+    const stored = { ...published, googleMapsUrl }
+    expect(
+      changedFields(["address"], { address: "নতুন ঠিকানা" }, stored),
+    ).toEqual({ address: "নতুন ঠিকানা", googleMapsUrl })
+  })
+
   it("does not let a required name be cleared", () => {
     const changes = changedFields(fields, { ...untouched, name: "" }, published)
     expect(payloadErrors(clinic, changes, {})).toEqual({

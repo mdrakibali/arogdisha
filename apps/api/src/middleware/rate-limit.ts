@@ -19,6 +19,7 @@ const policies = {
   mobileStart: "LIMIT_MOBILE_START",
   mobileExchange: "LIMIT_MOBILE_EXCHANGE",
   assistant: "LIMIT_ASSISTANT",
+  cutout: "LIMIT_CUTOUT",
 } as const satisfies Record<string, keyof Bindings>
 
 type Policy = keyof typeof policies

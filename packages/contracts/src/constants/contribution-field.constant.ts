@@ -8,7 +8,7 @@ export const CONTRIBUTION_FIELD_LABELS = {
   name: "নাম",
   upazilaSlug: "উপজেলা",
   address: "ঠিকানা",
-  googleMapsUrl: "Google Maps লিংক",
+  googleMapsUrl: "ম্যাপে জায়গা",
   phonePrimary: "প্রধান ফোন",
   phoneSecondary: "বিকল্প ফোন",
   email: "ইমেইল",

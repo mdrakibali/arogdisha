@@ -33,7 +33,7 @@ const facility = facilityFields
   })
   .refine((input) => !input.googleMapsUrl || Boolean(input.address), {
     path: ["address"],
-    message: "ম্যাপের লিংকের সাথে ঠিকানা প্রদান করুন।",
+    message: "ম্যাপে জায়গা দিলে ঠিকানাও লিখুন।",
   })
 const ambulance = AdminAmbulanceInputSchema.omit({
   publicationStatus: true,
@@ -106,7 +106,7 @@ const facilityCorrection = facilityFields
   .partial()
   .refine((input) => !input.googleMapsUrl || Boolean(input.address), {
     path: ["address"],
-    message: "ম্যাপের লিংকের সাথে ঠিকানা প্রদান করুন।",
+    message: "ম্যাপে জায়গা দিলে ঠিকানাও লিখুন।",
   })
 
 export const CorrectionPayloadSchemas = {

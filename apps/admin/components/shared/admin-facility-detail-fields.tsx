@@ -2,6 +2,8 @@ import type {
   AdminAmbulanceItem,
   AdminFacilityDetail,
 } from "@arogdisha/contracts"
+import { storedMapsUrl } from "@arogdisha/utils"
+import { MapPointField } from "@arogdisha/ui/components/common/map-point-field"
 import { FormInput } from "@arogdisha/ui/components/common/form-input"
 import { FormTextarea } from "@arogdisha/ui/components/common/form-textarea"
 
@@ -108,16 +110,16 @@ export function AdminFacilityDetailFields({
           placeholder="যেমন: সকাল ৯টা থেকে রাত ৯টা"
           error={errors?.openingHours}
         />
-        <FormInput
-          id="facility-maps-url"
-          name="googleMapsUrl"
-          type="url"
-          label="Google Maps লিংক (ঐচ্ছিক)"
-          defaultValue={facility?.location?.googleMapsUrl ?? ""}
-          placeholder="যেমন: https://maps.app.goo.gl/..."
-          error={errors?.googleMapsUrl}
-        />
       </div>
+      <MapPointField
+        id="facility-maps-url"
+        name="googleMapsUrl"
+        label="ম্যাপে জায়গা (ঐচ্ছিক)"
+        defaultValue={
+          (facility?.location && storedMapsUrl(facility.location)) ?? ""
+        }
+        error={errors?.googleMapsUrl}
+      />
       <FormTextarea
         id="facility-overview"
         name="overview"

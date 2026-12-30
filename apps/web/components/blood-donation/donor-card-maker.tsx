@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import type { MyBloodDonor } from "@arogdisha/contracts"
 import { toLatinDigits } from "@arogdisha/utils"
 
@@ -11,6 +11,7 @@ import { LinkButton } from "@/components/shared/link-button"
 import { useAccountName } from "@/components/shared/account-provider"
 import { todayInDhaka } from "@/lib/blood-donation"
 import { BLOOD_GROUP_OPTIONS } from "@/lib/community"
+import { loadDemoPeople, withDemo } from "@/lib/donor-card/demo"
 import type { CardLook } from "@/lib/donor-card/draw"
 import type {
   CardPhoto,
@@ -25,7 +26,7 @@ const MOST_TIMES = 300
 /** Shown until a group is chosen, so the designs never look empty. */
 const SAMPLE = { group: "O+", name: "আপনার নাম" } as const
 
-/** Makes a picture to share from what the donor writes. Nothing is sent. */
+/** Makes a picture to share from what the donor writes. Nothing is stored. */
 export function DonorCardMaker({
   profile,
   template,
@@ -42,6 +43,21 @@ export function DonorCardMaker({
     profile?.lastDonatedOn ?? "",
   )
   const [photo, setPhoto] = useState<CardPhoto | null>(null)
+  const [people, setPeople] = useState<readonly CardPhoto[]>([])
+
+  useEffect(() => {
+    let old = false
+    loadDemoPeople().then(
+      (loaded) => {
+        if (!old) setPeople(loaded)
+      },
+      // Without them the designs show the blood group in place of a person.
+      () => undefined,
+    )
+    return () => {
+      old = true
+    }
+  }, [])
 
   const times = Number(toLatinDigits(timesText.trim()))
   const timesWrong = !Number.isInteger(times) || times < 0 || times > MOST_TIMES
@@ -58,6 +74,13 @@ export function DonorCardMaker({
     [group, name, times, timesWrong, lastDonatedOn, dateWrong, photo],
   )
 
+  // Until a group is chosen the card is only a sample, so it shows a sample
+  // person. A card to download never carries a face that is not the donor's.
+  const shown = useMemo(
+    () => (group ? details : withDemo(details, look.template, people)),
+    [group, details, look.template, people],
+  )
+
   return (
     <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-12">
       <div
@@ -66,7 +89,7 @@ export function DonorCardMaker({
       >
         <CardPreview
           look={look}
-          details={details}
+          details={shown}
           notReady={
             !group
               ? "এটা নমুনা। নিজের কার্ড পেতে রক্তের গ্রুপ বেছে নিন।"
@@ -77,7 +100,6 @@ export function DonorCardMaker({
         />
       </div>
       <div className="min-w-0 space-y-6">
-        <CardLookPicker look={look} details={details} onChange={setLook} />
         <form
           className="space-y-5"
           onSubmit={(event) => event.preventDefault()}
@@ -126,15 +148,21 @@ export function DonorCardMaker({
             />
           </div>
           <CardPhotoField photo={photo} onChange={setPhoto} />
-          <LinkButton
-            href="#my-card"
-            variant="action"
-            size="lg"
-            className="w-full text-base lg:hidden"
-          >
-            কার্ড দেখুন ও ডাউনলোড করুন
-          </LinkButton>
         </form>
+        <CardLookPicker
+          look={look}
+          details={details}
+          people={people}
+          onChange={setLook}
+        />
+        <LinkButton
+          href="#my-card"
+          variant="action"
+          size="lg"
+          className="w-full text-base lg:hidden"
+        >
+          কার্ড দেখুন ও ডাউনলোড করুন
+        </LinkButton>
       </div>
     </div>
   )

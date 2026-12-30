@@ -17,7 +17,7 @@ import {
   PRIMARY_NAV_LINKS,
   UTILITY_BAR_CONFIG,
 } from "@/constants/navigation.constant"
-import { signOutWeb } from "@/lib/auth-client"
+import { useSignOut } from "@/hooks/use-sign-out"
 import type { NavbarUser } from "@/types/account.type"
 import { isRouteActive } from "@/lib/navigation"
 import {
@@ -42,6 +42,7 @@ export function PublicNavbar({ user }: { user: NavbarUser | null }) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false)
   const pathname = usePathname()
+  const signOut = useSignOut()
   const [logoutError, setLogoutError] = useState(false)
 
   function requestLogout() {
@@ -50,7 +51,8 @@ export function PublicNavbar({ user }: { user: NavbarUser | null }) {
   }
 
   async function confirmLogout() {
-    setLogoutError(!(await signOutWeb("/")))
+    setLogoutDialogOpen(false)
+    setLogoutError(!(await signOut()))
   }
 
   return (
@@ -74,7 +76,6 @@ export function PublicNavbar({ user }: { user: NavbarUser | null }) {
 
             <Link
               href={UTILITY_BAR_CONFIG.contributeHref}
-              data-tour="contribute"
               className="font-semibold text-action transition-colors hover:text-primary"
             >
               {UTILITY_BAR_CONFIG.contributeLabel}

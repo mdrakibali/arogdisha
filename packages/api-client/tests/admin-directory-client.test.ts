@@ -232,7 +232,12 @@ describe("admin directory completion client", () => {
       .mockResolvedValueOnce(
         envelope({
           ...facility,
-          location: { address: "Main road", googleMapsUrl: null },
+          location: {
+            address: "Main road",
+            latitude: null,
+            longitude: null,
+            googleMapsUrl: null,
+          },
           services: [{ id, serviceKey: "icu", label: "আইসিইউ" }],
         }),
       )

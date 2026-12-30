@@ -75,6 +75,8 @@ export function changedFields(
   // A map point is stored together with its address, so the two travel together.
   const address = cleanText(submitted.address ?? published.address ?? "")
   if (changes.googleMapsUrl && address) changes.address = address
+  const mapPoint = submitted.googleMapsUrl ?? published.googleMapsUrl
+  if (changes.address && mapPoint) changes.googleMapsUrl ??= mapPoint
   return changes
 }
 

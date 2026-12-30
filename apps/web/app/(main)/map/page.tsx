@@ -15,14 +15,19 @@ export default async function MapPage({
 }: {
   searchParams: Promise<RouteQuery>
 }) {
-  const [facilities, { to }] = await Promise.all([
+  const [facilities, { to, type }] = await Promise.all([
     getAllFacilities(),
     searchParams,
   ])
   const slug = queryValue(to) ?? null
   return (
     <div className="mx-auto max-w-[1240px] sm:px-4 sm:py-4 md:px-6 xl:px-8">
-      <HealthMap key={slug} facilities={facilities} initialSlug={slug} />
+      <HealthMap
+        key={slug}
+        facilities={facilities}
+        initialSlug={slug}
+        initialType={queryValue(type)}
+      />
     </div>
   )
 }

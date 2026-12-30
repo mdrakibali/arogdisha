@@ -5,6 +5,8 @@ import {
   generateSlug,
   geoPointFromMapsUrl,
   geoPointOf,
+  mapsUrlOfPoint,
+  storedMapsUrl,
   straightLineKm,
   toBengaliNumber,
   toLatinDigits,
@@ -52,6 +54,23 @@ describe("@arogdisha/utils", () => {
     ).toEqual({ latitude: 26.0305, longitude: 88.4758 })
     expect(geoPointFromMapsUrl("https://maps.app.goo.gl/abc")).toBeNull()
     expect(geoPointFromMapsUrl("https://google.com/%")).toBeNull()
+  })
+
+  it("stores a chosen map point as a link that reads back the same", () => {
+    const point = { latitude: 26.030112, longitude: 88.463245 }
+    expect(geoPointFromMapsUrl(mapsUrlOfPoint(point))).toEqual(point)
+  })
+
+  it("prefers stored coordinates over an older link", () => {
+    const googleMapsUrl = "https://www.google.com/maps/search/?query=clinic"
+    const latitude = "26.0301120"
+    const longitude = "88.4632450"
+    expect(storedMapsUrl({ latitude, longitude, googleMapsUrl })).toBe(
+      "https://www.google.com/maps?q=26.030112,88.463245",
+    )
+    expect(
+      storedMapsUrl({ latitude: null, longitude: null, googleMapsUrl }),
+    ).toBe(googleMapsUrl)
   })
 
   it("rejects unsafe or invalid map URLs and builds directions URLs", () => {

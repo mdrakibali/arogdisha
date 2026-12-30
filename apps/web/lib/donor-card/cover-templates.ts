@@ -1,3 +1,4 @@
+import { CARD_TITLES } from "@/constants/donor-card.constant"
 import type { CardPaint } from "@/types/donor-card.type"
 import {
   CREAM,
@@ -47,7 +48,7 @@ export function pulseCard(paint: CardPaint) {
     "M0 690 C100 620 240 584 420 610 C620 640 860 700 1080 560 L1080 620 C860 760 620 690 420 654 C240 626 100 660 0 740 Z",
     clear(palette.base, 0.25),
   )
-  brand(paint, EDGE, 60, true)
+  brand(paint, EDGE, 60, WHITE)
   write(pen, groupText(details), CARD_WIDTH - EDGE, 200, {
     size: 200,
     color: WHITE,
@@ -78,14 +79,14 @@ export function pulseCard(paint: CardPaint) {
     circle(MIDDLE, 520, 266),
   )
   const centred = { align: "center", fit: INNER_WIDTH } as const
-  write(pen, "আমি রক্তদাতা", MIDDLE, 962, {
+  write(pen, CARD_TITLES.pulse, MIDDLE, 962, {
     ...centred,
-    size: 140,
+    size: 136,
     color: linear(pen, [240, 0], [840, 0], [0, bright], [1, deep]),
   })
   write(pen, details.name, MIDDLE, 1080, {
     ...centred,
-    size: 88,
+    size: 84,
     color: palette.ink,
   })
   write(pen, factLine(details), MIDDLE, 1156, {
@@ -103,8 +104,8 @@ export function coverCard(paint: CardPaint) {
   const { pen, details, palette } = paint
   const { bright, deep } = shades(palette)
   paintPage(pen, WHITE)
-  write(pen, "রক্তদাতা", MIDDLE, 268, {
-    size: 330,
+  write(pen, CARD_TITLES.cover, MIDDLE, 268, {
+    size: 300,
     color: linear(
       pen,
       [72, 0],
@@ -164,6 +165,6 @@ export function coverCard(paint: CardPaint) {
     fit: details.name ? 660 : 620,
   })
   fillBox(pen, palette.soft, { x: 0, y: 1232, width: CARD_WIDTH, height: 118 })
-  brand(paint, 40, 1232)
+  brand(paint, 40, 1232, palette.base)
   site(pen, CARD_WIDTH - 56, 1306, palette.base, "right")
 }

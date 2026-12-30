@@ -1,13 +1,14 @@
 "use client"
 
 import { useState } from "react"
-import { signOutAdmin } from "@/lib/auth-client"
+import { useSignOut } from "@/hooks/use-sign-out"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 
 export function SwitchAccountButton() {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState(false)
+  const signOut = useSignOut()
   return (
     <div className="space-y-3">
       {error && (
@@ -24,7 +25,7 @@ export function SwitchAccountButton() {
           if (pending) return
           setError(false)
           setPending(true)
-          if (!(await signOutAdmin())) setError(true)
+          if (!(await signOut())) setError(true)
           setPending(false)
         }}
       >

@@ -1,3 +1,4 @@
+import { CARD_TITLES } from "@/constants/donor-card.constant"
 import type { CardPaint } from "@/types/donor-card.type"
 import {
   CREAM,
@@ -33,8 +34,8 @@ export function archCard(paint: CardPaint) {
     pen,
     radial(pen, [middle, 560], 900, [0, palette.base], [0.6, deep], [1, night]),
   )
-  brand(paint, middle - 168, 52, true)
-  write(pen, "আমি রক্ত দিই", middle, 336, {
+  brand(paint, middle - 168, 52, CREAM)
+  write(pen, CARD_TITLES.arch, middle, 336, {
     size: 172,
     color: CREAM,
     align: "center",
@@ -115,7 +116,7 @@ export function bloomCard(paint: CardPaint) {
     ),
   )
 
-  brand(paint, 688, 64)
+  brand(paint, 688, 64, palette.ink)
   const times = timesText(details)
   const big = times ? times.replace(" বার", "") : groupText(details)
   const left = 664
@@ -137,9 +138,13 @@ export function bloomCard(paint: CardPaint) {
     palette.base,
   )
   fillBox(pen, palette.base, { x: left, y: 720, width: 7, height: 170 }, 4)
-  const title = { size: 72, color: palette.ink, fit: fit - 34 }
-  write(pen, "আমি", left + 34, 786, title)
-  write(pen, "রক্তদাতা", left + 34, 872, title)
+  const title = {
+    size: 84,
+    color: palette.ink,
+    fit: fit - 34,
+  } as const
+  write(pen, CARD_TITLES.bloom[0], left + 34, 786, title)
+  write(pen, CARD_TITLES.bloom[1], left + 34, 872, title)
 
   const wide = write(pen, details.name, EDGE, 1034, {
     size: 84,

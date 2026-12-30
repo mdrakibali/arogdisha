@@ -212,6 +212,8 @@ export const AdminFacilityListItemSchema = z
 export const AdminFacilityLocationSchema = z
   .object({
     address: z.string(),
+    latitude: z.string().nullable(),
+    longitude: z.string().nullable(),
     googleMapsUrl: z.string().nullable(),
   })
   .strict()

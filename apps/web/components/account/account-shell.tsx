@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react"
 import Link from "next/link"
 import { cn } from "cn"
 
-import { signOutWeb } from "@/lib/auth-client"
+import { useSignOut } from "@/hooks/use-sign-out"
 import { ACCOUNT_NAV_ITEMS } from "@/constants/account.constant"
 import type { AccountNavId } from "@/types/account.type"
 import { Button } from "@arogdisha/ui/components/ui/button"
@@ -25,10 +25,11 @@ export function AccountShell({
   description,
   children,
 }: AccountShellProps) {
+  const signOut = useSignOut()
   const [logoutError, setLogoutError] = useState(false)
 
   async function handleLogout() {
-    setLogoutError(!(await signOutWeb("/login")))
+    setLogoutError(!(await signOut()))
   }
 
   return (

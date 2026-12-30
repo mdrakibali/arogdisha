@@ -13,6 +13,10 @@ const OPTIONS: readonly { value: FacilityTypeFilter; label: string }[] = [
   { value: "blood_bank", label: "ব্লাড ব্যাংক" },
 ]
 
+/** The kind named in an address, or all of them. */
+export const facilityTypeOf = (value: string | undefined) =>
+  OPTIONS.find((option) => option.value === value)?.value ?? "all"
+
 export function FacilityTypeChips({
   value,
   onChange,

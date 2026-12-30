@@ -2,20 +2,21 @@ import { toBengaliNumber } from "@arogdisha/utils"
 
 import { TOUR_STEPS } from "@/constants/tour.constant"
 
-const SEEN_KEY = "arogdisha:tour-seen"
+/** "true" once the visitor closed or finished the tour. */
+const CLOSED_KEY = "arogdisha:tour-closed"
 
-/** A browser that refuses storage counts as seen, so it is never nagged. */
-export function tourSeen() {
+/** A browser that refuses storage counts as closed, so it is never nagged. */
+export function tourClosed() {
   try {
-    return window.localStorage.getItem(SEEN_KEY) === "1"
+    return window.localStorage.getItem(CLOSED_KEY) === "true"
   } catch {
     return true
   }
 }
 
-function markSeen() {
+export function closeTour() {
   try {
-    window.localStorage.setItem(SEEN_KEY, "1")
+    window.localStorage.setItem(CLOSED_KEY, "true")
   } catch {
     // Nothing to keep it in.
   }
@@ -30,15 +31,14 @@ const visibleMark = (target: string) =>
 /** Points at the main controls one by one. Returns a function that ends it. */
 export async function startTour(onEnd: () => void) {
   const { driver } = await import("driver.js")
-  const steps = TOUR_STEPS.flatMap(({ target, title, description }) => {
-    const element = visibleMark(target)
-    return element ? [{ element, title, description }] : []
-  })
+  const steps = TOUR_STEPS.filter(({ target }) => visibleMark(target))
   const total = toBengaliNumber(steps.length)
   const tour = driver({
     animate: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     popoverClass: "site-tour",
     overlayOpacity: 0.55,
+    // A tap beside the box is most often a mistake.
+    overlayClickBehavior: "none",
     stagePadding: 6,
     stageRadius: 12,
     showProgress: true,
@@ -46,20 +46,17 @@ export async function startTour(onEnd: () => void) {
     nextBtnText: "পরেরটা",
     prevBtnText: "আগেরটা",
     doneBtnText: "বুঝেছি",
-    steps: steps.map(({ element, ...popover }, index) => ({
-      element,
+    closeBtnLabel: "গাইড বন্ধ করুন, আর দেখাবে না",
+    steps: steps.map(({ target, title, description }, index) => ({
+      // Looked up when its turn comes: the page may have redrawn since.
+      element: () => visibleMark(target) ?? document.body,
       popover: {
-        ...popover,
+        title,
+        description,
         progressText: `${toBengaliNumber(index + 1)}/${total}`,
       },
     })),
-    onPopoverRender: ({ closeButton }) => {
-      closeButton.ariaLabel = "বন্ধ করুন"
-    },
-    onDestroyed: () => {
-      markSeen()
-      onEnd()
-    },
+    onDestroyed: onEnd,
   })
   tour.drive()
   return () => tour.destroy()

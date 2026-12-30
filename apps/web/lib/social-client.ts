@@ -1,6 +1,10 @@
 "use client"
 
-import { ApiClientError, createSocialClient } from "@arogdisha/api-client"
+import {
+  ApiClientError,
+  createMediaClient,
+  createSocialClient,
+} from "@arogdisha/api-client"
 
 import { API_BASE_URL } from "@/lib/auth-client"
 
@@ -9,6 +13,7 @@ import { API_BASE_URL } from "@/lib/auth-client"
  * can answer, without loading the page again.
  */
 export const socialClient = createSocialClient({ baseUrl: API_BASE_URL })
+export const mediaClient = createMediaClient({ baseUrl: API_BASE_URL })
 
 export function socialErrorMessage(error: unknown) {
   return error instanceof ApiClientError

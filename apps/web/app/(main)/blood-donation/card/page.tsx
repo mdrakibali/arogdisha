@@ -26,7 +26,7 @@ export default async function DonorCardPage({
       <PageBanner
         headingId="card-heading"
         title="রক্তদাতার কার্ড"
-        description="ডিজাইন আর রং বেছে তথ্য দিন, কার্ড সাথে সাথে তৈরি হবে। ডাউনলোড করে Facebook বা WhatsApp-এ দিন। লগইন লাগে না।"
+        description="রক্তের গ্রুপ আর নাম দিন, তারপর রং আর ডিজাইন বেছে নিন। ডাউনলোড করে Facebook বা WhatsApp-এ দিন। লগইন লাগে না।"
         illustration="banner-blood"
         compact
         breadcrumbs={[
