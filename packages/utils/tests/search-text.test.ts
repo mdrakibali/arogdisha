@@ -49,4 +49,13 @@ describe("Bangla and Banglish search", () => {
     expect(soundPatterns("কান")).toEqual([])
     expect(soundPatterns("doctor")).toEqual([])
   })
+
+  it.each(["রহমান[", "রহমান\\\\", "rahman(", "রহমান*+?", "x{2,1}", "[z-a]"])(
+    "reads %s without breaking the pattern",
+    (query) => {
+      for (const pattern of soundPatterns(query))
+        expect(() => new RegExp(pattern)).not.toThrow()
+      expect(() => matchesSearch("ডাঃ রহমান", query)).not.toThrow()
+    },
+  )
 })

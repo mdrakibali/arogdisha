@@ -1,6 +1,7 @@
 import type { SearchResultItem } from "@arogdisha/contracts"
 
 import type { Database } from "../../db/client"
+import { escapeLikePattern } from "../../utils/like"
 import { normalizeSearchQuery } from "../../utils/query"
 import {
   queryAmbulanceSearch,
@@ -12,11 +13,21 @@ import {
 import type { SearchQuery } from "./search.validation"
 import { listedTestName } from "./test-spelling"
 
-function escapeLike(term: string): string {
-  return term
-    .replaceAll("\\", "\\\\")
-    .replaceAll("%", "\\%")
-    .replaceAll("_", "\\_")
+/** Every kind gets its turn, so many clinics do not push out the doctors. */
+export function shareResults<T>(groups: readonly T[][], limit: number): T[] {
+  const taken = groups.map(() => 0)
+  let left = limit
+  for (
+    let turn = 0;
+    left > 0 && groups.some((group) => group.length > turn);
+    turn += 1
+  )
+    groups.forEach((group, index) => {
+      if (group.length <= turn || left === 0) return
+      taken[index] = turn + 1
+      left -= 1
+    })
+  return groups.flatMap((group, index) => group.slice(0, taken[index]))
 }
 
 export async function searchDirectory(
@@ -26,9 +37,9 @@ export async function searchDirectory(
   const normalized = normalizeSearchQuery(query.q)
   if (!normalized) return []
 
-  const pattern = `%${escapeLike(normalized)}%`
+  const pattern = `%${escapeLikePattern(normalized)}%`
   const perGroupLimit = query.type ? query.limit : Math.min(query.limit, 10)
-  const results: SearchResultItem[] = []
+  const groups: SearchResultItem[][] = []
 
   const facilityTypes: (
     "hospital" | "clinic_diagnostic" | "blood_bank" | "pharmacy"
@@ -41,60 +52,60 @@ export async function searchDirectory(
   if (!query.type || query.type === "pharmacy") facilityTypes.push("pharmacy")
 
   if (facilityTypes.length > 0) {
-    results.push(
-      ...(await queryFacilitySearch(db, {
+    groups.push(
+      await queryFacilitySearch(db, {
         facilityTypes,
         pattern,
         text: normalized,
         upazila: query.upazila,
         limit: perGroupLimit,
-      })),
+      }),
     )
   }
 
   if (!query.type || query.type === "doctor") {
-    results.push(
-      ...(await queryDoctorSearch(db, {
+    groups.push(
+      await queryDoctorSearch(db, {
         pattern,
         text: normalized,
         upazila: query.upazila,
         limit: perGroupLimit,
-      })),
+      }),
     )
   }
 
   if (!query.type || query.type === "test") {
-    results.push(
-      ...(await queryTestSearch(db, {
-        pattern: `%${escapeLike(listedTestName(normalized))}%`,
+    groups.push(
+      await queryTestSearch(db, {
+        pattern: `%${escapeLikePattern(listedTestName(normalized))}%`,
         text: normalized,
         upazila: query.upazila,
         limit: perGroupLimit,
-      })),
+      }),
     )
   }
 
   if (!query.type || query.type === "ambulance") {
-    results.push(
-      ...(await queryAmbulanceSearch(db, {
+    groups.push(
+      await queryAmbulanceSearch(db, {
         pattern,
         text: normalized,
         upazila: query.upazila,
         limit: perGroupLimit,
-      })),
+      }),
     )
   }
 
   if (!query.type || query.type === "emergency") {
-    results.push(
-      ...(await queryEmergencySearch(db, {
+    groups.push(
+      await queryEmergencySearch(db, {
         pattern,
         text: normalized,
         upazila: query.upazila,
         limit: perGroupLimit,
-      })),
+      }),
     )
   }
 
-  return results.slice(0, query.limit)
+  return shareResults(groups, query.limit)
 }

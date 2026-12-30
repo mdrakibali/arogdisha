@@ -1,10 +1,12 @@
+import { cache } from "react"
 import { ApiClientError } from "@arogdisha/api-client"
 
 import { getPublicData, publicDirectoryClient } from "@/lib/api-client"
 
 /** Without a slug this is the primary hospital. */
-export const getHospital = (slug?: string) =>
-  getPublicData(publicDirectoryClient().getHospital(slug))
+export const getHospital = cache((slug?: string) =>
+  getPublicData(publicDirectoryClient().getHospital(slug)),
+)
 
 /** A 404 means no hospital is published yet. */
 export async function getHospitalIfPublished() {

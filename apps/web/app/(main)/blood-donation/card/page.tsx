@@ -4,7 +4,6 @@ import { DonorCardMaker } from "@/components/blood-donation/donor-card-maker"
 import { PageBanner } from "@/components/shared/page-banner"
 import { CARD_TEMPLATES } from "@/constants/donor-card.constant"
 import type { RouteQuery } from "@/lib/route-query"
-import { getCurrentProfile } from "@/services/account.service"
 import { findMyDonorProfile } from "@/services/blood-donor.service"
 
 export const metadata: Metadata = {
@@ -21,9 +20,7 @@ export default async function DonorCardPage({
   const { design } = await searchParams
   const template =
     CARD_TEMPLATES.find(({ id }) => id === design) ?? CARD_TEMPLATES[0]
-  const session = await getCurrentProfile()
-  const profile =
-    session.status === "active" ? await findMyDonorProfile() : null
+  const profile = await findMyDonorProfile()
   return (
     <>
       <PageBanner

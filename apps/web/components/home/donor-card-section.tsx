@@ -1,21 +1,26 @@
 import Image from "next/image"
 import Link from "next/link"
-import { cn } from "cn"
+
+import { toBengaliNumber } from "@arogdisha/utils"
 
 import { LinkButton } from "@/components/shared/link-button"
+import { CARD_TEMPLATES } from "@/constants/donor-card.constant"
 import type { CardTemplateId } from "@/types/donor-card.type"
 
 /** Made with the card page itself, from our own drawings, with no real donor. */
 const SAMPLES = [
-  { design: "drop", name: "রক্তের ফোঁটা", tilt: "-rotate-3" },
-  { design: "heart", name: "হৃদয়", tilt: "rotate-2" },
-  { design: "bag", name: "রক্তের ব্যাগ", tilt: "-rotate-2" },
-  { design: "stamp", name: "ডাকটিকিট", tilt: "rotate-3" },
-] as const satisfies readonly {
-  design: CardTemplateId
-  name: string
-  tilt: string
-}[]
+  "hero",
+  "arch",
+  "bloom",
+  "glow",
+  "fresh",
+  "cover",
+  "pulse",
+  "heart",
+] as const satisfies readonly CardTemplateId[]
+
+const nameOf = (design: CardTemplateId) =>
+  CARD_TEMPLATES.find(({ id }) => id === design)?.name
 
 export function DonorCardSection() {
   return (
@@ -36,19 +41,16 @@ export function DonorCardSection() {
             ডাউনলোড করে Facebook বা WhatsApp-এ দিন।
           </p>
           <LinkButton href="/blood-donation/card" variant="action" size="lg">
-            কার্ড বানান
+            {toBengaliNumber(CARD_TEMPLATES.length)}টি ডিজাইন দেখুন
           </LinkButton>
         </div>
-        <ul className="-mx-4 flex snap-x scroll-px-6 gap-4 overflow-x-auto px-6 py-4 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-4 sm:gap-3 sm:overflow-visible sm:px-2 [&::-webkit-scrollbar]:hidden">
-          {SAMPLES.map(({ design, name, tilt }) => (
-            <li key={design} className="w-36 shrink-0 snap-start sm:w-auto">
+        <ul className="-mx-4 flex snap-x scroll-px-6 gap-4 overflow-x-auto px-6 py-4 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-4 sm:gap-4 sm:overflow-visible sm:px-2 [&::-webkit-scrollbar]:hidden">
+          {SAMPLES.map((design) => (
+            <li key={design} className="w-40 shrink-0 snap-start sm:w-auto">
               <Link
                 href={`/blood-donation/card?design=${design}`}
-                aria-label={`${name} ডিজাইনে কার্ড বানান`}
-                className={cn(
-                  "block overflow-hidden rounded-xl border border-border shadow-md transition-transform outline-none hover:rotate-0 focus-visible:rotate-0 focus-visible:ring-3 focus-visible:ring-ring motion-reduce:transition-none",
-                  tilt,
-                )}
+                aria-label={`${nameOf(design)} ডিজাইনে কার্ড বানান`}
+                className="block overflow-hidden rounded-xl border border-border shadow-md transition-transform outline-none hover:-translate-y-1 focus-visible:ring-3 focus-visible:ring-ring motion-reduce:transition-none"
               >
                 <Image
                   src={`/images/donor-card/${design}.webp`}

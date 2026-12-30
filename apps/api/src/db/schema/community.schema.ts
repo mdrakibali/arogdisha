@@ -56,6 +56,9 @@ export const notifications = pgTable(
   },
   (table) => [
     index("notifications_user_created_idx").on(table.userId, table.createdAt),
+    index("notifications_unread_idx")
+      .on(table.userId)
+      .where(sql`${table.readAt} is null`),
   ],
 )
 

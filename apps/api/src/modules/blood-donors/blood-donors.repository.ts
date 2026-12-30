@@ -13,13 +13,19 @@ const readyOn = sql<
 /** The usual gap since the last donation has passed, or there was none. */
 export const canGiveToday = sql`coalesce(${bloodDonors.lastDonatedOn} + ${DONATION_GAP_DAYS}::int <= ${todayDhaka}, true)`
 
+/** Wants to be called, and the account has not been stopped by an admin. */
+export const isListed = and(
+  eq(bloodDonors.isAvailable, true),
+  eq(users.status, "ACTIVE"),
+)
+
 export async function selectDonors(
   db: Database,
   { bloodGroup, ready, upazila }: BloodDonorQuery,
   page: { limit: number; offset: number },
 ) {
   const where = and(
-    eq(bloodDonors.isAvailable, true),
+    isListed,
     bloodGroup ? eq(bloodDonors.bloodGroup, bloodGroup) : undefined,
     upazila ? eq(upazilas.slug, upazila) : undefined,
     ready ? canGiveToday : undefined,
@@ -51,6 +57,7 @@ export async function selectDonors(
     .select({ total: sql<number>`cast(count(*) as int)` })
     .from(bloodDonors)
     .innerJoin(upazilas, eq(upazilas.id, bloodDonors.upazilaId))
+    .innerJoin(users, eq(users.id, bloodDonors.userId))
     .where(where)
   const items = rows.map(({ image, ...row }) => ({
     ...row,

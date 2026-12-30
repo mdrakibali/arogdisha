@@ -46,11 +46,20 @@ export function CommunityFeed({
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const end = useRef<HTMLDivElement>(null)
+  /** Counts own changes, so an answer from before one is not used after it. */
+  const changes = useRef(0)
+
+  function putPost(post: CommunityPost) {
+    changes.current += 1
+    setPosts((current) => mergePosts(current, [post]))
+  }
 
   /** Changes show at once. New posts wait, so the text being read stays put. */
   async function refresh() {
+    const before = changes.current
     try {
       const { data } = await socialClient.listPosts({ kind, mine })
+      if (changes.current !== before) return
       const newest = posts[0]?.createdAt ?? ""
       const known = new Set(posts.map((post) => post.id))
       setWaiting(
@@ -127,9 +136,7 @@ export function CommunityFeed({
           kind={kind ?? "QUESTION"}
           startWriting={startWriting}
           upazilas={upazilas}
-          onPosted={(post) =>
-            setPosts((current) => mergePosts(current, [post]))
-          }
+          onPosted={putPost}
         />
       )}
 
@@ -155,9 +162,7 @@ export function CommunityFeed({
         <PostCard
           key={post.id}
           post={post}
-          onChange={(next) =>
-            setPosts((current) => mergePosts(current, [next]))
-          }
+          onChange={putPost}
           onRemove={(id) =>
             setPosts((current) => current.filter((item) => item.id !== id))
           }

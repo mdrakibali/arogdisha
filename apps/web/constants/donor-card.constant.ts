@@ -60,6 +60,14 @@ type PaletteId = (typeof CARD_PALETTES)[number]["id"]
 
 /** `palette` is the colour a design has until the donor picks one. */
 export const CARD_TEMPLATES = [
+  { id: "hero", name: "গর্বিত রক্তদাতা", palette: "red" },
+  { id: "fresh", name: "সতেজ", palette: "green" },
+  { id: "arch", name: "আমি রক্ত দিই", palette: "maroon" },
+  { id: "bloom", name: "আমার রক্তদান", palette: "red" },
+  { id: "glow", name: "আলো", palette: "purple" },
+  { id: "duotone", name: "এক রঙের ছবি", palette: "red" },
+  { id: "pulse", name: "হৃৎস্পন্দন", palette: "blue" },
+  { id: "cover", name: "ম্যাগাজিন", palette: "pink" },
   { id: "drop", name: "রক্তের ফোঁটা", palette: "red" },
   { id: "heart", name: "হৃদয়", palette: "pink" },
   { id: "poster", name: "পোস্টার", palette: "green" },

@@ -8,12 +8,18 @@ import {
 import { and, desc, eq, inArray, lt, ne, sql } from "drizzle-orm"
 
 import type { Database } from "../../db"
-import { bloodDonors, donorContactViews, upazilas } from "../../db/schema"
+import {
+  bloodDonors,
+  donorContactViews,
+  upazilas,
+  users,
+} from "../../db/schema"
 import { ApiError } from "../../utils/apiError"
 import { buildPaginationMeta, getPaginationParams } from "../../utils/paginate"
+import { assertSafeText } from "../../utils/safe-text"
 import { findUpazilaId } from "../geography/geography.service"
 import { notifyUsers } from "../notifications/notifications.service"
-import { canGiveToday, selectDonors } from "./blood-donors.repository"
+import { canGiveToday, isListed, selectDonors } from "./blood-donors.repository"
 
 const MAX_ALERTS = 50
 
@@ -42,6 +48,7 @@ export async function saveMyDonorProfile(
   userId: string,
   { upazilaSlug, ...input }: BloodDonorInput,
 ) {
+  assertSafeText(input.displayName)
   const values = {
     ...input,
     upazilaId: await findUpazilaId(db, upazilaSlug),
@@ -75,7 +82,8 @@ export async function openDonorContact(
   const [donor] = await db
     .select({ phone: bloodDonors.phone, userId: bloodDonors.userId })
     .from(bloodDonors)
-    .where(and(eq(bloodDonors.id, donorId), eq(bloodDonors.isAvailable, true)))
+    .innerJoin(users, eq(users.id, bloodDonors.userId))
+    .where(and(eq(bloodDonors.id, donorId), isListed))
   if (!donor) throw ApiError.notFound("এই রক্তদাতা এখন তালিকায় নেই।")
   if (viewerId && viewerId !== donor.userId)
     await db.transaction(async (tx) => {
@@ -114,12 +122,13 @@ export async function alertMatchingDonors(
   const rows = await db
     .select({ userId: bloodDonors.userId })
     .from(bloodDonors)
+    .innerJoin(users, eq(users.id, bloodDonors.userId))
     .where(
       and(
         inArray(bloodDonors.bloodGroup, [
           ...RED_CELL_DONORS[request.bloodGroup],
         ]),
-        eq(bloodDonors.isAvailable, true),
+        isListed,
         ne(bloodDonors.userId, request.authorId),
         canGiveToday,
       ),

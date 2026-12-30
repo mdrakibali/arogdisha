@@ -15,7 +15,10 @@ import {
 } from "../ui/alert-dialog"
 
 export type ConfirmActionDialogProps = {
-  readonly trigger: ReactNode
+  /** Left out when something else, such as a menu item, opens it. */
+  readonly trigger?: ReactNode
+  readonly open?: boolean
+  readonly onOpenChange?: (open: boolean) => void
   readonly title: string
   readonly description: string
   readonly confirmLabel: string
@@ -26,6 +29,8 @@ export type ConfirmActionDialogProps = {
 
 export function ConfirmActionDialog({
   trigger,
+  open,
+  onOpenChange,
   title,
   description,
   confirmLabel,
@@ -34,8 +39,8 @@ export function ConfirmActionDialog({
   onConfirm,
 }: ConfirmActionDialogProps) {
   return (
-    <AlertDialog>
-      <AlertDialogTrigger render={trigger as never} />
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      {trigger ? <AlertDialogTrigger render={trigger as never} /> : null}
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>

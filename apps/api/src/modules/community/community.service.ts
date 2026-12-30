@@ -3,7 +3,7 @@ import type {
   CommunityPostQuery,
   CommunityReportInput,
 } from "@arogdisha/contracts"
-import { and, eq, gte, inArray, or, sql, type SQL } from "drizzle-orm"
+import { and, eq, inArray, or, sql, type SQL } from "drizzle-orm"
 
 import type { Database } from "../../db"
 import {
@@ -15,6 +15,7 @@ import {
 import { ApiError } from "../../utils/apiError"
 import { getBangladeshDateString } from "../../utils/date"
 import { buildPaginationMeta, getPaginationParams } from "../../utils/paginate"
+import { assertSafeText } from "../../utils/safe-text"
 import { alertMatchingDonors } from "../blood-donors/blood-donors.service"
 import { findUpazilaId } from "../geography/geography.service"
 import { notifyUsers } from "../notifications/notifications.service"
@@ -23,9 +24,8 @@ import {
   selectComments,
   selectPosts,
 } from "./community-posts.repository"
-import { assertSafeText } from "./post-safety"
+import { takePostTurn } from "./post-turns"
 
-const POSTS_PER_DAY = 5
 const REPORTS_TO_HOLD = 3
 
 const postMissing = () => ApiError.notFound("পোস্টটি খুঁজে পাওয়া যায়নি।")
@@ -96,19 +96,7 @@ export async function createPost(
     : null
 
   const id = await db.transaction(async (tx) => {
-    await tx.execute(
-      sql`select pg_advisory_xact_lock(hashtext(${`community-post:${userId}`}))`,
-    )
-    const [today] = await tx
-      .select({ posts: sql<number>`cast(count(*) as int)` })
-      .from(communityPosts)
-      .where(
-        and(
-          eq(communityPosts.authorUserId, userId),
-          gte(communityPosts.createdAt, sql`now() - interval '1 day'`),
-        ),
-      )
-    if ((today?.posts ?? 0) >= POSTS_PER_DAY)
+    if (!(await takePostTurn(tx, userId)))
       throw ApiError.tooManyRequests("এক দিনে ৫টির বেশি পোস্ট করা যায় না।")
     const [post] = await tx
       .insert(communityPosts)

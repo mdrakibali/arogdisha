@@ -9,6 +9,7 @@ import { CardPhotoField } from "@/components/blood-donation/card-photo-field"
 import { CardPreview } from "@/components/blood-donation/card-preview"
 import { LinkButton } from "@/components/shared/link-button"
 import { useAccountName } from "@/components/shared/account-provider"
+import { todayInDhaka } from "@/lib/blood-donation"
 import { BLOOD_GROUP_OPTIONS } from "@/lib/community"
 import type { CardLook } from "@/lib/donor-card/draw"
 import type {
@@ -23,9 +24,6 @@ import { FormSelect } from "@arogdisha/ui/components/common/form-select"
 const MOST_TIMES = 300
 /** Shown until a group is chosen, so the designs never look empty. */
 const SAMPLE = { group: "O+", name: "আপনার নাম" } as const
-
-const todayInDhaka = () =>
-  new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" })
 
 /** Makes a picture to share from what the donor writes. Nothing is sent. */
 export function DonorCardMaker({
@@ -122,6 +120,7 @@ export function DonorCardMaker({
               name="lastDonatedOn"
               label="শেষ কবে রক্ত দিয়েছেন (ঐচ্ছিক)"
               value={lastDonatedOn}
+              max={todayInDhaka()}
               onValueChange={setLastDonatedOn}
               error={dateWrong ? "আজকের পরের তারিখ দেওয়া যাবে না।" : undefined}
             />

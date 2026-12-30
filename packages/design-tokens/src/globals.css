@@ -14,6 +14,21 @@
    `dark:` styles of the shadcn fields on our white pages. */
 @custom-variant dark (&:is(.dark *));
 
+/* A browser draws the text cursor as tall as the first font of a field, and
+   Baloo Da 2 is 1.6 times the text size. This face gives fields only its
+   space, with a lower height. Every letter still comes from Baloo Da 2. */
+@font-face {
+  font-family: "Field Cursor";
+  src: url("@fontsource/baloo-da-2/files/baloo-da-2-latin-400-normal.woff2")
+    format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0020;
+  ascent-override: 88%;
+  descent-override: 30%;
+  line-gap-override: 0%;
+}
+
 /* Layer 1: Approved Arogdisha brand & supporting palette */
 :root {
   --brand-emerald: #064e3b;
@@ -193,6 +208,11 @@
 
   :lang(en) {
     font-family: var(--font-english);
+  }
+
+  input,
+  textarea {
+    font-family: "Field Cursor", var(--font-bengali);
   }
 
   html,

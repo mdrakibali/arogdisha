@@ -92,7 +92,8 @@ export function CalendarPanel({
         )
 
   return (
-    <div className="space-y-2">
+    // As tall as a month with six weeks, so the views do not jump.
+    <div className="min-h-[20.75rem] space-y-2">
       <div className="flex items-center justify-between gap-1">
         <Button
           type="button"

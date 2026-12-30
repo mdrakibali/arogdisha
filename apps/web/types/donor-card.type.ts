@@ -1,5 +1,20 @@
 export type CardTemplateId =
-  "drop" | "heart" | "poster" | "bag" | "stamp" | "badge" | "letters" | "count"
+  | "hero"
+  | "fresh"
+  | "arch"
+  | "bloom"
+  | "glow"
+  | "duotone"
+  | "pulse"
+  | "cover"
+  | "drop"
+  | "heart"
+  | "poster"
+  | "bag"
+  | "stamp"
+  | "badge"
+  | "letters"
+  | "count"
 
 export type CardPalette = {
   readonly id: string
@@ -37,4 +52,5 @@ export type CardPaint = {
   readonly pen: CanvasRenderingContext2D
   readonly details: DonorCardDetails
   readonly palette: CardPalette
+  readonly logo: HTMLImageElement
 }

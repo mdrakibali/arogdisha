@@ -1,10 +1,12 @@
+import { cache } from "react"
 import { z } from "zod"
 import { redirect } from "next/navigation"
 import { ApiClientError } from "@arogdisha/api-client"
 
 import { authenticatedClients } from "@/lib/api-client"
 
-export const getCurrentProfile = async () => {
+/** The layout, the page and its parts ask for it, so one page asks once. */
+export const getCurrentProfile = cache(async () => {
   try {
     const { account } = await authenticatedClients()
     const result = await account.getProfile()
@@ -18,7 +20,7 @@ export const getCurrentProfile = async () => {
     }
     throw error
   }
-}
+})
 
 export async function requireProfile(path: string) {
   const session = await getCurrentProfile()

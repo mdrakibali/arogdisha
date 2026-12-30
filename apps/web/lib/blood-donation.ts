@@ -32,3 +32,7 @@ export function donationHref({ group, upazila, ready, page }: DonationQuery) {
   if (page > 1) params.set("page", String(page))
   return params.size ? `/blood-donation?${params}` : "/blood-donation"
 }
+
+/** Today in Bangladesh as `YYYY-MM-DD`, the last day a donation can have. */
+export const todayInDhaka = () =>
+  new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" })

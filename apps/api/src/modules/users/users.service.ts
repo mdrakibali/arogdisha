@@ -11,6 +11,7 @@ import { roleDelegations, upazilas, users } from "../../db/schema"
 import type { AuthUser } from "../../types/env"
 import { ApiError } from "../../utils/apiError"
 import { safeProfileImage } from "../../utils/profile-image"
+import { assertSafeText } from "../../utils/safe-text"
 
 /** Active, unexpired scoped delegations granted to the user. */
 export async function listMyActiveDelegations(
@@ -70,6 +71,7 @@ export async function updateCurrentUserProfile(
   userId: string,
   input: UpdateMeInput,
 ): Promise<MeUserDto> {
+  assertSafeText(input.name)
   const [updated] = await db
     .update(users)
     .set({ name: input.name, updatedAt: new Date() })

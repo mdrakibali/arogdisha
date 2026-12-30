@@ -12,6 +12,7 @@ import {
   timestamp,
   uniqueIndex,
   uuid,
+  date,
 } from "drizzle-orm/pg-core"
 
 import { users } from "./auth.schema"
@@ -158,4 +159,7 @@ export const communityWriteLimits = pgTable("community_write_limits", {
     withTimezone: true,
   }).notNull(),
   requests: integer("requests").notNull(),
+  /** Deleting a post does not give the day's turn back. */
+  postDay: date("post_day"),
+  postsOnDay: integer("posts_on_day").notNull().default(0),
 })

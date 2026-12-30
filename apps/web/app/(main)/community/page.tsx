@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 import { PostKindSchema } from "@arogdisha/contracts"
 
+import { AccountAccessNotice } from "@/components/account/account-access-notice"
 import { CommunityFeed } from "@/components/community/community-feed"
 import { CommunityRail } from "@/components/community/community-rail"
 import { CommunitySide } from "@/components/community/community-side"
@@ -34,6 +35,8 @@ export default async function CommunityPage({
     const session = await getCurrentProfile()
     if (session.status === "signed-out")
       redirect(`/login?next=${encodeURIComponent("/community?view=mine")}`)
+    if (session.status !== "active")
+      return <AccountAccessNotice status={session.status} />
   }
   const [posts, bloodNeeds, upazilas] = await Promise.all([
     mine ? null : getCommunityPosts({ kind }),

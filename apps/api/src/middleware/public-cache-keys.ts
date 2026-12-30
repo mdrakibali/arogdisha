@@ -38,6 +38,12 @@ function boundedPage(page: number, limit: number) {
   return page <= maxCachedPage && limit === DEFAULT_PAGE_SIZE
 }
 
+/** The home page asks for the first page in its own sizes. */
+const homeSizes = new Set([3, 12])
+
+const isCachedList = (page: number, limit: number) =>
+  boundedPage(page, limit) || (page === 1 && homeSizes.has(limit))
+
 function encode(parts: Record<string, string | number | undefined>) {
   return Object.entries(parts)
     .filter(([, value]) => value !== undefined && value !== "")
@@ -56,7 +62,7 @@ function directoryPolicy(
   const query = readQuery(url, allowed)
   if (!query || query.q) return
   const parsed = schema.safeParse(query)
-  if (!parsed.success || !boundedPage(parsed.data.page, parsed.data.limit))
+  if (!parsed.success || !isCachedList(parsed.data.page, parsed.data.limit))
     return
   if ("day" in parsed.data && parsed.data.day) return
   if ("facilityId" in parsed.data && parsed.data.facilityId) return
@@ -106,7 +112,7 @@ export function publicCachePolicy(url: URL): CachePolicy | undefined {
     if (
       !parsed.success ||
       parsed.data.q ||
-      !boundedPage(parsed.data.page, parsed.data.limit)
+      !isCachedList(parsed.data.page, parsed.data.limit)
     )
       return
     return {

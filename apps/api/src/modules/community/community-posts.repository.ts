@@ -1,5 +1,5 @@
 import type { CommunityPost, PostComment } from "@arogdisha/contracts"
-import { and, eq, sql, type SQL } from "drizzle-orm"
+import { and, desc, eq, sql, type SQL } from "drizzle-orm"
 
 import type { Database } from "../../db"
 import {
@@ -107,9 +107,10 @@ export async function selectComments(
     .where(
       and(eq(postComments.postId, postId), eq(postComments.status, "VISIBLE")),
     )
-    .orderBy(postComments.createdAt)
+    // A very long talk keeps its latest part, shown oldest first.
+    .orderBy(desc(postComments.createdAt))
     .limit(200)
-  return rows.map(({ comment, isHiddenAsker, ...row }) => ({
+  return rows.reverse().map(({ comment, isHiddenAsker, ...row }) => ({
     id: comment.id,
     body: comment.body,
     author: isHiddenAsker

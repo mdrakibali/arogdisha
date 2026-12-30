@@ -28,6 +28,7 @@ import {
   countUnreadNotifications,
   listMyNotifications,
   markMyNotificationsRead,
+  notifyUsers,
 } from "../src/modules/notifications/notifications.service"
 import {
   listMySavedItems,
@@ -289,11 +290,67 @@ describe.skipIf(!pgBin)("donors, posts, saved items and notices", () => {
     })
     await addComment(db, "r1", first.id, "মন্তব্য")
     await removePost(db, "r2", first.id)
+    // Deleting does not give the turn back.
+    await expect(createPost(db, "r2", question())).rejects.toMatchObject({
+      statusCode: 429,
+    })
     const left = await db
       .select()
       .from(schema.postComments)
       .where(eq(schema.postComments.postId, first.id))
     expect(left).toEqual([])
+  })
+
+  it("counts notices apart from the list and pages through own ones", async () => {
+    await notifyUsers(db, ["mod", "mod", "mod", "r1"], {
+      title: "নতুন খবর",
+      href: "/community",
+    })
+    expect(await unread("mod")).toBe(3)
+    const first = await listMyNotifications(db, "mod", { page: 1, limit: 2 })
+    const second = await listMyNotifications(db, "mod", { page: 2, limit: 2 })
+    expect(first.meta).toMatchObject({ total: 3, hasMore: true })
+    expect(second.meta.hasMore).toBe(false)
+    const ids = [...first.items, ...second.items].map((item) => item.id)
+    expect(new Set(ids).size).toBe(3)
+
+    const others = await unread("r1")
+    await markMyNotificationsRead(db, "mod")
+    expect(await unread("mod")).toBe(0)
+    expect(await unread("r1")).toBe(others)
+    const read = await listMyNotifications(db, "mod", { page: 1, limit: 10 })
+    expect(read.items.every((item) => item.isRead)).toBe(true)
+  })
+
+  it("takes a suspended person off the donor list", async () => {
+    const setStatus = (status: "ACTIVE" | "SUSPENDED") =>
+      db
+        .update(schema.users)
+        .set({ status })
+        .where(eq(schema.users.id, "ready"))
+    const list = () => listBloodDonors(db, { ...page, bloodGroup: "O-" })
+    const [target] = (await list()).items
+    await setStatus("SUSPENDED")
+    const hidden = await list()
+    expect(hidden.items).toEqual([])
+    expect(hidden.meta.total).toBe(0)
+    await expect(openDonorContact(db, null, target!.id)).rejects.toMatchObject({
+      statusCode: 404,
+    })
+    const before = await unread("ready")
+    await createPost(db, "asker", bloodRequest)
+    expect(await unread("ready")).toBe(before)
+    await setStatus("ACTIVE")
+  })
+
+  it("refuses a phone number as a donor's name", async () => {
+    await expect(
+      saveMyDonorProfile(db, "ready", {
+        ...donor,
+        bloodGroup: "O-",
+        displayName: "রহিম ০১৭১২৩৪৫৬৭৮",
+      }),
+    ).rejects.toMatchObject({ statusCode: 400 })
   })
 
   it("keeps saved items per person and drops unpublished ones", async () => {

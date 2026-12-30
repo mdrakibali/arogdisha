@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import type { PostComment } from "@arogdisha/contracts"
 
 import { CommentForm } from "@/components/community/comment-form"
@@ -12,7 +12,7 @@ import { useRefresh } from "@/hooks/use-refresh"
 import { contributorBadge, timeAgo } from "@/lib/community"
 import { socialClient, socialErrorMessage } from "@/lib/social-client"
 
-const REFRESH_MS = 8_000
+const REFRESH_MS = 15_000
 
 type PostCommentsProps = {
   readonly postId: string
@@ -29,6 +29,9 @@ export function PostComments({
   const signedIn = useSignedIn()
   const [comments, setComments] = useState(initialComments ?? null)
   const [error, setError] = useState<string | null>(null)
+  /** Counts own changes, so an answer from before one is not used after it. */
+  const changes = useRef(0)
+  const isComplete = initialComments !== undefined && !signedIn
 
   function show(next: readonly PostComment[]) {
     setComments(next)
@@ -36,9 +39,16 @@ export function PostComments({
     onCount(next.length)
   }
 
+  function showOwn(next: readonly PostComment[]) {
+    changes.current += 1
+    show(next)
+  }
+
   async function refresh() {
+    const before = changes.current
     try {
-      show((await socialClient.listComments(postId)).data)
+      const { data } = await socialClient.listComments(postId)
+      if (changes.current === before) show(data)
     } catch (cause) {
       // What is already on the page stays readable. The next round tries again.
       if (!comments) setError(socialErrorMessage(cause))
@@ -48,6 +58,7 @@ export function PostComments({
 
   useEffect(() => {
     // The server renders for everyone, so own marks also come from here.
+    if (isComplete) return
     let active = true
     socialClient.listComments(postId).then(
       ({ data }) => active && setComments(data),
@@ -56,7 +67,7 @@ export function PostComments({
     return () => {
       active = false
     }
-  }, [postId, signedIn])
+  }, [postId, isComplete])
 
   return (
     <section
@@ -112,7 +123,7 @@ export function PostComments({
                   isMine={comment.isMine}
                   onDelete={async () => {
                     await socialClient.removeComment(comment.id)
-                    show(comments.filter((item) => item.id !== comment.id))
+                    showOwn(comments.filter((item) => item.id !== comment.id))
                   }}
                 />
               ) : null}
@@ -121,7 +132,7 @@ export function PostComments({
         </ul>
       ) : null}
       {signedIn ? (
-        <CommentForm postId={postId} onAdded={show} />
+        <CommentForm postId={postId} onAdded={showOwn} />
       ) : (
         <LinkButton
           href={`/login?next=${encodeURIComponent(`/community/${postId}`)}`}

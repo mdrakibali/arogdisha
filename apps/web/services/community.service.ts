@@ -1,3 +1,4 @@
+import { cache } from "react"
 import type { CommunityPostQuery } from "@arogdisha/contracts"
 import { z } from "zod"
 import { notFound } from "next/navigation"
@@ -16,10 +17,10 @@ export const getOpenBloodNeeds = () =>
     () => [],
   )
 
-export async function getCommunityPost(id: string) {
+export const getCommunityPost = cache(async (id: string) => {
   if (!z.uuid().safeParse(id).success) notFound()
   return getPublicData(publicSocialClient().getPost(id))
-}
+})
 
 export const getCommunityComments = (postId: string) =>
   getPublicData(publicSocialClient().listComments(postId))

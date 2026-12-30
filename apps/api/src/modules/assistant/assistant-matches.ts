@@ -27,14 +27,17 @@ const bare = (word: string) => word.replace(/(?<=.{3})(ের|টি|টা|ট�
  * The names as the model read them, then the single words of what was typed,
  * because people write "সিবিসি টেস্টের দাম কত".
  */
+/** Each one is a search of its own, so only the best few are tried. */
+const MAX_TERMS = 4
+
 export function searchTerms(names: readonly string[], text: string) {
   const words = text
     .split(/[\s,।?()]+/)
     .filter((word) => word.length > 2 && !COMMON.test(word))
     .map(bare)
-  return [...new Set([...names, ...words.slice(0, 5)])].filter(
-    (term) => term.length > 1 && term.length <= 100,
-  )
+  return [...new Set([...names.slice(0, MAX_TERMS), ...words])]
+    .filter((term) => term.length > 1 && term.length <= 100)
+    .slice(0, MAX_TERMS)
 }
 
 async function facilities(

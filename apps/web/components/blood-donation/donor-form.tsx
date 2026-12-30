@@ -9,6 +9,7 @@ import {
 } from "@arogdisha/contracts"
 
 import { ActionForm } from "@/components/shared/action-form"
+import { todayInDhaka } from "@/lib/blood-donation"
 import { BLOOD_GROUP_OPTIONS } from "@/lib/community"
 import { socialClient, socialErrorMessage } from "@/lib/social-client"
 import {
@@ -16,6 +17,7 @@ import {
   submitSocialForm,
   type SocialFormState,
 } from "@/lib/social-form"
+import { ConfirmActionDialog } from "@arogdisha/ui/components/common/confirm-action-dialog"
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 import { FormCheckbox } from "@arogdisha/ui/components/common/form-checkbox"
 import { FormDatePicker } from "@arogdisha/ui/components/common/form-date-picker"
@@ -122,6 +124,7 @@ export function DonorForm({ profile, name, upazilas }: DonorFormProps) {
           label="শেষ কবে রক্ত দিয়েছেন (ঐচ্ছিক)"
           defaultValue={profile?.lastDonatedOn ?? ""}
           placeholder="আগে দিয়ে থাকলে তারিখ দিন"
+          max={todayInDhaka()}
           hint="চার মাস পার না হলে আপনাকে ডাকা হবে না।"
           error={state.errors?.lastDonatedOn}
         />
@@ -157,16 +160,24 @@ export function DonorForm({ profile, name, upazilas }: DonorFormProps) {
           size="lg"
         />
         {profile ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="lg"
-            disabled={leaving}
-            onClick={leave}
-            className="text-destructive"
-          >
-            তালিকা থেকে নাম মুছুন
-          </Button>
+          <ConfirmActionDialog
+            trigger={
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                disabled={leaving}
+                className="text-destructive"
+              >
+                তালিকা থেকে নাম মুছুন
+              </Button>
+            }
+            title="তালিকা থেকে নাম মুছবেন?"
+            description="আপনার নম্বর ও সব তথ্য মুছে যাবে। কিছুদিনের বিরতি চাইলে শুধু “এখন তালিকায় আমাকে দেখান” টিকটি তুলে দিন।"
+            confirmLabel="নাম মুছুন"
+            variant="destructive"
+            onConfirm={leave}
+          />
         ) : null}
       </div>
     </ActionForm>

@@ -39,7 +39,7 @@ export default function HomePage() {
 
 async function HomeDirectorySections() {
   const {
-    summary,
+    contacts,
     hospital,
     doctors,
     todayLabel,
@@ -58,9 +58,7 @@ async function HomeDirectorySections() {
       {bloodBanks.length ? <BloodBankSection banks={bloodBanks} /> : null}
       <BrokerWarningCallout />
       <VisitorGuideSection />
-      <EmergencyAssistanceSection
-        contacts={summary.featuredEmergencyContacts}
-      />
+      <EmergencyAssistanceSection contacts={contacts} />
     </>
   )
 }

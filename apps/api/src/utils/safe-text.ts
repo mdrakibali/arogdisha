@@ -1,6 +1,6 @@
 import { toLatinDigits } from "@arogdisha/utils"
 
-import { ApiError } from "../../utils/apiError"
+import { ApiError } from "./apiError"
 
 const TRADE = [
   /(রক্ত|কিডনি|অঙ্গ|blood|kidney)[^।\n]{0,40}(বিক্রি|বিক্রয়|বেচ|কিনতে|কিনব|কেনা|sell|sale|buy)/i,
@@ -11,7 +11,7 @@ const LINK =
 const PHONE = /(?:\+?88)?0\s?1[3-9](?:[\s-]?\d){8}/
 
 /**
- * Posts go live at once, so what must never appear is refused while writing:
+ * Posts and names go live at once, so what must never appear is refused:
  * trade in blood or organs, links, and phone numbers, which brokers use.
  */
 export function assertSafeText(text: string) {

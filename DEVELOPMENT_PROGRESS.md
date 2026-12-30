@@ -67,11 +67,14 @@ The final backend refinement pass is on `fix/final-backend-refinement` at `d8ccc
 - **Wording** uses the English words people say, in Bengali letters: লাইক, কমেন্ট, টেস্ট, ম্যাপ, সার্চ, লগইন, সেভ, এডিট, লোকেশন. Bengali words printed on hospital signs stay beside them.
 - **Search** finds Bangla names typed in Latin letters or with another spelling ("iris rahman", "harer daktar", "ফার্মেসি" for "ফার্মেসী"). The key is built from consonants in `packages/utils` and in SQL, without a new column or extension.
 - **Verification** At the owner's request, a record that waits for its check shows no label. Checked records keep the "যাচাই করা" mark, and detail pages still ask the visitor to phone before going.
-- **Profile photo** The visitor's own Google photo shows in the menu, on the account page and where they write. A donor can hide the photo (migration 0015, applied only to local databases so far).
-- **Donor card** `/blood-donation/card` makes a 1080×1350 "আমি রক্তদাতা" picture in eight designs and eight colours, with the blood group and, if wanted, name, photo, number of donations and last date. The photo is moved and zoomed with `react-easy-crop` (MIT, approved by the owner). The picture is drawn in the browser, needs no sign-in and stores nothing. The home page shows sample cards made from our own drawings.
+- **Profile photo** The visitor's own Google photo shows in the menu, on the account page and where they write. A donor can hide the photo (migration 0015).
+- **Donor card** `/blood-donation/card` makes a 1080×1350 "আমি রক্তদাতা" picture in sixteen designs and eight colours, with the blood group and, if wanted, name, photo, number of donations and last date. The photo is moved and zoomed with `react-easy-crop` (MIT, approved by the owner). The picture is drawn in the browser, needs no sign-in and stores nothing. The home page shows sample cards made from our own drawings.
 - **Contribute links** stay in the top bar, the mobile menu and empty lists. The account pages and list headers no longer repeat them.
 - **Lists** return 10 records by default.
 - **Reverted at the owner's request**: a wider redesign of the home, directory, login and Admin screens. Those keep their earlier look.
+- **Notifications** An open page asks only for the unread count (`GET /me/notifications/unread-count`). The list loads in pages of ten when the bell is opened.
+- **Date picker** The month title opens the months and the year above them opens the years. Donation dates cannot be in the future.
+- **Fixes from the code review** Search takes characters such as `[` without an error, and one kind of result no longer pushes out the others. The five posts a day are counted on their own, so deleting a post does not give a turn back (migration 0016). Suspended people leave the donor list, donor and account names pass the same safety check as posts, a page asks for the same record once, and deleting a post, a comment or a donor profile asks first.
 - **Rules**: `.agents/rules/19-database-migrations.md` is restored after an accidental deletion. Profile changes and notification marks are rate limited.
 
 ## Historical Snapshot (2026-12-18, pre-integration audit)

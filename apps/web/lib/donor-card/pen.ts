@@ -19,7 +19,7 @@ type Pen = CanvasRenderingContext2D
 
 type TextStyle = {
   readonly size: number
-  readonly color: string
+  readonly color: string | CanvasGradient
   readonly weight?: 500 | 700
   readonly align?: CanvasTextAlign
   /** The text shrinks until it fits this width. */

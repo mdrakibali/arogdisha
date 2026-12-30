@@ -5,6 +5,7 @@ import { Flag, MoreHorizontal, Trash2 } from "lucide-react"
 import type { CommunityReportInput } from "@arogdisha/contracts"
 
 import { socialClient, socialErrorMessage } from "@/lib/social-client"
+import { ConfirmActionDialog } from "@arogdisha/ui/components/common/confirm-action-dialog"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import {
   DropdownMenu,
@@ -32,6 +33,7 @@ type ReportMenuProps = {
 /** Own writing can be deleted. Others' writing can be reported. */
 export function ReportMenu({ target, isMine, onDelete }: ReportMenuProps) {
   const [note, setNote] = useState<string | null>(null)
+  const [asking, setAsking] = useState(false)
 
   async function run(task: () => Promise<unknown>, done: string | null) {
     try {
@@ -66,7 +68,7 @@ export function ReportMenu({ target, isMine, onDelete }: ReportMenuProps) {
         <DropdownMenuContent align="end" className="w-60">
           {isMine ? (
             <DropdownMenuItem
-              onClick={() => run(onDelete, null)}
+              onClick={() => setAsking(true)}
               className="text-destructive focus:text-destructive"
             >
               <Trash2 className="size-4" aria-hidden="true" />
@@ -91,6 +93,15 @@ export function ReportMenu({ target, isMine, onDelete }: ReportMenuProps) {
           )}
         </DropdownMenuContent>
       </DropdownMenu>
+      <ConfirmActionDialog
+        open={asking}
+        onOpenChange={setAsking}
+        title={`${target.targetType === "post" ? "পোস্ট" : "কমেন্ট"} মুছবেন?`}
+        description="একবার মুছলে আর ফেরানো যাবে না।"
+        confirmLabel="মুছে ফেলুন"
+        variant="destructive"
+        onConfirm={() => run(onDelete, null)}
+      />
     </div>
   )
 }

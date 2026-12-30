@@ -34,7 +34,10 @@ const prefixOrWord = (key: string) => (key.length > 2 ? key : `${key} `)
  */
 export function soundPatterns(query: string): string[] {
   const patterns: string[] = []
-  const words = query.toLowerCase().split(/[\s.,()।:;/]+/)
+  // The patterns are regular expressions, so only letters, marks and digits stay.
+  const words = query
+    .toLowerCase()
+    .split(/[^\p{L}\p{M}\p{N}\p{Join_Control}-]+/u)
   for (const word of words) {
     if (!word || FILLERS.test(word)) continue
     const bangla = BANGLA.test(word)
