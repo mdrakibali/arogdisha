@@ -1,21 +1,19 @@
 "use client"
 
-import { useEffect } from "react"
 import { RotateCcw } from "lucide-react"
 
 import { AdminIllustration } from "@/components/shared/admin-illustration"
 import { Button } from "@arogdisha/ui/components/ui/button"
+// By address: a plain import would send every page the stylesheet twice.
+import stylesheet from "./globals.css?url"
 
 /** Shown when the root layout itself fails, so it carries its own document. */
 export default function AdminGlobalErrorPage() {
-  // The layout already carries these styles. Importing them at the top would
-  // send every page a second copy of the whole stylesheet.
-  useEffect(() => {
-    void import("./globals.css")
-  }, [])
-
   return (
     <html lang="bn">
+      <head>
+        <link rel="stylesheet" href={stylesheet} />
+      </head>
       <body>
         <main className="flex min-h-screen items-center bg-muted px-4 py-10">
           <div className="mx-auto max-w-lg space-y-5 rounded-2xl border border-border bg-card p-8 text-center">
