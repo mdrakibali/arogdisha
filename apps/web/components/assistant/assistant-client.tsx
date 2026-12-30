@@ -55,6 +55,26 @@ export function AssistantClient() {
     if (guide) answer.current?.focus()
   }, [guide])
 
+  const examples = (
+    <ul className="flex flex-wrap gap-2" aria-label="উদাহরণ">
+      {EXAMPLES.map((example) => (
+        <li key={example}>
+          <button
+            type="button"
+            onClick={() => {
+              if (!box.current) return
+              box.current.value = example
+              box.current.form?.requestSubmit()
+            }}
+            className="min-h-11 rounded-full border border-border bg-background px-3.5 py-1.5 text-left text-base text-primary transition-colors hover:border-action hover:text-action focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            {example}
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
+
   return (
     <div className="space-y-5">
       <ActionForm action={action} state={state} className="space-y-3">
@@ -64,25 +84,7 @@ export function AssistantClient() {
           pending={pending}
           error={state.errors?.problem?.[0]}
         />
-        {guide ? null : (
-          <ul className="flex flex-wrap gap-2" aria-label="উদাহরণ">
-            {EXAMPLES.map((example) => (
-              <li key={example}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!box.current) return
-                    box.current.value = example
-                    box.current.form?.requestSubmit()
-                  }}
-                  className="min-h-11 rounded-full border border-border bg-background px-3.5 py-1.5 text-left text-base text-primary transition-colors hover:border-action hover:text-action focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none"
-                >
-                  {example}
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
+        {guide ? null : examples}
         {state.success ? null : <FormAlert state={state} />}
       </ActionForm>
 
@@ -94,6 +96,12 @@ export function AssistantClient() {
       >
         {guide ? <AssistantAnswer guide={guide} /> : null}
       </div>
+      {guide?.topic === "other" ? (
+        <div className="space-y-2">
+          <p className="text-base text-muted-foreground">এভাবে লিখে দেখুন:</p>
+          {examples}
+        </div>
+      ) : null}
     </div>
   )
 }

@@ -1,6 +1,8 @@
 import type { AssistantTopic, BloodGroup } from "@arogdisha/contracts"
 import { matchesSearch } from "@arogdisha/utils"
 
+import { isAboutDoctor } from "./triage-rules"
+
 /** Used when the model is unavailable. The first match wins. */
 const TOPIC_WORDS: readonly [AssistantTopic, RegExp][] = [
   ["ambulance", /অ্যাম্বুলেন্স|এম্বুলেন্স|এ্যাম্বুলেন্স|ambulan|embulen/i],
@@ -19,8 +21,14 @@ const TOPIC_WORDS: readonly [AssistantTopic, RegExp][] = [
   ],
 ]
 
+const PLACE = /হাসপাতাল|ক্লিনিক|ডায়াগনস্টিক|hospital|clinic|diagnostic/iu
+
+/** "other" when nothing in the text is about health care. */
 export function topicFromWords(text: string): AssistantTopic {
-  return TOPIC_WORDS.find(([, words]) => words.test(text))?.[0] ?? "doctor"
+  const named = TOPIC_WORDS.find(([, words]) => words.test(text))?.[0]
+  if (named) return named
+  if (isAboutDoctor(text)) return "doctor"
+  return PLACE.test(text) ? "place" : "other"
 }
 
 const LETTERS: Record<string, string> = {

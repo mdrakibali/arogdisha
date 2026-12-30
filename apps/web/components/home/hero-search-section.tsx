@@ -10,8 +10,8 @@ export function HeroSearchSection() {
       aria-labelledby="hero-heading"
       className="overflow-hidden bg-accent"
     >
-      <div className="container grid items-end gap-x-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-        <div className="min-w-0 space-y-4 self-center pt-7 pb-5 sm:pt-10 lg:py-14">
+      <div className="container grid items-end gap-x-8 lg:min-h-[calc(100svh-6.375rem)] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-4 self-center pt-7 pb-5 sm:pt-10 lg:py-6">
           <h1
             id="hero-heading"
             className="text-[2rem] font-bold leading-[1.3] text-primary sm:text-5xl sm:leading-[1.3] lg:text-[3.25rem]"
@@ -49,7 +49,7 @@ export function HeroSearchSection() {
           name="home-hero"
           alt="দিশা এক দাদি ও নাতিকে ফোনে ডাক্তার ও হাসপাতালের পথ দেখাচ্ছে"
           priority
-          className="h-auto w-full lg:-mr-10 lg:w-[calc(100%+2.5rem)] lg:max-w-none"
+          className="h-auto w-full lg:-mr-10 lg:w-[calc(100%+2.5rem)] lg:max-w-none 2xl:-mr-40 2xl:w-[calc(100%+10rem)]"
         />
       </div>
     </section>

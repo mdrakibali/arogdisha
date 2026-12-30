@@ -16,36 +16,85 @@ const EMERGENCY_SIGNS = [
   /buk(e|er)?\s*(onek|khub|khoob|prochondo|prochur|tibro)?\s*(betha|batha|bytha|chap)|shash?\s*(koshto|kosto|nite)|oggan|agyan/i,
 ]
 
+const LETTER = "[\\p{L}\\p{M}]"
+/** Finds words at their start, so "দোকান" is not about a কান (ear). */
+const startsWith = (words: string) =>
+  new RegExp(`(?<!${LETTER})(?:${words})`.normalize("NFC"), "iu")
+/** For short words: only an ordinary ending may follow. */
+const short = (words: string) =>
+  `(?:${words})(?:ে|ের|য়|র|টা|টি|e|er|y|r)?(?!${LETTER})`
+
 const SPECIALTY_WORDS: Record<string, RegExp> = {
-  cardiology: /হৃদ|হার্ট|বুক ধড়ফড়|বুক ধড়|প্রেসার|উচ্চ রক্তচাপ|heart/i,
-  "chest-diseases": /কাশি|হাঁপানি|শ্বাস|যক্ষ্মা|ফুসফুস|asthma|kashi/i,
-  dermatology: /চুলকানি|চর্ম|ত্বক|র‍্যাশ|দাদ|ব্রণ|চুল পড়|অ্যালার্জি|chulkani/i,
-  diabetology: /ডায়াবেটিস|সুগার|diabet|sugar/i,
-  ent: /কান|নাক|গলা|টনসিল|সাইনাস|শুনতে/,
-  gynecology:
-    /মাসিক|গর্ভ|প্রেগন্যা|প্রসব|জরায়ু|সাদা স্রাব|বাচ্চা হচ্ছে না|pregnan|masik/i,
-  nephrology: /কিডনি|প্রস্রাব কম|পা ফোলা|kidney/i,
-  neurology: /মাথা ঘোর|মাইগ্রেন|ঝিনঝিন|অবশ|মাথা ?ব্যথা|স্নায়ু|matha/i,
-  oncology: /ক্যান্সার|টিউমার|চাকা|cancer/i,
-  ophthalmology: /চোখ|ঝাপসা|ছানি|chokh/i,
-  orthopedics: /হাড়|ভাঙ|হাঁটু|কোমর|মচক|জয়েন্ট|haru|komor/i,
-  "physical-medicine": /ঘাড়|বাত|কাঁধ|পিঠ ব্যথা|পিঠে ব্যথা|ফিজিওথেরাপি/,
-  pediatrics: /শিশু|বাচ্চা|নবজাতক|baccha/i,
-  psychiatry: /মন খারাপ|দুশ্চিন্তা|ঘুম আসে না|ঘুম হয় না|বিষণ্ন|ভয় লাগে|মানসিক|নেশা/,
-  surgery: /পাইলস|হার্নিয়া|অ্যাপেনডি|পিত্ত|ফোড়া|মলদ্বার/,
-  urology: /প্রস্রাব|মূত্র|প্রোস্টেট|prostate/i,
+  cardiology: startsWith(
+    "হৃদ|হার্ট|বুক ধড়|প্রেসার|উচ্চ রক্তচাপ|heart|pressure|presar",
+  ),
+  "chest-diseases": startsWith(
+    "কাশি|হাঁপানি|শ্বাস|যক্ষ্মা|ফুসফুস|asthma|kashi|hapani",
+  ),
+  dermatology: startsWith(
+    `চুলকা|চর্ম|ত্বক|র‍্যাশ|ব্রণ|চুল পড়|অ্যালার্জি|এলার্জি|${short("দাদ")}|chulka|chormo|allerg|elarji|skin`,
+  ),
+  diabetology: startsWith("ডায়াবেটিস|ডায়াবেটিক|সুগার|diabet|sugar"),
+  ent: startsWith(
+    `${short("কান|নাক|গলা|kan|nak|gola")}|টনসিল|সাইনাস|শুনতে|tonsil|sinus`,
+  ),
+  gynecology: startsWith(
+    "মাসিক|গর্ভ|প্রেগন্যা|প্রসব|জরায়ু|সাদা স্রাব|বাচ্চা হচ্ছে না|pregnan|masik|gorbho",
+  ),
+  nephrology: startsWith("কিডনি|প্রস্রাব কম|পা ফোলা|kidn"),
+  neurology: startsWith(
+    "মাথা ঘোর|মাথা ?ব্যথা|মাথার যন্ত্রণা|মাইগ্রেন|ঝিনঝিন|অবশ|স্নায়ু|matha|migra",
+  ),
+  oncology: startsWith(`ক্যান্সার|টিউমার|${short("চাকা")}|cancer|tumou?r`),
+  ophthalmology: startsWith(`চোখ|ঝাপসা|ছানি|${short("chokh?|cokh")}`),
+  orthopedics: startsWith(
+    "হাড়|ভাঙ|ভেঙ|হাঁটু|হাটু|কোমর|মচক|জয়েন্ট|hatt?u|haru(?!n)|komor|joint",
+  ),
+  "physical-medicine": startsWith(
+    `ঘাড়|কাঁধ|পিঠ ব্যথা|পিঠে ব্যথা|ফিজিওথেরাপি|${short("বাত")}|physiotherap`,
+  ),
+  pediatrics: startsWith("শিশু|বাচ্চা|নবজাতক|bach?cha|shishu"),
+  psychiatry: startsWith(
+    "মন খারাপ|দুশ্চিন্তা|ঘুম আসে না|ঘুম হয় না|বিষণ্ন|ভয় লাগে|মানসিক|নেশা|ghum (?:ase|hoy) na|mon kharap|depress",
+  ),
+  surgery: startsWith(
+    "পাইলস|হার্নিয়া|অ্যাপেনডি|পিত্ত|ফোড়া|মলদ্বার|piles|hernia|appendi",
+  ),
+  urology: startsWith("প্রস্রাব|প্রসাব|মূত্র|প্রোস্টেট|prostat|prosrab|prosab"),
 }
+
+/** An illness or complaint that names no department. */
+const COMPLAINT = startsWith(
+  [
+    "ব্যথা|ব্যাথা|বেদনা|যন্ত্রণা|জ্বালা|জ্বর|বমি|পায়খানা|ডায়রিয়া|আমাশয়|কোষ্ঠ|গ্যাস|অ্যাসিডিটি|বদহজম",
+    "দুর্বল|ক্লান্ত|অসুস্থ|অসুখ|রোগ|শরীর|খারাপ লাগ|ফুলে|ফোলা|সর্দি|ঠান্ডা লা|ঠাণ্ডা লা|টাইফয়েড|ডেঙ্গু|জন্ডিস|লিভার",
+    "ঘুম|রুচি|ওজন|ক্ষত|কেটে|পুড়ে|কামড়|আঘাত|মাথা|রক্তশূন্য|রক্তচাপ|চিকিৎস|কষ্ট",
+    short("পেট|হাত|পা|বুক|মুখ|জিহ্বা|আঙুল"),
+    "b[eay]+tha|bomi|gastri[ck]|diarrh?ea|fever|pain|durbol|dur?bol|o(?:s|sh)ustho|osukh|kharap lag|sordi|typhoid|dengue|jaundice|jondis|liver|chikits|sick|disease",
+    short("jor|jbor|jwor|gas|pet|rog|rogi|so?rir|shorir|hat|pa|buk|ill"),
+  ].join("|"),
+)
+
+const DOCTOR = startsWith(
+  `ডাক্তার|ডক্টর|ডাঃ|ডা\\.|ডাঃ|বিশেষজ্ঞ|চেম্বার|সিরিয়াল|do[ck]tor|da[ck]tar|specialist|chamber|serial|${short("dr")}`,
+)
 
 export function hasEmergencySign(text: string) {
   return EMERGENCY_SIGNS.some((pattern) => pattern.test(text))
 }
 
+/** Empty when the text describes no health problem. */
 export function specialtiesFromWords(text: string) {
+  const written = text.normalize("NFC")
   const slugs = Object.entries(SPECIALTY_WORDS)
-    .filter(([, pattern]) => pattern.test(text))
+    .filter(([, pattern]) => pattern.test(written))
     .map(([slug]) => slug)
-  return slugs.length > 0 ? slugs.slice(0, 3) : ["medicine"]
+  if (slugs.length > 0) return slugs.slice(0, 3)
+  return COMPLAINT.test(written) ? ["medicine"] : []
 }
+
+export const isAboutDoctor = (text: string) =>
+  DOCTOR.test(text.normalize("NFC")) || specialtiesFromWords(text).length > 0
 
 export const EMERGENCY_STEPS = [
   "এখনই ৯৯৯ নম্বরে ফোন করুন অথবা কাছের হাসপাতালের জরুরি বিভাগে যান।",

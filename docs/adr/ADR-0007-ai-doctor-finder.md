@@ -18,8 +18,9 @@ Many patients do not know which specialist to see, and brokers profit from that.
 1. Fixed rules run first. Signs such as chest pain, unconsciousness or poisoning lead straight to 999 and the emergency department without asking the model.
 2. Otherwise `@cf/google/gemma-4-26b-a4b-it` picks up to three departments from our own list through a JSON schema, and writes a short summary, steps and questions for the doctor.
 3. The server drops lines that name a medicine or dose, and shows only published doctors from our directory.
-4. When the model is slow, missing or unusable, word rules choose the need and the department.
+4. When the model is slow, missing or unusable, word rules choose the need and the department. This includes the rest of a day on which the free daily allowance is used up (first seen on 2026-12-30; it starts again at 06:00 Bangladesh time). The model stays on for every kind of question; the owner decided this on 2026-12-30.
 5. The model also names the need: doctor, test, blood, ambulance, pharmacy, place or other. For everything except a health problem the text on the page is written by us, and tests, places and doctors come only from our directory search.
+6. Text that is not about health care, or that nobody can understand, gets the topic "other": the page says so and shows example questions. No department is suggested unless a problem is described.
 
 The text is not stored or logged. Limits are 6 questions a minute per person and 20 a minute in total.
 

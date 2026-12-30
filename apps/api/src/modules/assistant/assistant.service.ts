@@ -13,7 +13,7 @@ import { listPublishedDoctors } from "../doctors/doctors.service"
 import { listBloodDonors } from "../blood-donors/blood-donors.service"
 import { listThakurgaonUpazilas } from "../geography/geography.service"
 import { listSpecialties } from "../specialties/specialties.service"
-import { askModel } from "./assistant-model"
+import { askModel, type ModelAnswer } from "./assistant-model"
 import { findMatches, searchTerms } from "./assistant-matches"
 import {
   asksAboutToday,
@@ -48,7 +48,7 @@ const SUMMARIES = {
   pharmacy: "ফোন করে জেনে নিন ওষুধটি আছে কি না।",
   place: "ঠিকানা, ফোন নম্বর আর যাওয়ার পথ দেখে নিন।",
   other:
-    "এখানে শুধু ঠাকুরগাঁওয়ের স্বাস্থ্যসেবার তথ্য আছে। শরীরের সমস্যা, ডাক্তার, টেস্ট, রক্ত বা অ্যাম্বুলেন্স নিয়ে লিখুন।",
+    "আপনার লেখাটি বুঝতে পারিনি, অথবা এই তথ্য আমাদের কাছে নেই। এখানে শুধু ঠাকুরগাঁওয়ের স্বাস্থ্যসেবার তথ্য আছে। শরীরের সমস্যা হলে কোথায় কী কষ্ট হচ্ছে, লিখুন। অবস্থা খারাপ হলে ৯৯৯ নম্বরে কল করুন।",
 } as const
 
 const EMPTY = {
@@ -89,6 +89,16 @@ async function doctorsFor(
   return [...unique.values()].slice(0, MAX_DOCTORS)
 }
 
+/** A model that finds no problem, name or department has not understood it. */
+function topicOf(answer: ModelAnswer | null, problem: string) {
+  if (answer?.isEmergency) return "doctor"
+  const isEmptyAnswer =
+    answer?.topic === "doctor" &&
+    !answer.names.length &&
+    !answer.specialties.length
+  return answer && !isEmptyAnswer ? answer.topic : topicFromWords(problem)
+}
+
 /** The text is used for this answer only. It is never stored or logged. */
 export async function guidePatient(
   db: Database,
@@ -114,7 +124,7 @@ export async function guidePatient(
       isEmergency: true,
       summary:
         "আপনার লেখায় জরুরি লক্ষণ আছে। ডাক্তার খোঁজার আগে এখনই জরুরি চিকিৎসা নিন।",
-      specialties: byWords,
+      specialties: byWords.length ? byWords : pick(["medicine"]),
       steps: EMERGENCY_STEPS,
       source: "rules",
     }
@@ -132,9 +142,7 @@ export async function guidePatient(
 
   const answer = await askModel(ai, specialties, problem)
   const source = answer ? "ai" : "rules"
-  const topic = answer?.isEmergency
-    ? "doctor"
-    : (answer?.topic ?? topicFromWords(problem))
+  const topic = topicOf(answer, problem)
 
   const terms = searchTerms(answer?.names ?? [], problem)
   if (topic !== "doctor") {
@@ -169,15 +177,13 @@ export async function guidePatient(
   }
 
   const day = asksAboutToday(problem) ? getBangladeshWeekday() : undefined
-  const suggested = pick(answer?.specialties ?? [])
+  const suggested = answer ? pick(answer.specialties) : byWords
   // A name leads to that doctor. A problem leads to a department.
-  if (
-    answer &&
-    !answer.isEmergency &&
-    (answer.names.length || !suggested.length)
-  )
+  if (!answer?.isEmergency && (answer?.names.length || !suggested.length))
     // Latin words of a sentence sound like too many names to be tried here.
-    for (const q of day || !/[ঀ-৿]/.test(problem) ? answer.names : terms) {
+    for (const q of day || !/[ঀ-৿]/.test(problem)
+      ? (answer?.names ?? [])
+      : terms) {
       const { items } = await listPublishedDoctors(db, {
         q,
         limit: MAX_DOCTORS,
@@ -208,7 +214,7 @@ export async function guidePatient(
     }
 
   // "Who sits today?" names no problem, so no department is suggested.
-  if (answer && suggested.length === 0)
+  if (suggested.length === 0)
     return {
       ...EMPTY,
       topic,
@@ -219,18 +225,17 @@ export async function guidePatient(
       source,
     }
 
-  const chosen = answer ? suggested : byWords
-  const byRules = `আপনার লেখা অনুযায়ী প্রথমে ${chosen.map((item) => item.name).join(" বা ")} বিভাগের ডাক্তার দেখানো ভালো।`
+  const byRules = `আপনার লেখা অনুযায়ী প্রথমে ${suggested.map((item) => item.name).join(" বা ")} বিভাগের ডাক্তার দেখানো ভালো।`
   return {
     ...EMPTY,
     topic,
     summary: answer?.summary || byRules,
-    specialties: chosen,
+    specialties: suggested,
     steps: answer?.steps.length ? answer.steps.slice(0, 5) : GENERAL_STEPS,
     questionsForDoctor: answer
       ? answer.questionsForDoctor.slice(0, 4)
       : GENERAL_QUESTIONS,
-    doctors: await doctorsFor(db, chosen, { day, upazila: area }),
+    doctors: await doctorsFor(db, suggested, { day, upazila: area }),
     source,
   }
 }

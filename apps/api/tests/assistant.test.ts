@@ -34,6 +34,8 @@ describe("names people type", () => {
       "সিবিসি",
     ])
     expect(searchTerms([], "আলট্রাসনোগ্রামের খরচ কত?")).toEqual(["আলট্রাসনোগ্রাম"])
+    expect(searchTerms([], "সদর হাসপাতাল কোথায়")[0]).toBe("২৫০ শয্যা")
+    expect(searchTerms([], "sadar hospital")[0]).toBe("২৫০ শয্যা")
   })
 
   it.each([
@@ -92,6 +94,37 @@ describe("assistant safety", () => {
     expect(specialtiesFromWords("চোখে ঝাপসা দেখি")).toEqual(["ophthalmology"])
     expect(specialtiesFromWords("বাচ্চার জ্বর")).toEqual(["pediatrics"])
     expect(specialtiesFromWords("শরীর দুর্বল লাগে")).toEqual(["medicine"])
+    expect(specialtiesFromWords("hatu betha koyek din dhore")).toEqual([
+      "orthopedics",
+    ])
+    expect(specialtiesFromWords("amar pete betha")).toEqual(["medicine"])
+    expect(specialtiesFromWords("আজ কোন কোন ডাক্তার বসবেন?")).toEqual([])
+  })
+
+  it.each([
+    "amar basa kothai tmi ki jano",
+    "আমার বাসা কোথায় তুমি কি জানো",
+    "আজ আবহাওয়া কেমন",
+    "মুদি দোকান কোথায়",
+    "আমার দাদার নাম কী",
+    "asdf qwer",
+    "hello",
+  ])("does not send %s to a doctor", (text) => {
+    expect(topicFromWords(text)).toBe("other")
+    expect(specialtiesFromWords(text)).toEqual([])
+  })
+
+  it.each([
+    "পেটে ব্যথা",
+    "তিন দিন ধরে জ্বর",
+    "দাদির কোমর ব্যথা",
+    "amar jor ase",
+    "khub kharap lagtese",
+    "আজ কোন কোন ডাক্তার বসবেন?",
+    "dr ashraful",
+    "ঘাড় ফুলে গেছে",
+  ])("keeps %s with the doctors", (text) => {
+    expect(topicFromWords(text)).toBe("doctor")
   })
 
   it.each([
@@ -102,6 +135,7 @@ describe("assistant safety", () => {
     ["রংপুর যেতে অ্যাম্বুলেন্স লাগবে", "ambulance"],
     ["রাতে খোলা ফার্মেসি", "pharmacy"],
     ["কমফোর্ট ডায়াগনস্টিক সেন্টার কোথায়", "place"],
+    ["সদর হাসপাতাল", "place"],
   ])("understands %s without the model", (text, topic) => {
     expect(topicFromWords(text)).toBe(topic)
   })

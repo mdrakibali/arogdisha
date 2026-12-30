@@ -34,6 +34,10 @@ describe("text that a person must read first", () => {
     "বালিয়াডাঙ্গী থেকে এসে ৩০ মিনিট বসতে হয়েছে।",
     "পাঠশালার পাশে, সকাল ৯টা থেকে রাত ৮টা",
     "আচরণ ভালো না, অনেক দেরি হয়।",
+    "কুকুরের কামড়ের টিকা এখানে পাওয়া যায়",
+    "ফালতু খরচ হয় না",
+    "চর্ম ও যৌন রোগ বিশেষজ্ঞ",
+    "১৪ (চোদ্দ) তারিখে খোলা, shukrobar chuti",
   ])("lets %s through", (text) => {
     expect(needsHumanReader(text)).toBe(false)
   })
@@ -46,6 +50,9 @@ describe("text that a person must read first", () => {
     "নম্বর 0561 52 233",
     "see www.example.com",
     "ei daktar FRAUD",
+    "ডাক্তার বেয়াদব",
+    "কুকুরের বাচ্চা",
+    "ora jaliyati kore",
   ])("holds %s", (text) => {
     expect(needsHumanReader(text)).toBe(true)
   })

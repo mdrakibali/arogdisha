@@ -116,6 +116,13 @@ The final backend refinement pass is on `fix/final-backend-refinement` at `d8ccc
 
 ---
 
+### Answers without the model, home height and word list (2026-12-30)
+
+- **AI search:** the free daily model allowance ran out on 2026-12-30, and the word rules sent every unclear text to medicine. They now answer "not understood" with example questions unless the text names a problem, a doctor or a place, and they know more Banglish words. The model stays on for every kind of question. See [ADR-0007](./docs/adr/ADR-0007-ai-doctor-finder.md).
+- **Home:** on wide screens the first section fills the screen together with the menu.
+- **Words that wait for an admin** moved to `apps/api/src/utils/rude-words.ts`, with the owner's longer list.
+- **Development server:** pages lost their styles after loading since 76ec290. Fixed in `global-error.tsx` of both apps.
+
 ## Current Phase
 
 - **Active Phase:** Phase 04B — Frontend Engineering Foundation (`IN_REVIEW`)

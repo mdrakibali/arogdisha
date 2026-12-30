@@ -33,7 +33,7 @@ Rules:
   doctor = describes a health problem, asks which doctor to see, or names a doctor.
   test = wants a medical test or its price. blood = needs blood or a blood donor, or wants to give blood.
   ambulance = needs an ambulance. pharmacy = looks for a medicine shop.
-  place = looks for a hospital, clinic or diagnostic centre. other = not about health care.
+  place = looks for a hospital, clinic or diagnostic centre. other = anything else: small talk, a question about another subject, or text you cannot understand. Never choose doctor for those.
 - "names": only when the person typed the name of a test, doctor, hospital or clinic: that name in Bengali, in English and its short form, without words such as test, price, doctor or hospital. Otherwise an empty list. A health problem or a kind of doctor is not a name.
 - Never name a possible illness, never say what the person has, never name a medicine, dose or home cure.
 - "specialties": 1 to 3 slugs, the best first, only from this list: ${specialties.map((item) => `${item.slug} (${item.name})`).join(", ")}. When a problem is described but you are unsure use medicine. An empty list when no problem and no kind of doctor is mentioned.
