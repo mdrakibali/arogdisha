@@ -208,6 +208,8 @@ describe("owner contribution lifecycle", () => {
       [[2]],
       [contribution("PENDING", 3)],
       [[id]],
+      // No staff to tell.
+      [],
       [contribution("PENDING", 3)],
       [refreshedRevision],
       [[2]],

@@ -19,6 +19,7 @@ import {
   buildPaginationMeta,
   getPaginationParams,
 } from "../../../utils/paginate"
+import { notifyUsersOnce } from "../../notifications/notifications.service"
 import { assertModerator } from "../moderation/moderation-scope"
 
 type Target = AdminCommunityItem["targetType"]
@@ -90,6 +91,16 @@ export async function listCommunityForReview(
   }
 }
 
+/** Posts and comments that readers held back and nobody has decided on. */
+export async function countHeldCommunity(db: Database) {
+  const held = await Promise.all(
+    Object.values(tables).map((table) =>
+      db.$count(table, eq(table.status, "PENDING")),
+    ),
+  )
+  return held.reduce((sum, count) => sum + count, 0)
+}
+
 /** Showing it again clears the reports, so old ones cannot hide it twice. */
 export async function decideCommunityContent(
   db: Database,
@@ -105,8 +116,16 @@ export async function decideCommunityContent(
       .update(table)
       .set({ status })
       .where(eq(table.id, id))
-      .returning({ id: table.id })
+      .returning({ authorId: table.authorUserId })
     if (!changed) throw ApiError.notFound("লেখাটি খুঁজে পাওয়া যায়নি।")
+    if (status === "HIDDEN" && changed.authorId !== actor.id)
+      await notifyUsersOnce(tx, [changed.authorId], {
+        title:
+          targetType === "post"
+            ? "নিয়মের সঙ্গে না মেলায় আপনার একটি পোস্ট সরানো হয়েছে।"
+            : "নিয়মের সঙ্গে না মেলায় আপনার একটি কমেন্ট সরানো হয়েছে।",
+        href: "/terms#community",
+      })
     if (status === "VISIBLE")
       await tx
         .delete(communityReports)

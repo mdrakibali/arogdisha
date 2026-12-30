@@ -13,6 +13,7 @@ Protected application routes accept one cookie session, signed bearer session cr
 | `GET /api/v1/ready` | `getV1Readiness` | health.routes → createDatabaseConnection | — | 200 success, status, database, requestId, timestamp (503) | Public | SELECT 1 | infra | V |
 | `GET /api/v1/me` | `getCurrentUser` | getMe → listMyActiveDelegations, toMeUserDto | — | 200 id, name, email, image, role, status, permissions, delegations (scoped active delegations), createdAt (401, 403) | Active session, current user | sessions, users | auth-rbac, user-account | I |
 | `PATCH /api/v1/me` | `updateCurrentUser` | patchMe → updateCurrentUserProfile | body (name) | 200 id, name, email, image, role, status, permissions … (400, 401, 403) | Active session, current user | sessions, users | auth-rbac, user-account | I |
+| `DELETE /api/v1/me` | `deleteCurrentUser` | deleteMe → deleteMyAccount | — | 200 done (401, 403 for an admin, 429) | Active session, current user | users, accounts, sessions and everything the user wrote | postgres-account-deletion | I |
 | `GET /api/v1/me/reviews` | `listCurrentUserReviews` | getMyReviews → listMyReviews | status, page, limit | 200 [id, targetType, targetId, rating, visitContext, comment, status …] (401) | Owner | reviews, doctors, healthcare_facilities | community | I |
 | `GET /api/v1/me/contributions` | `listCurrentUserContributions` | getMyContributions → listMyContributions | status, category, page, limit | 200 [id, category, targetEntityType, targetEntityId, status, sourceNote, version …] (401) | Owner | contributions, staged_revisions | community | I |
 | `GET /api/v1/home` | `getHomeSummary` | fetchHomeSummary → getHomeSummary | — | 200 counts, upazilas, featuredEmergencyContacts | Public | healthcare_facilities, doctors, ambulance_services, medical_tests, upazilas, emergency_contacts | phase07 | I |
@@ -140,7 +141,7 @@ Protected application routes accept one cookie session, signed bearer session cr
 | `POST /api/auth/update-session` | Better Auth core session protocol | Existing session required. No application-editable additional session fields configured. |
 | `GET /api/auth/ok`, `GET /api/auth/error` | Better Auth core protocol | Public protocol response/error endpoints. |
 
-The Better Auth generator also enumerates email/password and email-verification routes from its core. Email/password and email verification dispatch have no configured flow. Account linking, account deletion, OAuth token disclosure and unmanaged profile updates are explicitly disabled. The application profile update uses `PATCH /api/v1/me`.
+The Better Auth generator also enumerates email/password and email-verification routes from its core. Email/password and email verification dispatch have no configured flow. Account linking, its own account deletion, OAuth token disclosure and unmanaged profile updates are explicitly disabled. The application uses `PATCH /api/v1/me` for the profile and `DELETE /api/v1/me` for deletion.
 
 ## Deferred and removed scope
 

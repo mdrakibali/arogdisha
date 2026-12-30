@@ -36,6 +36,8 @@ People hear about each other's acts in the bell, by name:
 - Everyone who commented earlier hears about a new comment, up to the 50 latest people.
 - Unread notices about the same person and post are joined. Nobody hears about their own acts. A hidden asker stays "প্রশ্নকারী" in notices too.
 
+Staff hear about work in the same bell. Every active moderator and admin is told when a submission, a review or a reported text starts to wait, and nobody is told about their own act. Unread notices about the same queue are joined. The line leads to `/staff/<queue>` on the web, which redirects to Admin. Authors hear when their post or comment is hidden and when their review is decided.
+
 Posts never change directory records. Those keep the rules in `BR-005` and `BR-038`.
 
 ## Alternatives Considered

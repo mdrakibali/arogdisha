@@ -1,3 +1,4 @@
+import { VISITOR_COUNTER_TOKEN } from "@/lib/visitor-counter"
 import type { PolicyDocument } from "@/types/policy.type"
 
 /** Every line describes what the code does today. Change both together. */
@@ -89,6 +90,11 @@ export const PRIVACY_POLICY: PolicyDocument = {
         "Google: লগইন।",
         "Cloudflare: সাইট চালানো, AI সার্চ ও কার্ডের ছবি কাটা।",
         "Neon: ডেটাবেস।",
+        ...(VISITOR_COUNTER_TOKEN
+          ? [
+              "Cloudflare Web Analytics: কতজন এলেন আর কোন পেজ দেখলেন, তার হিসাব। এতে কুকি লাগে না, আপনার নামও থাকে না।",
+            ]
+          : []),
         "OpenFreeMap, Photon ও routing.openstreetmap.de: ম্যাপ, জায়গা খোঁজা ও পথ।",
       ],
     },
@@ -101,7 +107,8 @@ export const PRIVACY_POLICY: PolicyDocument = {
         "রক্তদাতার তালিকা ও সেভ করা তালিকা থেকে সরাতে পারেন।",
         "অপেক্ষায় থাকা তথ্য ফিরিয়ে নিতে পারেন।",
         "সেটিংস থেকে অন্য ডিভাইসের লগইন বন্ধ করতে পারেন।",
-        "পুরো অ্যাকাউন্ট একবারে মুছে ফেলার বাটন এখনো নেই।",
+        "সেটিংস থেকে পুরো অ্যাকাউন্ট মুছতে পারেন। নাম, ইমেইল, পোস্ট, কমেন্ট, রিভিউ ও রক্তদাতার তথ্য তখনই মুছে যায়।",
+        "আপনার দেওয়া যে তথ্য আগেই প্রকাশিত, তা নাম ছাড়া থেকে যায়। অন্যদের কাছে আগে পৌঁছানো নোটিফিকেশনে নাম থাকতে পারে।",
       ],
     },
     {

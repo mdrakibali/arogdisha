@@ -36,6 +36,9 @@ import {
   reviewScope,
 } from "./moderation-scope"
 
+/** Whoever waits longest comes first. Decided ones show the newest first. */
+const waitingOrder = (status?: string) => (status === "PENDING" ? asc : desc)
+
 export async function listReviews(
   db: Database,
   actor: AuthUser,
@@ -61,7 +64,7 @@ export async function listReviews(
     .where(where)
   const rows = await reviewQuery(db)
     .where(where)
-    .orderBy(desc(reviews.createdAt), asc(reviews.id))
+    .orderBy(waitingOrder(query.status)(reviews.createdAt), asc(reviews.id))
     .limit(limit)
     .offset(offset)
   return {
@@ -97,7 +100,10 @@ export async function listContributions(
     .where(where)
   const rows = await contributionQuery(db)
     .where(where)
-    .orderBy(desc(contributions.createdAt), asc(contributions.id))
+    .orderBy(
+      waitingOrder(query.status)(contributions.createdAt),
+      asc(contributions.id),
+    )
     .limit(limit)
     .offset(offset)
 

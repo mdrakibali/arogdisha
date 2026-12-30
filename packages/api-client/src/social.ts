@@ -48,6 +48,8 @@ export function createSocialClient(config: ApiClientConfig) {
   const notifications = "/api/v1/me/notifications"
 
   return {
+    deleteAccount: () => request("/api/v1/me", done, { method: "DELETE" }),
+
     listPosts: (query: Partial<CommunityPostQuery> = {}) =>
       request(
         withQuery(posts, query),

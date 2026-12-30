@@ -54,6 +54,7 @@ export const AdminDashboardSummarySchema = z
       medicalTests: z.number().int().nonnegative(),
       pendingReviews: z.number().int().nonnegative(),
       pendingContributions: z.number().int().nonnegative(),
+      pendingCommunity: z.number().int().nonnegative(),
       verifiedFacilities: z.number().int().nonnegative(),
       unverifiedFacilities: z.number().int().nonnegative(),
     }),

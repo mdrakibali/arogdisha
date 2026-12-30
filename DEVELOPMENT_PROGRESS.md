@@ -98,7 +98,15 @@ The final backend refinement pass is on `fix/final-backend-refinement` at `d8ccc
 - **Search boxes:** text typed before the page is ready is now searched. This was lost on every page with a search box.
 - **Community:** likes and comments notify by name, deleted posts leave the open feed, and new posts show at once for readers at the top. See [ADR-0006](./docs/adr/ADR-0006-community-posts-and-blood-donors.md).
 - **Pages:** terms, privacy, medical disclaimer, about and the FAQ describe the features that exist today. The texts are in `apps/web/constants/policy.constant.ts` and `privacy.constant.ts`. No lawyer has read them.
-- **Open:** there is no button to delete a whole account and no public contact address. The privacy page says the first.
+- **Open:** there is no public contact address.
+
+### Waiting work, account deletion and visitor count (2026-12-30)
+
+- **Staff notices:** moderators and admins hear in the bell about new submissions, reviews and reported texts. The Admin overview counts reported texts, and waiting lists show the oldest first. Nothing is approved or rejected by time: a submission nobody decides on waits, and the site keeps the old data.
+- **Authors:** a review's author hears the decision, and the author of a hidden post or comment hears that too.
+- **Account deletion:** a person can delete the own account in the settings. `DELETE /api/v1/me` removes what they wrote and their login, and keeps published directory facts without the name. An admin has to give up the role first.
+- **Visitor count:** the web loads Cloudflare Web Analytics when `NEXT_PUBLIC_CF_ANALYTICS_TOKEN` is set at build time, and the privacy page then says so. No token is set yet, so nothing is counted.
+- **Open:** the analytics token has to come from the owner's Cloudflare dashboard.
 
 ---
 

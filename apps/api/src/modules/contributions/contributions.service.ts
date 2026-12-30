@@ -12,6 +12,7 @@ import { contributions, stagedRevisions } from "../../db/schema"
 import { assertResourceOwnership } from "../../middleware/ownership"
 import { ApiError } from "../../utils/apiError"
 import { buildPaginationMeta, getPaginationParams } from "../../utils/paginate"
+import { notifyStaff } from "../notifications/notifications.service"
 import { currentContributionTargetVersion } from "./contribution-target.service"
 import {
   toContributionDetail,
@@ -167,6 +168,9 @@ export async function updateMyContribution(
         throw ApiError.conflict("এডিটের জন্য প্রস্তাবিত সংশোধন খুঁজে পাওয়া যায়নি।")
     }
 
+    // An edit of something that already waits is not news.
+    if (existing.status !== "PENDING")
+      await notifyStaff(tx, "submissions", actorUserId)
     return getMyContributionById(tx, contributionId, actorUserId, actorRole)
   })
 }

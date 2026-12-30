@@ -24,6 +24,7 @@ import {
   contributionScope,
   reviewScope,
 } from "../moderation/moderation-scope"
+import { countHeldCommunity } from "../community/admin-community.service"
 import { listVerificationQueue } from "../verification/verification-queue.service"
 
 const unavailableCounts = {
@@ -37,6 +38,7 @@ const unavailableCounts = {
   medicalTests: 0,
   pendingReviews: 0,
   pendingContributions: 0,
+  pendingCommunity: 0,
   verifiedFacilities: 0,
   unverifiedFacilities: 0,
 }
@@ -87,7 +89,12 @@ async function getScopedDashboard(
   )
   return {
     scope: "MODERATION",
-    counts: { ...unavailableCounts, pendingReviews, pendingContributions },
+    counts: {
+      ...unavailableCounts,
+      pendingReviews,
+      pendingContributions,
+      pendingCommunity: await countHeldCommunity(db),
+    },
     recentAuditEvents: [],
   }
 }
@@ -118,6 +125,7 @@ export async function getAdminDashboardSummary(
     medicalTestsCount,
     pendingReviewsCount,
     pendingContributionsCount,
+    pendingCommunity,
     verifiedFacilitiesCount,
     unverifiedFacilitiesCount,
     recentEvents,
@@ -202,6 +210,7 @@ export async function getAdminDashboardSummary(
         .from(contributions)
         .where(eq(contributions.status, "PENDING")),
     ),
+    countHeldCommunity(db),
     countWhere(
       db
         .select({ count: sql<number>`cast(count(*) as int)` })
@@ -246,6 +255,7 @@ export async function getAdminDashboardSummary(
       medicalTests: medicalTestsCount,
       pendingReviews: pendingReviewsCount,
       pendingContributions: pendingContributionsCount,
+      pendingCommunity,
       verifiedFacilities: verifiedFacilitiesCount,
       unverifiedFacilities: unverifiedFacilitiesCount,
     },

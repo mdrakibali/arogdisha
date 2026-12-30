@@ -4,6 +4,7 @@ import { and, eq, isNull, sql } from "drizzle-orm"
 import type { Database } from "../../db"
 import { reviews } from "../../db/schema"
 import { ApiError } from "../../utils/apiError"
+import { notifyStaff } from "../notifications/notifications.service"
 import { toMyReviewItem } from "./reviews.dto"
 import { assertReviewTargetPublished } from "./reviews.service"
 
@@ -53,6 +54,7 @@ export async function createReview(
       .returning()
 
     if (!created) throw ApiError.internal("রিভিউ সেভ করা যায়নি।")
+    await notifyStaff(tx, "reviews", actorUserId)
     return toMyReviewItem(created)
   })
 }

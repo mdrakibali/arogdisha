@@ -12,6 +12,7 @@ import { reviews } from "../../db/schema"
 import { assertResourceOwnership } from "../../middleware/ownership"
 import { ApiError } from "../../utils/apiError"
 import { buildPaginationMeta, getPaginationParams } from "../../utils/paginate"
+import { notifyStaff } from "../notifications/notifications.service"
 import { toMyReviewItem } from "./reviews.dto"
 import {
   findPublishedReviewById,
@@ -184,6 +185,8 @@ export async function updateMyReview(
       .where(eq(reviews.id, reviewId))
       .returning()
     if (!updated) throw ApiError.internal("রিভিউ আপডেট করা যায়নি।")
+    if (existing.status !== "PENDING")
+      await notifyStaff(tx, "reviews", actorUserId)
     return toMyReviewItem(updated)
   })
 }

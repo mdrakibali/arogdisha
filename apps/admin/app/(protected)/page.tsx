@@ -34,6 +34,11 @@ export default async function AdminOverviewPage() {
             href: "/reviews",
             count: counts.pendingReviews,
           },
+          {
+            title: "অভিযোগে আটকে থাকা পোস্ট ও কমেন্ট",
+            href: "/community",
+            count: counts.pendingCommunity,
+          },
         ]
       : []),
     ...(global || !moderation

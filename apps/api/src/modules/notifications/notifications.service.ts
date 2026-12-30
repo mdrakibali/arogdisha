@@ -3,10 +3,10 @@ import type {
   NotificationItem,
   NotificationQuery,
 } from "@arogdisha/contracts"
-import { and, desc, eq, inArray, isNull } from "drizzle-orm"
+import { and, desc, eq, inArray, isNull, ne } from "drizzle-orm"
 
 import type { Database } from "../../db"
-import { notifications } from "../../db/schema"
+import { notifications, users } from "../../db/schema"
 import { buildPaginationMeta, getPaginationParams } from "../../utils/paginate"
 
 export async function notifyUsers(
@@ -52,6 +52,38 @@ export async function notifyUsersOnce(
     db,
     userIds.filter((userId) => !known.has(userId)),
     message,
+  )
+}
+
+const STAFF_NEWS = {
+  submissions: "নতুন তথ্য জমা পড়েছে। দেখে সিদ্ধান্ত দিন।",
+  reviews: "নতুন রিভিউ অনুমোদনের অপেক্ষায় আছে।",
+  community: "কয়েকজনের অভিযোগে একটি লেখা আটকে আছে। দেখে সিদ্ধান্ত দিন।",
+} as const
+
+/**
+ * Tells admins and moderators that work waits in Admin. Unread news of one
+ * kind stays a single line, however much comes in. `/staff/*` opens Admin.
+ */
+export async function notifyStaff(
+  db: Pick<Database, "insert" | "delete" | "select">,
+  queue: keyof typeof STAFF_NEWS,
+  actorId: string,
+) {
+  const staff = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(
+      and(
+        inArray(users.role, ["ADMIN", "MODERATOR"]),
+        eq(users.status, "ACTIVE"),
+        ne(users.id, actorId),
+      ),
+    )
+  await notifyUsersOnce(
+    db,
+    staff.map(({ id }) => id),
+    { title: STAFF_NEWS[queue], href: `/staff/${queue}` },
   )
 }
 

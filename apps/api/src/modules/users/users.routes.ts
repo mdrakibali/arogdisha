@@ -1,5 +1,5 @@
 import { MeUserDtoSchema, UpdateMeSchema } from "@arogdisha/contracts"
-import { OpenAPIHono, createRoute } from "@hono/zod-openapi"
+import { OpenAPIHono, createRoute, z } from "@hono/zod-openapi"
 
 import { sessionSecurity } from "../../lib/auth/auth.config"
 import { requireAuth } from "../../middleware/authentication"
@@ -56,10 +56,30 @@ export const patchMeRoute = createRoute({
   },
 })
 
+export const deleteMeRoute = createRoute({
+  method: "delete",
+  path: "/",
+  operationId: "deleteCurrentUser",
+  security: sessionSecurity,
+  tags: ["Users"],
+  summary: "Delete the own account and everything written with it",
+  middleware: [requireAuth, limitAccountWrites] as const,
+  responses: {
+    200: createApiResponseSchema(
+      z.object({ done: z.literal(true) }),
+      "অ্যাকাউন্ট মুছে ফেলা হয়েছে",
+    ),
+    401: createErrorResponseSchema("লগইন প্রয়োজন।"),
+    403: createErrorResponseSchema("অ্যাডমিন অ্যাকাউন্ট মোছা যায় না।"),
+    429: createErrorResponseSchema("খুব দ্রুত অনেকবার চেষ্টা হয়েছে।"),
+  },
+})
+
 const usersRouter = new OpenAPIHono<AppContext>({ defaultHook })
 
 usersRouter.openapi(getMeRoute, usersController.getMe)
 usersRouter.openapi(patchMeRoute, usersController.patchMe)
+usersRouter.openapi(deleteMeRoute, usersController.deleteMe)
 usersRouter.openapi(
   createRoute({
     ...listMyReviewsRoute,

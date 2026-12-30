@@ -23,6 +23,7 @@ import {
   selectComments,
   selectPosts,
 } from "./community-posts.repository"
+import { notifyStaff } from "../notifications/notifications.service"
 import { tellAboutComment, tellAboutLike } from "./community-notices"
 import { takePostTurn } from "./post-turns"
 
@@ -283,10 +284,12 @@ export async function reportContent(
           eq(communityReports.targetId, targetId),
         ),
       )
-    if ((count?.total ?? 0) >= REPORTS_TO_HOLD)
-      await tx
-        .update(table)
-        .set({ status: "PENDING" })
-        .where(eq(table.id, targetId))
+    if ((count?.total ?? 0) < REPORTS_TO_HOLD || target.status === "PENDING")
+      return
+    await tx
+      .update(table)
+      .set({ status: "PENDING" })
+      .where(eq(table.id, targetId))
+    await notifyStaff(tx, "community", userId)
   })
 }

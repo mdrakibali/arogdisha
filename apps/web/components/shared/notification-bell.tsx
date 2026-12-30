@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type ComponentProps } from "react"
 import Link from "next/link"
 import { Bell } from "lucide-react"
 import { cn } from "cn"
@@ -15,6 +15,18 @@ import {
   PopoverTrigger,
 } from "@arogdisha/ui/components/ui/popover"
 import { Skeleton } from "@arogdisha/ui/components/ui/skeleton"
+
+/** `/staff` leads out of this site, so it needs a real page load. */
+function NoticeLink({
+  href,
+  ...props
+}: ComponentProps<"a"> & { href: string }) {
+  return href.startsWith("/staff/") ? (
+    <a href={href} {...props} />
+  ) : (
+    <Link href={href} {...props} />
+  )
+}
 
 /** Shown to signed-in people only. */
 export function NotificationBell() {
@@ -64,7 +76,7 @@ export function NotificationBell() {
         <ul className="divide-y divide-border">
           {items.map((item) => (
             <li key={item.id}>
-              <Link
+              <NoticeLink
                 href={item.href}
                 onClick={() => setShown(false)}
                 className={cn(
@@ -76,7 +88,7 @@ export function NotificationBell() {
                 <span className="block text-sm font-normal text-muted-foreground">
                   {timeAgo(item.createdAt)}
                 </span>
-              </Link>
+              </NoticeLink>
             </li>
           ))}
         </ul>

@@ -96,6 +96,12 @@ export async function moderateReview(
       options.decision,
       options.reason,
     )
+    await notifyUsers(tx, [existing.authorUserId], {
+      title: approve
+        ? "আপনার রিভিউ প্রকাশিত হয়েছে। ধন্যবাদ!"
+        : "আপনার একটি রিভিউ প্রকাশ করা যায়নি। কারণ দেখে নিন।",
+      href: "/account/reviews",
+    })
     return { ...updated, updatedAt: updatedAt.toISOString() }
   })
 }

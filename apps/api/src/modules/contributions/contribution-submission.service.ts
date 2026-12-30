@@ -7,6 +7,7 @@ import {
 import type { Database } from "../../db"
 import { contributions, stagedRevisions } from "../../db/schema"
 import { ApiError } from "../../utils/apiError"
+import { notifyStaff } from "../notifications/notifications.service"
 import { getPublishedTargetVersion } from "./contribution-target.service"
 import { toContributionDetail } from "./contributions.dto"
 import { validateNewContribution } from "./new-contribution.service"
@@ -73,6 +74,7 @@ export async function createContribution(
       .returning()
 
     if (!revision) throw ApiError.internal("প্রস্তাবিত সংশোধন সেভ করা যায়নি।")
+    await notifyStaff(tx, "submissions", actorUserId)
     return toContributionDetail(
       created,
       revision,

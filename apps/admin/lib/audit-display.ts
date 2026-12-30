@@ -10,6 +10,10 @@ const actionLabels = new Map([
   ["APPROVED", "অনুমোদিত হয়েছে"],
   ["REJECTED", "প্রত্যাখ্যাত হয়েছে"],
   ["NEEDS_REVISION", "সংশোধন চাওয়া হয়েছে"],
+  ["HIDDEN", "সরানো হয়েছে"],
+  ["VISIBLE", "আবার দেখানো হচ্ছে"],
+  ["ACTIVE", "চালু করা হয়েছে"],
+  ["SUSPENDED", "বন্ধ করা হয়েছে"],
 ])
 
 const verificationLabels = new Map([
@@ -37,6 +41,8 @@ const entityLabels = new Map([
   ["file", "ছবি"],
   ["role_delegation", "দায়িত্ব"],
   ["user", "ব্যবহারকারী"],
+  ["community_post", "কমিউনিটির পোস্ট"],
+  ["community_comment", "কমিউনিটির কমেন্ট"],
 ])
 
 const entityPaths = new Map([
@@ -56,6 +62,7 @@ export const auditEntityLabel = (entityType: string) =>
 /** Falls back to the stored action name, so an unknown event stays visible. */
 export function auditActionLabel(action: string) {
   if (action === "PRIMARY_HOSPITAL_CHANGED") return "প্রধান হাসপাতাল বদলেছে"
+  if (action.startsWith("USER_ROLE_")) return "ভূমিকা বদলানো হয়েছে"
   const verification = verificationLabels.get(action)
   if (verification) return verification
   for (const [suffix, label] of actionLabels)

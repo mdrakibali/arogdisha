@@ -3,6 +3,8 @@ import type { Metadata, Viewport } from "next"
 import Link from "next/link"
 import type { ReactNode } from "react"
 
+import { VisitorCounter } from "@/components/shared/visitor-counter"
+
 export const viewport: Viewport = { themeColor: "#064e3b" }
 
 export const metadata: Metadata = {
@@ -26,6 +28,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
           মূল কনটেন্টে যান
         </Link>
         {children}
+        <VisitorCounter />
       </body>
     </html>
   )
