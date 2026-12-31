@@ -48,6 +48,7 @@ export function DoctorEditorClient({
           <input type="hidden" name="version" value={initialData.version} />
         )}
         <PageBreadcrumb
+          LinkComponent={Link}
           items={[
             { label: "ওভারভিউ", href: "/" },
             { label: "ডাক্তার", href: "/doctors" },

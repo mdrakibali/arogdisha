@@ -51,6 +51,7 @@ export function ReviewModerationDetailClient({
   return (
     <div className="space-y-6">
       <PageBreadcrumb
+        LinkComponent={Link}
         items={[
           { label: "ওভারভিউ", href: "/" },
           { label: "রেটিং ও রিভিউ", href: "/reviews" },

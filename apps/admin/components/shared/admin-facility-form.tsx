@@ -52,6 +52,7 @@ export function AdminFacilityForm({
   return (
     <div className="space-y-6">
       <PageBreadcrumb
+        LinkComponent={Link}
         items={[
           { label: "ওভারভিউ", href: "/" },
           { label: breadcrumbSectionLabel ?? backLabel, href: backHref },

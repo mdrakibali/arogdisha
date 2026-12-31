@@ -1,4 +1,5 @@
 import Image from "next/image"
+import Link from "next/link"
 import { Navigation, MapPin, Phone } from "lucide-react"
 
 import type { ClinicDetailWithServices } from "@arogdisha/contracts"
@@ -24,6 +25,7 @@ export function ClinicProfileHeader({ clinic }: ClinicProfileHeaderProps) {
     <section className="bg-muted py-5 sm:py-8 md:py-10">
       <div className="container space-y-4 sm:space-y-5">
         <PageBreadcrumb
+          LinkComponent={Link}
           items={[
             { label: "হোম", href: "/" },
             { label: "ক্লিনিক ও ডায়াগনস্টিক", href: "/clinics" },
