@@ -4,9 +4,10 @@ import { useState } from "react"
 import type { MeUserDto } from "@arogdisha/contracts"
 import { useSignOut } from "@/hooks/use-sign-out"
 import { formatAdminDate, statusBadge } from "@/lib/admin-display"
-import { ShieldCheck, User } from "lucide-react"
+import { ShieldCheck } from "lucide-react"
 
 import { AdminStatusBadge } from "@/components/shared/admin-status-badge"
+import { AdminUserAvatar } from "@/components/shared/admin-photo"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -60,18 +61,22 @@ export function ProfileClient({ profile }: { profile: MeUserDto }) {
           className="space-y-5 rounded-xl border border-border bg-card p-6 lg:col-span-7"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="flex size-12 items-center justify-center rounded-full bg-accent text-primary">
-                <User className="size-6" aria-hidden="true" />
-              </div>
-              <div>
+            <div className="flex min-w-0 items-center gap-3">
+              <AdminUserAvatar
+                name={profile.name}
+                image={profile.image}
+                className="size-12 ring-2 ring-accent"
+              />
+              <div className="min-w-0">
                 <h2
                   id="admin-identity-heading"
-                  className="text-xl font-bold text-primary"
+                  className="truncate text-xl font-bold text-primary"
                 >
                   {profile.name}
                 </h2>
-                <p className="text-sm text-muted-foreground">{profile.email}</p>
+                <p className="truncate text-sm text-muted-foreground">
+                  {profile.email}
+                </p>
               </div>
             </div>
             <AdminStatusBadge

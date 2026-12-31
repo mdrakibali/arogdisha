@@ -72,12 +72,24 @@ export function auditActionLabel(action: string) {
   return action
 }
 
+const entityCollectionPaths = new Map([
+  ["community_post", "/community"],
+  ["community_comment", "/community"],
+  ["user", "/contributors"],
+  ["role_delegation", "/contributors"],
+  ["healthcare_facility", "/verification"],
+  ["facility", "/verification"],
+  ["doctor_chamber", "/verification"],
+  ["hospital_fee", "/hospitals"],
+  ["blood_bank_service", "/blood-banks"],
+])
+
 export function auditEventHref(event: {
   entityType: string
   entityId?: string | null
 }) {
   const path = entityPaths.get(event.entityType)
-  return path && event.entityId
-    ? `/${path}/${encodeURIComponent(event.entityId)}`
-    : undefined
+  if (path && event.entityId)
+    return `/${path}/${encodeURIComponent(event.entityId)}`
+  return entityCollectionPaths.get(event.entityType)
 }

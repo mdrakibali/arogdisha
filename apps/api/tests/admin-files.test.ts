@@ -122,4 +122,13 @@ describe("authorized admin media storage", () => {
       bytes.byteLength,
     )
   })
+
+  it("drops trailing metadata bytes after PNG IEND without failing real camera uploads", () => {
+    const withTrailing = new Uint8Array(bytes.length + 6)
+    withTrailing.set(bytes)
+    withTrailing.set([1, 2, 3, 4, 5, 6], bytes.length)
+    expect(sanitizeUploadedImage("image/png", withTrailing.buffer)).toEqual(
+      bytes,
+    )
+  })
 })

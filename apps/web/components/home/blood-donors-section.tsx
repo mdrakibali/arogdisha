@@ -33,12 +33,22 @@ export function BloodDonorsSection({
               রক্তের গ্রুপ দেখে সরাসরি কল করুন। রক্ত কেনাবেচা সম্পূর্ণ নিষিদ্ধ।
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <LinkButton href="/blood-donation/join" variant="action" size="lg">
+          <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+            <LinkButton
+              href="/blood-donation/join"
+              variant="action"
+              size="lg"
+              className="flex-1 sm:flex-none"
+            >
               <HeartHandshake className="size-4" aria-hidden="true" />
               রক্তদাতা হোন
             </LinkButton>
-            <LinkButton href="/blood-donation" variant="outline" size="lg">
+            <LinkButton
+              href="/blood-donation"
+              variant="outline"
+              size="lg"
+              className="flex-1 sm:flex-none"
+            >
               সব রক্তদাতা
             </LinkButton>
           </div>

@@ -32,6 +32,7 @@ function toAdminUserSummary(
     id: row.id,
     name: row.name,
     email: row.email,
+    image: row.image ?? null,
     contributionsCount: row.contributionsCount,
     role: row.role,
     status: row.status,

@@ -5,6 +5,7 @@ import { CheckCircle2, PauseCircle } from "lucide-react"
 import type { AccountStatus, AdminUserSummary } from "@arogdisha/contracts"
 import { UserRoleForm } from "@/components/contributors/user-role-form"
 import { AdminStatusBadge } from "@/components/shared/admin-status-badge"
+import { AdminUserAvatar } from "@/components/shared/admin-photo"
 import { ROLE_GUIDE } from "@/constants/role.constant"
 import { statusBadge } from "@/lib/admin-display"
 import { Badge } from "@arogdisha/ui/components/ui/badge"
@@ -35,14 +36,25 @@ export function UserDetailDrawer({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader className="border-b border-border pb-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <AdminStatusBadge {...statusBadge(user.status)} />
-            <Badge variant="secondary">{ROLE_GUIDE[user.role].label}</Badge>
+          <div className="flex items-center gap-3">
+            <AdminUserAvatar
+              name={user.name}
+              image={user.image}
+              className="size-12"
+            />
+            <div className="min-w-0 space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <AdminStatusBadge {...statusBadge(user.status)} />
+                <Badge variant="secondary">{ROLE_GUIDE[user.role].label}</Badge>
+              </div>
+              <DialogTitle className="truncate text-xl font-bold text-primary">
+                {user.name}
+              </DialogTitle>
+              <DialogDescription className="truncate">
+                {user.email}
+              </DialogDescription>
+            </div>
           </div>
-          <DialogTitle className="text-xl font-bold text-primary">
-            {user.name}
-          </DialogTitle>
-          <DialogDescription>{user.email}</DialogDescription>
         </DialogHeader>
 
         <dl className="grid gap-3 py-2 sm:grid-cols-2">

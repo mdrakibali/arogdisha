@@ -1,10 +1,41 @@
 "use client"
 
 import { useState } from "react"
-import { ImageIcon } from "lucide-react"
+import { ImageIcon, UserRound } from "lucide-react"
 import { cn } from "cn"
 
 import { adminFileUrl } from "@/lib/api-configuration"
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@arogdisha/ui/components/ui/avatar"
+
+/** A user's Google photo, with graceful fallback when absent or blocked. */
+export function AdminUserAvatar({
+  name,
+  image,
+  className,
+}: {
+  readonly name: string
+  readonly image?: string | null
+  readonly className?: string
+}) {
+  const initial = name.trim().slice(0, 1).toUpperCase()
+  return (
+    <Avatar
+      className={cn("size-10 shrink-0 rounded-full", className)}
+      aria-hidden="true"
+    >
+      {image ? (
+        <AvatarImage src={image} alt="" referrerPolicy="no-referrer" />
+      ) : null}
+      <AvatarFallback className="bg-accent text-sm font-bold text-primary">
+        {initial || <UserRound className="size-4" />}
+      </AvatarFallback>
+    </Avatar>
+  )
+}
 
 /**
  * An uploaded photo, also of a record that is not published yet. The name

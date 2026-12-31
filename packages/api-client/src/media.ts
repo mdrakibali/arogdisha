@@ -43,7 +43,8 @@ export function createMediaClient(config: ApiClientConfig) {
       authorizedFetch(`/api/v1/admin/files/${encodeURIComponent(id)}`),
     uploadAdminFile: async (file: Blob, purpose: string) => {
       const body = new FormData()
-      body.set("file", file)
+      const name = file instanceof File && file.name ? file.name : "upload"
+      body.set("file", file, name)
       body.set("purpose", purpose)
       const response = await authorizedFetch("/api/v1/admin/files/upload", {
         method: "POST",

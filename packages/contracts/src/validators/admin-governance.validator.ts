@@ -156,6 +156,7 @@ export const AdminUserSummarySchema = z
     id: z.string().min(1),
     name: z.string().min(1),
     email: z.string().email(),
+    image: z.string().nullable().optional(),
     contributionsCount: z.number().int().nonnegative().optional(),
     role: z.enum(USER_ROLES),
     status: z.enum(ACCOUNT_STATUSES),

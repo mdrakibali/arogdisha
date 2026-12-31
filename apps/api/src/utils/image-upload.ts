@@ -1,7 +1,7 @@
 import { ApiError } from "./apiError"
 
 const decoder = new TextDecoder()
-const maxDimension = 4096
+const maxDimension = 8192
 
 function rejectUnsafeImage(): never {
   throw ApiError.badRequest("একটি সমর্থিত ও নিরাপদ ছবি আপলোড করুন।")
@@ -47,7 +47,7 @@ function sanitizeJpeg(bytes: Uint8Array) {
     }
     if (marker === 0xd9) {
       parts.push(Uint8Array.of(0xff, 0xd9))
-      if (offset !== bytes.length) rejectUnsafeImage()
+      // Ignore harmless trailing metadata (MPF/SEF/XMP) after EOI without copying it.
       break
     }
     if (offset + 2 > bytes.length) rejectUnsafeImage()
@@ -91,7 +91,8 @@ function sanitizePng(bytes: Uint8Array, view: DataView) {
       parts.push(bytes.subarray(offset, offset + size + 12))
     offset += size + 12
     if (type === "IEND") {
-      if (size !== 0 || offset !== bytes.length) rejectUnsafeImage()
+      if (size !== 0) rejectUnsafeImage()
+      // Ignore harmless trailing bytes after IEND without copying them.
       return { bytes: concat(parts), width, height }
     }
   }

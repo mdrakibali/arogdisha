@@ -3,6 +3,7 @@
 import { CheckCircle2, Eye, PauseCircle } from "lucide-react"
 
 import { AdminStatusBadge } from "@/components/shared/admin-status-badge"
+import { AdminUserAvatar } from "@/components/shared/admin-photo"
 import { ROLE_GUIDE } from "@/constants/role.constant"
 import { statusBadge } from "@/lib/admin-display"
 import type { AccountStatus, AdminUserSummary } from "@arogdisha/contracts"
@@ -20,16 +21,21 @@ export function ContributorUserCard({
   return (
     <article className="flex flex-col justify-between gap-3.5 rounded-lg border border-border bg-card p-4 sm:rounded-xl sm:p-5">
       <div className="space-y-1.5">
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <h2 className="truncate text-base font-bold text-primary sm:text-lg">
-              {user.name}
-            </h2>
-            <p className="truncate text-xs text-muted-foreground sm:text-sm">
-              {user.email}
-            </p>
+        <div className="flex items-start justify-between gap-2.5">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <AdminUserAvatar name={user.name} image={user.image} />
+            <div className="min-w-0">
+              <h2 className="truncate text-base font-bold text-primary sm:text-lg">
+                {user.name}
+              </h2>
+              <p className="truncate text-xs text-muted-foreground sm:text-sm">
+                {user.email}
+              </p>
+            </div>
           </div>
-          <AdminStatusBadge {...statusBadge(user.status)} />
+          <div className="shrink-0">
+            <AdminStatusBadge {...statusBadge(user.status)} />
+          </div>
         </div>
 
         <p className="text-xs text-muted-foreground">

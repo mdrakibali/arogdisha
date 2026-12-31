@@ -24,7 +24,7 @@ export function createBodyLimitMiddleware(maxBytes = MAX_JSON_BODY_BYTES) {
 
 const limitJson = createBodyLimitMiddleware()
 const limitMultipart = createBodyLimitMiddleware(
-  MAX_R2_UPLOAD_BYTES + 16 * 1024,
+  MAX_R2_UPLOAD_BYTES + 256 * 1024,
 )
 
 export const bodyLimitMiddleware = createMiddleware<AppContext>((c, next) =>

@@ -30,7 +30,7 @@ function KindPill({ kind }: { readonly kind: CommunityPost["kind"] }) {
   const Icon = kind === "BLOOD" ? Droplets : Megaphone
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${styles[kind]}`}
+      className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${styles[kind]}`}
     >
       {kind === "QUESTION" ? null : (
         <Icon className="size-3.5" aria-hidden="true" />
@@ -66,25 +66,35 @@ export function CommunityPostsSection({
               দিয়ে সাহায্য করুন।
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <LinkButton href="/community?write=1" variant="action" size="lg">
+          <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+            <LinkButton
+              href="/community?write=1"
+              variant="action"
+              size="lg"
+              className="flex-1 sm:flex-none"
+            >
               <MessageSquarePlus className="size-4" aria-hidden="true" />
               পোস্ট করুন
             </LinkButton>
-            <LinkButton href="/community" variant="outline" size="lg">
+            <LinkButton
+              href="/community"
+              variant="outline"
+              size="lg"
+              className="flex-1 sm:flex-none"
+            >
               সব পোস্ট
             </LinkButton>
           </div>
         </div>
 
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="grid gap-3.5 sm:gap-4 md:grid-cols-2">
           {posts.map((post) => {
             const href = `/community/${encodeURIComponent(post.id)}`
             return (
-              <li key={post.id} className="flex">
-                <article className="group relative flex w-full flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-xs transition-all hover:border-action/50 hover:shadow-md sm:p-5">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-3">
+              <li key={post.id} className="flex min-w-0">
+                <article className="group relative flex w-full min-w-0 flex-col gap-3 overflow-hidden rounded-2xl border border-border bg-card p-3.5 shadow-xs transition-all hover:border-action/50 hover:shadow-md sm:p-5">
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
                       <PersonMark
                         name={post.author.name}
                         image={post.author.imageUrl}
@@ -109,11 +119,11 @@ export function CommunityPostsSection({
                   </div>
 
                   {post.blood ? (
-                    <div className="flex items-start gap-3 rounded-xl border border-destructive/20 bg-destructive/5 px-3 py-2.5">
+                    <div className="flex min-w-0 items-start gap-2.5 rounded-xl border border-destructive/20 bg-destructive/5 px-3 py-2.5 sm:gap-3">
                       <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-destructive text-lg font-bold text-white">
                         {bloodGroupLabel(post.blood.bloodGroup)}
                       </span>
-                      <div className="min-w-0 space-y-0.5">
+                      <div className="min-w-0 flex-1 space-y-0.5">
                         {!post.isResolved &&
                         post.blood.contactPhone &&
                         bloodUrgencyLabel(post.blood.neededOn) ? (
@@ -142,7 +152,7 @@ export function CommunityPostsSection({
                   ) : null}
 
                   {post.body ? (
-                    <p className="line-clamp-3 text-sm leading-relaxed text-foreground sm:text-base">
+                    <p className="line-clamp-3 text-sm leading-relaxed text-foreground [overflow-wrap:anywhere] sm:text-base">
                       {post.body}
                     </p>
                   ) : null}

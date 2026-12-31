@@ -54,7 +54,17 @@ export async function uploadAdminFile(
       .slice(0, 200)
       .trim() || `upload.${validated.extension}`
 
-  await putR2Object(env, objectKey, sanitized, validated.mimeType)
+  try {
+    await putR2Object(env, objectKey, sanitized, validated.mimeType)
+  } catch (error) {
+    logger.error("R2 upload failed", {
+      purpose,
+      mimeType: validated.mimeType,
+      sizeBytes: sanitized.byteLength,
+      reason: error instanceof Error ? error.message : "unknown",
+    })
+    throw error
+  }
   try {
     const created = await db.transaction(async (tx) => {
       const record = await registerFileRecord(tx, {
