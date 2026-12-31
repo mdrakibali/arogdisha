@@ -11,6 +11,7 @@ import {
 } from "@/lib/admin-action"
 import { adminClients } from "@/lib/api-client"
 import { createFieldSource } from "@/lib/field-source"
+import { formText } from "@/lib/form-values"
 import { parseFacilityForm } from "@/validators/facility-form.validator"
 
 const entity = z.enum([
@@ -83,10 +84,15 @@ export async function saveFacility(
       const uploaded = photo[0]
         ? await media.uploadAdminFile(photo[0], "FACILITY_PHOTO")
         : undefined
+      const removePhoto = formText(form, "removePhoto") === "1"
       const { facilityType, ...update } = {
         ...input,
-        photoFileId: uploaded?.id,
-        imageAlt: uploaded ? name.slice(0, 160) : undefined,
+        photoFileId: uploaded ? uploaded.id : removePhoto ? null : undefined,
+        imageAlt: uploaded
+          ? name.slice(0, 160)
+          : removePhoto
+            ? null
+            : undefined,
       }
       const result = itemId
         ? await admin.updateFacility(itemId, {

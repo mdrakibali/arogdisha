@@ -80,11 +80,12 @@ export async function saveDoctor(
           )
         ).data.id
       : undefined
+    const removePhoto = formText(form, "removePhoto") === "1"
     const input = {
       ...body,
       sourceId,
-      photoFileId: uploaded?.id,
-      imageAlt: uploaded ? body.fullName : undefined,
+      photoFileId: uploaded ? uploaded.id : removePhoto ? null : undefined,
+      imageAlt: uploaded ? body.fullName : removePhoto ? null : undefined,
     }
     const sameSpecialties =
       input.specialtyIds.length === selected.length &&

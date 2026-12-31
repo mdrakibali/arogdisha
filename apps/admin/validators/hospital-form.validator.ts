@@ -45,12 +45,13 @@ export function parseVisitorStepsForm(
       expectedVersion,
       visitorSteps: rowIds.map((id, sortOrder) => {
         const existing = saved.find((step) => step.id === id)
+        const removePhoto = formText(form, `${id}.removePhoto`) === "1"
         return {
           stepNumber: Number(toLatinDigits(formText(form, `${id}.stepNumber`))),
           title: formText(form, `${id}.title`),
           description: formText(form, `${id}.description`),
-          photoFileId: existing?.photoFileId ?? null,
-          imageAlt: existing?.imageAlt ?? null,
+          photoFileId: removePhoto ? null : (existing?.photoFileId ?? null),
+          imageAlt: removePhoto ? null : (existing?.imageAlt ?? null),
           sortOrder,
         }
       }),

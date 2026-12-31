@@ -136,7 +136,10 @@ export function HospitalGuideForm({ sections }: { sections?: Sections }) {
             placeholder="যেমন: নিচতলার কাউন্টার থেকে টিকিট নিন। দালালকে টাকা দেবেন না।"
           />
 
-          <AdminCurrentPhoto fileId={step.photoFileId} />
+          <AdminCurrentPhoto
+            fileId={step.photoFileId}
+            removeName={`${step.id}.removePhoto`}
+          />
           <ImageUploadDropzone
             id={`step-svg-${step.id}`}
             name={`${step.id}.photo`}
