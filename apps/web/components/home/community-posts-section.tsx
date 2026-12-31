@@ -15,6 +15,7 @@ import { PersonMark } from "@/components/community/person-mark"
 import { LinkButton } from "@/components/shared/link-button"
 import {
   bloodGroupLabel,
+  bloodUrgencyLabel,
   dayLabel,
   POST_KIND_LABEL,
   timeAgo,
@@ -113,6 +114,13 @@ export function CommunityPostsSection({
                         {bloodGroupLabel(post.blood.bloodGroup)}
                       </span>
                       <div className="min-w-0 space-y-0.5">
+                        {!post.isResolved &&
+                        post.blood.contactPhone &&
+                        bloodUrgencyLabel(post.blood.neededOn) ? (
+                          <span className="inline-flex items-center rounded-full bg-destructive px-2 py-0.5 text-[11px] font-semibold text-white">
+                            {bloodUrgencyLabel(post.blood.neededOn)}
+                          </span>
+                        ) : null}
                         <p className="truncate text-sm font-semibold text-primary sm:text-base">
                           {post.blood.place}
                         </p>

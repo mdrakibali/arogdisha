@@ -3,7 +3,7 @@ import type { CommunityPost } from "@arogdisha/contracts"
 import { toBengaliNumber } from "@arogdisha/utils"
 
 import { LinkButton } from "@/components/shared/link-button"
-import { bloodGroupLabel, dayLabel } from "@/lib/community"
+import { bloodGroupLabel, bloodUrgencyLabel, dayLabel } from "@/lib/community"
 import { phoneHref } from "@/lib/public-display"
 
 /** Group, place, day, bags, upazila, and visible contact number for donors. */
@@ -14,8 +14,16 @@ export function BloodNeed({
 }) {
   if (!blood) return null
   const phone = phoneHref(blood.contactPhone)
+  const urgency =
+    !isResolved && phone ? bloodUrgencyLabel(blood.neededOn) : null
   return (
     <div className="space-y-3 rounded-xl border border-destructive/25 bg-destructive/5 p-3.5 sm:p-4">
+      {urgency ? (
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-destructive px-2.5 py-0.5 text-xs font-semibold text-white">
+          <Droplets className="size-3.5" aria-hidden="true" />
+          {urgency}
+        </span>
+      ) : null}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
         <span className="inline-flex h-14 min-w-14 shrink-0 items-center justify-center self-start rounded-2xl bg-gradient-to-br from-destructive to-destructive/80 px-2.5 text-2xl font-bold text-white shadow-sm">
           <span className="sr-only">রক্তের গ্রুপ </span>

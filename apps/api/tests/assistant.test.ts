@@ -7,6 +7,7 @@ import {
 } from "../src/modules/assistant/assistant-model"
 import {
   asksForBestDoctor,
+  asksForLowFee,
   bloodGroupFromWords,
   isDental,
   namesArea,
@@ -108,6 +109,9 @@ describe("assistant safety", () => {
     ])
     expect(asksForBestDoctor("thakurgaon ar gaine valo doctor k.")).toBe(true)
     expect(asksForBestDoctor("আজ কোন ডাক্তার বসবেন?")).toBe(false)
+    expect(asksForLowFee("কম ভিজিটের গাইনি ডাক্তার")).toBe(true)
+    expect(asksForLowFee("low fee doctor")).toBe(true)
+    expect(asksForLowFee("আজ কোন ডাক্তার বসবেন?")).toBe(false)
   })
 
   it.each([

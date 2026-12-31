@@ -47,7 +47,23 @@ export function PublicFooter() {
             আরোগদিশা চিকিৎসকের পরামর্শের বিকল্প নয় এবং কোনো সরকারি হাসপাতালের
             অফিসিয়াল ওয়েবসাইট নয়।
           </p>
-          <p className="shrink-0">© ২০২৬ আরোগদিশা</p>
+          <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1">
+            <span>© ২০২৬ আরোগদিশা</span>
+            <span aria-hidden="true" className="text-primary-foreground/40">
+              •
+            </span>
+            <span>
+              Developed by{" "}
+              <a
+                href="https://www.facebook.com/mdrakibali48"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-primary-foreground underline underline-offset-4 transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground"
+              >
+                Md Rakib Ali
+              </a>
+            </span>
+          </div>
         </div>
       </div>
     </footer>

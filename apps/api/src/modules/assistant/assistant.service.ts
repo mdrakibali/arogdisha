@@ -18,6 +18,7 @@ import { findMatches, searchTerms } from "./assistant-matches"
 import {
   asksAboutToday,
   asksForBestDoctor,
+  asksForLowFee,
   bloodGroupFromWords,
   isDental,
   namesArea,
@@ -54,6 +55,36 @@ function rankByApprovedReviews(doctors: DoctorSummary[]) {
     const bVerified = b.verificationStatus === "VERIFIED" ? 1 : 0
     return bVerified - aVerified
   })
+}
+
+/** Sort strictly by lowest published chamber fee (unknown fees last). */
+function rankByLowestFee(doctors: DoctorSummary[]) {
+  const feeOf = (doc: DoctorSummary) => {
+    const raw = doc.mainChamber?.visitFeeBdt
+    if (!raw) return Number.POSITIVE_INFINITY
+    const parsed = Number(raw)
+    return Number.isFinite(parsed) && parsed > 0
+      ? parsed
+      : Number.POSITIVE_INFINITY
+  }
+  return [...doctors].sort((a, b) => feeOf(a) - feeOf(b))
+}
+
+function buildLowFeeAnswer(
+  doctors: DoctorSummary[],
+  specialtyNames: string,
+  areaName: string | undefined,
+) {
+  const place = areaName ? `${areaName} উপজেলায়` : "ঠাকুরগাঁওয়ে"
+  const withFee = doctors.filter((doc) => {
+    const n = Number(doc.mainChamber?.visitFeeBdt)
+    return Number.isFinite(n) && n > 0
+  })
+  const first = withFee[0]
+  if (first && first.mainChamber?.visitFeeBdt) {
+    return `${place} ${specialtyNames} বিভাগের ডাক্তারদের মধ্যে প্রকাশিত কম ভিজিট থেকে সাজিয়ে দেখানো হলো। সবচেয়ে কম প্রকাশিত ভিজিট ${first.fullName}-এর (${bn(Math.round(Number(first.mainChamber.visitFeeBdt)))} টাকা)। যাওয়ার আগে ফোন করে নিশ্চিত হয়ে নিন।`
+  }
+  return `${place} ${specialtyNames} বিভাগের ডাক্তারদের ভিজিট ফি এখনো সব চেম্বারে প্রকাশিত হয়নি। নিচে তালিকাভুক্ত ডাক্তারদের দেখুন ও যাওয়ার আগে ফোন করে ভিজিট জেনে নিন।`
 }
 
 function buildBestDoctorAnswer(
@@ -105,7 +136,7 @@ async function doctorsFor(
   db: Database,
   specialties: SpecialtyItem[],
   narrow: Pick<Partial<DoctorListQuery>, "day" | "upazila">,
-  rankBest = false,
+  rankMode: "default" | "best" | "low-fee" = "default",
 ) {
   const read = async (query: Partial<DoctorListQuery>) => {
     const closer =
@@ -116,18 +147,24 @@ async function doctorsFor(
       ? closer
       : (await listPublishedDoctors(db, query)).items
   }
-  const perSpecialty = rankBest ? RANKING_POOL : DOCTORS_PER_SPECIALTY
+  const perSpecialty =
+    rankMode === "default" ? DOCTORS_PER_SPECIALTY : RANKING_POOL
   const lists = await Promise.all(
     specialties.length
       ? specialties.map(({ slug }) =>
           read({ specialty: slug, limit: perSpecialty }),
         )
-      : [read({ limit: rankBest ? RANKING_POOL : MAX_DOCTORS })],
+      : [read({ limit: rankMode === "default" ? MAX_DOCTORS : RANKING_POOL })],
   )
   const unique = new Map<string, DoctorSummary>()
   for (const doctor of lists.flat()) unique.set(doctor.id, doctor)
   const merged = [...unique.values()]
-  const ordered = rankBest ? rankByApprovedReviews(merged) : merged
+  const ordered =
+    rankMode === "low-fee"
+      ? rankByLowestFee(merged)
+      : rankMode === "best"
+        ? rankByApprovedReviews(merged)
+        : merged
   return ordered.slice(0, MAX_DOCTORS)
 }
 
@@ -220,6 +257,8 @@ export async function guidePatient(
 
   const day = asksAboutToday(problem) ? getBangladeshWeekday() : undefined
   const wantsBest = asksForBestDoctor(problem)
+  const wantsLowFee = asksForLowFee(problem)
+  const rankMode = wantsLowFee ? "low-fee" : wantsBest ? "best" : "default"
   // Prefer explicit specialty words from the query (e.g. "gaine") so we never
   // leak unrelated departments when a specific specialty was asked for.
   const suggested = byWords.length
@@ -274,7 +313,7 @@ export async function guidePatient(
       summary: day
         ? "আজ যাঁরা বসেন, তাঁদের কয়েকজন। যাওয়ার আগে ফোন করে সময় জেনে নিন।"
         : "শরীরের সমস্যাটি বা বিভাগের নাম লিখুন (যেমন: গাইনি, শিশু, হৃদরোগ, চোখ)। তাহলে শুধু সেই বিভাগের ডাক্তারদের তালিকা দেখাতে পারব।",
-      doctors: await doctorsFor(db, [], { day, upazila: area }, wantsBest),
+      doctors: await doctorsFor(db, [], { day, upazila: area }, rankMode),
       source,
     }
 
@@ -282,17 +321,19 @@ export async function guidePatient(
     db,
     suggested,
     { day, upazila: area },
-    wantsBest,
+    rankMode,
   )
   const specialtyNames = suggested.map((item) => item.name).join(" বা ")
   const place = named ? `${named.name} উপজেলায়` : "ঠাকুরগাঁওয়ে"
-  const byRules = wantsBest
-    ? buildBestDoctorAnswer(doctors, specialtyNames, named?.name)
-    : `${place} আপনার প্রশ্ন অনুযায়ী ${specialtyNames} বিভাগের ডাক্তারদের তালিকা নিচে দেওয়া হলো।`
+  const byRules = wantsLowFee
+    ? buildLowFeeAnswer(doctors, specialtyNames, named?.name)
+    : wantsBest
+      ? buildBestDoctorAnswer(doctors, specialtyNames, named?.name)
+      : `${place} আপনার প্রশ্ন অনুযায়ী ${specialtyNames} বিভাগের ডাক্তারদের তালিকা নিচে দেওয়া হলো।`
   return {
     ...EMPTY,
     topic,
-    summary: wantsBest ? byRules : answer?.summary || byRules,
+    summary: wantsBest || wantsLowFee ? byRules : answer?.summary || byRules,
     specialties: suggested,
     steps: answer?.steps.length ? answer.steps.slice(0, 5) : GENERAL_STEPS,
     questionsForDoctor: answer

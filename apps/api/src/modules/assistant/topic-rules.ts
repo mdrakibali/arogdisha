@@ -57,6 +57,11 @@ export const asksForBestDoctor = (text: string) =>
     text,
   )
 
+export const asksForLowFee = (text: string) =>
+  /কম\s*(ভিজিট|টাকা|ফি|খরচ)|সস্তা|সুলভ|\b(low\s*fee|cheap|kom\s*(visit|fee|taka|khoroch))\b/iu.test(
+    text,
+  )
+
 /** No listed department treats teeth, and another one would mislead. */
 export const isDental = (text: string) =>
   /দাঁত|(?<![\p{L}\p{M}])দাত(ে|ের)?(?![\p{L}\p{M}])|মাড়ি|ডেন্টিস্ট|\b(dant(e|er)?|dat(e|er)|tooth|teeth|dentist|dental)\b/iu.test(

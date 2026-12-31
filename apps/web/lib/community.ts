@@ -32,6 +32,22 @@ export function dayLabel(date: string) {
   }).format(new Date(`${date}T00:00:00Z`))
 }
 
+/** Returns "আজ" or "আগামীকাল" when a blood request is needed urgently. */
+export function bloodUrgencyLabel(
+  neededOn: string,
+  now = new Date(),
+): string | null {
+  const todayDhaka = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Dhaka",
+  }).format(now)
+  const tomorrowDhaka = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Dhaka",
+  }).format(new Date(now.getTime() + 86_400_000))
+  if (neededOn === todayDhaka) return "জরুরি • আজ লাগবে"
+  if (neededOn === tomorrowDhaka) return "জরুরি • আগামীকাল"
+  return null
+}
+
 export function timeAgo(date: string, now = Date.now()) {
   const minutes = Math.floor((now - Date.parse(date)) / 60_000)
   if (minutes < 1) return "এইমাত্র"

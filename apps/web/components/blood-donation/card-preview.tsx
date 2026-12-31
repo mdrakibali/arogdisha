@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Download, Share2 } from "lucide-react"
+import { Check, Copy, Download, Share2 } from "lucide-react"
 
 import { makeCardPicture, type CardLook } from "@/lib/donor-card/draw"
 import { CARD_HEIGHT, CARD_WIDTH } from "@/lib/donor-card/pen"
@@ -26,6 +26,8 @@ export function CardPreview({
 }) {
   const [picture, setPicture] = useState<Picture | null>(null)
   const [failed, setFailed] = useState(false)
+  const [notice, setNotice] = useState<string | null>(null)
+  const [copied, setCopied] = useState(false)
 
   useEffect(() => {
     let old = false
@@ -58,6 +60,19 @@ export function CardPreview({
     link.href = picture.url
     link.download = FILE_NAME
     link.click()
+    setNotice("কার্ডটি ডাউনলোড হয়েছে! এখন Facebook বা WhatsApp-এ শেয়ার করুন।")
+    window.setTimeout(() => setNotice(null), 4000)
+  }
+
+  async function copyCaption() {
+    const caption = `আমি রক্তদাতা (${details.group})। জরুরি প্রয়োজনে স্বেচ্ছায় রক্ত দিতে প্রস্তুত।\nনিজের ফ্রি রক্তদাতা কার্ড বানান ও ঠাকুরগাঁওয়ের রক্তদাতা খুঁজুন: https://arogdisha.app/blood-donation`
+    try {
+      await navigator.clipboard.writeText(caption)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 3000)
+    } catch {
+      setNotice("ক্যাপশন কপি করা যায়নি, নিজে লিখে নিতে পারেন।")
+    }
   }
 
   /** Opens the phone's share sheet. A computer without one downloads. */
@@ -114,6 +129,35 @@ export function CardPreview({
           শেয়ার করুন
         </Button>
       </div>
+      {notReady ? null : (
+        <Button
+          type="button"
+          variant="ghost"
+          size="default"
+          onClick={copyCaption}
+          className="w-full gap-2 text-sm text-primary"
+        >
+          {copied ? (
+            <>
+              <Check className="size-4 text-action" aria-hidden="true" />
+              ক্যাপশন কপি হয়েছে!
+            </>
+          ) : (
+            <>
+              <Copy className="size-4" aria-hidden="true" />
+              Facebook/WhatsApp-এর জন্য ক্যাপশন কপি করুন
+            </>
+          )}
+        </Button>
+      )}
+      {notice ? (
+        <p
+          role="status"
+          className="rounded-xl bg-accent px-3.5 py-2 text-center text-sm font-medium text-primary"
+        >
+          {notice}
+        </p>
+      ) : null}
       <p
         role={failed ? "alert" : undefined}
         className={

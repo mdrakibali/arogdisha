@@ -82,6 +82,15 @@ The final backend refinement pass is on `fix/final-backend-refinement` at `d8ccc
 - **Fixes from the code review** Search takes characters such as `[` without an error, and one kind of result no longer pushes out the others. The five posts a day are counted on their own, so deleting a post does not give a turn back (migration 0016). Suspended people leave the donor list, donor and account names pass the same safety check as posts, a page asks for the same record once, and deleting a post, a comment or a donor profile asks first.
 - **Rules**: `.agents/rules/19-database-migrations.md` is restored after an accidental deletion. Profile changes and notification marks are rate limited.
 
+### Follow-up UI, donor card & assistant pass (2026-12-31)
+
+- **Donor card (`/blood-donation/card`)**: Expanded to 28 designs (`ribbon`, `aurora`, `medal`, `horizon`, `alpona`, `prism`), redesigned `arch`, `glow`, `duotone`, and `heart` with distinct layouts, upgraded background cutout quality (original RGB pixels + cleaned alpha matte + WebP `quality: 96`), removed the older demo portrait (`demo-c.webp`), and added download confirmation notice + one-click share caption copy.
+- **Directory cards & profiles**: Redesigned `/doctors`, `/clinics`, `/blood-banks`, `/pharmacies`, `/ambulances`, `/nearby`, `/test-prices`, and `/blood-donation` donor cards with a clean, consistent `rounded-2xl` style (without left hover bars) and matching rounded avatar rings; polished doctor and clinic profile headers (including real approved rating badge on doctor profile).
+- **Home & Community**: Added `BloodDonorsSection` and `CommunityPostsSection` previews to the Home page, fixed community post & comment Google avatar display (keeping anonymous posts private), made feed post cards clickable to open `/community/:id`, showed full blood-need details & readable contact phone numbers, and added `জরুরি • আজ লাগবে` / `জরুরি • আগামীকাল` urgency badges.
+- **Guided tour**: Expanded sequential tour to cover all navigation links first and then Home page sections top-to-bottom (including `blood-donors` and `community-posts`), with polished button spacing.
+- **AI Search (`/assistant`)**: Added Bengali/Banglish specialty matching (including `gaine`/`gyne`/`গাইনি`), strict specialty filtering, honest APPROVED-review ranking, and lowest published visit-fee sorting (`asksForLowFee`).
+- **Open data note**: Several blood banks and pharmacies in `facilities.data.ts` still await verified public phone numbers and opening hours before `কল করুন` appears on every card.
+
 ## Historical Snapshot (2026-12-18, pre-integration audit)
 
 > The phase table and narrative below were last maintained at Phase 04B and are **historical**. The verified state of the repository is:
