@@ -16,11 +16,6 @@ export function AmbulanceDirectoryCard({ item }: AmbulanceDirectoryCardProps) {
 
   return (
     <article className="group relative flex flex-col gap-4 overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-xs transition-all hover:border-destructive/40 hover:shadow-md has-[h3_a:focus-visible]:ring-3 has-[h3_a:focus-visible]:ring-ring sm:p-5 md:flex-row md:items-stretch md:gap-5">
-      <div
-        aria-hidden="true"
-        className="absolute inset-y-0 left-0 w-1 bg-transparent transition-colors group-hover:bg-destructive"
-      />
-
       <div className="flex min-w-0 flex-1 items-start gap-4">
         <div className="flex size-20 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-destructive/15 via-status-pending-bg to-accent text-destructive ring-1 ring-destructive/15 sm:size-24">
           <Ambulance className="size-9 sm:size-10" aria-hidden="true" />

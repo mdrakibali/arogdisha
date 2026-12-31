@@ -29,10 +29,6 @@ export function NearbyPlaceCard({
   const dial = phoneHref(facility.phonePrimary)
   return (
     <li className="group relative flex flex-col gap-3.5 overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-xs transition-all hover:border-action/50 hover:shadow-md has-[h3_a:focus-visible]:ring-3 has-[h3_a:focus-visible]:ring-ring sm:flex-row sm:items-center sm:gap-5 sm:p-5">
-      <div
-        aria-hidden="true"
-        className="absolute inset-y-0 left-0 w-1 bg-transparent transition-colors group-hover:bg-action"
-      />
       <div className="flex min-w-0 flex-1 items-start gap-4">
         <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-action/15 via-accent to-muted text-action ring-1 ring-action/15">
           <FacilityIcon type={facility.facilityType} className="size-7" />
