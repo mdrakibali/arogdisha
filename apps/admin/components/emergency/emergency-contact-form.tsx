@@ -40,6 +40,7 @@ export function EmergencyContactForm({ contact }: EmergencyContactFormProps) {
   return (
     <div className="space-y-6">
       <PageBreadcrumb
+        LinkComponent={Link}
         items={[
           { label: "ওভারভিউ", href: "/" },
           { label: "জরুরি নম্বর", href: "/emergency" },

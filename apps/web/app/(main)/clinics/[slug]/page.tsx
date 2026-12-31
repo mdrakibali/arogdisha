@@ -5,7 +5,7 @@ import { ClinicDoctorsSection } from "@/components/clinics/profile/clinic-doctor
 import { ClinicReviewsSection } from "@/components/clinics/profile/clinic-reviews-section"
 import { ClinicSourceSection } from "@/components/clinics/profile/clinic-source-section"
 import { JsonLd } from "@/components/shared/json-ld"
-import { absoluteUrl, publicPageMetadata } from "@/lib/seo"
+import { absoluteUrl, breadcrumbJsonLd, publicPageMetadata } from "@/lib/seo"
 import { parsePage, type RouteQuery } from "@/lib/route-query"
 import { getClinic, getClinicSections } from "@/services/clinic.service"
 
@@ -38,6 +38,11 @@ export default async function ClinicDetailPage({
   )
   const pathname = `/clinics/${encodeURIComponent(slug)}`
   const pageUrl = absoluteUrl(pathname)
+  const breadcrumb = breadcrumbJsonLd([
+    { name: "হোম", path: "/" },
+    { name: "ক্লিনিক ও ডায়াগনস্টিক", path: "/clinics" },
+    { name: clinic.name, path: pathname },
+  ])
   return (
     <>
       {pageUrl ? (
@@ -58,6 +63,7 @@ export default async function ClinicDetailPage({
           }}
         />
       ) : null}
+      {breadcrumb ? <JsonLd data={breadcrumb} /> : null}
       <ClinicProfileHeader clinic={clinic} />
       <ClinicTestPricesSection tests={tests} slug={clinic.slug} />
       <ClinicContactSection contact={clinic} />

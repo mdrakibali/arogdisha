@@ -4,10 +4,15 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 
-export const metadata: Metadata = {
-  title: "আমাদের সম্পর্কে | আরোগদিশা",
-  description:
-    "ঠাকুরগাঁওয়ের ডাক্তার, হাসপাতাল, টেস্টের দাম, রক্তদাতা ও ম্যাপ এক জায়গায়।",
+import { publicPageMetadata } from "@/lib/seo"
+
+export function generateMetadata(): Metadata {
+  return publicPageMetadata({
+    title: "আমাদের সম্পর্কে | আরোগদিশা",
+    description:
+      "ঠাকুরগাঁওয়ের ডাক্তার, হাসপাতাল, টেস্টের দাম, রক্তদাতা ও ম্যাপ এক জায়গায়।",
+    path: "/about",
+  })
 }
 
 import { AboutSourcesSection } from "@/components/about/about-sources-section"

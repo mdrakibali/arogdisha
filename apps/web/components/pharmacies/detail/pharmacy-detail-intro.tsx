@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { PageBreadcrumb } from "@arogdisha/ui/components/common/page-breadcrumb"
 
 type PharmacyDetailIntroProps = {
@@ -12,6 +13,7 @@ export function PharmacyDetailIntro({ name }: PharmacyDetailIntroProps) {
     >
       <div className="container space-y-2.5 sm:space-y-3">
         <PageBreadcrumb
+          LinkComponent={Link}
           items={[
             { label: "হোম", href: "/" },
             { label: "ফার্মেসি", href: "/pharmacies" },

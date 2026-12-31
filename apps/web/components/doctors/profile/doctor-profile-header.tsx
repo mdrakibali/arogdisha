@@ -31,6 +31,7 @@ export function DoctorProfileHeader({ doctor }: DoctorProfileHeaderProps) {
     >
       <div className="container space-y-4 sm:space-y-6">
         <PageBreadcrumb
+          LinkComponent={Link}
           items={[
             { label: "হোম", href: "/" },
             { label: "ডাক্তার", href: "/doctors" },

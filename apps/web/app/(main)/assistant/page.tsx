@@ -2,11 +2,15 @@ import type { Metadata } from "next"
 
 import { AssistantClient } from "@/components/assistant/assistant-client"
 import { PageBanner } from "@/components/shared/page-banner"
+import { publicPageMetadata } from "@/lib/seo"
 
-export const metadata: Metadata = {
-  title: "AI সার্চ: কী দরকার লিখুন | আরোগদিশা",
-  description:
-    "শরীরের সমস্যা, টেস্ট, রক্ত বা অ্যাম্বুলেন্স, যা দরকার নিজের ভাষায় লিখুন। ঠাকুরগাঁওয়ে কোথায় পাবেন জেনে নিন।",
+export function generateMetadata(): Metadata {
+  return publicPageMetadata({
+    title: "AI সার্চ: কী দরকার লিখুন | আরোগদিশা",
+    description:
+      "শরীরের সমস্যা, টেস্ট, রক্ত বা অ্যাম্বুলেন্স, যা দরকার নিজের ভাষায় লিখুন। ঠাকুরগাঁওয়ে কোথায় পাবেন জেনে নিন।",
+    path: "/assistant",
+  })
 }
 
 export default function AssistantPage() {

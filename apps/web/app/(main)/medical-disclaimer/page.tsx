@@ -2,10 +2,14 @@ import type { Metadata } from "next"
 
 import { PolicyDocumentPage } from "@/components/shared/policy-document-page"
 import { MEDICAL_DISCLAIMER } from "@/constants/policy.constant"
+import { publicPageMetadata } from "@/lib/seo"
 
-export const metadata: Metadata = {
-  title: `${MEDICAL_DISCLAIMER.title} | আরোগদিশা`,
-  description: MEDICAL_DISCLAIMER.description,
+export function generateMetadata(): Metadata {
+  return publicPageMetadata({
+    title: `${MEDICAL_DISCLAIMER.title} | আরোগদিশা`,
+    description: MEDICAL_DISCLAIMER.description,
+    path: "/medical-disclaimer",
+  })
 }
 
 export default function MedicalDisclaimerPage() {

@@ -1,9 +1,11 @@
+import type { Metadata } from "next"
 import { BrokerWarningCallout } from "@/components/shared/broker-warning-callout"
 import { PageBanner } from "@/components/shared/page-banner"
 import Link from "next/link"
 import { Ambulance, Building2, Droplets } from "lucide-react"
 
 import { LOCAL_EMERGENCY_SERVICES } from "@/constants/pages.constant"
+import { publicPageMetadata } from "@/lib/seo"
 import { Button } from "@arogdisha/ui/components/ui/button"
 
 import { EmergencyContactsSection } from "@/components/emergency/emergency-contacts-section"
@@ -15,11 +17,14 @@ const SERVICE_ICONS = {
   "blood-bank": Droplets,
 } as const
 
-export const metadata = {
-  title: "জরুরি যোগাযোগ | আরোগদিশা",
-  description:
-    "জরুরি পরিস্থিতিতে ৯৯৯, স্বাস্থ্য বাতায়ন ১৬২৬৩ এবং ঠাকুরগাঁও জেলার স্থানীয় জরুরি স্বাস্থ্যসেবার যোগাযোগ।",
-} as const
+export function generateMetadata(): Metadata {
+  return publicPageMetadata({
+    title: "জরুরি যোগাযোগ | আরোগদিশা",
+    description:
+      "জরুরি পরিস্থিতিতে ৯৯৯, স্বাস্থ্য বাতায়ন ১৬২৬৩ এবং ঠাকুরগাঁও জেলার স্থানীয় জরুরি স্বাস্থ্যসেবার যোগাযোগ।",
+    path: "/emergency",
+  })
+}
 
 export default async function EmergencyPage() {
   const contacts = await getEmergencyContacts()

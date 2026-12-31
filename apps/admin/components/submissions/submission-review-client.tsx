@@ -75,6 +75,7 @@ export function SubmissionReviewClient({
   return (
     <div className="space-y-6">
       <PageBreadcrumb
+        LinkComponent={Link}
         items={[
           { label: "ওভারভিউ", href: "/" },
           { label: "নতুন তথ্য ও সংশোধন", href: "/submissions" },

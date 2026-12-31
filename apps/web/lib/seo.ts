@@ -13,7 +13,9 @@ export const SITE_NAME = "আরোগদিশা"
 export const DEFAULT_TITLE = "আরোগদিশা — সঠিক তথ্য, সুস্থতার পথে।"
 export const DEFAULT_DESCRIPTION =
   "ঠাকুরগাঁও জেলার হাসপাতাল, ডাক্তার, ডায়াগনস্টিক টেস্টের দাম, ব্লাড ব্যাংক, ফার্মেসি ও অ্যাম্বুলেন্সের নাগরিক তথ্য প্ল্যাটফর্ম।"
-export const DEFAULT_OG_IMAGE = "/images/places/thakurgaon-sadar-hospital-gate.webp"
+export const DEFAULT_OG_IMAGE =
+  "/images/places/thakurgaon-sadar-hospital-gate.webp"
+export const DEFAULT_OG_IMAGE_SIZE = { width: 960, height: 595 } as const
 
 export const NOINDEX_ROBOTS: Metadata["robots"] = {
   index: false,
@@ -56,7 +58,13 @@ export function publicPageMetadata({
       title,
       description,
       ...(url ? { url } : {}),
-      images: [{ url: imageUrl, alt: SITE_NAME }],
+      images: [
+        {
+          url: imageUrl,
+          ...(ogImage === DEFAULT_OG_IMAGE ? DEFAULT_OG_IMAGE_SIZE : {}),
+          alt: SITE_NAME,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
@@ -65,6 +73,20 @@ export function publicPageMetadata({
       images: [imageUrl],
     },
   }
+}
+
+export function breadcrumbJsonLd(
+  items: ReadonlyArray<{ readonly name: string; readonly path: string }>,
+): Record<string, unknown> | null {
+  const itemListElement = items.flatMap((item, index) => {
+    const url = absoluteUrl(item.path)
+    return url
+      ? [{ "@type": "ListItem", position: index + 1, name: item.name, item: url }]
+      : []
+  })
+  return itemListElement.length
+    ? { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement }
+    : null
 }
 
 export function serializeJsonLd(data: Record<string, unknown>): string {

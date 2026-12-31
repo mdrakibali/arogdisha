@@ -2,10 +2,14 @@ import type { Metadata } from "next"
 
 import { PolicyDocumentPage } from "@/components/shared/policy-document-page"
 import { TERMS_OF_USE } from "@/constants/policy.constant"
+import { publicPageMetadata } from "@/lib/seo"
 
-export const metadata: Metadata = {
-  title: `${TERMS_OF_USE.title} | আরোগদিশা`,
-  description: TERMS_OF_USE.description,
+export function generateMetadata(): Metadata {
+  return publicPageMetadata({
+    title: `${TERMS_OF_USE.title} | আরোগদিশা`,
+    description: TERMS_OF_USE.description,
+    path: "/terms",
+  })
 }
 
 export default function TermsPage() {

@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import { Navigation, Phone } from "lucide-react"
 
 import { LinkButton } from "@/components/shared/link-button"
@@ -18,12 +19,16 @@ import {
   getHospitalSections,
 } from "@/services/hospital.service"
 import { directionsLink } from "@/lib/directions-link"
+import { publicPageMetadata } from "@/lib/seo"
 
-export const metadata = {
-  title: "হাসপাতালে যাওয়ার গাইড | আরোগদিশা",
-  description:
-    "ডাক্তার দেখানো, টেস্ট, ওষুধ বা জরুরি অবস্থা—হাসপাতালে কোন ধাপের পর কী করবেন, ছবিসহ সহজ গাইড।",
-} as const
+export function generateMetadata(): Metadata {
+  return publicPageMetadata({
+    title: "হাসপাতালে যাওয়ার গাইড | আরোগদিশা",
+    description:
+      "ডাক্তার দেখানো, টেস্ট, ওষুধ বা জরুরি অবস্থা—হাসপাতালে কোন ধাপের পর কী করবেন, ছবিসহ সহজ গাইড।",
+    path: "/hospital-guide",
+  })
+}
 
 export default async function HospitalGuidePage({
   searchParams,
