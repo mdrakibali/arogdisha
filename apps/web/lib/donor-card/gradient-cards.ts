@@ -17,7 +17,6 @@ import {
   EDGE,
   INNER_WIDTH,
   WHITE,
-  circle,
   factLine,
   groupText,
   write,
@@ -168,95 +167,152 @@ export function ribbonCard(paint: CardPaint) {
   })
 }
 
-/** Multi-colour aurora mesh gradient with contour waves & luminous ring. */
+/** Northern-lights aurora ribbon bands blending into liquid bottom wave. */
 export function auroraCard(paint: CardPaint) {
   const { pen, details, palette } = paint
-  const { bright, night } = shades(palette)
-  const accentA = mix(palette.base, "#2563eb", 0.45)
-  const accentB = mix(bright, "#fb7185", 0.5)
+  const { bright, deep, night } = shades(palette)
+  const cyan = "#22d3ee"
+  const violet = "#8b5cf6"
+  const rose = mix(bright, "#f472b6", 0.5)
 
-  paintPage(pen, mix(night, "#0b1220", 0.55))
+  paintPage(pen, "#090d1f")
+
+  // Sweeping northern-lights aurora gradient glows.
   for (const [at, radius, color] of [
-    [[220, 300], 680, clear(accentB, 0.85)],
-    [[880, 420], 660, clear(accentA, 0.8)],
-    [[540, 1080], 680, clear(bright, 0.72)],
+    [[140, 260], 660, clear(cyan, 0.48)],
+    [[940, 290], 620, clear(violet, 0.58)],
+    [[540, 620], 620, clear(rose, 0.45)],
+    [[260, 1080], 560, clear(palette.base, 0.55)],
   ] as const) {
-    pen.fillStyle = radial(pen, at, radius, [0, color], [1, clear(accentA, 0)])
+    pen.fillStyle = radial(pen, at, radius, [0, color], [1, clear(night, 0)])
     pen.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT)
   }
 
+  // Flowing luminous aurora ribbon arcs.
+  fillPath(
+    pen,
+    "M-40 310 C220 120 480 440 760 210 C920 80 1030 140 1120 170 L1120 340 C940 280 760 460 460 390 C220 335 80 430 -40 460 Z",
+    linear(
+      pen,
+      [0, 140],
+      [CARD_WIDTH, 420],
+      [0, clear(cyan, 0.24)],
+      [0.5, clear(rose, 0.2)],
+      [1, clear(violet, 0.28)],
+    ),
+  )
+  fillPath(
+    pen,
+    "M-40 620 C280 450 560 760 880 510 C980 435 1060 470 1120 490 L1120 670 C920 610 680 820 380 710 C180 640 60 700 -40 740 Z",
+    linear(
+      pen,
+      [0, 460],
+      [CARD_WIDTH, 760],
+      [0, clear(violet, 0.2)],
+      [0.5, clear(bright, 0.2)],
+      [1, clear(cyan, 0.24)],
+    ),
+  )
+
+  // Glowing dashed halo arc behind portrait.
   pen.save()
-  pen.strokeStyle = clear(WHITE, 0.14)
-  pen.lineWidth = 3
-  for (let i = 0; i < 6; i++) {
-    const y = 180 + i * 165
-    pen.beginPath()
-    pen.moveTo(-20, y)
-    pen.bezierCurveTo(280, y - 90, 740, y + 110, CARD_WIDTH + 20, y - 40)
-    pen.stroke()
-  }
+  pen.translate(MIDDLE, 610)
+  pen.strokeStyle = clear(cyan, 0.35)
+  pen.lineWidth = 3.5
+  pen.setLineDash([14, 14])
+  pen.beginPath()
+  pen.arc(0, 0, 355, 0, Math.PI * 2)
+  pen.stroke()
+  pen.setLineDash([])
+  pen.strokeStyle = clear(WHITE, 0.22)
+  pen.lineWidth = 2
+  pen.beginPath()
+  pen.arc(0, 0, 315, 0, Math.PI * 2)
+  pen.stroke()
   pen.restore()
 
-  pen.fillStyle = radial(
+  drawSparkles(
     pen,
-    [MIDDLE, 640],
-    340,
-    [0, clear(WHITE, 0.24)],
-    [0.65, clear(accentB, 0.18)],
-    [1, clear(WHITE, 0)],
+    [
+      [118, 220, 1.3],
+      [964, 340, 1.4],
+      [888, 690, 0.95],
+      [172, 740, 1.1],
+    ],
+    clear(WHITE, 0.8),
   )
-  pen.fill(circle(MIDDLE, 640, 340))
-  mark(paint, EDGE - 14, 52, 260, WHITE)
-  site(pen, CARD_WIDTH - EDGE, 110, WHITE, "right")
-  write(pen, CARD_TITLES.aurora, MIDDLE, 264, {
-    size: 102,
+
+  mark(paint, EDGE - 14, 52, 245, WHITE)
+
+  // Sleek top-right blood-group glass badge pill.
+  const pill = new Path2D()
+  pill.roundRect(CARD_WIDTH - EDGE - 188, 48, 188, 102, 51)
+  pen.fillStyle = clear(WHITE, 0.16)
+  pen.fill(pill)
+  pen.strokeStyle = clear(cyan, 0.65)
+  pen.lineWidth = 3
+  pen.stroke(pill)
+  fillLetters(
+    pen,
+    groupText(details),
+    { x: CARD_WIDTH - EDGE - 156, y: 66, width: 124, height: 66 },
+    WHITE,
+  )
+
+  // Staggered editorial headline.
+  write(pen, CARD_TITLES.aurora, MIDDLE, 256, {
+    size: 112,
     align: "center",
     fit: INNER_WIDTH,
-    color: WHITE,
+    color: linear(pen, [220, 160], [860, 260], [0, WHITE], [1, "#bae6fd"]),
   })
+
   if (details.photo) {
     figure(
       paint,
-      { x: 140, y: 310, width: 800, height: 740 },
-      { shadow: clear("#000000", 0.55) },
+      { x: 115, y: 295, width: 850, height: 785 },
+      { shadow: clear("#000000", 0.62) },
     )
   } else {
     fillLetters(
       pen,
       groupText(details),
-      { x: 180, y: 420, width: 720, height: 390 },
+      { x: 180, y: 420, width: 720, height: 380 },
       WHITE,
     )
   }
 
-  const footer = new Path2D()
-  footer.roundRect(EDGE, 1050, INNER_WIDTH, 232, 116)
-  pen.fillStyle = WHITE
-  pen.fill(footer)
-  const [badgeX, badgeY] = [EDGE + 116, 1166]
-  pen.fillStyle = linear(
+  // Liquid double SVG wave seamlessly framing the bottom (no harsh white pill!).
+  fillPath(
     pen,
-    [badgeX - 88, badgeY - 88],
-    [badgeX + 88, badgeY + 88],
-    [0, bright],
-    [1, palette.base],
+    "M0 990 C280 890 560 1075 840 960 C960 910 1030 935 1080 950 L1080 1350 L0 1350 Z",
+    linear(
+      pen,
+      [0, 920],
+      [CARD_WIDTH, 1120],
+      [0, clear(cyan, 0.35)],
+      [0.5, clear(rose, 0.3)],
+      [1, clear(violet, 0.35)],
+    ),
   )
-  pen.fill(circle(badgeX, badgeY, 88))
-  fillLetters(
+  fillPath(
     pen,
-    groupText(details),
-    { x: badgeX - 66, y: badgeY - 48, width: 132, height: 96 },
-    WHITE,
+    "M0 1042 C280 952 540 1110 820 1018 C950 976 1020 992 1080 1005 L1080 1350 L0 1350 Z",
+    linear(pen, [0, 1000], [0, CARD_HEIGHT], [0, "#10172f"], [1, deep]),
   )
-  write(pen, details.name || "গর্বিত রক্তদাতা", EDGE + 236, 1152, {
-    size: 76,
-    fit: INNER_WIDTH - 280,
-    color: palette.ink,
+
+  write(pen, details.name || "গর্বিত রক্তদাতা", MIDDLE, 1172, {
+    size: 98,
+    align: "center",
+    fit: INNER_WIDTH,
+    color: WHITE,
   })
-  write(pen, factLine(details, "এক ফোঁটা রক্তে বাঁচে প্রাণ"), EDGE + 236, 1220, {
-    size: 38,
+  write(pen, factLine(details, "এক ফোঁটা রক্তে বাঁচে প্রাণ"), MIDDLE, 1246, {
+    size: 42,
     weight: 500,
-    fit: INNER_WIDTH - 280,
-    color: mix(palette.ink, WHITE, 0.25),
+    align: "center",
+    fit: INNER_WIDTH - 40,
+    color: "#bae6fd",
   })
+  site(pen, MIDDLE, 1310, clear(WHITE, 0.8), "center")
 }

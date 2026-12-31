@@ -1,7 +1,6 @@
 import { CARD_TITLES } from "@/constants/donor-card.constant"
 import type { CardPaint } from "@/types/donor-card.type"
 import {
-  CREAM,
   brand,
   clear,
   fillPath,
@@ -9,10 +8,10 @@ import {
   mix,
   paintPage,
   pictureIn,
-  radial,
   shades,
   site,
 } from "./art"
+import { figure, fillLetters } from "./figure"
 import {
   CARD_WIDTH,
   EDGE,
@@ -25,76 +24,131 @@ import {
   write,
 } from "./pen"
 
-/** An arch between the blood group and the number of donations. */
+/** Airy cream editorial poster with botanical waves, vertical ribbon & capsule photo. */
 export function archCard(paint: CardPaint) {
   const { pen, details, palette } = paint
-  const { deep, night } = shades(palette)
-  const middle = CARD_WIDTH / 2
-  paintPage(
-    pen,
-    radial(pen, [middle, 560], 900, [0, palette.base], [0.6, deep], [1, night]),
-  )
-  brand(paint, middle - 168, 52, CREAM)
-  write(pen, CARD_TITLES.arch, middle, 336, {
-    size: 172,
-    color: CREAM,
-    align: "center",
-    fit: INNER_WIDTH,
-  })
+  const { bright, deep } = shades(palette)
+  const cream = "#fff9f0"
+  const gold = "#d99b26"
+
+  paintPage(pen, cream)
+
+  // Subtle dotted grid texture top-left.
+  pen.fillStyle = clear(palette.base, 0.14)
+  for (let row = 0; row < 6; row++) {
+    for (let col = 0; col < 6; col++) {
+      pen.beginPath()
+      pen.arc(76 + col * 36, 210 + row * 36, 4.5, 0, Math.PI * 2)
+      pen.fill()
+    }
+  }
+
+  // Flowing pastel SVG waves across bottom.
   fillPath(
     pen,
-    "M0 960 C0 640 240 404 540 404 C840 404 1080 640 1080 960 L1080 1350 L0 1350 Z",
-    linear(pen, [0, 404], [0, 1350], [0, WHITE], [1, palette.soft]),
+    "M0 990 C240 890 480 1070 760 950 C920 880 1020 920 1080 940 L1080 1350 L0 1350 Z",
+    clear(palette.base, 0.12),
   )
-  pictureIn(
-    paint,
-    { x: 266, y: 470, width: 548, height: 680 },
+  fillPath(
+    pen,
+    "M0 1055 C300 960 560 1130 860 1020 C960 985 1030 1000 1080 1015 L1080 1350 L0 1350 Z",
+    linear(pen, [0, 1000], [CARD_WIDTH, 1350], [0, palette.base], [1, deep]),
+  )
+
+  // Vertical blood-group ribbon hanging from top-left.
+  fillPath(
+    pen,
+    "M72 0 H258 V410 L165 360 L72 410 Z",
+    linear(pen, [72, 0], [258, 410], [0, bright], [1, palette.base]),
+  )
+  write(pen, groupText(details), 165, 224, {
+    size: 112,
+    align: "center",
+    fit: 150,
+    color: WHITE,
+  })
+  // Small crisp heart SVG icon inside ribbon.
+  pen.save()
+  pen.translate(165, 290)
+  pen.fillStyle = clear(WHITE, 0.9)
+  pen.fill(
     new Path2D(
-      "M266 744 C266 592 388 470 540 470 C692 470 814 592 814 744 L814 1110 Q814 1150 774 1150 L306 1150 Q266 1150 266 1110 Z",
+      "M0 18 C-26 2 -36-16 -22-28 C-12-36 -2-28 0-20 C2-28 12-36 22-28 C36-16 26 2 0 18 Z",
     ),
   )
-  const side = { color: palette.base, align: "center", fit: 210 } as const
-  const label = {
-    size: 40,
-    color: palette.ink,
-    weight: 500,
-    align: "center",
-  } as const
-  write(pen, groupText(details), 140, 900, { ...side, size: 150 })
-  fillBox(pen, palette.base, { x: 76, y: 930, width: 128, height: 5 }, 3)
-  write(pen, "গ্রুপ", 140, 986, label)
-  const times = timesText(details)
-  if (times) {
-    write(pen, times.replace(" বার", ""), 940, 900, { ...side, size: 170 })
-    fillBox(pen, palette.base, { x: 876, y: 930, width: 128, height: 5 }, 3)
-    write(pen, "বার দিয়েছি", 940, 986, label)
-  }
-  if (details.name) {
-    pen.font = `700 72px "Baloo Da 2"`
-    // At least as wide as the photo it closes.
-    const width = Math.min(
-      INNER_WIDTH,
-      Math.max(620, pen.measureText(details.name).width + 110),
-    )
-    fillBox(
+  pen.restore()
+
+  // Offset capsule portrait frame on the right.
+  const capsule = new Path2D()
+  capsule.roundRect(430, 170, 576, 780, [288, 288, 84, 84])
+  pen.save()
+  pen.fillStyle = linear(
+    pen,
+    [430, 170],
+    [1006, 950],
+    [0, palette.soft],
+    [1, mix(palette.base, WHITE, 0.65)],
+  )
+  pen.fill(capsule)
+  pen.strokeStyle = gold
+  pen.lineWidth = 6
+  pen.stroke(capsule)
+  if (details.photo?.person) {
+    pen.clip(capsule)
+    figure(paint, { x: 410, y: 200, width: 616, height: 750 })
+  } else if (details.photo) {
+    pictureIn(paint, { x: 430, y: 170, width: 576, height: 780 }, capsule)
+  } else {
+    fillLetters(
       pen,
+      groupText(details),
+      { x: 520, y: 420, width: 396, height: 260 },
       palette.base,
-      { x: middle - width / 2, y: 1092, width, height: 116 },
-      58,
     )
-    write(pen, details.name, middle, 1174, {
-      size: 72,
-      color: WHITE,
-      align: "center",
-      fit: INNER_WIDTH - 110,
-    })
   }
+  pen.restore()
+
+  // Delicate SVG olive-leaf sprig beside the capsule.
+  pen.save()
+  pen.fillStyle = gold
+  for (const [x, y, rot] of [
+    [418, 690, -0.7],
+    [396, 756, -0.9],
+    [408, 822, -1.1],
+  ] as const) {
+    pen.save()
+    pen.translate(x, y)
+    pen.rotate(rot)
+    pen.fill(new Path2D("M0 0 C14-10 30-6 40 8 C24 14 8 10 0 0 Z"))
+    pen.restore()
+  }
+  pen.restore()
+
+  // Left-aligned expressive typography.
+  write(pen, "আমি", EDGE, 560, { size: 118, color: palette.ink })
+  write(pen, "রক্ত", EDGE, 690, { size: 128, color: palette.base })
+  write(pen, "দিই", EDGE, 820, { size: 128, color: palette.ink })
+
+  const times = timesText(details)
   const date = dateText(details)
-  write(pen, date && `শেষ রক্ত দিয়েছি ${date}`, middle, 1262, {
-    ...label,
-    size: 42,
+  const detailLine = [times && `${times} রক্তদান`, date && `শেষবার ${date}`]
+    .filter(Boolean)
+    .join(" · ")
+
+  // White brand & donor details on the deep bottom wave.
+  write(pen, details.name || "গর্বিত রক্তদাতা", EDGE, 1170, {
+    size: 92,
+    color: WHITE,
+    fit: INNER_WIDTH,
   })
-  site(pen, middle, 1322, palette.base, "center")
+  write(pen, detailLine || "এক ফোঁটা রক্তে বেঁচে থাকুক হাসি", EDGE, 1244, {
+    size: 40,
+    color: palette.soft,
+    weight: 500,
+    fit: 640,
+  })
+  brand(paint, CARD_WIDTH - EDGE - 250, 36, palette.ink)
+  site(pen, CARD_WIDTH - EDGE, 1296, clear(WHITE, 0.9), "right")
 }
 
 /** A soft round photo and the number of donations as the headline. */

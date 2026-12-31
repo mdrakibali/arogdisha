@@ -4,6 +4,7 @@ import {
   CREAM,
   brand,
   clear,
+  fillPath,
   glossyDrop,
   linear,
   mix,
@@ -13,163 +14,302 @@ import {
   shades,
   site,
 } from "./art"
+import { figure, fillLetters } from "./figure"
 import {
   CARD_HEIGHT,
   CARD_WIDTH,
   EDGE,
   INNER_WIDTH,
   WHITE,
-  circle,
   factLine,
-  fillBox,
   groupText,
-  photoIn,
   write,
 } from "./pen"
 
 const MIDDLE = CARD_WIDTH / 2
-const PAGE = { x: 0, y: 0, width: CARD_WIDTH, height: CARD_HEIGHT }
 
-/** Night lights behind a sheet of glass. */
+/** Viral tilted Polaroid sticker card over glowing neon SVG waves. */
 export function glowCard(paint: CardPaint) {
   const { pen, details, palette } = paint
   const { bright, night } = shades(palette)
-  const light = mix(bright, "#ffb45e", 0.35)
-  paintPage(pen, night)
-  for (const [x, y, radius, color] of [
-    [140, 180, 620, bright],
-    [1000, 520, 640, palette.base],
-    [220, 1240, 620, palette.base],
-    [980, 1260, 460, light],
+  const pink = "#f43f5e"
+  const amber = "#fbbf24"
+
+  paintPage(pen, mix(night, "#090b1a", 0.65))
+  for (const [x, y, r, color] of [
+    [160, 220, 560, clear(pink, 0.55)],
+    [940, 420, 520, clear("#7c3aed", 0.5)],
+    [540, 1180, 580, clear(bright, 0.45)],
   ] as const) {
-    pen.fillStyle = radial(
-      pen,
-      [x, y],
-      radius,
-      [0, clear(color, 0.85)],
-      [1, clear(color, 0)],
-    )
+    pen.fillStyle = radial(pen, [x, y], r, [0, color], [1, clear(WHITE, 0)])
     pen.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT)
   }
-  const glass = { x: EDGE, y: 330, width: INNER_WIDTH, height: 800 }
-  fillBox(pen, clear(night, 0.42), glass, 64)
-  pen.strokeStyle = linear(
-    pen,
-    [EDGE, 330],
-    [1008, 1130],
-    [0, clear(WHITE, 0.75)],
-    [0.5, clear(WHITE, 0.12)],
-    [1, clear(WHITE, 0.5)],
-  )
-  pen.lineWidth = 4
-  pen.beginPath()
-  pen.roundRect(glass.x, glass.y, glass.width, glass.height, 64)
-  pen.stroke()
 
-  pen.fillStyle = linear(pen, [320, 90], [760, 560], [0, CREAM], [1, light])
-  pen.fill(circle(MIDDLE, 318, 246))
-  pictureIn(
-    paint,
-    { x: MIDDLE - 232, y: 86, width: 464, height: 464 },
-    circle(MIDDLE, 318, 232),
-  )
-  const centred = { align: "center", fit: 840 } as const
-  write(pen, CARD_TITLES.glow, MIDDLE, 680, {
-    ...centred,
-    size: 122,
-    color: WHITE,
-  })
-  write(pen, groupText(details), MIDDLE, 890, {
-    ...centred,
-    size: 230,
-    color: linear(pen, [0, 710], [0, 900], [0, CREAM], [1, light]),
-  })
-  write(pen, details.name, MIDDLE, 1004, { ...centred, size: 80, color: WHITE })
-  write(pen, factLine(details), MIDDLE, 1078, {
-    ...centred,
-    size: 44,
-    color: CREAM,
-    weight: 500,
-  })
-  brand(paint, MIDDLE - 168, 1168, CREAM)
-  site(pen, MIDDLE, 1330, CREAM, "center")
-}
-
-/** The whole photo in one colour, like a printed poster. */
-export function duotoneCard(paint: CardPaint) {
-  const { pen, details, palette } = paint
-  const { bright, deep, night } = shades(palette)
-  if (details.photo) {
-    paintPage(pen, bright)
+  // Sweeping glowing neon SVG waves behind the Polaroid.
+  for (const [data, color, width] of [
+    ["M-20 470 C240 280 560 640 1100 360", clear(amber, 0.65), 8],
+    ["M-20 820 C260 680 620 980 1100 720", clear(pink, 0.7), 10],
+    ["M-20 880 C300 760 680 1040 1100 790", clear(WHITE, 0.25), 3],
+  ] as const) {
     pen.save()
-    pen.globalCompositeOperation = "luminosity"
-    photoIn(pen, details.photo, PAGE)
-    pen.globalCompositeOperation = "multiply"
-    paintPage(pen, mix(bright, WHITE, 0.45))
+    pen.strokeStyle = color
+    pen.lineWidth = width
+    pen.lineCap = "round"
+    pen.stroke(new Path2D(data))
     pen.restore()
-  } else {
-    paintPage(
-      pen,
-      radial(
-        pen,
-        [MIDDLE, 480],
-        900,
-        [0, bright],
-        [0.6, palette.base],
-        [1, deep],
+  }
+
+  // Sparkle SVG stars.
+  for (const [cx, cy, s] of [
+    [128, 340, 1.5],
+    [954, 240, 1.7],
+    [930, 890, 1.2],
+    [140, 960, 1.1],
+  ] as const) {
+    pen.save()
+    pen.translate(cx, cy)
+    pen.scale(s, s)
+    pen.fillStyle = amber
+    pen.fill(
+      new Path2D(
+        "M0-16 C2-4 4-2 16 0 C4 2 2 4 0 16 C-2 4 -4 2 -16 0 C-4-2 -2-4 0-16 Z",
       ),
     )
-    for (const [x, y, size] of [
-      [150, 420, 130],
-      [930, 330, 90],
-      [900, 720, 150],
-      [210, 760, 70],
-    ] as const) {
-      pen.fillStyle = radial(
-        pen,
-        [x, y],
-        size,
-        [0, clear(WHITE, 0.02)],
-        [0.75, clear(WHITE, 0.16)],
-        [1, clear(WHITE, 0.05)],
-      )
-      pen.fill(circle(x, y, size))
-    }
-    glossyDrop(pen, palette, MIDDLE, 210, 220)
+    pen.restore()
   }
+
+  brand(paint, EDGE - 14, 48, WHITE)
+  site(pen, CARD_WIDTH - EDGE, 102, clear(WHITE, 0.9), "right")
+
+  // Tilted viral Polaroid sticker frame!
+  pen.save()
+  pen.translate(MIDDLE, 625)
+  pen.rotate(-0.06)
+  pen.shadowColor = clear("#000000", 0.55)
+  pen.shadowBlur = 60
+  pen.shadowOffsetY = 26
+  const polaroid = new Path2D()
+  polaroid.roundRect(-330, -395, 660, 790, 32)
+  pen.fillStyle = WHITE
+  pen.fill(polaroid)
+  pen.shadowColor = "transparent"
+
+  const inner = new Path2D()
+  inner.roundRect(-294, -360, 588, 596, 18)
+  pen.save()
   pen.fillStyle = linear(
     pen,
-    [0, 560],
-    [0, 1200],
-    [0, clear(night, 0)],
-    [0.7, clear(night, 0.82)],
-    [1, clear(night, 0.96)],
+    [-294, -360],
+    [294, 236],
+    [0, palette.soft],
+    [1, mix(palette.base, WHITE, 0.55)],
   )
-  pen.fillRect(0, 560, CARD_WIDTH, 790)
+  pen.fill(inner)
+  pen.clip(inner)
+  if (details.photo?.person) {
+    figure(paint, { x: -310, y: -330, width: 620, height: 570 })
+  } else if (details.photo) {
+    pictureIn(paint, { x: -294, y: -360, width: 588, height: 596 }, inner)
+  } else {
+    fillLetters(
+      pen,
+      groupText(details),
+      { x: -200, y: -170, width: 400, height: 240 },
+      palette.base,
+    )
+  }
+  pen.restore()
 
-  brand(paint, EDGE, 72, CREAM)
-  write(pen, groupText(details), CARD_WIDTH - EDGE, 206, {
-    size: 190,
-    color: CREAM,
-    align: "right",
-    fit: 380,
+  // Polaroid bottom caption.
+  write(pen, details.name || "গর্বিত রক্তদাতা", 0, 322, {
+    size: 68,
+    align: "center",
+    fit: 560,
+    color: "#0f172a",
   })
-  write(pen, CARD_TITLES.duotone, EDGE, 1020, {
-    size: 176,
-    color: WHITE,
-    fit: INNER_WIDTH,
-  })
-  fillBox(pen, bright, { x: EDGE, y: 1060, width: 180, height: 10 }, 5)
-  write(pen, details.name, EDGE, 1168, {
-    size: 84,
-    color: CREAM,
-    fit: INNER_WIDTH,
-  })
-  write(pen, factLine(details), EDGE, 1238, {
-    size: 46,
-    color: WHITE,
+  write(pen, factLine(details, "আমি রক্তদাতা ♥"), 0, 370, {
+    size: 32,
     weight: 500,
-    fit: INNER_WIDTH,
+    align: "center",
+    fit: 560,
+    color: palette.base,
   })
-  site(pen, EDGE, 1308, CREAM)
+  pen.restore()
+
+  // Overlapping pulse-heart hero sticker (top-left of Polaroid).
+  pen.save()
+  pen.translate(212, 272)
+  pen.fillStyle = amber
+  pen.shadowColor = clear("#000000", 0.4)
+  pen.shadowBlur = 24
+  pen.beginPath()
+  pen.arc(0, 0, 68, 0, Math.PI * 2)
+  pen.fill()
+  pen.shadowColor = "transparent"
+  pen.strokeStyle = "#0f172a"
+  pen.lineWidth = 7
+  pen.lineCap = "round"
+  pen.lineJoin = "round"
+  pen.stroke(new Path2D("M-36 0 H-18 L-9 -22 L5 24 L17 -12 L24 0 H36"))
+  pen.restore()
+
+  // Overlapping tilted blood-group sticker pill (bottom-right of Polaroid).
+  pen.save()
+  pen.translate(822, 850)
+  pen.rotate(0.14)
+  pen.shadowColor = clear("#000000", 0.45)
+  pen.shadowBlur = 28
+  const sticker = new Path2D()
+  sticker.roundRect(-124, -76, 248, 152, 76)
+  pen.fillStyle = pink
+  pen.fill(sticker)
+  pen.strokeStyle = WHITE
+  pen.lineWidth = 10
+  pen.stroke(sticker)
+  pen.shadowColor = "transparent"
+  fillLetters(
+    pen,
+    groupText(details),
+    { x: -86, y: -44, width: 172, height: 88 },
+    WHITE,
+  )
+  pen.restore()
+
+  // Bold bottom slogan.
+  write(pen, CARD_TITLES.glow, MIDDLE, 1192, {
+    align: "center",
+    fit: INNER_WIDTH,
+    size: 112,
+    color: WHITE,
+  })
+  write(pen, "রক্ত দিন, জীবন বাঁচান • আরোগদিশা", MIDDLE, 1272, {
+    align: "center",
+    fit: INNER_WIDTH,
+    size: 40,
+    color: amber,
+    weight: 500,
+  })
+}
+
+/** Bold Swiss / NGO split-column campaign poster with giant vertical blood group. */
+export function duotoneCard(paint: CardPaint) {
+  const { pen, details, palette } = paint
+  const { bright, deep } = shades(palette)
+  const sidebarWidth = 370
+
+  // Clean crisp white right canvas + bold vibrant left campaign column.
+  paintPage(pen, "#fcfbfa")
+  pen.fillStyle = linear(
+    pen,
+    [0, 0],
+    [0, CARD_HEIGHT],
+    [0, palette.base],
+    [1, deep],
+  )
+  pen.fillRect(0, 0, sidebarWidth, CARD_HEIGHT)
+
+  // Subtle diagonal stripe texture inside the left column.
+  pen.save()
+  pen.beginPath()
+  pen.rect(0, 0, sidebarWidth, CARD_HEIGHT)
+  pen.clip()
+  pen.strokeStyle = clear(WHITE, 0.08)
+  pen.lineWidth = 18
+  for (let y = -300; y < CARD_HEIGHT + 400; y += 72) {
+    pen.beginPath()
+    pen.moveTo(-40, y)
+    pen.lineTo(sidebarWidth + 40, y - 220)
+    pen.stroke()
+  }
+  pen.restore()
+
+  // Top-left logo + vertical giant blood-group typography.
+  brand(paint, 38, 48, CREAM)
+  pen.save()
+  pen.translate(185, 680)
+  pen.rotate(-Math.PI / 2)
+  write(pen, `GROUP ${groupText(details)}`, 0, 48, {
+    size: 152,
+    align: "center",
+    fit: 820,
+    color: WHITE,
+  })
+  pen.restore()
+
+  // Bottom-left crisp SVG blood-drop icon.
+  glossyDrop(pen, palette, 185, 1110, 62)
+  site(pen, 185, 1306, CREAM, "center")
+
+  // Curved accent wave sweeping behind the right portrait.
+  fillPath(
+    pen,
+    `M${sidebarWidth} 0 L1080 0 L1080 340 C920 460 660 220 ${sidebarWidth} 370 Z`,
+    palette.soft,
+  )
+
+  // Right column portrait in a crisp rounded frame.
+  const frame = new Path2D()
+  frame.roundRect(sidebarWidth + 52, 86, 606, 740, [48, 220, 48, 48])
+  pen.save()
+  pen.fillStyle = linear(
+    pen,
+    [sidebarWidth + 52, 86],
+    [1028, 826],
+    [0, bright],
+    [1, palette.soft],
+  )
+  pen.fill(frame)
+  pen.clip(frame)
+  if (details.photo?.person) {
+    figure(paint, { x: sidebarWidth + 32, y: 120, width: 646, height: 706 })
+  } else if (details.photo) {
+    pictureIn(
+      paint,
+      { x: sidebarWidth + 52, y: 86, width: 606, height: 740 },
+      frame,
+    )
+  } else {
+    fillLetters(
+      pen,
+      groupText(details),
+      { x: sidebarWidth + 130, y: 310, width: 450, height: 280 },
+      palette.base,
+    )
+  }
+  pen.restore()
+
+  // Right column stacked bold campaign typography.
+  const rx = sidebarWidth + 56
+  const rw = CARD_WIDTH - rx - 48
+  write(pen, CARD_TITLES.duotone, rx, 972, {
+    size: 112,
+    color: palette.ink,
+    fit: rw,
+  })
+  pen.fillStyle = palette.base
+  pen.fillRect(rx, 1008, 160, 12)
+  write(pen, details.name || "একজন রক্তদাতা", rx, 1122, {
+    size: 86,
+    color: palette.base,
+    fit: rw,
+  })
+  write(pen, factLine(details, "স্বেচ্ছায় রক্ত দিন, পাশে থাকুন"), rx, 1202, {
+    size: 40,
+    weight: 500,
+    color: "#334155",
+    fit: rw,
+  })
+
+  // Crisp small heartbeat line under details.
+  pen.save()
+  pen.strokeStyle = clear(palette.base, 0.45)
+  pen.lineWidth = 5
+  pen.lineCap = "round"
+  pen.lineJoin = "round"
+  pen.stroke(
+    new Path2D(
+      `M${rx} 1264 H${rx + 180} L${rx + 205} 1236 L${rx + 232} 1290 L${rx + 260} 1244 L${rx + 282} 1264 H${rx + 560}`,
+    ),
+  )
+  pen.restore()
 }

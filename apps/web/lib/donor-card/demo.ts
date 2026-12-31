@@ -7,7 +7,7 @@ import type {
 import { trimPerson } from "./person"
 
 /** Computer-made faces, never a real donor. The same ones as on the home page. */
-const FACES = ["a", "b", "c"] as const
+const FACES = ["a", "b"] as const
 
 let people: Promise<readonly CardPhoto[]> | undefined
 

@@ -1,6 +1,15 @@
 import { CARD_TITLES } from "@/constants/donor-card.constant"
 import type { CardPaint } from "@/types/donor-card.type"
-import { clear, linear, mix, paintPage, radial, shades, site } from "./art"
+import {
+  clear,
+  fillPath,
+  linear,
+  mix,
+  paintPage,
+  radial,
+  shades,
+  site,
+} from "./art"
 import { figure, fillLetters, groupDrop, mark } from "./figure"
 import {
   CARD_HEIGHT,
@@ -8,7 +17,6 @@ import {
   EDGE,
   INNER_WIDTH,
   WHITE,
-  circle,
   factLine,
   groupText,
   write,
@@ -130,105 +138,125 @@ export function alponaCard(paint: CardPaint) {
   })
 }
 
-/** Dual-tone prism gradient with frosted glass frame & floating geometric rings. */
+/** Diagonal split modern campaign poster with bold watermark & SVG shards. */
 export function prismCard(paint: CardPaint) {
   const { pen, details, palette } = paint
-  const { bright, night } = shades(palette)
-  const teal = "#0ea5a4"
-  const rose = mix(bright, "#f472b6", 0.45)
+  const { bright, deep } = shades(palette)
+  const navy = "#0f172a"
+  const coral = mix(bright, "#fb7185", 0.35)
 
-  paintPage(
+  // Deep midnight base + sharp diagonal vibrant split.
+  paintPage(pen, navy)
+  fillPath(
     pen,
+    "M0 0 L1080 0 L1080 390 L0 860 Z",
     linear(
       pen,
       [0, 0],
-      [CARD_WIDTH, CARD_HEIGHT],
-      [0, mix(palette.base, "#4f46e5", 0.35)],
-      [0.48, palette.base],
-      [1, mix(teal, night, 0.45)],
+      [1080, 720],
+      [0, coral],
+      [0.55, palette.base],
+      [1, deep],
     ),
   )
+  // Secondary diagonal neon shard & wave accent.
+  fillPath(
+    pen,
+    "M0 820 L1080 350 L1080 415 L0 890 Z",
+    linear(pen, [0, 400], [1080, 800], [0, "#fde047"], [1, coral]),
+  )
+  fillPath(
+    pen,
+    "M0 1160 C280 1070 520 1230 820 1140 C940 1105 1020 1120 1080 1140 L1080 1350 L0 1350 Z",
+    clear(WHITE, 0.06),
+  )
 
-  // Glowing prism bokeh spheres.
-  for (const [x, y, r, color] of [
-    [160, 250, 360, clear(rose, 0.52)],
-    [930, 360, 340, clear(teal, 0.48)],
-    [820, 1120, 420, clear(bright, 0.5)],
-  ] as const) {
-    pen.fillStyle = radial(pen, [x, y], r, [0, color], [1, clear(WHITE, 0)])
-    pen.fill(circle(x, y, r))
-  }
-
-  // Diagonal geometric prism lines.
+  // Giant diagonal translucent blood group watermark.
   pen.save()
-  pen.strokeStyle = clear(WHITE, 0.16)
-  pen.lineWidth = 3
-  pen.beginPath()
-  pen.moveTo(-40, 320)
-  pen.lineTo(420, -40)
-  pen.moveTo(640, CARD_HEIGHT + 40)
-  pen.lineTo(CARD_WIDTH + 40, 740)
-  pen.stroke()
-  pen.restore()
-
-  // Frosted glass main card container.
-  const card = new Path2D()
-  card.roundRect(64, 152, CARD_WIDTH - 128, 1106, 48)
-  pen.save()
-  pen.fillStyle = clear(WHITE, 0.13)
-  pen.strokeStyle = clear(WHITE, 0.42)
-  pen.lineWidth = 3
-  pen.fill(card)
-  pen.stroke(card)
-  pen.restore()
-
-  mark(paint, EDGE - 8, 52, 245, WHITE)
-  site(pen, CARD_WIDTH - EDGE + 8, 110, clear(WHITE, 0.92), "right")
-
-  write(pen, CARD_TITLES.prism, MIDDLE, 268, {
-    size: 94,
+  pen.translate(220, 460)
+  pen.rotate(-0.32)
+  write(pen, groupText(details), 0, 0, {
+    size: 460,
+    color: clear(WHITE, 0.12),
     align: "center",
-    fit: INNER_WIDTH - 80,
-    color: WHITE,
+    fit: 620,
   })
+  pen.restore()
 
+  // Crisp SVG geometric chevron accents.
+  pen.save()
+  pen.strokeStyle = clear("#fde047", 0.65)
+  pen.lineWidth = 6
+  pen.lineCap = "round"
+  pen.lineJoin = "round"
+  pen.stroke(new Path2D("M72 955 L110 990 L72 1025"))
+  pen.stroke(new Path2D("M108 955 L146 990 L108 1025"))
+  pen.restore()
+
+  mark(paint, EDGE - 14, 48, 240, WHITE)
+  site(pen, CARD_WIDTH - EDGE, 102, WHITE, "right")
+
+  // Portrait dynamically offset to the right so typography breathes on the left.
   if (details.photo) {
-    pen.save()
-    pen.clip(card)
     figure(
       paint,
-      { x: 140, y: 310, width: 800, height: 700 },
-      { shadow: clear(night, 0.5) },
+      { x: 350, y: 240, width: 730, height: 960 },
+      { shadow: clear("#000000", 0.65) },
     )
-    pen.restore()
-    groupDrop(paint, 868, 360, 96, WHITE, palette.base)
   } else {
     fillLetters(
       pen,
       groupText(details),
-      { x: 200, y: 430, width: 680, height: 370 },
+      { x: 460, y: 420, width: 520, height: 340 },
       WHITE,
     )
   }
 
-  // Crisp bottom identity strip inside glass frame.
-  const strip = new Path2D()
-  strip.roundRect(108, 996, CARD_WIDTH - 216, 214, 34)
-  pen.fillStyle = clear(night, 0.58)
-  pen.fill(strip)
+  // Left-aligned bold campaign typography stack.
+  write(pen, "প্রাণ", EDGE, 360, { size: 126, color: "#fde047" })
+  write(pen, "বাঁচাই", EDGE, 492, { size: 126, color: WHITE })
+  write(pen, "রক্তে", EDGE, 624, { size: 126, color: WHITE })
 
-  write(pen, details.name || "স্বেচ্ছায় রক্তদাতা", MIDDLE, 1094, {
-    size: 88,
+  // Blood group pill with heart-drop SVG icon.
+  const badge = new Path2D()
+  badge.roundRect(EDGE, 690, 270, 118, 59)
+  pen.fillStyle = WHITE
+  pen.fill(badge)
+  pen.save()
+  pen.translate(EDGE + 56, 749)
+  pen.fillStyle = palette.base
+  pen.fill(
+    new Path2D(
+      "M0-30 C16-8 26 4 26 15 A26 26 0 1 1 -26 15 C-26 4 -16-8 0-30 Z",
+    ),
+  )
+  pen.restore()
+  write(pen, groupText(details), EDGE + 165, 777, {
+    size: 80,
     align: "center",
-    fit: CARD_WIDTH - 270,
+    fit: 150,
+    color: palette.base,
+  })
+
+  // Crisp left-aligned footer on midnight navy.
+  pen.fillStyle = "#fde047"
+  pen.fillRect(EDGE, 1084, 10, 186)
+  write(pen, details.name || "গর্বিত রক্তদাতা", EDGE + 34, 1172, {
+    size: 92,
+    fit: INNER_WIDTH - 40,
     color: WHITE,
   })
-  write(pen, factLine(details, "রক্তের বন্ধনে একসাথে"), MIDDLE, 1166, {
-    size: 40,
-    weight: 500,
-    align: "center",
-    fit: CARD_WIDTH - 270,
-    color: palette.soft,
-  })
-  site(pen, MIDDLE, 1312, clear(WHITE, 0.85), "center")
+  write(
+    pen,
+    factLine(details, "স্বেচ্ছায় রক্ত দিন, জীবন বাঁচান"),
+    EDGE + 34,
+    1248,
+    {
+      size: 42,
+      weight: 500,
+      fit: INNER_WIDTH - 40,
+      color: "#cbd5e1",
+    },
+  )
+  void deep
 }
