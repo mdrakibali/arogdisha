@@ -1,6 +1,6 @@
 import Link from "next/link"
 import type { ReactNode } from "react"
-import { Banknote, Clock, MapPin, Phone } from "lucide-react"
+import { Banknote, Clock, MapPin, Phone, Star } from "lucide-react"
 import type { DoctorSummary } from "@arogdisha/contracts"
 import { toBengaliNumber } from "@arogdisha/utils"
 
@@ -47,7 +47,21 @@ export function HomeDoctorCard({ doctor }: { readonly doctor: DoctorSummary }) {
           <p className="line-clamp-2 text-base text-muted-foreground">
             {doctor.degrees}
           </p>
-          <VerifiedMark status={doctor.verificationStatus} />
+          <div className="flex flex-wrap items-center gap-2">
+            <VerifiedMark status={doctor.verificationStatus} />
+            {doctor.reviewStats &&
+            doctor.reviewStats.count > 0 &&
+            doctor.reviewStats.average !== null ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-status-pending-bg px-2 py-0.5 text-xs font-semibold text-foreground">
+                <Star
+                  className="size-3.5 fill-amber-500 text-amber-500"
+                  aria-hidden="true"
+                />
+                {toBengaliNumber(doctor.reviewStats.average.toFixed(1))} (
+                {toBengaliNumber(doctor.reviewStats.count)})
+              </span>
+            ) : null}
+          </div>
         </div>
       </div>
 

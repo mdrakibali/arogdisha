@@ -76,6 +76,7 @@ export function PublicNavbar({ user }: { user: NavbarUser | null }) {
 
             <Link
               href={UTILITY_BAR_CONFIG.contributeHref}
+              data-tour="contribute"
               className="font-semibold text-action transition-colors hover:text-primary"
             >
               {UTILITY_BAR_CONFIG.contributeLabel}

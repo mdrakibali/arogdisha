@@ -12,6 +12,7 @@ export function BloodBankSection({
 }) {
   return (
     <section
+      data-tour="blood-bank"
       aria-labelledby="blood-bank-heading"
       className="bg-background py-12 md:py-[56px]"
     >

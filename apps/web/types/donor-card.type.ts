@@ -1,5 +1,11 @@
 export type CardTemplateId =
   | "stage"
+  | "ribbon"
+  | "aurora"
+  | "medal"
+  | "horizon"
+  | "alpona"
+  | "prism"
   | "news"
   | "cinema"
   | "droplet"

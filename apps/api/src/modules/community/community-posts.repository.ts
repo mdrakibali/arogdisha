@@ -34,6 +34,7 @@ export async function selectPosts(
     .select({
       post: communityPosts,
       authorName: users.name,
+      authorImage: users.image,
       approvedContributions,
       upazilaName: upazilas.name,
       isOpen: isOpenPost,
@@ -76,9 +77,10 @@ export async function selectPosts(
           }
         : null,
     author: post.hideName
-      ? { name: HIDDEN_NAME, approvedContributions: 0 }
+      ? { name: HIDDEN_NAME, imageUrl: null, approvedContributions: 0 }
       : {
           name: row.authorName,
+          imageUrl: row.authorImage ?? null,
           approvedContributions: row.approvedContributions,
         },
     status: post.status,
@@ -100,6 +102,7 @@ export async function selectComments(
     .select({
       comment: postComments,
       authorName: users.name,
+      authorImage: users.image,
       approvedContributions,
       isHiddenAsker: sql<boolean>`${communityPosts.hideName} and ${communityPosts.authorUserId} = ${postComments.authorUserId}`,
     })
@@ -116,9 +119,10 @@ export async function selectComments(
     id: comment.id,
     body: comment.body,
     author: isHiddenAsker
-      ? { name: HIDDEN_ASKER, approvedContributions: 0 }
+      ? { name: HIDDEN_ASKER, imageUrl: null, approvedContributions: 0 }
       : {
           name: row.authorName,
+          imageUrl: row.authorImage ?? null,
           approvedContributions: row.approvedContributions,
         },
     status: comment.status,

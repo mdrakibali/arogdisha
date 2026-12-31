@@ -9,6 +9,7 @@ export function PriceComparisonSection({
 }) {
   return (
     <section
+      data-tour="price-comparison"
       aria-labelledby="price-comparison-heading"
       className="bg-accent py-12 md:py-16"
     >

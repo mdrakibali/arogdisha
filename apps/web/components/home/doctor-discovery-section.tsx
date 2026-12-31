@@ -15,6 +15,7 @@ export function DoctorDiscoverySection({
 }: DoctorDiscoverySectionProps) {
   return (
     <section
+      data-tour="doctor-discovery"
       aria-labelledby="doctor-discovery-heading"
       className="bg-background py-7 sm:py-12"
     >

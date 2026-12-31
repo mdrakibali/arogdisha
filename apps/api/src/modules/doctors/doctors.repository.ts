@@ -249,6 +249,31 @@ export async function doctorIsPublished(db: Database, doctorId: string) {
   return Boolean(row)
 }
 
+export async function findApprovedDoctorReviewStats(
+  db: Database,
+  doctorIds: string[],
+) {
+  if (doctorIds.length === 0) return []
+  return db
+    .select({
+      doctorId: reviews.targetId,
+      count: sql<number>`cast(count(*) as int)`,
+      average: sql<
+        number | null
+      >`round(avg(${reviews.rating})::numeric, 1)::float8`,
+    })
+    .from(reviews)
+    .where(
+      and(
+        eq(reviews.targetType, "doctor"),
+        inArray(reviews.targetId, doctorIds),
+        eq(reviews.status, "APPROVED"),
+        isNull(reviews.deletedAt),
+      ),
+    )
+    .groupBy(reviews.targetId)
+}
+
 export async function findApprovedDoctorReviews(
   db: Database,
   doctorId: string,

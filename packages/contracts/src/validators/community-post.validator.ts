@@ -61,6 +61,8 @@ export const CommunityPostInputSchema = z.discriminatedUnion("kind", [
 const AuthorSchema = z
   .object({
     name: z.string(),
+    /** Profile photo when the author chose to show their name. */
+    imageUrl: z.string().nullable().optional(),
     /** Contributions a moderator or local people approved. */
     approvedContributions: z.number().int().nonnegative(),
   })

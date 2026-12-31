@@ -54,9 +54,9 @@ export async function startTour(onEnd: () => void) {
       // Looked up when its turn comes: the page may have redrawn since.
       element: () => visibleMark(target) ?? document.body,
       popover: {
-        title,
+        title: `${toBengaliNumber(index + 1)}. ${title}`,
         description,
-        progressText: `${toBengaliNumber(index + 1)}/${total}`,
+        progressText: `ধাপ ${toBengaliNumber(index + 1)} / ${total}`,
       },
     })),
     onDestroyed: onEnd,

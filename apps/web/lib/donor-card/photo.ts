@@ -2,7 +2,12 @@ import { mediaClient } from "@/lib/social-client"
 
 const LONGEST_SIDE = 1600
 /** Side and quality of the copy that goes to our server for cutting. */
-const SENT = { side: 1200, quality: 0.86 } as const
+const SENT = {
+  side: 1200,
+  quality: 0.94,
+  fallbackQuality: 0.84,
+  maxBytes: 950 * 1024,
+} as const
 
 /** A photo on this device, ready to crop: pixels to draw and a page address. */
 export type OpenPhoto = {
@@ -23,9 +28,14 @@ async function cutOut(source: ImageBitmap) {
     if (!pen) return null
     pen.imageSmoothingQuality = "high"
     pen.drawImage(source, 0, 0, canvas.width, canvas.height)
-    const photo = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, "image/jpeg", SENT.quality),
-    )
+    const toJpeg = (quality: number) =>
+      new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, "image/jpeg", quality),
+      )
+    let photo = await toJpeg(SENT.quality)
+    if (photo && photo.size > SENT.maxBytes) {
+      photo = await toJpeg(SENT.fallbackQuality)
+    }
     return (
       photo && (await createImageBitmap(await mediaClient.cutOutPerson(photo)))
     )

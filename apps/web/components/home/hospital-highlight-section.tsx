@@ -18,6 +18,7 @@ export function HospitalHighlightSection({
   })
   return (
     <section
+      data-tour="hospital-highlight"
       aria-labelledby="hospital-highlight-heading"
       className="bg-background py-12 md:py-16"
     >

@@ -30,21 +30,21 @@ export function TestCategoryCard({
   return (
     <section
       aria-labelledby={headingId}
-      className="rounded-xl border border-border bg-card p-5"
+      className="overflow-hidden rounded-2xl border border-border bg-card shadow-xs"
     >
-      <div className="flex items-baseline justify-between gap-3 pb-3">
+      <div className="flex items-baseline justify-between gap-3 border-b border-border bg-accent/45 px-5 py-4">
         <h3
           id={headingId}
           className="text-xl font-bold leading-snug text-primary sm:text-2xl"
         >
           {category.title}
         </h3>
-        <p className="shrink-0 text-sm text-muted-foreground sm:pr-10">
+        <p className="shrink-0 rounded-full bg-background px-3 py-0.5 text-xs font-semibold text-primary sm:text-sm">
           সরকারি রেট
         </p>
       </div>
 
-      <ul className="divide-y divide-border border-t border-border">
+      <ul className="divide-y divide-border px-5">
         {category.tests.map((test) => (
           <li key={test.id}>
             <Link

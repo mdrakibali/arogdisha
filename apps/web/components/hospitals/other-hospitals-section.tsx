@@ -36,9 +36,9 @@ export function OtherHospitalsSection({
               <li key={hospital.id}>
                 <Link
                   href={`/hospitals/${encodeURIComponent(hospital.slug)}`}
-                  className="group flex h-full items-center gap-4 rounded-xl border border-border bg-background p-3 transition-colors hover:border-action/50 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                  className="group flex h-full items-center gap-4 rounded-2xl border border-border bg-card p-3 shadow-xs transition-all hover:border-action/50 hover:shadow-md focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring"
                 >
-                  <span className="relative h-20 w-28 shrink-0 overflow-hidden rounded-lg bg-muted">
+                  <span className="relative h-20 w-28 shrink-0 overflow-hidden rounded-xl bg-accent">
                     <Image
                       src={photo ?? "/illustrations/place-hospital.svg"}
                       alt=""

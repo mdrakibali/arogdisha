@@ -38,6 +38,7 @@ function renderCategoryIcon(icon: CategoryIconName) {
 export function ServiceCategoriesSection() {
   return (
     <section
+      data-tour="service-categories"
       aria-labelledby="categories-heading"
       className="bg-muted py-7 sm:py-10 md:py-12"
     >

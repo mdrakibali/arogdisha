@@ -11,6 +11,7 @@ export function EmergencyAssistanceSection({
 }) {
   return (
     <section
+      data-tour="emergency-assistance"
       aria-labelledby="emergency-heading"
       className="bg-muted py-8 sm:py-12 md:py-16"
     >

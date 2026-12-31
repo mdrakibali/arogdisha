@@ -1,6 +1,8 @@
 import { Suspense } from "react"
 import { HomeSkeleton } from "@/components/loading/home-skeleton"
 import { BloodBankSection } from "@/components/home/blood-bank-section"
+import { BloodDonorsSection } from "@/components/home/blood-donors-section"
+import { CommunityPostsSection } from "@/components/home/community-posts-section"
 import { ContributionCtaSection } from "@/components/home/contribution-cta-section"
 import { DiagnosticDirectorySection } from "@/components/home/diagnostic-directory-section"
 import { DoctorDiscoverySection } from "@/components/home/doctor-discovery-section"
@@ -47,6 +49,8 @@ async function HomeDirectorySections() {
     todayLabel,
     clinics,
     bloodBanks,
+    donors,
+    posts,
     prices,
   } = await getHome()
   return (
@@ -57,7 +61,9 @@ async function HomeDirectorySections() {
       ) : null}
       {clinics.length ? <DiagnosticDirectorySection centers={clinics} /> : null}
       {prices.length ? <PriceComparisonSection rows={prices} /> : null}
+      {donors.length ? <BloodDonorsSection donors={donors} /> : null}
       {bloodBanks.length ? <BloodBankSection banks={bloodBanks} /> : null}
+      {posts.length ? <CommunityPostsSection posts={posts} /> : null}
       <BrokerWarningCallout />
       <VisitorGuideSection />
       <EmergencyAssistanceSection contacts={contacts} />

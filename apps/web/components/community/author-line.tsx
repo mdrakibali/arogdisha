@@ -13,7 +13,7 @@ export function AuthorLine({ author, createdAt, detail }: AuthorLineProps) {
   const badge = contributorBadge(author.approvedContributions)
   return (
     <div className="flex min-w-0 items-center gap-3">
-      <PersonMark name={author.name} />
+      <PersonMark name={author.name} image={author.imageUrl} />
       <div className="min-w-0 leading-snug">
         <p className="flex flex-wrap items-center gap-x-2 text-base font-semibold text-foreground">
           {author.name}

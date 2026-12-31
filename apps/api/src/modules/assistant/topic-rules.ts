@@ -52,6 +52,11 @@ export function bloodGroupFromWords(text: string): BloodGroup | null {
 export const asksAboutToday = (text: string) =>
   /আজ(কে|কের)?(?![\p{L}\p{M}])|\b(today|ajke?)\b/iu.test(text)
 
+export const asksForBestDoctor = (text: string) =>
+  /ভালো|ভাল(?![\p{L}\p{M}])|সেরা|সর্বোত্তম|অভিজ্ঞ|বিশ্বস্ত|\b(valo|bhalo|bhaalo|best|top|sera|shera|good|famous|recommend)\b/iu.test(
+    text,
+  )
+
 /** No listed department treats teeth, and another one would mislead. */
 export const isDental = (text: string) =>
   /দাঁত|(?<![\p{L}\p{M}])দাত(ে|ের)?(?![\p{L}\p{M}])|মাড়ি|ডেন্টিস্ট|\b(dant(e|er)?|dat(e|er)|tooth|teeth|dentist|dental)\b/iu.test(

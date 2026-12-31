@@ -2,6 +2,8 @@ import { WEEKDAY_LABEL_BN } from "@arogdisha/contracts"
 
 import { publicDirectoryClient } from "@/lib/api-client"
 import { todayInDhaka } from "@/lib/chamber-schedule"
+import { getBloodDonors } from "@/services/blood-donor.service"
+import { getCommunityPosts } from "@/services/community.service"
 import { getEmergencyContacts } from "@/services/emergency.service"
 import { getHospitalIfPublished } from "@/services/hospital.service"
 
@@ -31,21 +33,39 @@ async function getHomePrices(api: Api) {
 
 export const getHome = async () => {
   const api = publicDirectoryClient()
-  const [contacts, hospital, doctors, clinics, bloodBanks, prices] =
-    await Promise.all([
-      getEmergencyContacts(),
-      getHospitalIfPublished(),
-      getHomeDoctors(api),
-      api.getClinics({ limit: 12 }),
-      api.getBloodBanks({ limit: 3 }),
-      getHomePrices(api),
-    ])
+  const [
+    contacts,
+    hospital,
+    doctors,
+    clinics,
+    bloodBanks,
+    donors,
+    posts,
+    prices,
+  ] = await Promise.all([
+    getEmergencyContacts(),
+    getHospitalIfPublished(),
+    getHomeDoctors(api),
+    api.getClinics({ limit: 12 }),
+    api.getBloodBanks({ limit: 3 }),
+    getBloodDonors({ limit: 6 }).then(
+      ({ data }) => data,
+      () => [],
+    ),
+    getCommunityPosts({ limit: 4 }).then(
+      ({ data }) => data,
+      () => [],
+    ),
+    getHomePrices(api),
+  ])
   return {
     ...doctors,
     contacts: contacts.slice(0, SHOWN_CONTACTS),
     hospital,
     clinics: clinics.data,
     bloodBanks: bloodBanks.data,
+    donors,
+    posts,
     prices,
   }
 }

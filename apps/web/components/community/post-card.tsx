@@ -62,7 +62,14 @@ export function PostCard({
   }
 
   return (
-    <article className="rounded-xl border border-border bg-card">
+    <article className="group/post relative rounded-xl border border-border bg-card transition-colors hover:border-action/40">
+      {!initialComments ? (
+        <Link
+          href={path}
+          aria-label="পোস্টের বিস্তারিত দেখুন"
+          className="absolute inset-0 z-0 rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring"
+        />
+      ) : null}
       <div className="space-y-3 px-4 pt-4 pb-3 sm:px-5">
         <div className="flex items-start justify-between gap-2">
           <AuthorLine
@@ -73,14 +80,16 @@ export function PostCard({
               .join(", ")}
           />
           {signedIn ? (
-            <ReportMenu
-              target={{ targetType: "post", targetId: post.id }}
-              isMine={post.isMine}
-              onDelete={async () => {
-                await socialClient.removePost(post.id)
-                onRemove(post.id)
-              }}
-            />
+            <div className="relative z-10">
+              <ReportMenu
+                target={{ targetType: "post", targetId: post.id }}
+                isMine={post.isMine}
+                onDelete={async () => {
+                  await socialClient.removePost(post.id)
+                  onRemove(post.id)
+                }}
+              />
+            </div>
           ) : null}
         </div>
         {heldBack ? (
@@ -104,11 +113,21 @@ export function PostCard({
             variant="outline"
             disabled={busy}
             onClick={() => update(() => socialClient.resolvePost(post.id))}
-            className="gap-2 text-primary"
+            className="relative z-10 gap-2 text-primary"
           >
             <Check className="size-4" aria-hidden="true" />
             {post.kind === "BLOOD" ? "রক্ত পেয়েছি" : "উত্তর পেয়েছি"}
           </Button>
+        ) : null}
+        {!initialComments ? (
+          <div className="pt-0.5">
+            <Link
+              href={path}
+              className="relative z-10 inline-flex items-center text-sm font-medium text-action hover:underline"
+            >
+              বিস্তারিত দেখুন →
+            </Link>
+          </div>
         ) : null}
         {error ? (
           <p role="alert" className="text-sm text-destructive">
@@ -117,36 +136,38 @@ export function PostCard({
         ) : null}
       </div>
 
-      <PostActions
-        post={post}
-        path={path}
-        busy={busy}
-        talking={talking}
-        onHelpful={() =>
-          update(() => socialClient.setHelpful(post.id, !post.markedHelpful))
-        }
-        onTalk={() => setTalking((open) => !open)}
-      />
-      {talking ? (
-        <PostComments
-          postId={post.id}
-          initialComments={initialComments}
-          onCount={(commentCount) => {
-            if (commentCount !== post.commentCount)
-              onChange({ ...post, commentCount })
-          }}
+      <div className="relative z-10">
+        <PostActions
+          post={post}
+          path={path}
+          busy={busy}
+          talking={talking}
+          onHelpful={() =>
+            update(() => socialClient.setHelpful(post.id, !post.markedHelpful))
+          }
+          onTalk={() => setTalking((open) => !open)}
         />
-      ) : null}
-      {talking && !initialComments ? (
-        <p className="border-t border-border px-4 sm:px-5">
-          <Link
-            href={path}
-            className="inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground hover:text-primary hover:underline"
-          >
-            পোস্টটি আলাদা পেজে খুলুন
-          </Link>
-        </p>
-      ) : null}
+        {talking ? (
+          <PostComments
+            postId={post.id}
+            initialComments={initialComments}
+            onCount={(commentCount) => {
+              if (commentCount !== post.commentCount)
+                onChange({ ...post, commentCount })
+            }}
+          />
+        ) : null}
+        {talking && !initialComments ? (
+          <p className="border-t border-border px-4 sm:px-5">
+            <Link
+              href={path}
+              className="inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground hover:text-primary hover:underline"
+            >
+              পোস্টটি আলাদা পেজে খুলুন
+            </Link>
+          </p>
+        ) : null}
+      </div>
     </article>
   )
 }

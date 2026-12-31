@@ -70,9 +70,9 @@ function inked({ details, palette }: CardPaint, box: CardArea) {
       [1, mix(palette.base, "#ffe2c4", 0.74)],
     ),
   )
-  // Some of the real colour comes back, so the face stays alive.
+  // Keep natural skin tones crisp while preserving the warm poster tint.
   pen.globalCompositeOperation = "source-over"
-  pen.globalAlpha = 0.34
+  pen.globalAlpha = 0.6
   pen.drawImage(mask.canvas, 0, 0)
   pen.globalAlpha = 1
   // Blending also paints the empty part, so the shape is cut again.

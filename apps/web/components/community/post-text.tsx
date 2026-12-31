@@ -29,7 +29,7 @@ export function PostText({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="min-h-11 text-base font-semibold text-action hover:underline"
+          className="relative z-10 min-h-11 text-base font-semibold text-action hover:underline"
         >
           আরও পড়ুন
         </button>

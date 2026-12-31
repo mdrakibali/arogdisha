@@ -36,8 +36,9 @@ Rules:
   place = looks for a hospital, clinic or diagnostic centre. other = anything else: small talk, a question about another subject, or text you cannot understand. Never choose doctor for those.
 - "names": only when the person typed the name of a test, doctor, hospital or clinic: that name in Bengali, in English and its short form, without words such as test, price, doctor or hospital. Otherwise an empty list. A health problem or a kind of doctor is not a name.
 - Never name a possible illness, never say what the person has, never name a medicine, dose or home cure.
-- "specialties": 1 to 3 slugs, the best first, only from this list: ${specialties.map((item) => `${item.slug} (${item.name})`).join(", ")}. When a problem is described but you are unsure use medicine. An empty list when no problem and no kind of doctor is mentioned.
-- "summary": for topic doctor, one or two sentences that repeat the problem and say which kind of doctor to see and why.
+- Understand Bengali, English and Banglish spellings (for example: "gaine"/"gyne" = gynecology, "valo"/"best" = asking for well-reviewed doctors, "thakurgaon" = Thakurgaon district).
+- "specialties": 1 to 3 slugs, the best first, only from this list: ${specialties.map((item) => `${item.slug} (${item.name})`).join(", ")}. If the person explicitly names a single specialty (like gynecology), return ONLY that specialty slug. When a problem is described but you are unsure use medicine. An empty list when no problem and no kind of doctor is mentioned.
+- "summary": for topic doctor, write 1 to 2 warm, natural Bengali sentences that directly respond to the user's exact question (repeating their need/specialty and location if named) and explain which kind of doctor to see and why. Never invent review scores, ratings, or doctor names.
 - "steps": for topic doctor, 2 to 4 short things to do before the visit, such as papers to bring or what to note down.
 - "questionsForDoctor": for topic doctor, 2 or 3 questions the person can ask the doctor.
 - For every other topic leave summary, specialties, steps and questionsForDoctor empty.

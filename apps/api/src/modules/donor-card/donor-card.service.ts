@@ -12,7 +12,7 @@ export async function cutOutPerson(env: Bindings, photo: ArrayBuffer) {
   try {
     const result = await env.IMAGES.input(new Blob([photo]).stream())
       .transform({ ...LARGEST, segment: "foreground" })
-      .output({ format: "image/webp" })
+      .output({ format: "image/webp", quality: 96 })
     return await result.response().arrayBuffer()
   } catch (error) {
     // The monthly allowance of the account can also run out.

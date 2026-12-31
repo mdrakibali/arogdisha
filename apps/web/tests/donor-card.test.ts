@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { CARD_PALETTES, CARD_TEMPLATES } from "@/constants/donor-card.constant"
-import { solidBox } from "@/lib/donor-card/person"
+import { cleanAlpha, solidBox } from "@/lib/donor-card/person"
 
 function luminance(hex: string) {
   const [red = 0, green = 0, blue = 0] = [1, 3, 5].map((at) => {
@@ -47,5 +47,16 @@ describe("donor card", () => {
       width: 4,
       height: 8,
     })
+  })
+
+  it("cleans faint background haze and solidifies foreground alpha", () => {
+    const pixels = new Uint8ClampedArray([
+      0, 0, 0, 10, 0, 0, 0, 114, 0, 0, 0, 220,
+    ])
+    cleanAlpha(pixels)
+    expect(pixels[3]).toBe(0)
+    expect(pixels[7]).toBeGreaterThan(100)
+    expect(pixels[7]).toBeLessThan(160)
+    expect(pixels[11]).toBe(255)
   })
 })

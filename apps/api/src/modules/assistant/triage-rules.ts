@@ -26,41 +26,52 @@ const short = (words: string) =>
 
 const SPECIALTY_WORDS: Record<string, RegExp> = {
   cardiology: startsWith(
-    "হৃদ|হার্ট|বুক ধড়|প্রেসার|উচ্চ রক্তচাপ|heart|pressure|presar",
+    "হৃদ|হার্ট|বুক ধড়|প্রেসার|উচ্চ রক্তচাপ|কার্ডিও|heart|pressure|presar|cardio",
   ),
   "chest-diseases": startsWith(
-    "কাশি|হাঁপানি|শ্বাস|যক্ষ্মা|ফুসফুস|asthma|kashi|hapani",
+    "কাশি|হাঁপানি|শ্বাস|যক্ষ্মা|ফুসফুস|বক্ষব্যাধি|বক্ষ|asthma|kashi|hapani|chest|bokkho|fushfush",
   ),
   dermatology: startsWith(
-    `চুলকা|চর্ম|ত্বক|র‍্যাশ|ব্রণ|চুল পড়|অ্যালার্জি|এলার্জি|${short("দাদ")}|chulka|chormo|allerg|elarji|skin`,
+    `চুলকা|চর্ম|ত্বক|র‍্যাশ|ব্রণ|চুল পড়|অ্যালার্জি|এলার্জি|ডার্মা|${short("দাদ")}|chulka|chormo|allerg|elarji|skin|derma`,
   ),
-  diabetology: startsWith("ডায়াবেটিস|ডায়াবেটিক|সুগার|diabet|sugar"),
+  diabetology: startsWith("ডায়াবেটিস|ডায়াবেটিক|সুগার|হরমোন|diabet|sugar|hormon"),
   ent: startsWith(
-    `${short("কান|নাক|গলা|kan|nak|gola")}|টনসিল|সাইনাস|শুনতে|tonsil|sinus`,
+    `${short("কান|নাক|গলা|kan|nak|gola")}|টনসিল|সাইনাস|শুনতে|tonsil|sinus|ent\\b`,
   ),
   gynecology: startsWith(
-    "মাসিক|গর্ভ|প্রেগন্যা|প্রসব|জরায়ু|সাদা স্রাব|বাচ্চা হচ্ছে না|pregnan|masik|gorbho",
+    "গাইনি|গাইনী|গাইনোকোলজি|প্রসূতি|স্ত্রী ?রোগ|মেয়েদের|মহিলাদের|মাসিক|গর্ভ|প্রেগন্যা|প্রসব|জরায়ু|সাদা স্রাব|বাচ্চা হচ্ছে না|gaine?|gaini|gayne?|gayni|gynae?|gyne?|gynoc?|obs\\b|prosuti|stri ?rog|pregnan|masik|gorbho",
   ),
-  nephrology: startsWith("কিডনি|প্রস্রাব কম|পা ফোলা|kidn"),
+  medicine: startsWith(
+    "মেডিসিন|সাধারণ ডাক্তার|ফিজিশিয়ান|medicine|medicin|physician",
+  ),
+  nephrology: startsWith("কিডনি|প্রস্রাব কম|পা ফোলা|নেফ্রো|kidn|nephro"),
   neurology: startsWith(
-    "মাথা ঘোর|মাথা ?ব্যথা|মাথার যন্ত্রণা|মাইগ্রেন|ঝিনঝিন|অবশ|স্নায়ু|matha|migra",
+    "মাথা ঘোর|মাথা ?ব্যথা|মাথার যন্ত্রণা|মাইগ্রেন|ঝিনঝিন|অবশ|স্নায়ু|নিউরো|matha|migra|neuro",
   ),
-  oncology: startsWith(`ক্যান্সার|টিউমার|${short("চাকা")}|cancer|tumou?r`),
-  ophthalmology: startsWith(`চোখ|ঝাপসা|ছানি|${short("chokh?|cokh")}`),
+  oncology: startsWith(
+    `ক্যান্সার|টিউমার|অনকো|${short("চাকা")}|cancer|tumou?r|onco`,
+  ),
+  ophthalmology: startsWith(
+    `চোখ|ঝাপসা|ছানি|চক্ষু|${short("chokh?|cokh")}|eye\\b|ophthal`,
+  ),
   orthopedics: startsWith(
-    "হাড়|ভাঙ|ভেঙ|হাঁটু|হাটু|কোমর|মচক|জয়েন্ট|hatt?u|haru(?!n)|komor|joint",
+    "হাড়|ভাঙ|ভেঙ|হাঁটু|হাটু|কোমর|মচক|জয়েন্ট|অর্থো|hatt?u|haru(?!n)|komor|joint|ortho|bone",
   ),
   "physical-medicine": startsWith(
-    `ঘাড়|কাঁধ|পিঠ ব্যথা|পিঠে ব্যথা|ফিজিওথেরাপি|${short("বাত")}|physiotherap`,
+    `ঘাড়|কাঁধ|পিঠ ব্যথা|পিঠে ব্যথা|ফিজিওথেরাপি|ফিজিক্যাল|${short("বাত")}|physiotherap|physical`,
   ),
-  pediatrics: startsWith("শিশু|বাচ্চা|নবজাতক|bach?cha|shishu"),
+  pediatrics: startsWith(
+    "শিশু|বাচ্চা|নবজাতক|পেডিয়া|bach?cha|shishu|child|pediat",
+  ),
   psychiatry: startsWith(
-    "মন খারাপ|দুশ্চিন্তা|ঘুম আসে না|ঘুম হয় না|বিষণ্ন|ভয় লাগে|মানসিক|নেশা|ghum (?:ase|hoy) na|mon kharap|depress",
+    "মন খারাপ|দুশ্চিন্তা|ঘুম আসে না|ঘুম হয় না|বিষণ্ন|ভয় লাগে|মানসিক|সাইকি|নেশা|ghum (?:ase|hoy) na|mon kharap|depress|psych|mental",
   ),
   surgery: startsWith(
-    "পাইলস|হার্নিয়া|অ্যাপেনডি|পিত্ত|ফোড়া|মলদ্বার|piles|hernia|appendi",
+    "পাইলস|হার্নিয়া|অ্যাপেনডি|পিত্ত|ফোড়া|মলদ্বার|সার্জারি|সার্জন|piles|hernia|appendi|surg",
   ),
-  urology: startsWith("প্রস্রাব|প্রসাব|মূত্র|প্রোস্টেট|prostat|prosrab|prosab"),
+  urology: startsWith(
+    "প্রস্রাব|প্রসাব|মূত্র|প্রোস্টেট|ইউরো|prostat|prosrab|prosab|urolog",
+  ),
 }
 
 /** An illness or complaint that names no department. */

@@ -6,6 +6,7 @@ import {
   readModelAnswer,
 } from "../src/modules/assistant/assistant-model"
 import {
+  asksForBestDoctor,
   bloodGroupFromWords,
   isDental,
   namesArea,
@@ -99,6 +100,14 @@ describe("assistant safety", () => {
     ])
     expect(specialtiesFromWords("amar pete betha")).toEqual(["medicine"])
     expect(specialtiesFromWords("আজ কোন কোন ডাক্তার বসবেন?")).toEqual([])
+    expect(specialtiesFromWords("thakurgaon ar gaine valo doctor k.")).toEqual([
+      "gynecology",
+    ])
+    expect(specialtiesFromWords("গাইনীর ভালো ডাক্তার কে")).toEqual([
+      "gynecology",
+    ])
+    expect(asksForBestDoctor("thakurgaon ar gaine valo doctor k.")).toBe(true)
+    expect(asksForBestDoctor("আজ কোন ডাক্তার বসবেন?")).toBe(false)
   })
 
   it.each([

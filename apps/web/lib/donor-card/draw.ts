@@ -22,6 +22,9 @@ import { mark } from "./figure"
 import { countCard, lettersCard, posterCard } from "./bold-templates"
 import { cinemaCard } from "./cinema-card"
 import { dropletCard } from "./droplet-card"
+import { alponaCard, prismCard } from "./alpona-cards"
+import { horizonCard, medalCard } from "./crest-cards"
+import { auroraCard, ribbonCard } from "./gradient-cards"
 import { kanthaCard } from "./kantha-card"
 import { newsCard } from "./news-card"
 import { giantCard, stageCard } from "./poster-cards"
@@ -46,6 +49,12 @@ const withFooter =
 
 const PAINTERS: Record<CardTemplateId, Painter> = {
   stage: stageCard,
+  ribbon: ribbonCard,
+  aurora: auroraCard,
+  medal: medalCard,
+  horizon: horizonCard,
+  alpona: alponaCard,
+  prism: prismCard,
   news: newsCard,
   cinema: cinemaCard,
   droplet: dropletCard,

@@ -17,6 +17,7 @@ import { askModel, type ModelAnswer } from "./assistant-model"
 import { findMatches, searchTerms } from "./assistant-matches"
 import {
   asksAboutToday,
+  asksForBestDoctor,
   bloodGroupFromWords,
   isDental,
   namesArea,
@@ -31,6 +32,43 @@ import {
 
 const DOCTORS_PER_SPECIALTY = 3
 const MAX_DOCTORS = 6
+const RANKING_POOL = 24
+
+const BENGALI_DIGITS = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"]
+const bn = (value: number | string) =>
+  String(value).replace(
+    /\d/g,
+    (digit) => BENGALI_DIGITS[Number(digit)] ?? digit,
+  )
+
+/** Sort strictly by real APPROVED review stats, then verification. */
+function rankByApprovedReviews(doctors: DoctorSummary[]) {
+  return [...doctors].sort((a, b) => {
+    const aCount = a.reviewStats?.count ?? 0
+    const bCount = b.reviewStats?.count ?? 0
+    const aAvg = aCount > 0 ? (a.reviewStats?.average ?? 0) : -1
+    const bAvg = bCount > 0 ? (b.reviewStats?.average ?? 0) : -1
+    if (bAvg !== aAvg) return bAvg - aAvg
+    if (bCount !== aCount) return bCount - aCount
+    const aVerified = a.verificationStatus === "VERIFIED" ? 1 : 0
+    const bVerified = b.verificationStatus === "VERIFIED" ? 1 : 0
+    return bVerified - aVerified
+  })
+}
+
+function buildBestDoctorAnswer(
+  doctors: DoctorSummary[],
+  specialtyNames: string,
+  areaName: string | undefined,
+) {
+  const place = areaName ? `${areaName} উপজেলায়` : "ঠাকুরগাঁওয়ে"
+  const reviewed = doctors.filter((doc) => (doc.reviewStats?.count ?? 0) > 0)
+  const top = reviewed[0]
+  if (top && top.reviewStats?.average != null) {
+    return `${place} ${specialtyNames} বিভাগের ডাক্তারদের মধ্যে অনুমোদিত রিভিউয়ের ভিত্তিতে শীর্ষে আছেন ${top.fullName} (গড় রেটিং ${bn(top.reviewStats.average.toFixed(1))}/৫, ${bn(top.reviewStats.count)}টি অনুমোদিত রিভিউ)। নিচে শুধু এই বিভাগের ডাক্তারদের তালিকা দেওয়া হলো—যাওয়ার আগে চেম্বারের সময় ও ভিজিট মিলিয়ে নিন।`
+  }
+  return `${place} ${specialtyNames} বিভাগের ডাক্তারদের তালিকা নিচে দেওয়া হলো। এই বিভাগের ডাক্তারদের জন্য এখনো অনুমোদিত রিভিউ জমা পড়েনি, তাই রিভিউয়ের ভিত্তিতে কাউকে সেরা বলা যাচ্ছে না। যাওয়ার আগে প্রত্যেকের ডিগ্রি, চেম্বার, সময় ও ভিজিট দেখে বেছে নিন।`
+}
 
 const GENERAL_QUESTIONS = [
   "সমস্যাটি কেন হচ্ছে বলে মনে করছেন?",
@@ -67,6 +105,7 @@ async function doctorsFor(
   db: Database,
   specialties: SpecialtyItem[],
   narrow: Pick<Partial<DoctorListQuery>, "day" | "upazila">,
+  rankBest = false,
 ) {
   const read = async (query: Partial<DoctorListQuery>) => {
     const closer =
@@ -77,16 +116,19 @@ async function doctorsFor(
       ? closer
       : (await listPublishedDoctors(db, query)).items
   }
+  const perSpecialty = rankBest ? RANKING_POOL : DOCTORS_PER_SPECIALTY
   const lists = await Promise.all(
     specialties.length
       ? specialties.map(({ slug }) =>
-          read({ specialty: slug, limit: DOCTORS_PER_SPECIALTY }),
+          read({ specialty: slug, limit: perSpecialty }),
         )
-      : [read({ limit: MAX_DOCTORS })],
+      : [read({ limit: rankBest ? RANKING_POOL : MAX_DOCTORS })],
   )
   const unique = new Map<string, DoctorSummary>()
   for (const doctor of lists.flat()) unique.set(doctor.id, doctor)
-  return [...unique.values()].slice(0, MAX_DOCTORS)
+  const merged = [...unique.values()]
+  const ordered = rankBest ? rankByApprovedReviews(merged) : merged
+  return ordered.slice(0, MAX_DOCTORS)
 }
 
 /** A model that finds no problem, name or department has not understood it. */
@@ -177,9 +219,20 @@ export async function guidePatient(
   }
 
   const day = asksAboutToday(problem) ? getBangladeshWeekday() : undefined
-  const suggested = answer ? pick(answer.specialties) : byWords
-  // A name leads to that doctor. A problem leads to a department.
-  if (!answer?.isEmergency && (answer?.names.length || !suggested.length))
+  const wantsBest = asksForBestDoctor(problem)
+  // Prefer explicit specialty words from the query (e.g. "gaine") so we never
+  // leak unrelated departments when a specific specialty was asked for.
+  const suggested = byWords.length
+    ? byWords
+    : answer
+      ? pick(answer.specialties)
+      : []
+  // A name leads to that doctor. A problem or explicit specialty leads to its department.
+  if (
+    !answer?.isEmergency &&
+    !byWords.length &&
+    (answer?.names.length || !suggested.length)
+  )
     // Latin words of a sentence sound like too many names to be tried here.
     for (const q of day || !/[ঀ-৿]/.test(problem)
       ? (answer?.names ?? [])
@@ -220,22 +273,32 @@ export async function guidePatient(
       topic,
       summary: day
         ? "আজ যাঁরা বসেন, তাঁদের কয়েকজন। যাওয়ার আগে ফোন করে সময় জেনে নিন।"
-        : "শরীরের সমস্যাটি লিখলে কোন বিভাগের ডাক্তার দেখাবেন, বলতে পারব। আপাতত কয়েকজন ডাক্তার দেখুন।",
-      doctors: await doctorsFor(db, [], { day, upazila: area }),
+        : "শরীরের সমস্যাটি বা বিভাগের নাম লিখুন (যেমন: গাইনি, শিশু, হৃদরোগ, চোখ)। তাহলে শুধু সেই বিভাগের ডাক্তারদের তালিকা দেখাতে পারব।",
+      doctors: await doctorsFor(db, [], { day, upazila: area }, wantsBest),
       source,
     }
 
-  const byRules = `আপনার লেখা অনুযায়ী প্রথমে ${suggested.map((item) => item.name).join(" বা ")} বিভাগের ডাক্তার দেখানো ভালো।`
+  const doctors = await doctorsFor(
+    db,
+    suggested,
+    { day, upazila: area },
+    wantsBest,
+  )
+  const specialtyNames = suggested.map((item) => item.name).join(" বা ")
+  const place = named ? `${named.name} উপজেলায়` : "ঠাকুরগাঁওয়ে"
+  const byRules = wantsBest
+    ? buildBestDoctorAnswer(doctors, specialtyNames, named?.name)
+    : `${place} আপনার প্রশ্ন অনুযায়ী ${specialtyNames} বিভাগের ডাক্তারদের তালিকা নিচে দেওয়া হলো।`
   return {
     ...EMPTY,
     topic,
-    summary: answer?.summary || byRules,
+    summary: wantsBest ? byRules : answer?.summary || byRules,
     specialties: suggested,
     steps: answer?.steps.length ? answer.steps.slice(0, 5) : GENERAL_STEPS,
     questionsForDoctor: answer
       ? answer.questionsForDoctor.slice(0, 4)
       : GENERAL_QUESTIONS,
-    doctors: await doctorsFor(db, suggested, { day, upazila: area }),
+    doctors,
     source,
   }
 }

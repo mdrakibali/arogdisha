@@ -73,13 +73,13 @@ export function stageCard(paint: CardPaint) {
   }
   pen.fillStyle = linear(
     pen,
-    [0, 860],
+    [0, 960],
     [0, CARD_HEIGHT],
     [0, clear(night, 0)],
-    [0.55, clear(night, 0.86)],
+    [0.52, clear(night, 0.8)],
     [1, night],
   )
-  pen.fillRect(0, 860, CARD_WIDTH, 490)
+  pen.fillRect(0, 960, CARD_WIDTH, 390)
   if (details.photo) groupDrop(paint, 900, 640, 104, WHITE, palette.base)
   else
     fillLetters(

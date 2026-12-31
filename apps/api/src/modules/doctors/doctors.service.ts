@@ -16,6 +16,7 @@ import {
 import {
   doctorIsPublished,
   findApprovedDoctorReviews,
+  findApprovedDoctorReviewStats,
   findPublishedDoctorBySlug,
   findSpecialtiesByDoctorIds,
   queryPublishedDoctorsPage,
@@ -126,10 +127,18 @@ export async function listPublishedDoctors(
   }
 
   const ids = rows.map((row) => row.id)
-  const [specLinks, mainChambers] = await Promise.all([
+  const [specLinks, mainChambers, reviewStatRows] = await Promise.all([
     findSpecialtiesByDoctorIds(db, ids),
     findMainChambers(db, ids),
+    findApprovedDoctorReviewStats(db, ids),
   ])
+
+  const reviewStatsByDoctor = new Map(
+    reviewStatRows.map((stat) => [
+      stat.doctorId,
+      { count: stat.count, average: stat.average },
+    ]),
+  )
 
   const specsByDoctor = new Map<
     string,
@@ -150,6 +159,10 @@ export async function listPublishedDoctors(
     items: rows.map(({ photoFileId, ...doc }) => ({
       ...doc,
       imageUrl: publicMediaPath(photoFileId),
+      reviewStats: reviewStatsByDoctor.get(doc.id) ?? {
+        count: 0,
+        average: null,
+      },
       specialties: specsByDoctor.get(doc.id) ?? [],
       mainChamber: mainChambers.get(doc.id) ?? null,
     })),

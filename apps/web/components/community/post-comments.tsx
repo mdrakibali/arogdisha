@@ -102,6 +102,7 @@ export function PostComments({
             <li key={comment.id} className="flex items-start gap-2.5">
               <PersonMark
                 name={comment.author.name}
+                image={comment.author.imageUrl}
                 className="size-9 text-xs"
               />
               <div className="min-w-0">

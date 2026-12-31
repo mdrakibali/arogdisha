@@ -19,6 +19,7 @@ import {
 import { FormAlert } from "@arogdisha/ui/components/common/form-alert"
 
 const EXAMPLES = [
+  "ঠাকুরগাঁওয়ের গাইনির ভালো ডাক্তার কে?",
   "আজ কোন কোন ডাক্তার বসবেন?",
   "কয়েক দিন ধরে হাঁটু ব্যথা",
   "আলট্রাসনোগ্রামের খরচ কত?",

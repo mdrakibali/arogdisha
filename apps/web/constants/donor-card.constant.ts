@@ -6,6 +6,12 @@ export const CARD_SITE = "arogdisha.app"
 /** What each design says, so two cards in one feed do not read the same. */
 export const CARD_TITLES = {
   stage: ["আমি", "রক্তদাতা"],
+  ribbon: "রক্তদানেই জীবন",
+  aurora: "আমি রক্তদাতা",
+  medal: "সম্মানিত রক্তদাতা",
+  horizon: "নতুন ভোরের আশায়",
+  alpona: "রক্তদানের আলপনা",
+  prism: "প্রাণ বাঁচাই রক্তে",
   news: "রক্ত দিই, পাশে থাকি",
   cinema: "রক্তের টান",
   droplet: "এক ফোঁটা ভালোবাসা",
@@ -85,6 +91,12 @@ type PaletteId = (typeof CARD_PALETTES)[number]["id"]
 /** `palette` is the colour a design has until the donor picks one. */
 export const CARD_TEMPLATES = [
   { id: "stage", name: "মঞ্চ", palette: "red" },
+  { id: "ribbon", name: "রিবন গ্রেডিয়েন্ট", palette: "maroon" },
+  { id: "aurora", name: "অরোরা", palette: "purple" },
+  { id: "medal", name: "সম্মাননা পদক", palette: "red" },
+  { id: "horizon", name: "ভোরের আলো", palette: "orange" },
+  { id: "alpona", name: "আলপনা", palette: "maroon" },
+  { id: "prism", name: "প্রিজম গ্লাস", palette: "blue" },
   { id: "news", name: "খবরের কাগজ", palette: "red" },
   { id: "cinema", name: "সিনেমার পোস্টার", palette: "red" },
   { id: "droplet", name: "বড় ফোঁটা", palette: "pink" },

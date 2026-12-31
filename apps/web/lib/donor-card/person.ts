@@ -6,12 +6,35 @@ const SOLID = 60
 /** Less than this share of the chosen part is not a person. */
 const LEAST = 0.04
 /** Share of the width over which a cut-off shoulder fades. */
-const FADE = 0.09
+const FADE = 0.06
+/** Remove faint background haze and solidify semi-transparent foreground. */
+const ALPHA_LOW = 28
+const ALPHA_HIGH = 200
 
 export type Alpha = {
   readonly data: Uint8ClampedArray
   readonly width: number
   readonly height: number
+}
+
+/**
+ * Hardens a soft segmentation matte so the card background never bleeds through
+ * the person's face or clothes while keeping hair and shoulder edges smooth.
+ */
+export function cleanAlpha(data: Uint8ClampedArray) {
+  const span = ALPHA_HIGH - ALPHA_LOW
+  for (let i = 3; i < data.length; i += 4) {
+    const a = data[i] ?? 0
+    if (a <= ALPHA_LOW) {
+      data[i] = 0
+    } else if (a >= ALPHA_HIGH) {
+      data[i] = 255
+    } else {
+      const t = (a - ALPHA_LOW) / span
+      // Smoothstep keeps edges anti-aliased without misty halo bleed.
+      data[i] = Math.round(t * t * (3 - 2 * t) * 255)
+    }
+  }
 }
 
 /** The box around everything solid, or null when almost nothing is left. */
@@ -32,8 +55,9 @@ export function solidBox({ data, width, height }: Alpha): CardArea | null {
 }
 
 /**
- * The person inside the part the donor chose, trimmed. Where the photo ends in
- * the middle of a shoulder, the shoulder fades, so no straight edge shows.
+ * The person inside the part the donor chose, trimmed. Uses the original
+ * full-resolution photo RGB pixels masked by the cleaned cutout alpha matte
+ * so compression from segmentation never degrades skin or clothing quality.
  */
 export async function trimPerson(
   cut: ImageBitmap,
@@ -64,25 +88,45 @@ export async function trimPerson(
   const box = solidBox(small.pen.getImageData(0, 0, width, height))
   if (!box) return null
 
-  const { canvas, pen } = sheet(box.width / scale, box.height / scale)
+  const outWidth = Math.max(1, Math.round(box.width / (scale * ratio)))
+  const outHeight = Math.max(1, Math.round(box.height / (scale * ratio)))
+  const srcX = chosen.x + box.x / (scale * ratio)
+  const srcY = chosen.y + box.y / (scale * ratio)
+  const cutX = area.x + box.x / scale
+  const cutY = area.y + box.y / scale
+  const cutW = box.width / scale
+  const cutH = box.height / scale
+
+  // Build cleaned alpha matte from the cutout bitmap.
+  const mask = sheet(outWidth, outHeight)
+  mask.pen.drawImage(cut, cutX, cutY, cutW, cutH, 0, 0, outWidth, outHeight)
+  const maskPixels = mask.pen.getImageData(0, 0, outWidth, outHeight)
+  cleanAlpha(maskPixels.data)
+  mask.pen.putImageData(maskPixels, 0, 0)
+
+  // Draw crisp original RGB pixels, then apply the cleaned alpha matte.
+  const { canvas, pen } = sheet(outWidth, outHeight)
   pen.drawImage(
-    cut,
-    area.x + box.x / scale,
-    area.y + box.y / scale,
-    canvas.width,
-    canvas.height,
+    photo,
+    srcX,
+    srcY,
+    outWidth,
+    outHeight,
     0,
     0,
-    canvas.width,
-    canvas.height,
+    outWidth,
+    outHeight,
   )
+  pen.globalCompositeOperation = "destination-in"
+  pen.drawImage(mask.canvas, 0, 0)
+
   const wide = canvas.width * FADE
-  pen.globalCompositeOperation = "destination-out"
   for (const [touches, from, to] of [
     [box.x <= 1, 0, wide],
     [box.x + box.width >= width - 1, canvas.width, canvas.width - wide],
   ] as const) {
     if (!touches) continue
+    pen.globalCompositeOperation = "destination-out"
     const fade = pen.createLinearGradient(from, 0, to, 0)
     fade.addColorStop(0, "#000000ff")
     fade.addColorStop(1, "#00000000")

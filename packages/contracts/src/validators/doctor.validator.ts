@@ -68,6 +68,14 @@ export const DoctorSummarySchema = z
     verificationStatus: VerificationStatusSchema,
     imageUrl: z.string().nullable().optional(),
     imageAlt: z.string().nullable().optional(),
+    /** Summary of APPROVED patient reviews only. Never fabricated. */
+    reviewStats: z
+      .object({
+        count: z.number().int().nonnegative(),
+        average: z.number().min(0).max(5).nullable(),
+      })
+      .strict()
+      .optional(),
     /** The chamber to show on a card, and how many more there are. */
     mainChamber: z
       .object({

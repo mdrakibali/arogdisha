@@ -10,6 +10,7 @@ export function DiagnosticDirectorySection({
 }) {
   return (
     <section
+      data-tour="diagnostic-directory"
       aria-labelledby="diagnostic-directory-heading"
       className="bg-muted py-7 sm:py-12"
     >
