@@ -51,9 +51,13 @@ export async function getSubmissions(searchParams: AdminSearchParams) {
 
 export async function getCommunityItems(searchParams: AdminSearchParams) {
   const { get, page, limit } = await adminQuery(searchParams)
-  const status = CommunityStatusSchema.safeParse(get("status")).data
+  const rawStatus = get("status")
+  const onlyReported = rawStatus === "REPORTED" ? "yes" : undefined
+  const status = onlyReported
+    ? undefined
+    : CommunityStatusSchema.safeParse(rawStatus).data
   return getAdminData(
-    (api) => api.getCommunityItems(page, limit, status),
+    (api) => api.getCommunityItems(page, limit, status, onlyReported),
     "/community",
   )
 }

@@ -128,11 +128,16 @@ export const PostCommentSchema = z
   })
   .strict()
 
+export const ReportReasonSchema = z.enum(
+  ["BROKER", "WRONG", "ABUSE", "PRIVATE"],
+  "কারণ বেছে নিন।",
+)
+
 export const CommunityReportInputSchema = z
   .object({
     targetType: CommunityTargetSchema,
     targetId: z.uuid(),
-    reason: z.enum(["BROKER", "WRONG", "ABUSE", "PRIVATE"], "কারণ বেছে নিন।"),
+    reason: ReportReasonSchema,
   })
   .strict()
 
@@ -145,12 +150,23 @@ export const AdminCommunityItemSchema = z
     authorName: z.string(),
     status: CommunityStatusSchema,
     reports: z.number().int().nonnegative(),
+    reportReasons: z
+      .array(
+        z
+          .object({
+            reason: ReportReasonSchema,
+            count: z.number().int().nonnegative(),
+          })
+          .strict(),
+      )
+      .optional(),
     createdAt: z.iso.datetime(),
   })
   .strict()
 
 export const AdminCommunityQuerySchema = z.object({
   status: CommunityStatusSchema.optional(),
+  onlyReported: z.literal("yes").optional(),
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().min(1).max(50).default(DEFAULT_PAGE_SIZE),
 })

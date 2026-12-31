@@ -35,10 +35,18 @@ import { Input } from "@arogdisha/ui/components/ui/input"
 
 const STATUS_TABS = [
   { id: "all", label: "সব" },
+  { id: "REPORTED", label: "অভিযোগসহ" },
   { id: "PENDING", label: "অভিযোগে আটকে আছে" },
   { id: "VISIBLE", label: "দেখা যাচ্ছে" },
   { id: "HIDDEN", label: "লুকানো" },
 ] as const
+
+const REPORT_REASON_LABELS = {
+  BROKER: "দালাল বা বিজ্ঞাপন",
+  WRONG: "ভুল বা বিপজ্জনক তথ্য",
+  ABUSE: "গালি বা অপমান",
+  PRIVATE: "কারও ব্যক্তিগত তথ্য",
+} as const
 
 const KIND_FILTERS = [
   { id: "all", label: "সব ধরন" },
@@ -251,8 +259,26 @@ export function CommunityQueue({
                 <p className="text-base break-words whitespace-pre-line text-foreground">
                   {item.body}
                 </p>
+                {item.reportReasons?.length ? (
+                  <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-destructive/20 bg-destructive/[0.04] px-3 py-2 text-xs">
+                    <span className="font-semibold text-destructive">
+                      অভিযোগের কারণ:
+                    </span>
+                    {item.reportReasons.map(({ reason, count }) => (
+                      <span
+                        key={reason}
+                        className="inline-flex items-center gap-1 rounded-full bg-background px-2.5 py-0.5 font-medium text-foreground ring-1 ring-destructive/20"
+                      >
+                        {REPORT_REASON_LABELS[reason]}
+                        <span className="font-bold text-destructive">
+                          · {toBengaliNumber(count)}
+                        </span>
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
                 <div className="flex flex-wrap items-center gap-2 pt-1">
-                  {item.status !== "VISIBLE" ? (
+                  {item.status !== "VISIBLE" || item.reports > 0 ? (
                     <Button
                       type="button"
                       variant="outline"
@@ -261,7 +287,9 @@ export function CommunityQueue({
                       className="min-h-10 gap-1.5 rounded-xl text-action"
                     >
                       <Eye className="size-4" aria-hidden="true" />
-                      ঠিক আছে, দেখান
+                      {item.status === "VISIBLE"
+                        ? "অভিযোগ বাতিল করুন"
+                        : "ঠিক আছে, দেখান"}
                     </Button>
                   ) : null}
                   {item.status !== "HIDDEN" ? (

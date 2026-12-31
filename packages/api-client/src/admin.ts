@@ -405,9 +405,10 @@ export function createAdminClient(config: ApiClientConfig) {
       page = 1,
       limit = 20,
       status?: AdminCommunityItem["status"],
+      onlyReported?: "yes",
     ) =>
       request(
-        `/api/v1/admin/community?${paginatedQuery(page, limit, { status })}`,
+        `/api/v1/admin/community?${paginatedQuery(page, limit, { status, onlyReported })}`,
         paginatedEnvelopeOf(AdminCommunityItemSchema),
       ),
 

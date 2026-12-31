@@ -2,7 +2,7 @@ import type {
   AdminCommunityItem,
   AdminCommunityQuery,
 } from "@arogdisha/contracts"
-import { and, desc, eq, sql } from "drizzle-orm"
+import { and, desc, eq, gt, inArray, sql } from "drizzle-orm"
 import { unionAll } from "drizzle-orm/pg-core"
 
 import type { Database } from "../../../db"
@@ -73,18 +73,53 @@ export async function listCommunityForReview(
   assertAdmin(actor)
   const { page, limit, offset } = getPaginationParams(query)
   const items = communityItems(db, query.status)
+  const whereClause =
+    query.onlyReported === "yes" ? gt(items.reports, 0) : undefined
   const rows = await db
     .select()
     .from(items)
+    .where(whereClause)
     .orderBy(desc(items.reports), desc(items.createdAt))
     .limit(limit)
     .offset(offset)
   const [count] = await db
     .select({ total: sql<number>`cast(count(*) as int)` })
     .from(items)
+    .where(whereClause)
+  const reportedIds = rows.filter((row) => row.reports > 0).map((row) => row.id)
+  const reasonsByKey = new Map<
+    string,
+    Array<{ reason: NonNullable<AdminCommunityItem["reportReasons"]>[number]["reason"]; count: number }>
+  >()
+  if (reportedIds.length) {
+    const reasonRows = await db
+      .select({
+        targetType: communityReports.targetType,
+        targetId: communityReports.targetId,
+        reason: communityReports.reason,
+        count: sql<number>`cast(count(*) as int)`,
+      })
+      .from(communityReports)
+      .where(inArray(communityReports.targetId, reportedIds))
+      .groupBy(
+        communityReports.targetType,
+        communityReports.targetId,
+        communityReports.reason,
+      )
+    for (const r of reasonRows) {
+      const key = `${r.targetType}:${r.targetId}`
+      const list = reasonsByKey.get(key) ?? []
+      list.push({ reason: r.reason, count: r.count })
+      reasonsByKey.set(key, list)
+    }
+    for (const list of reasonsByKey.values()) {
+      list.sort((a, b) => b.count - a.count)
+    }
+  }
   return {
     items: rows.map((row) => ({
       ...row,
+      reportReasons: reasonsByKey.get(`${row.targetType}:${row.id}`) ?? [],
       createdAt: row.createdAt.toISOString(),
     })),
     meta: buildPaginationMeta(count?.total ?? 0, page, limit),
