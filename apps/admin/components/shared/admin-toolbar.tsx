@@ -59,7 +59,7 @@ export function AdminToolbar({
             onChange={(event) => onSearchChange(event.target.value)}
             placeholder={searchPlaceholder}
             aria-label={searchPlaceholder}
-            className="min-h-10 rounded-xl pl-9 sm:rounded-md"
+            className="min-h-10 rounded-xl pl-9"
           />
         </div>
 
@@ -74,7 +74,7 @@ export function AdminToolbar({
           >
             <SelectTrigger
               aria-label="অবস্থা অনুযায়ী ফিল্টার"
-              className="min-h-10 w-full rounded-xl bg-background sm:w-[165px] sm:rounded-md"
+              className="min-h-10 w-full rounded-xl bg-background sm:w-[165px]"
             >
               <SelectValue placeholder="সব অবস্থা" />
             </SelectTrigger>
@@ -97,7 +97,7 @@ export function AdminToolbar({
           >
             <SelectTrigger
               aria-label="এলাকা অনুযায়ী ফিল্টার"
-              className="min-h-10 w-full rounded-xl bg-background sm:w-[160px] sm:rounded-md"
+              className="min-h-10 w-full rounded-xl bg-background sm:w-[160px]"
             >
               <SelectValue placeholder="সব এলাকা" />
             </SelectTrigger>
@@ -119,7 +119,7 @@ export function AdminToolbar({
           size="default"
           onClick={onExport}
           disabled={!onExport}
-          className="min-h-10 flex-1 gap-2 rounded-xl text-primary sm:flex-none sm:rounded-md"
+          className="min-h-10 flex-1 gap-2 rounded-xl text-primary sm:flex-none"
         >
           <Download className="size-4" aria-hidden="true" />
           <span>এক্সপোর্ট</span>
@@ -129,7 +129,7 @@ export function AdminToolbar({
           <Button
             variant="action"
             size="default"
-            className="min-h-10 flex-1 gap-1.5 rounded-xl sm:flex-none sm:rounded-md"
+            className="min-h-10 flex-1 gap-1.5 rounded-xl sm:flex-none"
             render={<Link href={addHref} />}
           >
             <Plus className="size-4" aria-hidden="true" />

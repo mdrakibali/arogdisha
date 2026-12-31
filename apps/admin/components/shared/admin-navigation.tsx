@@ -26,8 +26,15 @@ import {
   Users,
   X,
 } from "lucide-react"
+import { toBengaliNumber } from "@arogdisha/utils"
 
+import { AdminUserAvatar } from "@/components/shared/admin-photo"
+import {
+  useAdminShellMeta,
+  type AdminNavBadgeCounts,
+} from "@/components/shared/admin-shell-context"
 import { ADMIN_NAV_GROUPS } from "@/constants/navigation.constant"
+import { ROLE_GUIDE } from "@/constants/role.constant"
 import { webUrl } from "@/lib/api-configuration"
 import { isAdminRouteActive } from "@/lib/navigation"
 import type { AdminNavIconId } from "@/types/admin.type"
@@ -62,8 +69,25 @@ const ADMIN_NAV_ICONS: Record<AdminNavIconId, LucideIcon> = {
   contributors: Users,
 }
 
+function badgeCountFor(
+  id: AdminNavIconId,
+  counts: AdminNavBadgeCounts | null,
+): number {
+  if (!counts) return 0
+  if (id === "submissions") return counts.submissions
+  if (id === "reviews") return counts.reviews
+  if (id === "community") return counts.community
+  if (id === "verification") return counts.verification
+  return 0
+}
+
+function formatBadge(count: number): string {
+  return count > 99 ? `${toBengaliNumber(99)}+` : toBengaliNumber(count)
+}
+
 export function AdminNavigation({ pathname }: { readonly pathname: string }) {
   const { isMobile, state, toggleSidebar, setOpenMobile } = useSidebar()
+  const { user, counts } = useAdminShellMeta()
   const isCollapsed = !isMobile && state === "collapsed"
 
   return (
@@ -142,26 +166,49 @@ export function AdminNavigation({ pathname }: { readonly pathname: string }) {
                 {group.items.map((item) => {
                   const Icon = ADMIN_NAV_ICONS[item.id] ?? ClipboardCheck
                   const active = isAdminRouteActive(pathname, item.href)
+                  const badge = badgeCountFor(item.id, counts)
                   return (
                     <SidebarMenuItem key={item.href}>
                       <SidebarMenuButton
                         size="default"
-                        tooltip={item.label}
+                        tooltip={
+                          badge > 0
+                            ? `${item.label} (${formatBadge(badge)})`
+                            : item.label
+                        }
                         isActive={active}
-                        className="gap-3 rounded-lg px-3 py-2"
+                        className="relative gap-3 rounded-lg px-3 py-2"
                         render={
                           <Link
                             href={item.href}
                             aria-current={active ? "page" : undefined}
-                            aria-label={item.label}
+                            aria-label={
+                              badge > 0
+                                ? `${item.label}, ${formatBadge(badge)}টি অপেক্ষমাণ`
+                                : item.label
+                            }
                             onClick={() => setOpenMobile(false)}
                           />
                         }
                       >
                         <Icon aria-hidden="true" />
-                        <span className="group-data-[collapsible=icon]:hidden">
+                        <span className="min-w-0 flex-1 truncate group-data-[collapsible=icon]:hidden">
                           {item.label}
                         </span>
+                        {badge > 0 ? (
+                          <>
+                            <span
+                              aria-hidden="true"
+                              className="inline-flex min-w-5 shrink-0 items-center justify-center rounded-full bg-action px-1.5 py-0.5 text-[11px] leading-none font-bold text-primary-foreground group-data-[collapsible=icon]:hidden"
+                            >
+                              {formatBadge(badge)}
+                            </span>
+                            <span
+                              aria-hidden="true"
+                              className="absolute top-1.5 right-1.5 hidden size-2 rounded-full bg-action group-data-[collapsible=icon]:block"
+                            />
+                          </>
+                        ) : null}
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   )
@@ -176,14 +223,29 @@ export function AdminNavigation({ pathname }: { readonly pathname: string }) {
         <Link
           href="/profile"
           onClick={() => setOpenMobile(false)}
-          className="flex items-center gap-2.5 rounded-lg p-1.5 transition-colors hover:bg-sidebar-accent group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-1"
-          title="আমার প্রোফাইল দেখুন"
+          className="flex items-center gap-2.5 rounded-xl p-1.5 transition-colors hover:bg-sidebar-accent group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-1"
+          title={user ? `${user.name} — আমার প্রোফাইল` : "আমার প্রোফাইল দেখুন"}
         >
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-sidebar-accent text-sidebar-accent-foreground">
-            <UserRound className="size-4" aria-hidden="true" />
-          </span>
-          <span className="truncate text-sm font-semibold text-sidebar-foreground group-data-[collapsible=icon]:hidden">
-            আমার প্রোফাইল
+          {user ? (
+            <AdminUserAvatar
+              name={user.name}
+              image={user.image}
+              className="size-8 ring-1 ring-sidebar-border"
+            />
+          ) : (
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-sidebar-accent text-sidebar-accent-foreground">
+              <UserRound className="size-4" aria-hidden="true" />
+            </span>
+          )}
+          <span className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
+            <span className="block truncate text-sm font-semibold text-sidebar-foreground">
+              {user ? user.name : "আমার প্রোফাইল"}
+            </span>
+            {user ? (
+              <span className="block truncate text-xs text-sidebar-foreground/70">
+                {ROLE_GUIDE[user.role].label}
+              </span>
+            ) : null}
           </span>
         </Link>
         <Link
@@ -192,7 +254,7 @@ export function AdminNavigation({ pathname }: { readonly pathname: string }) {
           rel="noopener noreferrer"
           aria-label="মূল ওয়েবসাইট দেখুন"
           title="মূল ওয়েবসাইট দেখুন"
-          className="flex h-8 w-fit items-center gap-1.5 rounded-md px-2 text-xs font-medium text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
+          className="flex h-8 w-fit items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
         >
           <span className="group-data-[collapsible=icon]:hidden">
             মূল ওয়েবসাইট দেখুন

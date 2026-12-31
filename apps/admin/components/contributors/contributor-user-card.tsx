@@ -1,6 +1,7 @@
 "use client"
 
 import { CheckCircle2, Eye, PauseCircle } from "lucide-react"
+import { toBengaliNumber } from "@arogdisha/utils"
 
 import { AdminStatusBadge } from "@/components/shared/admin-status-badge"
 import { AdminUserAvatar } from "@/components/shared/admin-photo"
@@ -18,8 +19,13 @@ export function ContributorUserCard({
   onViewDetails: (user: AdminUserSummary) => void
   onStatusAction: (user: AdminUserSummary, status: AccountStatus) => void
 }) {
+  const contributions =
+    user.contributionsCount === undefined
+      ? "—"
+      : toBengaliNumber(user.contributionsCount)
+
   return (
-    <article className="flex flex-col justify-between gap-3.5 rounded-lg border border-border bg-card p-4 sm:rounded-xl sm:p-5">
+    <article className="flex flex-col justify-between gap-3.5 rounded-xl border border-border bg-card p-4 shadow-xs sm:p-5">
       <div className="space-y-1.5">
         <div className="flex items-start justify-between gap-2.5">
           <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -39,7 +45,7 @@ export function ContributorUserCard({
         </div>
 
         <p className="text-xs text-muted-foreground">
-          মোট অবদান: {user.contributionsCount ?? "—"} · ভূমিকা:{" "}
+          মোট অবদান: <span className="font-semibold text-foreground">{contributions}</span> · ভূমিকা:{" "}
           <span className="font-semibold text-primary">
             {ROLE_GUIDE[user.role].label}
           </span>
@@ -51,7 +57,7 @@ export function ContributorUserCard({
           type="button"
           variant="ghost"
           size="sm"
-          className="min-h-9 flex-1 gap-1.5 rounded-lg text-primary sm:flex-none"
+          className="min-h-9 flex-1 gap-1.5 rounded-xl text-primary sm:flex-none"
           onClick={() => onViewDetails(user)}
         >
           <Eye className="size-3.5" aria-hidden="true" />
@@ -63,7 +69,7 @@ export function ContributorUserCard({
             type="button"
             variant="outline"
             size="sm"
-            className="min-h-9 flex-1 gap-1.5 rounded-lg text-action sm:flex-none"
+            className="min-h-9 flex-1 gap-1.5 rounded-xl text-action sm:flex-none"
             onClick={() => onStatusAction(user, "ACTIVE")}
           >
             <CheckCircle2 className="size-3.5" aria-hidden="true" />
@@ -76,7 +82,7 @@ export function ContributorUserCard({
             type="button"
             variant="outline"
             size="sm"
-            className="min-h-9 flex-1 gap-1.5 rounded-lg text-status-pending sm:flex-none"
+            className="min-h-9 flex-1 gap-1.5 rounded-xl text-status-pending sm:flex-none"
             onClick={() => onStatusAction(user, "SUSPENDED")}
           >
             <PauseCircle className="size-3.5" aria-hidden="true" />

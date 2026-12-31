@@ -8,6 +8,7 @@ import { ShieldCheck } from "lucide-react"
 
 import { AdminStatusBadge } from "@/components/shared/admin-status-badge"
 import { AdminUserAvatar } from "@/components/shared/admin-photo"
+import { PERMISSION_LABELS, ROLE_GUIDE } from "@/constants/role.constant"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -49,7 +50,7 @@ export function ProfileClient({ profile }: { profile: MeUserDto }) {
       {sessionMessage ? (
         <p
           role="status"
-          className="rounded-lg border border-action/30 bg-accent px-4 py-3 text-sm font-medium text-primary"
+          className="rounded-xl border border-action/30 bg-accent px-4 py-3 text-sm font-medium text-primary"
         >
           {sessionMessage}
         </p>
@@ -58,7 +59,7 @@ export function ProfileClient({ profile }: { profile: MeUserDto }) {
       <div className="grid gap-6 lg:grid-cols-12">
         <section
           aria-labelledby="admin-identity-heading"
-          className="space-y-5 rounded-xl border border-border bg-card p-6 lg:col-span-7"
+          className="space-y-5 rounded-xl border border-border bg-card p-6 shadow-xs lg:col-span-7"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-3">
@@ -81,7 +82,7 @@ export function ProfileClient({ profile }: { profile: MeUserDto }) {
             </div>
             <AdminStatusBadge
               status={statusBadge(profile.status).status}
-              label={profile.role}
+              label={ROLE_GUIDE[profile.role].label}
             />
           </div>
 
@@ -89,6 +90,12 @@ export function ProfileClient({ profile }: { profile: MeUserDto }) {
             <div className="flex justify-between gap-4 py-3 text-sm">
               <dt className="text-muted-foreground">প্রবেশ পদ্ধতি</dt>
               <dd className="font-semibold text-primary">Google Auth</dd>
+            </div>
+            <div className="flex justify-between gap-4 py-3 text-sm">
+              <dt className="text-muted-foreground">অ্যাকাউন্টের অবস্থা</dt>
+              <dd className="font-semibold text-primary">
+                {statusBadge(profile.status).label}
+              </dd>
             </div>
             <div className="flex justify-between gap-4 py-3 text-sm">
               <dt className="text-muted-foreground">অ্যাকাউন্ট তৈরির তারিখ</dt>
@@ -104,7 +111,7 @@ export function ProfileClient({ profile }: { profile: MeUserDto }) {
                 <Button
                   type="button"
                   variant="outline"
-                  className="text-destructive"
+                  className="min-h-10 rounded-xl text-destructive"
                 />
               }
             >
@@ -136,7 +143,7 @@ export function ProfileClient({ profile }: { profile: MeUserDto }) {
 
         <aside
           aria-labelledby="admin-permissions-heading"
-          className="space-y-4 rounded-xl border border-border bg-card p-6 lg:col-span-5"
+          className="space-y-4 rounded-xl border border-border bg-card p-6 shadow-xs lg:col-span-5"
         >
           <div className="flex items-center gap-2 text-primary">
             <ShieldCheck className="size-5 text-action" aria-hidden="true" />
@@ -148,14 +155,14 @@ export function ProfileClient({ profile }: { profile: MeUserDto }) {
             </h2>
           </div>
 
-          <ul className="space-y-2.5 text-sm text-muted-foreground">
+          <ul className="space-y-2.5 text-sm text-foreground">
             {profile.permissions.map((perm) => (
-              <li key={perm} className="flex items-start gap-2">
+              <li key={perm} className="flex items-start gap-2.5">
                 <span
                   aria-hidden="true"
-                  className="mt-1.5 size-1.5 shrink-0 rounded-full bg-action"
+                  className="mt-2 size-1.5 shrink-0 rounded-full bg-action"
                 />
-                <span>{perm}</span>
+                <span>{PERMISSION_LABELS[perm] ?? perm}</span>
               </li>
             ))}
           </ul>

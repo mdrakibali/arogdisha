@@ -93,7 +93,7 @@ export function AdminDirectoryTableClient({
 
   const selected = active && directoryDisplay(active)
   return (
-    <div className="space-y-4 rounded-2xl border border-border bg-card p-4 sm:space-y-5 sm:rounded-xl sm:p-6">
+    <div className="space-y-4 rounded-xl border border-border bg-card p-4 shadow-xs sm:space-y-5 sm:p-6">
       <div className="space-y-1">
         <h2 className="text-lg font-bold text-primary sm:text-xl">{title}</h2>
         <p className="text-sm text-muted-foreground sm:text-base">
@@ -178,7 +178,9 @@ export function AdminDirectoryTableClient({
                       : ""}
                   </p>
                 </div>
-                <AdminStatusBadge {...statusBadge(row.status)} />
+                <div className="shrink-0">
+                  <AdminStatusBadge {...statusBadge(row.status)} />
+                </div>
               </div>
 
               <div className="flex items-center gap-2 border-t border-border pt-2.5">

@@ -1,7 +1,9 @@
 "use client"
 
 import { useState } from "react"
-import { Search } from "lucide-react"
+import { Download, Search } from "lucide-react"
+import { cn } from "cn"
+import { toBengaliNumber } from "@arogdisha/utils"
 
 import { AdminEmptyState } from "@/components/shared/admin-empty-state"
 import { ContributorUserCard } from "@/components/contributors/contributor-user-card"
@@ -13,7 +15,8 @@ import {
   type PaginationMeta,
 } from "@arogdisha/contracts"
 import { AdminPagination } from "@/components/shared/admin-pagination"
-import { ROLE_OPTIONS } from "@/constants/role.constant"
+import { ROLE_GUIDE, ROLE_OPTIONS } from "@/constants/role.constant"
+import { exportAdminCsv, statusBadge } from "@/lib/admin-display"
 import { useAdminFilters } from "@/lib/use-admin-filters"
 import { Button } from "@arogdisha/ui/components/ui/button"
 import { Input } from "@arogdisha/ui/components/ui/input"
@@ -43,6 +46,7 @@ export function ContributorsManagementClient({
   meta: PaginationMeta
 }) {
   const filters = useAdminFilters()
+  const activeRole = filters.params.get("role") ?? "all"
   const [pendingAction, setPendingAction] = useState<{
     user: AdminUserSummary
     nextStatus: AccountStatus
@@ -51,45 +55,70 @@ export function ContributorsManagementClient({
   const [activeId, setActiveId] = useState<string | null>(null)
   const activeUser = users.find(({ id }) => id === activeId) ?? null
 
+  function handleExport() {
+    exportAdminCsv("users.csv", [
+      ["নাম", "ইমেইল", "ভূমিকা", "অবস্থা", "মোট অবদান"],
+      ...users.map((user) => [
+        user.name,
+        user.email,
+        ROLE_GUIDE[user.role].label,
+        statusBadge(user.status).label,
+        String(user.contributionsCount ?? 0),
+      ]),
+    ])
+  }
+
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-2.5 rounded-lg border border-border bg-card p-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3 sm:rounded-xl sm:p-4">
-        <div className="relative w-full sm:min-w-[220px] sm:max-w-xs sm:flex-1">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <Input
-            value={filters.search}
-            onChange={(e) => filters.setSearch(e.target.value)}
-            aria-label="ব্যবহারকারী খুঁজুন"
-            placeholder="নাম, ইমেইল বা এলাকা খুঁজুন"
-            className="min-h-10 rounded-lg pl-9"
-          />
+      <div className="space-y-3 rounded-xl border border-border bg-card p-3.5 shadow-xs sm:p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div
+            role="group"
+            aria-label="ভূমিকা অনুযায়ী দ্রুত ফিল্টার"
+            className="flex flex-wrap gap-2"
+          >
+            {ACCOUNT_TYPE_OPTIONS.map((opt) => (
+              <Button
+                key={opt.value}
+                type="button"
+                variant="outline"
+                size="sm"
+                aria-pressed={activeRole === opt.value}
+                onClick={() => filters.update("role", opt.value)}
+                className={cn(
+                  "min-h-9 rounded-full px-3.5",
+                  activeRole === opt.value
+                    ? "border-action bg-accent font-semibold text-primary"
+                    : "text-muted-foreground",
+                )}
+              >
+                {opt.label}
+              </Button>
+            ))}
+          </div>
+          <p className="text-xs font-medium text-muted-foreground sm:text-sm">
+            মোট{" "}
+            <span className="font-bold text-primary">
+              {toBengaliNumber(meta.total)}
+            </span>{" "}
+            জন ব্যবহারকারী
+          </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-3">
-          <Select
-            items={ACCOUNT_TYPE_OPTIONS}
-            value={filters.params.get("role") ?? "all"}
-            onValueChange={(val) => {
-              if (val) filters.update("role", val)
-            }}
-          >
-            <SelectTrigger
-              aria-label="অ্যাকাউন্টের ধরন ফিল্টার"
-              className="min-h-10 w-full rounded-lg bg-background sm:w-[200px]"
-            >
-              <SelectValue placeholder="সব ধরন" />
-            </SelectTrigger>
-            <SelectContent>
-              {ACCOUNT_TYPE_OPTIONS.map((opt) => (
-                <SelectItem key={opt.value} value={opt.value}>
-                  {opt.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+          <div className="relative w-full sm:min-w-[220px] sm:max-w-xs sm:flex-1">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <Input
+              value={filters.search}
+              onChange={(e) => filters.setSearch(e.target.value)}
+              aria-label="ব্যবহারকারী খুঁজুন"
+              placeholder="নাম বা ইমেইল খুঁজুন"
+              className="min-h-10 rounded-xl pl-9"
+            />
+          </div>
 
           <Select
             items={ACCOUNT_STATUS_OPTIONS}
@@ -100,7 +129,7 @@ export function ContributorsManagementClient({
           >
             <SelectTrigger
               aria-label="অ্যাকাউন্টের অবস্থা ফিল্টার"
-              className="min-h-10 w-full rounded-lg bg-background sm:w-[180px]"
+              className="min-h-10 w-full rounded-xl bg-background sm:w-[180px]"
             >
               <SelectValue placeholder="সব অবস্থা" />
             </SelectTrigger>
@@ -112,13 +141,24 @@ export function ContributorsManagementClient({
               ))}
             </SelectContent>
           </Select>
+
+          <Button
+            type="button"
+            variant="outline"
+            disabled={!users.length}
+            onClick={handleExport}
+            className="min-h-10 gap-2 rounded-xl text-primary sm:ml-auto"
+          >
+            <Download className="size-4" aria-hidden="true" />
+            <span>এক্সপোর্ট</span>
+          </Button>
         </div>
       </div>
 
       {feedback ? (
         <p
           role="status"
-          className="rounded-lg border border-action/30 bg-accent px-4 py-2.5 text-sm font-medium text-primary"
+          className="rounded-xl border border-action/30 bg-accent px-4 py-2.5 text-sm font-medium text-primary"
         >
           {feedback}
         </p>

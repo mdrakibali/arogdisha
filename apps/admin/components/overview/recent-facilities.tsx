@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 import type { AdminFacilityListItem } from "@arogdisha/contracts"
+import { AdminPhoto } from "@/components/shared/admin-photo"
 import { AdminStatusBadge } from "@/components/shared/admin-status-badge"
 import { FACILITY_TYPE_LABELS, statusBadge } from "@/lib/admin-display"
 import { Button } from "@arogdisha/ui/components/ui/button"
@@ -29,7 +30,7 @@ export function RecentFacilities({
   return (
     <section
       aria-labelledby="recent-records-heading"
-      className="space-y-4 rounded-lg border border-border bg-card p-4 sm:rounded-xl sm:p-6"
+      className="space-y-4 rounded-xl border border-border bg-card p-4 shadow-xs sm:p-6"
     >
       <h2
         id="recent-records-heading"
@@ -43,18 +44,21 @@ export function RecentFacilities({
           <Link
             key={row.id}
             href={`${facilityPaths[row.facilityType]}/${row.id}`}
-            className="flex items-start justify-between gap-2.5 rounded-lg border border-border bg-background p-3.5 transition-colors hover:border-action/40"
+            className="flex items-center justify-between gap-2.5 rounded-xl border border-border bg-background p-3.5 transition-colors hover:border-action/40"
           >
-            <div className="min-w-0 space-y-0.5">
-              <p className="truncate text-sm font-semibold text-primary">
-                {row.name}
-              </p>
-              <p className="truncate text-xs text-muted-foreground">
-                {FACILITY_TYPE_LABELS[row.facilityType]}
-                {row.dghsCode || row.licenseNo
-                  ? ` · ${row.dghsCode ?? row.licenseNo}`
-                  : ""}
-              </p>
+            <div className="flex min-w-0 flex-1 items-center gap-3">
+              <AdminPhoto fileId={row.photoFileId} className="size-10" />
+              <div className="min-w-0 space-y-0.5">
+                <p className="truncate text-sm font-semibold text-primary">
+                  {row.name}
+                </p>
+                <p className="truncate text-xs text-muted-foreground">
+                  {FACILITY_TYPE_LABELS[row.facilityType]}
+                  {row.dghsCode || row.licenseNo
+                    ? ` · ${row.dghsCode ?? row.licenseNo}`
+                    : ""}
+                </p>
+              </div>
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
               <AdminStatusBadge {...statusBadge(row.verificationStatus)} />
@@ -67,7 +71,7 @@ export function RecentFacilities({
         ))}
       </div>
 
-      <div className="hidden overflow-x-auto rounded-lg border border-border md:block">
+      <div className="hidden overflow-x-auto rounded-xl border border-border md:block">
         <Table>
           <TableHeader className="bg-muted/70">
             <TableRow>
@@ -82,7 +86,10 @@ export function RecentFacilities({
             {records.map((row) => (
               <TableRow key={row.id}>
                 <TableCell className="font-semibold text-primary">
-                  {row.name}
+                  <div className="flex items-center gap-3">
+                    <AdminPhoto fileId={row.photoFileId} className="size-10" />
+                    <span>{row.name}</span>
+                  </div>
                 </TableCell>
                 <TableCell>{FACILITY_TYPE_LABELS[row.facilityType]}</TableCell>
                 <TableCell className="text-muted-foreground">
@@ -96,6 +103,7 @@ export function RecentFacilities({
                     variant="ghost"
                     size="icon-sm"
                     aria-label={`${row.name} খুলুন`}
+                    className="rounded-lg"
                     render={
                       <Link
                         href={`${facilityPaths[row.facilityType]}/${row.id}`}

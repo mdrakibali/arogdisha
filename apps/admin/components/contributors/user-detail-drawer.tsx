@@ -1,6 +1,7 @@
 "use client"
 
 import { CheckCircle2, PauseCircle } from "lucide-react"
+import { toBengaliNumber } from "@arogdisha/utils"
 
 import type { AccountStatus, AdminUserSummary } from "@arogdisha/contracts"
 import { UserRoleForm } from "@/components/contributors/user-role-form"
@@ -61,7 +62,10 @@ export function UserDetailDrawer({
           <div className="rounded-lg border border-border bg-muted/40 p-3 sm:col-span-2">
             <dt className="text-xs text-muted-foreground">মোট অবদান</dt>
             <dd className="mt-0.5 text-sm font-semibold text-foreground">
-              {user.contributionsCount ?? "—"} তথ্য / সংশোধন প্রস্তাব
+              {user.contributionsCount === undefined
+                ? "—"
+                : toBengaliNumber(user.contributionsCount)}{" "}
+              তথ্য / সংশোধন প্রস্তাব
             </dd>
           </div>
           <div className="rounded-lg border border-border bg-muted/40 p-3 sm:col-span-2">
