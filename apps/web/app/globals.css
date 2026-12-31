@@ -3,11 +3,11 @@
 @source "../../../packages/ui/src";
 @source "../";
 
-/* Sections far below the screen wait with their layout until the reader comes
-   near, so a slow phone shows the top of a long page sooner. */
-.draw-when-near > * {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 600px;
+/* Sections below the hero render directly to prevent footer layout shifts
+   (previously `content-visibility: auto; contain-intrinsic-size: auto 600px`
+   caused CLS spikes on `footer.bg-primary` during scrolling and streaming). */
+.draw-when-near {
+  display: block;
 }
 
 /* The driver.js popover in our own colours and type. */

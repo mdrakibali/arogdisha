@@ -8,7 +8,17 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/account", "/login", "/saved", "/contribute/"],
+      disallow: [
+        "/api/",
+        "/staff/",
+        "/account",
+        "/login",
+        "/saved",
+        "/contribute/",
+        "/corrections",
+        "/blood-donation/join",
+        "/search",
+      ],
     },
     ...(origin ? { sitemap: `${origin}/sitemap.xml` } : {}),
   }

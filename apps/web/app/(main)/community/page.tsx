@@ -8,6 +8,7 @@ import { CommunityRail } from "@/components/community/community-rail"
 import { CommunitySide } from "@/components/community/community-side"
 import { PageBanner } from "@/components/shared/page-banner"
 import { queryValue, type RouteQuery } from "@/lib/route-query"
+import { publicPageMetadata } from "@/lib/seo"
 import { getCurrentProfile } from "@/services/account.service"
 import {
   getCommunityPosts,
@@ -15,10 +16,13 @@ import {
 } from "@/services/community.service"
 import { getUpazilas } from "@/services/directory-lookups.service"
 
-export const metadata: Metadata = {
-  title: "কমিউনিটি: প্রশ্ন, রক্তের খোঁজ ও খবর | আরোগদিশা",
-  description:
-    "ঠাকুরগাঁওয়ের মানুষ এখানে স্বাস্থ্যসেবা নিয়ে প্রশ্ন করেন, রক্ত খোঁজেন ও স্থানীয় খবর জানান।",
+export function generateMetadata(): Metadata {
+  return publicPageMetadata({
+    title: "কমিউনিটি: প্রশ্ন, রক্তের খোঁজ ও খবর | আরোগদিশা",
+    description:
+      "ঠাকুরগাঁওয়ের মানুষ এখানে স্বাস্থ্যসেবা নিয়ে প্রশ্ন করেন, রক্ত খোঁজেন ও স্থানীয় খবর জানান।",
+    path: "/community",
+  })
 }
 
 export default async function CommunityPage({

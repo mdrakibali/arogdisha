@@ -17,11 +17,13 @@ import { correctionFields } from "@/constants/contribution-fields.constant"
 import { requireProfile } from "@/services/account.service"
 import { getCorrectionTarget } from "@/services/correction.service"
 import { AdminChamberInputSchema } from "@arogdisha/contracts"
+import { NOINDEX_ROBOTS } from "@/lib/seo"
 
 export const metadata: Metadata = {
   title: "তথ্য সংশোধন | আরোগদিশা",
   description:
     "ভুল বা পুরোনো স্বাস্থ্যসেবার তথ্য, টেস্টের দাম, সময়সূচি বা যোগাযোগ সংশোধনের অনুরোধ পাঠান।",
+  robots: NOINDEX_ROBOTS,
 }
 
 type CorrectionsPageProps = {

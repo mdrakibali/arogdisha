@@ -2,10 +2,12 @@ import { GlobalSearchClient } from "@/components/search/global-search-client"
 import { SEARCH_CATEGORIES } from "@/constants/search.constant"
 import { getUpazilas } from "@/services/directory-lookups.service"
 import { searchDirectory } from "@/services/search.service"
+import { NOINDEX_ROBOTS } from "@/lib/seo"
 
 export const metadata = {
   title: "স্বাস্থ্যসেবা সার্চ | আরোগদিশা",
   description: "স্বাস্থ্যসেবার প্রকাশিত তথ্য এক জায়গায় খুঁজুন।",
+  robots: NOINDEX_ROBOTS,
 } as const
 
 interface SearchPageProps {

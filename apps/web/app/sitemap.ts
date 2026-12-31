@@ -23,8 +23,12 @@ const STATIC_PATHS = [
   "/ambulances",
   "/emergency",
   "/nearby",
+  "/map",
   "/help",
   "/about",
+  "/medical-disclaimer",
+  "/privacy",
+  "/terms",
 ]
 
 async function getAllDoctorSlugs() {

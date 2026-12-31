@@ -1,7 +1,9 @@
+import type { Metadata } from "next"
 import { z } from "zod"
 import { WeekdaySchema } from "@arogdisha/contracts"
 import { DoctorDirectoryClient } from "@/components/doctors/doctor-directory-client"
 import { todayInDhaka } from "@/lib/chamber-schedule"
+import { publicPageMetadata } from "@/lib/seo"
 import { directoryQuery, queryValue, type RouteQuery } from "@/lib/route-query"
 import { getDoctors } from "@/services/doctor.service"
 import {
@@ -9,11 +11,14 @@ import {
   getUpazilas,
 } from "@/services/directory-lookups.service"
 
-export const metadata = {
-  title: "ডাক্তার খুঁজুন | আরোগদিশা",
-  description:
-    "ঠাকুরগাঁও জেলার বিশেষজ্ঞ ডাক্তারদের চেম্বার, যোগ্যতা ও প্রকাশিত সময়সূচি অনুযায়ী খুঁজুন।",
-} as const
+export function generateMetadata(): Metadata {
+  return publicPageMetadata({
+    title: "ডাক্তার খুঁজুন | আরোগদিশা",
+    description:
+      "ঠাকুরগাঁও জেলার বিশেষজ্ঞ ডাক্তারদের চেম্বার, যোগ্যতা ও প্রকাশিত সময়সূচি অনুযায়ী খুঁজুন।",
+    path: "/doctors",
+  })
+}
 
 export default async function DirectoryPage({
   searchParams,

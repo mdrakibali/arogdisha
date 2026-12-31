@@ -8,10 +8,12 @@ import { bloodGroupLabel } from "@/lib/community"
 import { requireProfile } from "@/services/account.service"
 import { requireMyDonorProfile } from "@/services/blood-donor.service"
 import { getUpazilas } from "@/services/directory-lookups.service"
+import { NOINDEX_ROBOTS } from "@/lib/seo"
 
 export const metadata: Metadata = {
   title: "রক্তদাতা হোন | আরোগদিশা",
   description: "নাম, গ্রুপ ও এলাকা দিয়ে রক্তদাতার তালিকায় নাম লেখান।",
+  robots: NOINDEX_ROBOTS,
 }
 
 export default async function JoinDonorsPage() {

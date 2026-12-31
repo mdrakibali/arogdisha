@@ -98,6 +98,10 @@ app.openapi(rootHealthRoute, (c) => {
   return c.json(buildHealthPayload(c), StatusCodes.OK)
 })
 
+app.use("/api/auth/*", async (c, next) => {
+  await next()
+  c.header("X-Robots-Tag", "noindex, nofollow")
+})
 app.all("/api/auth/*", handleAuth)
 
 app.route("/api", apiRouter)

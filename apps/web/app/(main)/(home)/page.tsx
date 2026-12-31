@@ -1,5 +1,5 @@
+import type { Metadata } from "next"
 import { Suspense } from "react"
-import { HomeSkeleton } from "@/components/loading/home-skeleton"
 import { BloodBankSection } from "@/components/home/blood-bank-section"
 import { BloodDonorsSection } from "@/components/home/blood-donors-section"
 import { CommunityPostsSection } from "@/components/home/community-posts-section"
@@ -18,30 +18,25 @@ import { TrustTransparencySection } from "@/components/home/trust-transparency-s
 import { VisitorGuideSection } from "@/components/home/visitor-guide-section"
 
 import { BrokerWarningCallout } from "@/components/shared/broker-warning-callout"
+import { JsonLd } from "@/components/shared/json-ld"
+import {
+  DEFAULT_DESCRIPTION,
+  DEFAULT_TITLE,
+  SITE_NAME,
+  absoluteUrl,
+  publicPageMetadata,
+} from "@/lib/seo"
 import { getHome } from "@/services/home.service"
 
-export default function HomePage() {
-  return (
-    <>
-      <HeroSearchSection />
-      <Suspense>
-        <SiteTour />
-      </Suspense>
-      <SavedStrip />
-      <DonorCardSection />
-      <div className="draw-when-near">
-        <ServiceCategoriesSection />
-        <Suspense fallback={<HomeSkeleton />}>
-          <HomeDirectorySections />
-        </Suspense>
-        <TrustTransparencySection />
-        <ContributionCtaSection />
-      </div>
-    </>
-  )
+export function generateMetadata(): Metadata {
+  return publicPageMetadata({
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    path: "/",
+  })
 }
 
-async function HomeDirectorySections() {
+export default async function HomePage() {
   const {
     contacts,
     hospital,
@@ -53,20 +48,66 @@ async function HomeDirectorySections() {
     posts,
     prices,
   } = await getHome()
+  const homeUrl = absoluteUrl("/")
+  const logoUrl = absoluteUrl("/images/brand/arogdisha-logo.webp")
+
   return (
     <>
-      {hospital ? <HospitalHighlightSection hospital={hospital} /> : null}
-      {doctors.length ? (
-        <DoctorDiscoverySection doctors={doctors} todayLabel={todayLabel} />
+      {homeUrl ? (
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "WebSite",
+                name: SITE_NAME,
+                url: homeUrl,
+                inLanguage: "bn-BD",
+                description: DEFAULT_DESCRIPTION,
+                potentialAction: {
+                  "@type": "SearchAction",
+                  target: `${homeUrl}/search?q={search_term_string}`,
+                  "query-input": "required name=search_term_string",
+                },
+              },
+              {
+                "@type": "Organization",
+                name: SITE_NAME,
+                url: homeUrl,
+                ...(logoUrl ? { logo: logoUrl } : {}),
+                description: DEFAULT_DESCRIPTION,
+              },
+            ],
+          }}
+        />
       ) : null}
-      {clinics.length ? <DiagnosticDirectorySection centers={clinics} /> : null}
-      {prices.length ? <PriceComparisonSection rows={prices} /> : null}
-      {donors.length ? <BloodDonorsSection donors={donors} /> : null}
-      {bloodBanks.length ? <BloodBankSection banks={bloodBanks} /> : null}
-      {posts.length ? <CommunityPostsSection posts={posts} /> : null}
-      <BrokerWarningCallout />
-      <VisitorGuideSection />
-      <EmergencyAssistanceSection contacts={contacts} />
+      <HeroSearchSection />
+      <Suspense>
+        <SiteTour />
+      </Suspense>
+      <SavedStrip />
+      <DonorCardSection />
+      {/* Render directory sections synchronously with the document to avoid
+          mid-stream footer layout shifts above `footer.bg-primary`. */}
+      <div className="draw-when-near">
+        <ServiceCategoriesSection />
+        {hospital ? <HospitalHighlightSection hospital={hospital} /> : null}
+        {doctors.length ? (
+          <DoctorDiscoverySection doctors={doctors} todayLabel={todayLabel} />
+        ) : null}
+        {clinics.length ? (
+          <DiagnosticDirectorySection centers={clinics} />
+        ) : null}
+        {prices.length ? <PriceComparisonSection rows={prices} /> : null}
+        {donors.length ? <BloodDonorsSection donors={donors} /> : null}
+        {bloodBanks.length ? <BloodBankSection banks={bloodBanks} /> : null}
+        {posts.length ? <CommunityPostsSection posts={posts} /> : null}
+        <BrokerWarningCallout />
+        <VisitorGuideSection />
+        <EmergencyAssistanceSection contacts={contacts} />
+        <TrustTransparencySection />
+        <ContributionCtaSection />
+      </div>
     </>
   )
 }

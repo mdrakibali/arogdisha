@@ -4,6 +4,8 @@ import { ClinicTestPricesSection } from "@/components/clinics/profile/clinic-tes
 import { ClinicDoctorsSection } from "@/components/clinics/profile/clinic-doctors-section"
 import { ClinicReviewsSection } from "@/components/clinics/profile/clinic-reviews-section"
 import { ClinicSourceSection } from "@/components/clinics/profile/clinic-source-section"
+import { JsonLd } from "@/components/shared/json-ld"
+import { absoluteUrl, publicPageMetadata } from "@/lib/seo"
 import { parsePage, type RouteQuery } from "@/lib/route-query"
 import { getClinic, getClinicSections } from "@/services/clinic.service"
 
@@ -13,8 +15,15 @@ interface ClinicDetailPageProps {
 }
 
 export async function generateMetadata({ params }: ClinicDetailPageProps) {
-  const clinic = await getClinic((await params).slug)
-  return { title: `${clinic.name} | আরোগদিশা` }
+  const { slug } = await params
+  const clinic = await getClinic(slug)
+  return publicPageMetadata({
+    title: `${clinic.name} | আরোগদিশা`,
+    description:
+      clinic.overview ??
+      `${clinic.name} (${clinic.upazilaName}) — ডাক্তার, ডায়াগনস্টিক সেবা ও যোগাযোগের তথ্য।`,
+    path: `/clinics/${encodeURIComponent(slug)}`,
+  })
 }
 
 export default async function ClinicDetailPage({
@@ -28,8 +37,27 @@ export default async function ClinicDetailPage({
     parsePage(query.doctorPage),
   )
   const pathname = `/clinics/${encodeURIComponent(slug)}`
+  const pageUrl = absoluteUrl(pathname)
   return (
     <>
+      {pageUrl ? (
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@type": "MedicalClinic",
+            name: clinic.name,
+            url: pageUrl,
+            ...(clinic.overview ? { description: clinic.overview } : {}),
+            ...(clinic.phonePrimary ? { telephone: clinic.phonePrimary } : {}),
+            address: {
+              "@type": "PostalAddress",
+              addressLocality: clinic.upazilaName,
+              addressRegion: "Thakurgaon",
+              addressCountry: "BD",
+            },
+          }}
+        />
+      ) : null}
       <ClinicProfileHeader clinic={clinic} />
       <ClinicTestPricesSection tests={tests} slug={clinic.slug} />
       <ClinicContactSection contact={clinic} />

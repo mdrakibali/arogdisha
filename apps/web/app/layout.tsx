@@ -3,12 +3,37 @@ import type { Metadata, Viewport } from "next"
 import Link from "next/link"
 import type { ReactNode } from "react"
 
+import {
+  DEFAULT_DESCRIPTION,
+  DEFAULT_OG_IMAGE,
+  DEFAULT_TITLE,
+  SITE_NAME,
+} from "@/lib/seo"
+import { siteOrigin } from "@/lib/site-url"
+
 export const viewport: Viewport = { themeColor: "#064e3b" }
 
-export const metadata: Metadata = {
-  title: "আরোগদিশা — সঠিক তথ্য, সুস্থতার পথে।",
-  description:
-    "ঠাকুরগাঁও জেলার হাসপাতাল, ডাক্তার, ডায়াগনস্টিক টেস্টের দাম, ব্লাড ব্যাংক, ফার্মেসি ও অ্যাম্বুলেন্সের নাগরিক তথ্য প্ল্যাটফর্ম।",
+export function generateMetadata(): Metadata {
+  const origin = siteOrigin()
+  return {
+    ...(origin ? { metadataBase: new URL(origin) } : {}),
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    openGraph: {
+      type: "website",
+      locale: "bn_BD",
+      siteName: SITE_NAME,
+      title: DEFAULT_TITLE,
+      description: DEFAULT_DESCRIPTION,
+      images: [{ url: DEFAULT_OG_IMAGE, alt: SITE_NAME }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: DEFAULT_TITLE,
+      description: DEFAULT_DESCRIPTION,
+      images: [DEFAULT_OG_IMAGE],
+    },
+  }
 }
 
 type RootLayoutProps = Readonly<{

@@ -95,7 +95,7 @@ let logoFile: Promise<HTMLImageElement> | undefined
 export async function loadCardParts(name: string) {
   logoFile ??= (async () => {
     const image = new Image()
-    image.src = "/images/brand/arogdisha-logo.png"
+    image.src = "/images/brand/arogdisha-logo.webp"
     await image.decode()
     return image
   })()

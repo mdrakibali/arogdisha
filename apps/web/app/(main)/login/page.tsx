@@ -2,10 +2,12 @@ import { getCurrentProfile } from "@/services/account.service"
 
 import { Illustration } from "@/components/shared/illustration"
 import { LoginCardClient } from "@/components/auth/login-card-client"
+import { NOINDEX_ROBOTS } from "@/lib/seo"
 
 export const metadata = {
   title: "আরোগদিশায় লগইন করুন | আরোগদিশা",
   description: "রিভিউ ও তথ্য সংশোধন জমা দিতে Google অ্যাকাউন্ট দিয়ে লগইন করুন।",
+  robots: NOINDEX_ROBOTS,
 } as const
 
 export default async function LoginPage({

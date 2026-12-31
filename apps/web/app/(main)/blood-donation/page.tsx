@@ -7,6 +7,10 @@ import { DirectoryPagination } from "@/components/shared/directory-pagination"
 import { EmptyState } from "@/components/shared/empty-state"
 import { LinkButton } from "@/components/shared/link-button"
 import { PageBanner } from "@/components/shared/page-banner"
+import {
+  DEFAULT_OG_IMAGE,
+  publicPageMetadata,
+} from "@/lib/seo"
 import { parseDonationQuery } from "@/lib/blood-donation"
 import type { RouteQuery } from "@/lib/route-query"
 import { getBloodDonors } from "@/services/blood-donor.service"
@@ -15,10 +19,14 @@ import { getUpazilas } from "@/services/directory-lookups.service"
 /** Four rows of three cards. */
 const DONORS_PER_PAGE = 12
 
-export const metadata: Metadata = {
-  title: "রক্তদান: রক্তদাতার তালিকা | আরোগদিশা",
-  description:
-    "ঠাকুরগাঁও জেলায় স্বেচ্ছায় রক্ত দেন এমন মানুষ খুঁজুন, ফোন করুন, অথবা নিজে রক্তদাতা হোন।",
+export function generateMetadata(): Metadata {
+  return publicPageMetadata({
+    title: "রক্তদান: রক্তদাতার তালিকা | আরোগদিশা",
+    description:
+      "ঠাকুরগাঁও জেলায় স্বেচ্ছায় রক্ত দেন এমন মানুষ খুঁজুন, ফোন করুন, অথবা নিজে রক্তদাতা হোন।",
+    path: "/blood-donation",
+    ogImage: DEFAULT_OG_IMAGE,
+  })
 }
 
 export default async function BloodDonationPage({

@@ -3,13 +3,17 @@ import type { Metadata } from "next"
 import { DonorCardMaker } from "@/components/blood-donation/donor-card-maker"
 import { PageBanner } from "@/components/shared/page-banner"
 import { CARD_TEMPLATES } from "@/constants/donor-card.constant"
+import { publicPageMetadata } from "@/lib/seo"
 import type { RouteQuery } from "@/lib/route-query"
 import { findMyDonorProfile } from "@/services/blood-donor.service"
 
-export const metadata: Metadata = {
-  title: "আমি রক্তদাতা: নিজের কার্ড বানান | আরোগদিশা",
-  description:
-    "রক্তের গ্রুপ, নাম ও ছবি দিয়ে রক্তদাতার কার্ড বানান, ডাউনলোড করুন, শেয়ার করুন।",
+export function generateMetadata(): Metadata {
+  return publicPageMetadata({
+    title: "আমি রক্তদাতা: নিজের কার্ড বানান | আরোগদিশা",
+    description:
+      "রক্তের গ্রুপ, নাম ও ছবি দিয়ে রক্তদাতার কার্ড বানান, ডাউনলোড করুন, শেয়ার করুন।",
+    path: "/blood-donation/card",
+  })
 }
 
 export default async function DonorCardPage({

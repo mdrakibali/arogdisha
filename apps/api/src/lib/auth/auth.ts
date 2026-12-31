@@ -61,7 +61,18 @@ export function createAuth(
     trustedOrigins,
     logger: { disabled: true },
     onAPIError: {
-      onError: () => console.error("Better Auth request failed"),
+      onError: (error) => {
+        const status =
+          error instanceof APIError ? error.statusCode : undefined
+        const code =
+          error instanceof APIError
+            ? (error.body as { code?: unknown } | undefined)?.code
+            : undefined
+        console.error("Better Auth request failed", {
+          status: status ?? "unknown",
+          code: typeof code === "string" ? code : "unknown",
+        })
+      },
     },
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
