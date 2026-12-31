@@ -4,6 +4,7 @@ import { useState } from "react"
 import { Flag, MoreHorizontal, Trash2 } from "lucide-react"
 import type { CommunityReportInput } from "@arogdisha/contracts"
 
+import { FeedbackDialog } from "@/components/shared/feedback-dialog"
 import { socialClient, socialErrorMessage } from "@/lib/social-client"
 import { ConfirmActionDialog } from "@arogdisha/ui/components/common/confirm-action-dialog"
 import { Button } from "@arogdisha/ui/components/ui/button"
@@ -30,27 +31,35 @@ type ReportMenuProps = {
   readonly onDelete: () => Promise<unknown>
 }
 
+type ModalNotice = {
+  readonly variant: "success" | "error"
+  readonly title: string
+  readonly description: string
+}
+
 /** Own writing can be deleted. Others' writing can be reported. */
 export function ReportMenu({ target, isMine, onDelete }: ReportMenuProps) {
-  const [note, setNote] = useState<string | null>(null)
+  const [notice, setNotice] = useState<ModalNotice | null>(null)
   const [asking, setAsking] = useState(false)
 
-  async function run(task: () => Promise<unknown>, done: string | null) {
+  async function run(
+    task: () => Promise<unknown>,
+    onSuccess: ModalNotice | null,
+  ) {
     try {
       await task()
-      setNote(done)
+      if (onSuccess) setNotice(onSuccess)
     } catch (error) {
-      setNote(socialErrorMessage(error))
+      setNotice({
+        variant: "error",
+        title: "কাজটি সম্পন্ন হয়নি",
+        description: socialErrorMessage(error),
+      })
     }
   }
 
   return (
-    <div className="flex shrink-0 items-center gap-2">
-      {note ? (
-        <p role="status" className="max-w-48 text-sm text-muted-foreground">
-          {note}
-        </p>
-      ) : null}
+    <>
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
@@ -59,7 +68,7 @@ export function ReportMenu({ target, isMine, onDelete }: ReportMenuProps) {
               variant="ghost"
               size="icon"
               aria-label="আরও"
-              className="size-11 rounded-full text-muted-foreground"
+              className="size-11 shrink-0 rounded-full text-muted-foreground"
             />
           }
         >
@@ -82,7 +91,11 @@ export function ReportMenu({ target, isMine, onDelete }: ReportMenuProps) {
                   run(
                     () =>
                       socialClient.report({ ...target, reason: reason.value }),
-                    "রিপোর্ট করা হয়েছে। ধন্যবাদ।",
+                    {
+                      variant: "success",
+                      title: "ধন্যবাদ, রিপোর্ট পাওয়া গেছে",
+                      description: `আপনার রিপোর্টটি জমা হয়েছে। আমাদের টিম এটি যাচাই করবে; তিনজন রিপোর্ট করলে ${target.targetType === "post" ? "পোস্টটি" : "কমেন্টটি"} নিজে থেকেই লুকিয়ে রাখা হয়।`,
+                    },
                   )
                 }
               >
@@ -93,6 +106,7 @@ export function ReportMenu({ target, isMine, onDelete }: ReportMenuProps) {
           )}
         </DropdownMenuContent>
       </DropdownMenu>
+
       <ConfirmActionDialog
         open={asking}
         onOpenChange={setAsking}
@@ -102,6 +116,16 @@ export function ReportMenu({ target, isMine, onDelete }: ReportMenuProps) {
         variant="destructive"
         onConfirm={() => run(onDelete, null)}
       />
-    </div>
+
+      <FeedbackDialog
+        open={notice !== null}
+        onOpenChange={(open) => {
+          if (!open) setNotice(null)
+        }}
+        variant={notice?.variant}
+        title={notice?.title ?? ""}
+        description={notice?.description ?? ""}
+      />
+    </>
   )
 }

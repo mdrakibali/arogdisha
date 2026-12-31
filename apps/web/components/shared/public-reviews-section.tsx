@@ -11,13 +11,11 @@ export function PublicReviewsSection({
   summary,
   headingId,
   children,
-  filters,
 }: {
   approvedReviews: readonly PublishedReviewItem[]
   summary: RatingSummary
   headingId: string
   children?: ReactNode
-  filters?: ReactNode
 }) {
   const counts = summary.distribution
   const total = summary.totalReviews
@@ -110,7 +108,6 @@ export function PublicReviewsSection({
                 প্রকাশিত রিভিউ
               </h3>
             </div>
-            {filters}
             {approvedReviews.length === 0 ? (
               <EmptyState
                 title="এখনো কোনো রিভিউ নেই"
