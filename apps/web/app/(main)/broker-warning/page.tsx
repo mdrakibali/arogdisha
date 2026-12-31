@@ -17,11 +17,15 @@ import {
   getHospitalIfPublished,
   getPublishedHospitalFees,
 } from "@/services/hospital.service"
+import { publicPageMetadata } from "@/lib/seo"
 
-export const metadata: Metadata = {
-  title: "দালাল থেকে সাবধান | আরোগদিশা",
-  description:
-    "হাসপাতালে সিট, টেস্ট, ওষুধ বা অ্যাম্বুলেন্সের নামে অচেনা কেউ টাকা চাইলে কী বলবেন, কী করবেন।",
+export function generateMetadata(): Metadata {
+  return publicPageMetadata({
+    title: "দালাল থেকে সাবধান | আরোগদিশা",
+    description:
+      "হাসপাতালে সিট, টেস্ট, ওষুধ বা অ্যাম্বুলেন্সের নামে অচেনা কেউ টাকা চাইলে কী বলবেন, কী করবেন।",
+    path: "/broker-warning",
+  })
 }
 
 export default async function BrokerWarningPage() {

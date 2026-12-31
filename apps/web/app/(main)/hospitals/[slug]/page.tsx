@@ -1,7 +1,7 @@
 import { HospitalProfile } from "@/components/hospitals/hospital-profile"
 import { OtherHospitalsSection } from "@/components/hospitals/other-hospitals-section"
 import { JsonLd } from "@/components/shared/json-ld"
-import { absoluteUrl, publicPageMetadata } from "@/lib/seo"
+import { absoluteUrl, breadcrumbJsonLd, publicPageMetadata } from "@/lib/seo"
 import { parsePage, type RouteQuery } from "@/lib/route-query"
 import {
   getHospital,
@@ -38,6 +38,11 @@ export default async function HospitalPage({
   ])
 
   const pageUrl = absoluteUrl(`/hospitals/${encodeURIComponent(slug)}`)
+  const breadcrumb = breadcrumbJsonLd([
+    { name: "হোম", path: "/" },
+    { name: "হাসপাতাল", path: "/hospitals" },
+    { name: hospital.name, path: `/hospitals/${encodeURIComponent(slug)}` },
+  ])
   return (
     <>
       {pageUrl ? (
@@ -60,6 +65,7 @@ export default async function HospitalPage({
           }}
         />
       ) : null}
+      {breadcrumb ? <JsonLd data={breadcrumb} /> : null}
       <HospitalProfile
         hospital={hospital}
         sections={sections}

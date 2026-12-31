@@ -2,12 +2,16 @@ import type { Metadata } from "next"
 
 import { HealthMap } from "@/components/map/health-map"
 import { queryValue, type RouteQuery } from "@/lib/route-query"
+import { publicPageMetadata } from "@/lib/seo"
 import { getAllFacilities } from "@/services/nearby.service"
 
-export const metadata: Metadata = {
-  title: "স্বাস্থ্যসেবার ম্যাপ ও যাওয়ার পথ | আরোগদিশা",
-  description:
-    "ঠাকুরগাঁওয়ের হাসপাতাল, ক্লিনিক ও ব্লাড ব্যাংক ম্যাপে দেখুন এবং মোড়ে মোড়ে পথ জেনে যান।",
+export function generateMetadata(): Metadata {
+  return publicPageMetadata({
+    title: "স্বাস্থ্যসেবার ম্যাপ ও যাওয়ার পথ | আরোগদিশা",
+    description:
+      "ঠাকুরগাঁওয়ের হাসপাতাল, ক্লিনিক ও ব্লাড ব্যাংক ম্যাপে দেখুন এবং মোড়ে মোড়ে পথ জেনে যান।",
+    path: "/map",
+  })
 }
 
 export default async function MapPage({

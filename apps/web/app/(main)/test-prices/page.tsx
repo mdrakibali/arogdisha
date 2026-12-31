@@ -1,13 +1,18 @@
+import type { Metadata } from "next"
 import { TestDirectoryResults } from "@/components/tests/test-directory-client"
 import { directoryQuery, queryValue, type RouteQuery } from "@/lib/route-query"
+import { publicPageMetadata } from "@/lib/seo"
 import { getTests } from "@/services/test-price.service"
 import { getUpazilas } from "@/services/directory-lookups.service"
 
-export const metadata = {
-  title: "টেস্টের সরকারি রেট ও ক্লিনিকের দাম | আরোগদিশা",
-  description:
-    "রক্তের টেস্ট, এক্স-রে, আলট্রাসনোগ্রাম, ইসিজি ও সিটি স্ক্যানের সরকারি রেট এবং ঠাকুরগাঁওয়ের ক্লিনিকের প্রকাশিত দাম।",
-} as const
+export function generateMetadata(): Metadata {
+  return publicPageMetadata({
+    title: "টেস্টের সরকারি রেট ও ক্লিনিকের দাম | আরোগদিশা",
+    description:
+      "রক্তের টেস্ট, এক্স-রে, আলট্রাসনোগ্রাম, ইসিজি ও সিটি স্ক্যানের সরকারি রেট এবং ঠাকুরগাঁওয়ের ক্লিনিকের প্রকাশিত দাম।",
+    path: "/test-prices",
+  })
+}
 
 export default async function DirectoryPage({
   searchParams,
