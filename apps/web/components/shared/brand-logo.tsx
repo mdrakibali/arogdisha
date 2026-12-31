@@ -20,7 +20,6 @@ export function BrandLogo({
       href={href}
       className={cn(
         "inline-flex shrink-0 items-center rounded-md focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring",
-        isDarkSurface && "rounded-lg bg-background px-2.5 py-1",
         className,
       )}
       aria-label="আরোগদিশা হোমপেজ"
@@ -34,7 +33,7 @@ export function BrandLogo({
         unoptimized
         className={cn(
           "w-auto object-contain",
-          isDarkSurface ? "h-9" : "h-10 sm:h-11",
+          isDarkSurface ? "h-10 brightness-0 invert" : "h-10 sm:h-11",
         )}
       />
     </Link>

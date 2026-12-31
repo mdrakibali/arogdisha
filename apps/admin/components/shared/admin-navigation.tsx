@@ -98,17 +98,15 @@ export function AdminNavigation({ pathname }: { readonly pathname: string }) {
           className="flex min-w-0 items-center gap-2 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sidebar-ring group-data-[collapsible=icon]:hidden"
           onClick={() => setOpenMobile(false)}
         >
-          <span className="inline-flex items-center rounded-lg bg-background px-2.5 py-1 shadow-xs">
-            <Image
-              src="/images/brand/arogdisha-logo.webp"
-              alt="আরোগদিশা"
-              width={144}
-              height={48}
-              priority
-              unoptimized
-              className="h-8 w-auto object-contain"
-            />
-          </span>
+          <Image
+            src="/images/brand/arogdisha-logo.webp"
+            alt="আরোগদিশা"
+            width={144}
+            height={48}
+            priority
+            unoptimized
+            className="h-9 w-auto object-contain brightness-0 invert"
+          />
         </Link>
 
         <Button
@@ -122,17 +120,15 @@ export function AdminNavigation({ pathname }: { readonly pathname: string }) {
           className="hidden text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground md:inline-flex"
         >
           {isCollapsed ? (
-            <span className="inline-flex size-9 items-center justify-center rounded-lg bg-background p-1 shadow-xs">
-              <Image
-                src="/images/brand/arogdisha-favicon.webp"
-                alt="আরোগদিশা"
-                width={32}
-                height={32}
-                priority
-                unoptimized
-                className="size-7 object-contain"
-              />
-            </span>
+            <Image
+              src="/images/brand/arogdisha-favicon.webp"
+              alt="আরোগদিশা"
+              width={32}
+              height={32}
+              priority
+              unoptimized
+              className="size-7 object-contain brightness-0 invert"
+            />
           ) : (
             <PanelLeft aria-hidden="true" />
           )}
